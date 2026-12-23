@@ -46,6 +46,7 @@ function dump(it) { const p = dumpPrice(it); S.cash += p; S.today.in += p; S.sta
 function upgradeSave() {
   if (S.airNext == null) { S.airNext = 0; S.auc = null; }
   if (!S.halls) S.halls = {};
+  if (!S.staff) S.staff = {};
   if (S.gems == null) { S.gems = 40 + 2 * Object.keys(S.album).length; S.own = { th: ['klassiek'], cat: ['rood'], fx: ['confetti'] }; S.use = { th: 'klassiek', cat: 'rood', fx: 'confetti' }; S.stores = ['thuis']; S.at = 'thuis'; }
 }
 const SHOWCAP = [4, 6, 9, 12], STORECAP = [6, 10, 15, 24];
@@ -240,8 +241,9 @@ function askOrigin() {
   const line = c.say; tire(1); if (!c.done) c.say = line;
 }
 const expertCost = it => ({ spul: 15, elektro: 25, muziek: 40, sieraad: 45, antiek: 40, kunst: 60, artefact: 90, kaart: 20, schilderij: 80, vlieg: 100, gereed: 15, horloge: 70, munt: 50, wapen: 60, bagage: 15, legende: 400 })[D(it).cat];
+const expertFee = it => hired('expert') ? 0 : expertCost(it);
 function expert(it) {
-  const cost = expertCost(it); if (it.exp || S.cash < cost) return;
+  const cost = expertFee(it); if (it.exp || S.cash < cost) return;
   S.cash -= cost; S.today.out += cost; it.exp = it.insp = true; if (it.fake) it.knownFake = true;
   learn(D(it).cat);
   return it.fake ? 'De expert schudt het hoofd: dit is nep.' : 'De expert knikt: dit is echt.';
@@ -289,8 +291,8 @@ function police() {
   else { rep(-6); c.note = 'Vals alarm. Het verhaal klopte, en de klant is woedend.'; end('gone', 'Schandalig! Hier kom ik nooit meer.'); }
 }
 const refuse = () => { S.c.done = 'gone'; S.c.mood = 1; S.c.say = 'Jammer. Dan niet. Fijne dag!'; };
-const repairCost = it => Math.round(CATS[D(it).cat].repair * (1 - .2 * S.up.bank));
-const repairsLeft = () => S.up.bank + 1 - S.repairs;
+const repairCost = it => Math.round(CATS[D(it).cat].repair * (1 - .2 * S.up.bank) * (hired('klus') ? .5 : 1));
+const repairsLeft = () => S.up.bank + 1 + (hired('klus') ? 3 : 0) - S.repairs;
 function repair(it) { const k = repairCost(it); if (it.cond > 2 || S.cash < k || repairsLeft() < 1) return; S.cash -= k; S.today.out += k; it.paid += k; it.cond++; S.repairs++; learn(D(it).cat); return true; }
 function auction(it) { S.stock = S.stock.filter(i => i !== it); S.later.push({ k: 'auction', it }); }
 function toMuseum(it) {
@@ -329,11 +331,12 @@ function closeDay() {
     else { p.it.paid = p.loan; reveal(p.it); S.stock.push(p.it); add(`${p.name} kwam niet terug. ${D(p.it).n} is nu van jou`); }
     return false;
   });
-  if (showcase().length && S.day > 4 && R() < [.07, .03, .01][S.up.slot]) { const it = pick(showcase()); S.stock = S.stock.filter(i => i !== it); add(`Inbraak! Gestolen uit de etalage: ${D(it).n}`); }
+  if (showcase().length && S.day > 4 && R() < [.07, .03, .01][S.up.slot]) { if (hired('wacht') && R() < .8) { rep(2); add(`${staffName('wacht')} betrapte een inbreker. Alles staat er nog!`); } else { const it = pick(showcase()); S.stock = S.stock.filter(i => i !== it); add(`Inbraak! Gestolen uit de etalage: ${D(it).n}`); } }
+  payroll(add);
   if (S.order && S.order.due < S.day) { out.push({ t: `De bestelling voor ${ITEMS[S.order.id].n} is verlopen`, m: 0 }); S.order = null; }
   if (!S.order && S.day > 2 && R() < .5) { const id = pick(Object.keys(ITEMS).filter(i => ITEMS[i].base < 300 + S.day * 90 && ITEMS[i].base >= 60 && !RARECATS.includes(ITEMS[i].cat))); S.order = { id, pay: nice(ITEMS[id].base * rnd(1.6, 2.1)), due: S.day + 6 }; }
   S.ev = R() < .3 ? EVENTS[0] : pick(EVENTS.slice(1));
-  S.left = 5 + S.up.bord + PANDEN[S.pand].cust; S.repairs = 0; S.today = { in: 0, out: 0 }; S.report = out;
+  S.left = custMax(); S.repairs = 0; S.today = { in: 0, out: 0 }; S.report = out;
   S.phase = S.cash < -400 || (S.cash < 0 && !S.stock.length && !S.pawns.length) ? 'broke' : !S.won && S.debt > 0 && S.day > DEADLINE ? 'late' : 'news';
 }
 const D2 = n => n.charAt(0).toLowerCase() + n.slice(1);

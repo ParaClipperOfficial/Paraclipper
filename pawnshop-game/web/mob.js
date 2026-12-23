@@ -22,6 +22,20 @@ function enterStreet(F, o = {}) {
   if (out && !o.plan) Object.assign(p, { x: 312, y: 286.500, a: 0, plan: [{ x: 312, y: 294, show: 1 }, end] });
   mobs.buiten.push(p); return p;
 }
+/** Je personeel hoort bij de winkel en blijft de hele dag: ze doen rondjes en lopen niet weg. */
+const staffHere = { zaal: ['hulp', 'expert', 'wacht'], buiten: ['promo'] };
+function staffPlan(k) {
+  const zf = depthOf(), spot = (x, z, w) => ({ x, z, wait: w, face: Math.sign(x) });
+  if (k === 'wacht') return Math.random() < .3 ? [{ x: -8, z: between(2.1, zf - .8), wait: 1.5 }, { x: -20, z: zf - .28, wait: between(6, 12) }] : [{ x: -20, z: zf - .28, wait: between(6, 12) }];
+  if (k === 'promo') return [{ x: between(206, 282), y: 299, wait: between(2, 4) }];
+  if (k === 'expert') return [spot(27, between(2, zf - .8), between(4, 8))];
+  return [spot(oneOf([-26, 26]), between(1.95, zf - .5), between(2, 5)), { x: between(-8, 8), z: between(1.9, 2.3), wait: 2 }];
+}
+function staffJoin(look) {
+  for (const k of staffHere[look] || []) if (hired(k) && !mobs[look].some(p => p.staff === k)) { const plan = staffPlan(k), q = plan.at(-1); mobs[look].push({ F: STAFF[k].F, staff: k, x: q.x, z: q.z, y: q.y, a: 1, ph: 0, amp: 0, sp: .8, plan }); }
+  mobs[look] = mobs[look].filter(p => !p.staff || hired(p.staff));
+}
+const guests = look => mobs[look].filter(p => !p.staff).length;
 /** Wordt aangeroepen zodra een aanzicht opnieuw getekend is. */
 function mobStart(look) {
   const key = [S.day, S.at, S.pand].join(); if (key !== mobDay) { mobDay = key; mobs.zaal = []; mobs.buiten = []; }
@@ -29,23 +43,25 @@ function mobStart(look) {
   if (!mobs[look] || !document.getElementById('mob')) return;
   const list = mobs[look]; for (const p of list) p.el = null;
   if (S.c) mobs[look] = list.filter(p => p.F !== who(S.c.p));
-  if (!isOpen()) mobs.zaal = [];
+  if (!isOpen()) mobs.zaal = mobs.zaal.filter(p => p.staff);
+  staffJoin(look);
   mobNext = .5;
-  if (look === 'zaal' && isOpen() && mobs.zaal.length < 2) for (let i = mobs.zaal.length; i < crowdSize() - 1; i++) { const p = enterHall(stranger()), q = p.plan[1]; p.plan.shift(); Object.assign(p, { x: q.x * .6, z: q.z }); }
-  if (look === 'buiten' && !mobs.buiten.length) { const p = enterStreet(stranger()); if (p.a) p.x = between(60, 330); }
+  if (look === 'zaal' && isOpen() && guests('zaal') < 2) for (let i = guests('zaal'); i < crowdSize() - 1; i++) { const p = enterHall(stranger()), q = p.plan[1]; p.plan.shift(); Object.assign(p, { x: q.x * .6, z: q.z }); }
+  if (look === 'buiten' && !guests('buiten')) { const p = enterStreet(stranger()); if (p.a) p.x = between(60, 330); }
   if (calm) { for (let i = 0; i < 12; i++) mobStep(.25); mobDraw(); return; }
   mobT = performance.now(); mobRaf = requestAnimationFrame(mobTick);
 }
 const crowdSize = () => Math.min(5, 2 + S.pand + (S.rep >= 60 ? 1 : 0) - (S.rep < 30 ? 1 : 0));
 function mobTick(now) {
   if (!document.getElementById('mob')) { mobRaf = 0; return; }
-  const dt = Math.min(.06, (now - mobT) / 1000); mobT = now; mobStep(dt); mobDraw(); mobRaf = requestAnimationFrame(mobTick);
+  const dt = Math.max(0, Math.min(.06, (now - mobT) / 1000)); mobT = now; mobStep(dt); mobDraw(); mobRaf = requestAnimationFrame(mobTick);
 }
 function mobStep(dt) {
   const hall = mobLook === 'zaal', list = mobs[mobLook];
   mobNext -= dt;
-  if (mobNext <= 0) { mobNext = between(1.4, 4); if (hall ? isOpen() && list.length < crowdSize() : list.length < 2 + Math.min(2, S.pand)) hall ? enterHall(stranger()) : enterStreet(stranger()); }
+  if (mobNext <= 0) { mobNext = between(1.4, 4); if (hall ? isOpen() && guests('zaal') < crowdSize() : guests('buiten') < 2 + Math.min(2, S.pand)) hall ? enterHall(stranger()) : enterStreet(stranger()); }
   for (const p of list) {
+    if (p.staff && !p.plan.length) p.plan = staffPlan(p.staff);
     const t = p.plan[0]; if (!t) { p.gone = !p.main; p.amp = Math.max(0, p.amp - dt * 5); continue; }
     const dx = t.x - p.x, dy = hall ? t.z - p.z : t.y - p.y, far = hall ? Math.hypot(dx / 24, dy / .5) : Math.hypot(dx / 36, dy / 12), step = dt * p.sp;
     if (p.say) { p.say -= dt; if (p.say <= 0) p.say = 0; else { p.amp = Math.max(0, p.amp - dt * 5); p.view = 'v'; continue; } }
@@ -61,7 +77,7 @@ function mobStep(dt) {
     } else { p.plan.shift(); if (t.end) p.gone = 1; }
   }
   mobs[mobLook] = list.filter(p => { if (p.gone && p.el) p.el.remove(); return !p.gone; });
-  const zf = depthOf(), want = mobs[mobLook].some(p => hall ? Math.abs(p.z - zf) < .5 : Math.abs(p.x - 312) < 13 && p.y < 293.500) ? 1 : 0;
+  const zf = depthOf(), want = mobs[mobLook].some(p => p.staff ? false : hall ? Math.abs(p.z - zf) < .5 : Math.abs(p.x - 312) < 13 && p.y < 293.500) ? 1 : 0;
   mobDoor += Math.max(-dt * 2.6, Math.min(dt * 3.4, want - mobDoor));
 }
 const r1 = n => n.toFixed(2);
@@ -94,10 +110,10 @@ function mobDraw() {
   if (bub) { bub.hidden = !t; if (t) { const h = t.el.querySelector('.hd').getBoundingClientRect(), b = box.ownerSVGElement.parentNode.getBoundingClientRect(); bub.textContent = t.line; bub.style.left = Math.max(84, Math.min(b.width - 84, h.x - b.x + h.width / 2)) + 'px'; bub.style.top = Math.max(38, h.y - b.y - 6) + 'px'; } }
 }
 /** Tik op iemand: die blijft staan, zwaait en zegt wat. */
-function mobTalk(name) { const p = (mobs[mobLook] || []).find(q => q.F.name === name); if (!p || p.main) return; for (const q of mobs[mobLook]) q.say = 0; p.say = 2.4; p.line = oneOf(mobLook === 'zaal' ? CHAT : CHAT2); if (calm) { p.view = 'v'; mobDraw(); } }
+function mobTalk(name) { const p = (mobs[mobLook] || []).find(q => q.F.name === name); if (!p || p.main) return; for (const q of mobs[mobLook]) q.say = 0; p.say = 2.4; p.line = oneOf(p.staff ? STAFF[p.staff].say : mobLook === 'zaal' ? CHAT : CHAT2); if (calm) { p.view = 'v'; mobDraw(); } }
 /** De klant voor de toonbank komt binnen; geeft terug hoeveel milliseconden dat duurt. */
 function mobArrive(p) {
-  const F = who(p), zf = depthOf(), first = mobs[mobLook].length === 0;
+  const F = who(p), zf = depthOf(), first = guests(mobLook) === 0;
   for (const k in mobs) mobs[k] = mobs[k].filter(q => { if (q.F === F && q.el) q.el.remove(); return q.F !== F; });
   if (mobLook === 'zaal') { const time = Math.min(2.9, (zf + .3 - 1.8) / .5); enterHall(F, { x: 6, z: zf + .3, sp: (zf + .3 - 1.8) / .5 / time, main: 1, plan: [{ x: 3, z: 1.8 }] }); if (first) mobNext = 1.1; return time * 1000 + 350; }
   enterStreet(F, { x: 190, y: 298, a: 1, sp: 1.7, main: 1, plan: [{ x: 312, y: 293 }, { x: 312, y: 289, back: 1, wait: .3 }, { x: 312, y: 286.500, fade: 1, end: 1 }] }); return 3100;

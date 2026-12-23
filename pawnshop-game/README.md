@@ -10,6 +10,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `items2.js`: verzamelkaarten, schilderijen en luchtvaart; `items3.js`: gereedschap, horloges, munten, wapens, topstukken en verloren bagage; `auction.js`: de luchthaven met vier veilingzalen
   - `people.js` en `scene.js`: tekenen klanten, winkel en titelscherm; `ui.js`: schermen, bediening en effecten
   - `mob.js`: laat klanten en voorbijgangers lopen, kijken en praten; de vijftig personages staan in `FOLK` in `people.js`
+  - `staff.js`: personeel, weekloon, aangifte en de regels van de winkelhulp
   - `themes.js`: thema's, katten, effecten en hun prijs in diamanten
 - `android/`: Android-schil. `./build.sh` maakt `android/build/lommerd.apk`
 

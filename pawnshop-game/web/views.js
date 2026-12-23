@@ -3,7 +3,7 @@ const LOOKS = { zaal: 'Winkelzaal', balie: 'Toonbank', vitrine: 'Vitrine', muur:
 /** Kleuren van het gekozen thema, met donker hout als standaard. */
 function decor() {
   const T = THEMES[using('th')], base = using('th') === 'klassiek', w = T.w || WALLS[S.wall].c, wood = base ? ['#8a3527', '#64221b', '#b5523a'] : [T.top[1], T.top[2], T.top[0]];
-  const total = 5 + S.up.bord + PANDEN[S.pand].cust, prog = 1 - S.left / total, k = SKY[Math.max(0, Math.min(3, Math.floor(prog * 3.99)))];
+  const total = custMax(), prog = 1 - S.left / total, k = SKY[Math.max(0, Math.min(3, Math.floor(prog * 3.99)))];
   return { T, base, w, wood, sky: T.sky || k, k, night: prog >= .75, view: T.view || (S.at !== 'thuis' ? S.at : null) };
 }
 const grad = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -111,7 +111,7 @@ function magazijnSvg() {
     (more > 0 ? layer(re(222, 30, 48, 24, '#ffd23f', 12), 4) + `<text x="246" y="47" text-anchor="middle" font-size="15" font-weight="900" fill="${INK}">+${more}</text>` : '') +
     // de kluis met panden
     layer(re(292, 150, 86, 136, '#98a3bd', 6) + re(300, 158, 70, 116, '#7a88a4', 4), 7) + layer(ci(335, 208, 19, '#cfd6e6'), 5) + ln('M335 193V223M320 208H350', INK, 4) + ci(335, 208, 5, '#ffd23f') + `<text x="335" y="261" text-anchor="middle" font-size="13" font-weight="900" fill="${INK}">${S.pawns.length} in pand</text>` + box(300, 106, 58) + box(312, 74, 42, '#c98a4a') + (catAt() === 'magazijn' ? `<g transform="translate(238 264) scale(.72)">${cat()}</g>` : '') +
-    (its.length ? '' : `<text x="147" y="150" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">Nog helemaal leeg</text>`));
+    (hired('klus') ? `<g transform="translate(284 306) scale(1.32)">${el(0, 0, 13, 2.600, '#1c123044')}${human(STAFF.klus.F, 'v')}<g transform="translate(-13 -44)">${layer(re(-1.200, -14, 2.400, 18, '#a5682f') + re(-5, -17, 10, 5, '#98a3bd', 1), 2)}</g></g>` : '') + (its.length ? '' : `<text x="147" y="150" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">Nog helemaal leeg</text>`));
 }
 
 /* ---------- de voorgevel ---------- */

@@ -3,6 +3,7 @@ const layer = (s, w = 9) => outline(s, w) + s;
 const SKIN = [['#ffdcc4', '#eebb9c'], ['#f6c7a0', '#dda177'], ['#e0aa7c', '#c08656'], ['#bf8455', '#9a6438'], ['#91593a', '#6f3f25'], ['#663c28', '#472717']];
 const HAIR = { zwart: '#241c26', donker: '#43291f', bruin: '#6e4327', kastanje: '#8a4526', rood: '#b8512a', blond: '#d9aa55', lichtblond: '#ecd08a', grijs: '#9d9ba6', wit: '#e4e2e6', paars: '#7d4a9c' };
 // naam | m/v | leeftijd (0 jong, 1 volwassen, 2 oud) | huid | kapsel | haarkleur | kleding | kleur | tweede kleur | lengte in cm | bouw | extra's
+const folk = r => { const a = r.split('|'); return { name: a[0], man: a[1] === 'm', age: +a[2], skin: SKIN[a[3]], cut: a[4], hair: HAIR[a[5]], wear: a[6], c: a[7], c2: a[8], cm: +a[9], b: +a[10], x: a[11].split('+') }; };
 const FOLK = `Bram|m|1|0|kort|bruin|overhemd|#4f7fb8|#3a4560|184|1.05|bril
 Fatima|v|1|2|hoofddoek|zwart|jas|#8a5a7c|#3b3350|166|1|tas
 Henk|m|2|1|krans|grijs|vest|#6d7d4a|#5a4a3a|176|1.25|snor
@@ -52,10 +53,10 @@ Lina|v|0|2|vlechten|donker|streep|#3f9a72|#3a4a72|163|.9|tas
 Jamal|m|0|5|vlechten|zwart|jas|#46603a|#22242c|184|.98|oorbel
 Wilma|v|2|0|bob|blond|jas|#5a5aa0|#38344a|169|1.15|zonnebril+tas
 Ferry|m|1|1|lang|donker|tshirt|#2b2a33|#3c4a63|178|1.06|baard+oorbel
-Suus|v|1|0|muts|rood|jas|#d9a03f|#3f5a7a|166|.95|sjaal`.split('\n').map(r => { const a = r.split('|'); return { name: a[0], man: a[1] === 'm', age: +a[2], skin: SKIN[a[3]], cut: a[4], hair: HAIR[a[5]], wear: a[6], c: a[7], c2: a[8], cm: +a[9], b: +a[10], x: a[11].split('+') }; });
+Suus|v|1|0|muts|rood|jas|#d9a03f|#3f5a7a|166|.95|sjaal`.split('\n').map(folk);
 const COP = { name: 'Agent Visser', man: true, age: 1, skin: SKIN[1], cut: 'politie', hair: HAIR.bruin, wear: 'politie', c: '#2f5fae', c2: '#1f3560', cm: 186, b: 1.1, x: [] };
 const DOUBLES = { 'Baron Bas': 'Otto', 'Mevrouw Vogel': 'Marga', 'Kees Schroot': 'Rinus', 'Tante Truus': 'Bep', 'Dokter Goud': 'Omar', 'Lady Pearl': 'Imani' };
-const who = p => p.cop ? COP : FOLK.find(f => f.name === (DOUBLES[p.name] || p.name)) || FOLK[(p.seed || 0) % 50];
+const who = p => p.F ? p.F : p.cop ? COP : FOLK.find(f => f.name === (DOUBLES[p.name] || p.name)) || FOLK[(p.seed || 0) % 50];
 /** Lichter (n > 0) of donkerder (n < 0) maken van een kleur. */
 const tint = (h, n) => '#' + [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16); return Math.round(Math.max(0, Math.min(255, n > 0 ? v + (255 - v) * n : v * (1 + n)))).toString(16).padStart(2, '0'); }).join('');
 const handColor = p => who(p).skin[0];

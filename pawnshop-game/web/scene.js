@@ -21,7 +21,7 @@ const FALL = { snow: () => ci(0, 0, 4, '#fff'), leaf: () => pt('M-8 6Q-8 -8 8 -8
 /** Tekent de winkel. id maakt verlopen en patronen uniek, zodat voorbeelden naast de echte winkel kunnen staan. */
 function shopSvg(id = '') {
   const th = using('th'), T = THEMES[th], base = th === 'klassiek', P = DECO[S.pand], w = T.w || WALLS[S.wall].c, top = T.top || P.top, city = S.at !== 'thuis' && !id, view = T.view || (city ? S.at : null);
-  const total = 5 + S.up.bord + PANDEN[S.pand].cust, prog = id ? .1 : 1 - S.left / total, k = SKY[Math.min(3, Math.floor(prog * 3.99))], sky = T.sky || k, rain = base && !id && S.day % 4 === 3, night = prog >= .75;
+  const total = custMax(), prog = id ? .1 : 1 - S.left / total, k = SKY[Math.max(0, Math.min(3, Math.floor(prog * 3.99)))], sky = T.sky || k, rain = base && !id && S.day % 4 === 3, night = prog >= .75;
   const cab = base ? ['#8a3527', '#64221b', '#b5523a'] : [top[1], top[2], top[0]], gems = ['ring', 'parels', 'zakhorloge', 'broche', 'munt', 'ketting'];
   const plank = x => [60, 128, 196].map(y => layer(re(x, y, 100, 8, P.wood[0], 2), 5) + re(x, y + 5, 100, 3, P.wood[1]) + pt(`M${x + 12} ${y + 11}V${y + 19}L${x + 22} ${y + 11}ZM${x + 88} ${y + 11}V${y + 19}L${x + 78} ${y + 11}Z`, INK)).join('');
   const sun = night ? ci(246, 52, 14, '#fff3d6') + [[138, 40], [170, 28], [200, 58], [262, 96]].map(a => ci(a[0], a[1], 1.8, '#fff')).join('') : ci(246, 60 + prog * 90, 20, '#fff3d6');

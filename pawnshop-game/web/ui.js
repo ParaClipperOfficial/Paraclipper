@@ -86,7 +86,7 @@ function bar() {
   $('b-tab-style').innerHTML = `${GEM}<b>${S.gems}</b>`; $('b-tab-style').setAttribute('aria-label', `Stijlwinkel, ${S.gems} diamanten`); $('b-tab-style').classList.toggle('cur', tab === 'style');
   document.documentElement.style.setProperty('--sun', THEMES[using('th')].a || '#ffd23f');
   $('b-mute').innerHTML = icon(muted ? 'off' : 'on'); $('b-mute').setAttribute('aria-label', muted ? 'Geluid aan' : 'Geluid uit');
-  $('nav').innerHTML = [['shop', 'Toonbank'], ['stock', 'Spullen'], ['up', 'Uitbreiden'], ['album', 'Album'], ['book', 'Kasboek']].map(([k, n]) => btn('tab', icon(k) + `<span>${n}</span>${k === 'stock' && storage().length ? `<em>${storage().length}</em>` : ''}`, { v: k, c: tab === k ? 'cur' : '' })).join('');
+  $('nav').innerHTML = [['shop', 'Winkel'], ['stock', 'Spullen'], ['up', 'Uitbreiden'], ['album', 'Album'], ['book', 'Kasboek']].map(([k, n]) => btn('tab', icon(k) + `<span>${n}</span>${k === 'stock' && storage().length ? `<em>${storage().length}</em>` : ''}`, { v: k, c: tab === k ? 'cur' : '' })).join('');
 }
 /** Hulp in de eerste dagen: één tip tegelijk, met de juiste knop die oplicht. */
 function coach(c) {
@@ -139,11 +139,13 @@ function panel() {
 }
 const cur = it => S.stock.find(i => i.uid === it.uid);
 /** Bouwt de winkel alleen opnieuw als er een andere klant is, zodat animaties doorlopen. */
+let look = 'zaal', lookFor = '';
 function shop() {
-  const c = S.c, key = [S.day, S.left, c ? c.p.seed + c.t : '-', S.pand, S.wall, S.use.th, S.use.cat, S.at].join(), m = $('main'); let st = $('stage'), fresh = !st || st.dataset.key !== key;
+  const c = S.c, visit = [S.day, S.left, c ? c.p.seed + c.t : '-'].join(); if (visit !== lookFor) { lookFor = visit; look = c ? 'balie' : 'zaal'; }
+  const key = [look, look === 'balie' ? '' : S.stock.map(i => i.uid + (i.shown ? tagPrice(i) : '')).join() + S.pawns.length, S.day, S.left, c ? c.p.seed + c.t : '-', S.pand, S.wall, S.use.th, S.use.cat, S.at].join(), m = $('main'); let st = $('stage'), fresh = !st || st.dataset.key !== key;
   if (fresh) {
-    m.innerHTML = `<section class="stage" id="stage" data-key="${key}">${shopSvg()}<div id="bub"></div><div id="stamp"></div></section><section class="panel" id="panel"></section>`; st = $('stage');
-    if (c) {
+    m.innerHTML = `<section class="stage" id="stage" data-key="${key}">${look === 'balie' ? shopSvg() : VIEW[look]()}<div id="bub"></div><div id="stamp"></div>${viewNav(look)}</section><section class="panel" id="panel"></section>`; st = $('stage');
+    if (c && look === 'balie') {
       $('who').innerHTML = `<g class="enter"><g class="breathe" id="face"></g></g>`;
       if (!c.p.cop) $('hands').innerHTML = `<g class="enter2">${layer([150, 250].map(x => re(x - 15, 254, 30, 20, handColor(c.p), 10)).join(''), 6)}</g>`;
       const it = c.t === 'cop' ? null : c.it || c.sold || S.stock.find(i => i.uid === c.uid);
@@ -152,8 +154,8 @@ function shop() {
       if (!c.done || c.done === 'info') setTimeout(() => sound('drop'), 420);
     }
   }
-  const sh = shelfSvg(); if ($('shelves').dataset.n !== String(sh.length)) { if (!fresh) $('shelves').innerHTML = sh; $('shelves').dataset.n = sh.length; }
-  if (c) {
+  const sh = shelfSvg(); if ($('shelves') && $('shelves').dataset.n !== String(sh.length)) { if (!fresh) $('shelves').innerHTML = sh; $('shelves').dataset.n = sh.length; }
+  if (c && look === 'balie') {
     const f = $('face'), sig = c.mood + '|' + c.done + '|' + c.pat;
     if (f.dataset.m !== sig) {
       const first = !f.dataset.m; f.dataset.m = sig; f.innerHTML = face(c.p, c.mood); f.setAttribute('class', 'breathe' + (first ? '' : c.mood === 0 ? ' angry' : c.mood === 2 ? ' happy' : ' nod'));
@@ -314,6 +316,7 @@ const ACT = {
   offer() { S.c.t === 'buy' ? price(amount) : amount > S.cash ? toast('Zoveel geld heb je niet.') : offer(amount); },
   accept() { offer(S.c.ask); }, take() { price(S.c.bid); }, stow() { reveal_ = null; $('modal').hidden = true; },
   dec(v) { setAmount(amount - +v); return 1; }, inc(v) { setAmount(amount + +v); return 1; },
+  view(v) { const k = Object.keys(LOOKS); look = k[(k.indexOf(look) + (v === 'next' ? 1 : k.length - 1)) % k.length]; sound('tap'); }, goto(v) { open = +v; tab = 'stock'; render(); const e = $('it-' + v); if (e) e.scrollIntoView({ block: 'center' }); return 1; },
   open(v) { open = open === +v ? null : +v; },
   repair(v) { if (repair(byId(v))) { toast(`Opgeknapt, nu: ${CONDS[byId(v).cond].n}.`); sound('magic'); } },
   show(v) { show(byId(v), true); open = null; sound('drop'); }, hide(v) { show(byId(v), false); open = null; },
@@ -331,6 +334,8 @@ const ACT = {
 function setAmount(n) { const s = $('slide'); amount = Math.max(0, Math.min(+s.max, n)); s.value = amount; $('amt').textContent = eur(amount); hint(); }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || busy) return;
+  // wie iets met de klant doet, kijkt vanzelf weer naar de toonbank
+  if (S.c && tab === 'shop' && look !== 'balie' && !['view', 'goto', 'tab', 'mute', 'inc', 'dec'].includes(b.dataset.a)) { look = 'balie'; shop(); }
   const was = S.c && S.c.done, c = S.c, a = b.dataset.a; sound('tap');
   if (ACT[a](b.dataset.v)) return;
   render(['open', 'repair', 'show', 'hide', 'tagup', 'tagdown', 'paint', 'auction', 'upgrade', 'book', 'museum', 'pay', 'mute', 'dump'].includes(a));
@@ -348,3 +353,9 @@ function start(d) {
   render();
 }
 if (window.claude && claude.hot && claude.hot.ready) claude.hot.ready(start); else start();
+
+/* Vegen over de winkel wisselt van aanzicht; Enter werkt op spullen in de winkel. */
+let swipe = null;
+document.addEventListener('touchstart', e => { swipe = e.touches.length === 1 && e.target.closest('#stage') && tab === 'shop' ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+document.addEventListener('touchend', e => { if (!swipe || busy) return; const t = e.changedTouches[0], x = t.clientX - swipe[0], y = t.clientY - swipe[1]; swipe = null; if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.5) { ACT.view(x < 0 ? 'next' : 'prev'); render(true); } }, { passive: true });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.tap')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });

@@ -128,3 +128,10 @@ dl{margin:0 0 14px}dl div{display:flex;justify-content:space-between;gap:16px;pa
 .flip b{overflow-wrap:anywhere;hyphens:auto;font-size:13px}
 @media(max-width:340px){#t-day{white-space:nowrap}.hangar .row .alt{font-size:14px}}
 .hallpic{position:relative;display:block;width:104px;flex:0 0 104px;min-height:128px;overflow:hidden;border-right:var(--line)}.hallpic svg{position:absolute;inset:0;width:100%;height:100%!important}
+/* Aanzichten */
+.views{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:5px}.views button{min-height:44px;width:44px;padding:0 0 4px;border-radius:14px;font:400 28px/1 Lilita,sans-serif}.views span{background:var(--ink);color:#fff;border-radius:12px;padding:4px 10px 6px;text-align:center;min-width:92px;line-height:1.1}.views b{font:400 15px/1.1 Lilita,sans-serif}.views i{display:flex;gap:4px;justify-content:center;margin-top:4px}.views u{width:6px;height:6px;border-radius:9px;background:#ffffff55}.views .on{background:var(--sun)}
+.stage{touch-action:pan-y}.tap{cursor:pointer;outline:none}.tap:focus-visible{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 4px #fff)}
+@media(prefers-reduced-motion:no-preference){.spin{animation:spin 1.6s linear infinite}.stroll{animation:stroll 7s ease-in-out infinite alternate}.walker.front{animation:front 19s linear infinite}.walker.front.b{animation-duration:27s;animation-direction:reverse;animation-delay:-9s}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes stroll{0%,30%{transform:none}70%,100%{transform:translateX(9px)}}@keyframes front{from{transform:translateX(-120px)}to{transform:translateX(520px)}}
+@media(max-height:720px){.views button{min-height:40px;width:40px}.views span{min-width:80px;padding:3px 8px 5px}}
+.views.slim{bottom:3px;left:5px}.views.slim span{display:none}.views.slim button{min-height:38px;width:42px;font-size:24px}

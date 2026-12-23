@@ -1,18 +1,25 @@
 // Schermen en bediening. Elke knop heeft data-a (actie) en eventueel data-v (waarde).
 const $ = id => document.getElementById(id), KEY = 'lommerd-save';
-let tab = 'shop', open = null, muted = false, amount = 0, amountFor = '', audio, toastT;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tab = 'shop', open = null, muted = false, amount = 0, amountFor = '', audio, toastT, home = true, busy = false, shown = null, typeT, typed = '', reveal_ = null, seen = null, page = '';
+const wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
 const btn = (a, label, o = {}) => `<button type="button" id="b-${a}${o.v != null ? '-' + o.v : ''}" data-a="${a}"${o.v != null ? ` data-v="${o.v}"` : ''} class="${o.c || ''}"${o.off ? ' disabled' : ''}>${label}</button>`;
-const pic = (id, c = '') => `<svg viewBox="0 0 100 100" class="${c}" aria-hidden="true">${ITEMS[id].svg}</svg>`;
-const BOX = re(12, 36, 76, 50, '#8a4f2a', 3) + pt('M12 40Q14 18 50 18Q86 18 88 40V46H12Z', '#a9683c') + re(62, 46, 26, 40, '#6d3b1e', 3) + [22, 68].map(x => re(x, 22, 9, 64, '#d9a33a')).join('') + re(12, 44, 76, 6, '#5a2f17') + re(42, 40, 16, 18, '#f0be4e', 3) + ci(50, 47, 3, '#3a1d0c') + re(48.8, 48, 2.4, 6, '#3a1d0c');
-const art = it => S.c && S.c.box && !it.known ? BOX : D(it).svg;
+const pic = (id, c = '') => `<svg viewBox="-6 -6 112 112" class="${c}" aria-hidden="true">${ITEMS[id].art}</svg>`;
+const BOX = (() => { const s = re(12, 40, 76, 48, '#c9743f', 4) + `<g class="lid">${pt('M10 44Q12 16 50 16Q88 16 90 44Z', '#e08a48') + re(20, 18, 10, 26, '#ffd23f') + re(70, 18, 10, 26, '#ffd23f')}</g>` + re(62, 44, 26, 44, '#a5582b', 4) + re(20, 44, 10, 44, '#ffd23f') + re(70, 44, 10, 44, '#ffd23f') + re(41, 38, 18, 20, '#fff3d6', 4) + ci(50, 46, 3.4, INK) + re(48.4, 47, 3.2, 7, INK); return outline(s) + s; })();
+const hidden = it => S.c && S.c.box && !it.known;
+const art = it => hidden(it) ? BOX : D(it).art;
 const range = it => { const g = guess(it); return g ? it.known ? eur(g[0]) : `${eur(g[0])} – ${eur(g[1])}` : 'geen idee'; };
 const state = it => it.insp ? CONDS[it.cond].n : 'staat onbekend';
 const days = n => n === 1 ? 'nog 1 dag' : `nog ${n} dagen`;
+const chip = (t, c, x = '') => `<span class="chip ${x}" style="--c:${c}">${t}</span>`;
+const chips = it => chip(RARE[rarity(it.id)].n, RARE[rarity(it.id)].c) + chip(CATS[D(it).cat].n, '#fff') + (it.insp ? chip(CONDS[it.cond].n, '#c6f5dd') + (it.trait ? chip(TRAITS[it.trait].n, TRAITS[it.trait].m > 1 ? '#ffb84d' : '#d8cfe6') : '') : chip('staat onbekend', '#d8cfe6')) + (it.knownFake ? chip('Vervalsing', '#ff5a4f', 'fake') : it.exp || it.known ? chip('Echt', '#5ee6b0') : '');
 const ICON = {
-  shop: 'M3 10L5 4H19L21 10M4 10V20H20V10M3 10H21M9 20V14H15V20', stock: 'M4 4H20V20H4ZM4 12H20M9 8H15M9 16H15', up: 'M14 6A4 4 0 0 0 19 11L9 21L5 17L15 7M14 6L17 3', book: 'M5 3H19V21H5ZM9 8H15M9 12H15M9 16H12',
-  on: 'M4 9V15H8L13 19V5L8 9ZM16 9Q18 12 16 15M19 6Q23 12 19 18', off: 'M4 9V15H8L13 19V5L8 9ZM17 9L22 15M22 9L17 15'
+  shop: 'M3 10L5 4H19L21 10M4 10V20H20V10M3 10H21M9 20V14H15V20', stock: 'M4 4H20V20H4ZM4 12H20M9 8H15M9 16H15', up: 'M12 20V5M5 12L12 5L19 12', album: 'M4 4H11V11H4ZM13 4H20V11H13ZM4 13H11V20H4ZM13 13H20V20H13Z', book: 'M5 3H19V21H5ZM9 8H15M9 12H15M9 16H12',
+  on: 'M4 9V15H8L13 19V5L8 9ZM16 9Q18 12 16 15M19 6Q23 12 19 18', off: 'M4 9V15H8L13 19V5L8 9ZM17 9L22 15M22 9L17 15',
+  inspect: 'M10 4A6 6 0 1 0 10 16A6 6 0 1 0 10 4M14.5 14.5L21 21', origin: 'M4 5H20V16H12L7 20V16H4ZM8 9H16M8 12H13', expert: 'M12 3L15 9L21 10L16.5 14L18 21L12 17.5L6 21L7.500 14L3 10L9 9Z', police: 'M12 3L20 6V12Q20 18 12 21Q4 18 4 12V6Z', refuse: 'M6 6L18 18M18 6L6 18', shake: 'M7 5H17V19H7ZM3 9V15M21 9V15', confess: 'M5 13L10 18L20 6'
 };
-const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+const tool = (a, t, o = {}) => btn(a, icon(a) + `<span>${t}</span>`, { ...o, c: 'tool ' + (o.c || '') });
 
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* spelen kan ook zonder opslag */ } }
 function sound(kind) {
@@ -20,166 +27,288 @@ function sound(kind) {
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     if (audio.state === 'suspended') audio.resume();
-    const notes = { deal: [660, 880, 1320], gone: [260, 190], bell: [1180, 940], tap: [420] }[kind];
-    notes.forEach((f, i) => {
-      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .09;
-      o.type = kind === 'gone' ? 'triangle' : 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(kind === 'tap' ? .04 : .12, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + (kind === 'bell' ? .5 : .16));
-      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .55);
-    });
+    const N = { deal: [[660, 0], [880, .08], [1320, .16], [1760, .24]], gone: [[260, 0], [190, .12]], bell: [[1568, 0], [1245, .14]], tap: [[520, 0]], drop: [[180, 0], [120, .05]], great: [[523, 0], [659, .09], [784, .18], [1047, .27], [1319, .36], [1568, .45]], count: [[900, 0]], magic: [[1200, 0], [1500, .1], [1900, .2]] }[kind];
+    for (const [f, d] of N) {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d;
+      o.type = kind === 'gone' || kind === 'drop' ? 'triangle' : kind === 'great' ? 'square' : 'sine'; o.frequency.value = f;
+      const v = kind === 'tap' || kind === 'count' ? .035 : kind === 'great' ? .05 : .12;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + (kind === 'bell' ? .6 : .17));
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .65);
+    }
   } catch (e) { /* geen geluid beschikbaar */ }
 }
+const buzz = n => { try { if (!muted && navigator.vibrate) navigator.vibrate(n); } catch (e) { /* mag ontbreken */ } };
 function toast(t) { const e = $('toast'); e.textContent = t; e.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => e.className = '', 2800); }
 
-function scene() {
-  const c = S.c, spots = [], P = S.pand, wood = [['#a8623a', '#6d3a20'], ['#c07a44', '#83482a'], ['#7a3f24', '#4d2413'], ['#dcae4c', '#9a6f22']][P], top = [['#d08a4e', '#8a4a2a', '#793f23', '#5f2f1a'], ['#e0a05c', '#a35a33', '#8e4c2a', '#6d381e'], ['#b7c7c4', '#5d2b18', '#4b2112', '#35160b'], ['#f1ead8', '#7d1f2d', '#69172a', '#e0ab3b']][P];
-  for (const y of [128, 194, 62]) for (const x of [62, 296, 12, 346]) spots.push([x, y]);
-  const shown = showcase().slice(0, 12).map((it, i) => `<svg x="${spots[i][0]}" y="${spots[i][1] - 42}" width="42" height="42" viewBox="0 0 100 100">${D(it).svg}</svg><g>${re(spots[i][0] + 7, spots[i][1] - 3, 28, 10, "#fbf4e1", 2)}<text x="${spots[i][0] + 21}" y="${spots[i][1] + 5}" text-anchor="middle" font-size="8.5" font-weight="900" fill="#17302f">${eur(tagPrice(it))}</text></g>`).join('');
-  const shelf = [8, 292].map(x => [62, 128, 194].map(y => re(x, y - 4, 100, 8, wood[0]) + re(x, y + 4, 100, 4, wood[1])).join('')).join('');
-  const it = c && (c.it || c.sold || S.stock.find(i => i.uid === c.uid)), showIt = it && !(c.done === 'gone' && c.it) && !c.sold;
-  return `<svg class="scene" viewBox="0 0 400 330" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${c ? c.p.name + ' staat aan de toonbank' : 'Je lege winkel'}">
-    <rect x="-300" y="-300" width="1000" height="700" fill="${WALLS[S.wall].c[0]}"/>${Array.from({ length: 21 }, (_, i) => re(-290 + i * 48, -300, 22, 640, WALLS[S.wall].c[1])).join('')}
-    ${re(130, 20, 140, 260, '#174f50', 6)}${re(138, 28, 124, 252, '#f2a65a', 4)}${pt('M138 150Q170 120 196 146T262 130V280H138Z', '#c95f43')}${re(150, 160, 22, 120, '#7c3340')}${re(176, 135, 34, 145, '#8d3d45')}${re(214, 170, 40, 110, '#6b2b3a')}${[[182, 148], [196, 148], [182, 170], [222, 184], [238, 184], [156, 176]].map(a => re(a[0], a[1], 8, 11, '#ffd98a')).join('')}${re(197, 28, 6, 252, '#174f50')}
-    ${P === 0 ? ln('M114 30L122 48L116 60L126 78M276 200L284 214L278 230', '#0e333466', 3) : ''}${P >= 1 ? pt('M124 20H276V44Q266 54 257 44Q247 54 238 44Q228 54 219 44Q209 54 200 44Q190 54 181 44Q171 54 162 44Q152 54 143 44Q133 54 124 44Z', ['', '#d8503a', '#f1ead8', '#7d1f2d'][P]) : ''}${P >= 2 ? re(116, 14, 10, 260, '#dcae4c') + re(274, 14, 10, 260, '#dcae4c') + re(110, 8, 180, 10, '#dcae4c') : ''}${P >= 3 ? re(-300, 236, 1000, 6, '#dcae4c') + re(-300, 246, 1000, 30, '#7d1f2d') : ''}
-    ${shelf}${shown}
-    ${c && c.t !== 'none' ? face(c.p, c.mood) : ''}
-    ${re(-300, 268, 1000, 14, top[0])}${re(-300, 282, 1000, 120, top[1])}${re(-300, 282, 1000, 7, top[3])}${Array.from({ length: 11 }, (_, i) => re(-280 + i * 92, 298, 74, 60, top[2], 4)).join('')}
-    ${showIt ? `<ellipse cx="86" cy="271" rx="56" ry="8" fill="#8a4a2a"/><svg x="30" y="162" width="112" height="112" viewBox="0 0 100 100" class="item">${art(it)}</svg>` : ''}
-    ${c && c.done === 'deal' ? `<g class="coins">${[[318, 264], [334, 266], [326, 256], [344, 258]].map(a => el(a[0], a[1], 13, 6, '#c98e22') + el(a[0], a[1] - 3, 13, 6, '#ffcf3f')).join('')}</g>` : ''}
-    ${!c ? el(200, 266, 24, 5, '#8a4a2a') + pt('M178 264Q180 240 200 240Q220 240 222 264Z', '#ffcf3f') + pt('M204 240Q220 242 222 264H210Q212 248 204 240Z', '#d99c1e') + ci(200, 237, 5, '#d99c1e') : ''}</svg>`;
+/* ---------- effecten ---------- */
+function bits(x, y, n, make, spread = 170) {
+  if (calm) return; const box = $('fx');
+  for (let i = 0; i < n; i++) {
+    const e = document.createElement('i'), a = R() * Math.PI * 2, d = spread * (.4 + R() * .6); make(e, i); e.style.left = x + 'px'; e.style.top = y + 'px'; box.append(e);
+    e.animate([{ transform: 'translate(-50%,-50%) scale(.3)' }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 70}px) rotate(${R() * 500}deg) scale(1)`, offset: .45, easing: 'ease-in' }, { transform: `translate(${Math.cos(a) * d * 1.2}px,${Math.sin(a) * d + 260}px) rotate(${R() * 900}deg) scale(.8)`, opacity: 0 }], { duration: 1100 + R() * 500, easing: 'cubic-bezier(.1,.7,.3,1)' }).onfinish = () => e.remove();
+  }
 }
+const confetti = (x, y, n = 36) => bits(x, y, n, (e, i) => { e.className = 'conf'; e.style.background = ['#ff5a4f', '#ffd23f', '#2ec4a6', '#5cc8ff', '#ff7ab0', '#fff'][i % 6]; e.style.borderRadius = i % 3 ? '3px' : '50%'; });
+/** Munten vliegen van de toonbank naar de kas, of andersom. */
+function coins(into) {
+  if (calm || tab !== 'shop' || !$('stage')) return;
+  const a = $('stage').getBoundingClientRect(), b = $('cash').getBoundingClientRect(), p = [a.left + a.width * .5, a.bottom - 60], q = [b.left + 26, b.top + 14], [s, t] = into ? [p, q] : [q, p];
+  for (let i = 0; i < 9; i++) {
+    const e = document.createElement('i'); e.className = 'coin'; e.textContent = '€'; e.style.left = s[0] + 'px'; e.style.top = s[1] + 'px'; $('fx').append(e);
+    const dx = t[0] - s[0], dy = t[1] - s[1], w = (R() - .5) * 140;
+    e.animate([{ transform: 'translate(-50%,-50%) scale(.4)' }, { transform: `translate(${dx / 2 + w}px,${dy / 2 - 40}px) scale(1.15)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(.6)` }], { duration: 620, delay: i * 45, easing: 'ease-in-out', fill: 'backwards' }).onfinish = () => { e.remove(); if (i % 3 === 0) sound('count'); };
+  }
+}
+let cashRun = 0;
+function tween(el, from, to, ms, done) {
+  const id = ++cashRun, t0 = performance.now(); el.dataset.run = id;
+  if (calm || from === to) { el.textContent = eur(to); if (done) done(); return; }
+  (function f(t) { if (el.dataset.run != id) return; const k = Math.max(0, Math.min(1, (t - t0) / ms)); el.textContent = eur(from + (to - from) * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(f); else if (done) done(); })(t0);
+}
+function speak() {
+  const c = S.c, box = $('say'); if (!box || !c) return; const who = $('who').firstElementChild;
+  const id = c.p.seed + c.say; if (typed === id) { box.textContent = c.say; return; }
+  typed = id; clearInterval(typeT); let n = calm ? c.say.length : 0; who.classList.add('talk');
+  const step = () => { if (!box.isConnected) return clearInterval(typeT); n = Math.min(c.say.length, n + 2); box.innerHTML = `${c.say.slice(0, n)}<span class="ghost">${c.say.slice(n)}</span>`; if (n >= c.say.length) { clearInterval(typeT); who.classList.remove('talk'); setTimeout(() => { if (box.isConnected && typed === id) box.parentNode.classList.add('old'); }, 2600); } };
+  box.parentNode.classList.remove('old');
+  step(); typeT = setInterval(step, 34);
+}
+
+/* ---------- balk en toonbank ---------- */
 function bar() {
-  $('top').innerHTML = `<div><b class="cash${S.cash < 0 ? ' red' : ''}">${eur(S.cash)}</b><span>in kas</span></div><div><b>Dag ${S.day}</b><span>${S.left ? S.left + ' in de rij' : 'sluitingstijd'}</span></div><div><b>${S.rep}</b><span>reputatie</span></div>${btn('mute', icon(muted ? 'off' : 'on'), { c: 'ic' })}`;
-  $('b-mute').setAttribute('aria-label', muted ? 'Geluid aan' : 'Geluid uit');
-  $('nav').innerHTML = [['shop', 'Toonbank'], ['stock', `Spullen ${S.stock.length}`], ['up', 'Uitbreiden'], ['book', 'Kasboek']].map(([k, n]) => btn('tab', icon(k) + `<span>${n}</span>`, { v: k, c: tab === k ? 'cur' : '' })).join('');
+  if (!$('cash')) $('top').innerHTML = `<div class="money"><b id="cash"></b><span>in kas</span></div><div id="t-day"></div><div id="t-rep"></div>${btn('mute', '', { c: 'ic' })}`;
+  const total = 5 + S.up.bord + PANDEN[S.pand].cust;
+  if (shown === null) $('cash').textContent = eur(S.cash); else if (shown !== S.cash) { tween($('cash'), shown, S.cash, 700); $('cash').parentNode.classList.remove('bump'); void $('cash').offsetWidth; $('cash').parentNode.classList.add('bump'); }
+  shown = S.cash; $('cash').classList.toggle('neg', S.cash < 0);
+  $('t-day').innerHTML = `<b>Dag ${S.day}</b><span class="queue" role="img" aria-label="Nog ${S.left} klanten">${Array.from({ length: Math.max(total, S.left) }, (_, i) => `<i class="${i < S.left ? 'f' : ''}"></i>`).join('')}</span>`;
+  $('t-rep').innerHTML = `<b>${S.rep}</b><span>reputatie</span>`;
+  $('b-mute').innerHTML = icon(muted ? 'off' : 'on'); $('b-mute').setAttribute('aria-label', muted ? 'Geluid aan' : 'Geluid uit');
+  $('nav').innerHTML = [['shop', 'Toonbank'], ['stock', 'Spullen'], ['up', 'Uitbreiden'], ['album', 'Album'], ['book', 'Kasboek']].map(([k, n]) => btn('tab', icon(k) + `<span>${n}</span>${k === 'stock' && storage().length ? `<em>${storage().length}</em>` : ''}`, { v: k, c: tab === k ? 'cur' : '' })).join('');
 }
+/** Hulp in de eerste dagen: één tip tegelijk, met de juiste knop die oplicht. */
+function coach(c) {
+  if (S.day > 2) return null;
+  if (!c || c.done) return storage().some(i => !i.shown) && !showcase().length ? ['Zet je aankoop in de etalage, dan komen er kopers op af.', c ? 'b-show-' + storage()[0].uid : 'b-tab-stock'] : null;
+  const it = cItem();
+  if (c.t === 'buy') return ['Een koper! Vraag wat meer dan het bod, maar let op het geduld.', 'b-offer'];
+  if (c.t === 'swap') return ['Kijk goed of je er met ruilen op vooruitgaat.', 'b-inspect'];
+  if (c.box) return ['Een gok! Schud eraan voor een hint.', 'b-shake'];
+  if (!it.insp) return ['Je weet nog niet wat het waard is. Pak eerst je loep.', 'b-inspect'];
+  return ['Sleep de balk en bied minder dan de vraagprijs.', 'b-offer'];
+}
+const coachHtml = c => { const h = coach(c); return h ? `<p class="coach" data-hint="${h[1]}">${h[0]}</p>` : ''; };
 function haggle(c, it) {
   const buying = c.t === 'buy', key = [S.day, S.left, it.uid, c.last, c.ask, c.bid, c.honest].join();
   if (amountFor !== key) { amountFor = key; amount = buying ? nice(c.last ? (c.last + c.bid) / 2 : c.full ? c.bid : tagPrice(it)) : Math.min(nice(c.last ? (c.last + c.ask) / 2 : c.ask * .6), Math.max(0, S.cash)); }
-  const max = buying ? Math.max(nice(c.bid * 2.2), nice(tagPrice(it) * 1.3)) : c.ask, step = max > 1500 ? 50 : max > 300 ? 10 : 5;
-  const full = !canTake(), poor = !buying && S.cash < c.ask;
-  return `<div class="amt">${btn('dec', '−', { v: step })}<output id="amt">${eur(amount)}</output>${btn('inc', '+', { v: step })}</div>
-    <input type="range" id="slide" aria-label="Bedrag" min="0" max="${max}" step="5" value="${amount}">
+  const max = buying ? Math.max(nice(c.bid * 2.2), nice(tagPrice(it) * 1.3)) : c.ask, step = max > 1500 ? 50 : max > 300 ? 10 : 5, full = !canTake(), poor = !buying && S.cash < c.ask, g = hidden(it) ? null : guess(it);
+  const at = v => Math.max(0, Math.min(100, v / max * 100)), mark = (v, t, k) => `<span class="mark ${k}" style="left:${at(v)}%"><i></i></span>`;
+  const band = buying ? mark(it.paid, 'betaald', 'paid') + mark(worth(it), 'waarde', 'val') : g && g[0] < max ? `<span class="band" style="left:${at(g[0])}%;width:${at(g[1]) - at(g[0])}%"></span>` : '';
+  const key2 = buying ? `<span><i class="k paid"></i>betaald ${eur(it.paid)}</span><span><i class="k val"></i>waarde ${eur(worth(it))}</span>` : g ? `<span><i class="k band"></i>jouw schatting</span>${g[0] >= max ? '<span>vraagprijs ligt eronder!</span>' : ''}` : '';
+  return `<div class="amt">${btn('dec', '−', { v: step })}<div><output id="amt">${eur(amount)}</output><span id="hint"></span></div>${btn('inc', '+', { v: step })}</div>
+    <div class="scale">${band}<input type="range" id="slide" aria-label="${buying ? 'Jouw vraagprijs' : 'Jouw bod'}" min="0" max="${max}" step="5" value="${amount}"></div>${key2 ? `<p class="keys">${key2}</p>` : ''}
     ${full ? '<p class="warn">Je opslagkamer is vol. Zet iets in de etalage of veil iets.</p>' : ''}
-    <div class="row">${btn('offer', buying ? 'Vraag dit bedrag' : 'Doe dit bod', { c: 'main', off: full })}${buying ? btn('take', `Pak ${eur(c.bid)}`, { c: 'alt' }) : btn('accept', `Betaal ${eur(c.ask)}`, { c: 'alt', off: full || poor })}</div>`;
+    <div class="row">${btn('offer', buying ? 'Vraag dit' : 'Bied dit', { c: 'main', off: full })}${buying ? btn('take', `Verkoop voor ${eur(c.bid)}`, { c: 'alt' }) : btn('accept', `Koop voor ${eur(c.ask)}`, { c: 'alt', off: full || poor })}</div>`;
+}
+function hint() {
+  const e = $('hint'), c = S.c; if (!e || !c) return; const it = cItem(), g = hidden(it) ? null : guess(it);
+  if (c.t === 'buy') { const w = amount - it.paid; e.textContent = w >= 0 ? `${eur(w)} winst` : `${eur(-w)} verlies`; e.className = w >= 0 ? 'good' : 'badt'; return; }
+  if (!g) { e.textContent = 'puur gokken'; e.className = ''; return; }
+  const lo = g[0] - amount, hi = g[1] - amount; e.className = lo >= 0 ? 'good' : hi <= 0 ? 'badt' : '';
+  e.textContent = lo >= 0 ? 'ziet er goed uit' : hi <= 0 ? 'te duur!' : 'kan goed of slecht uitpakken';
+}
+const MOODTXT = { haast: 'heeft haast', sluw: 'is een sluwe vos', naief: 'weet er weinig van', trots: 'is snel beledigd', aardig: 'is vriendelijk', kenner: 'is een kenner' };
+function panel() {
+  const c = S.c;
+  if (!c) return `<h2>${S.left ? PANDEN[S.pand].n : 'Sluitingstijd'}</h2><p>${S.ev.c || S.ev.cop ? `<b>Nieuws:</b> ${S.ev.t}` : S.left ? 'Je hoort de deurbel al bijna gaan.' : 'Tijd om de kas op te maken.'}</p>${coachHtml(null)}${btn('next', S.left ? 'Laat klant binnen' : 'Sluit de winkel', { c: 'main wide' })}`;
+  const it = c.t === 'cop' ? null : cItem() || c.sold, next = btn('next', S.left ? 'Volgende klant' : 'Sluit de winkel', { c: 'main wide' });
+  if (c.done) {
+    const good = c.done === 'deal', here = good && c.it && c.t !== 'pawn' && cur(it), t = c.t === 'cop' ? (c.hit.length ? 'Gestolen waar in beslag genomen' : 'Alles in orde. Reputatie omhoog!') : c.done === 'gone' ? 'Geen deal' : c.t === 'buy' ? (c.win >= 0 ? `${eur(c.win)} winst!` : `${eur(-c.win)} verlies`) : c.t === 'pawn' ? `${eur(it.paid)} uitgeleend` : c.t === 'swap' ? (c.diff >= 0 ? `Goed geruild: ${eur(c.diff)} erbij` : `Slecht geruild: ${eur(-c.diff)} eraf`) : `${D(it).n} is van jou`;
+    return `<div class="done"><h2>${t}</h2>${here ? `<p>Betaald ${eur(it.paid)}, waard ${eur(worth(it))}. ${cur(it).shown ? 'Staat in je etalage.' : 'Ligt in je opslagkamer.'}</p>` : c.t === 'pawn' && good ? `<p>${D(it).n} ligt ${c.days} dagen in je kluis.</p>` : ''}${c.note ? `<p>${c.note}</p>` : ''}</div>${coachHtml(c)}${here && !cur(it).shown ? btn('show', showcase().length < showCap() ? 'Zet in de etalage' : 'Etalage is vol', { v: it.uid, c: 'alt wide', off: showcase().length >= showCap() }) : ''}${next}`;
+  }
+  const g = c.give && S.stock.find(i => i.uid === c.give), box = hidden(it);
+  const deal = c.t === 'swap' ? ['Wil jouw', `${D(g).n}, ${eur(worth(g))}`] : c.t === 'buy' ? [`${c.p.name} biedt`, eur(c.bid)] : c.t === 'pawn' ? [`Wil ${c.days} dagen lenen`, eur(c.ask)] : [`${c.p.name} vraagt`, eur(c.ask)];
+  return `<div class="title"><h2>${box ? 'Gesloten kist' : D(it).n}</h2>${box ? chip('Inhoud onbekend', '#d8cfe6') : chips(it)}</div>
+    ${coachHtml(c) || `<p class="info">${c.note || (box ? 'Niemand weet wat erin zit. Het kan een schat zijn, of een lavalamp.' : INFO[it.id])}</p>`}
+    <div class="cards"><div class="ask"><span>${deal[0]}</span><b class="${c.t === 'swap' ? 'small' : ''}">${deal[1]}</b></div><div class="est"><span>${it.known ? 'Echte waarde' : 'Jij schat'}</span><b class="${box || !guess(it) || !it.known ? 'small' : ''}">${box ? 'geen idee' : range(it)}</b></div></div>
+    ${c.t === 'pawn' ? `<p class="fine">Komt ${c.p.name} terug, dan krijg je ${Math.round(interest() * 100)}% extra. Zo niet, dan is het van jou.</p>` : ''}
+    <div class="tools">${c.box ? tool('shake', 'Schudden', { off: c.shook }) : c.t !== 'buy' ? tool('inspect', 'Loep', { off: it.insp }) + (c.t === 'sell' ? tool('origin', 'Herkomst', { off: c.asked }) : '') + tool('expert', `Expert ${eur(expertCost(it))}`, { off: it.exp || S.cash < expertCost(it) }) : it.knownFake && !c.honest ? tool('confess', 'Zeg: het is nep') : ''}${c.shady ? tool('police', 'Politie', { c: 'bad' }) : ''}${tool('refuse', 'Weigeren')}</div>
+    ${c.t === 'swap' ? btn('swap', 'Ruilen!', { c: 'main wide' }) : haggle(c, it)}`;
 }
 const cur = it => S.stock.find(i => i.uid === it.uid);
+/** Bouwt de winkel alleen opnieuw als er een andere klant is, zodat animaties doorlopen. */
 function shop() {
-  const c = S.c;
-  if (!c) return `<section class="stage">${scene()}</section><section class="panel"><h2>${S.left ? PANDEN[S.pand].n : 'Sluitingstijd'}</h2><p>${S.ev.c || S.ev.cop ? `Nieuws: ${S.ev.h.toLowerCase()}. ${S.ev.t}` : 'Er wacht iemand bij de deur.'}</p>${btn('next', S.left ? 'Volgende klant' : 'Sluit de winkel', { c: 'main wide' })}</section>`;
-  const it = c.t === 'cop' ? null : cItem() || c.sold, b = `<div class="bubble"><b>${c.p.name}</b> ${c.say}</div>`;
-  let body = '';
-  if (it) {
-    body = `<div class="head"><div><h2>${c.box && !it.known ? 'Gesloten kist' : D(it).n}</h2><p>${c.box && !it.known ? 'inhoud onbekend' : `${CATS[D(it).cat].n}, ${state(it)}`}${it.knownFake ? ', <b class="red">vervalsing</b>' : it.exp ? ', echt' : ''}</p></div><div class="tag"><span>${it.known ? 'echte waarde' : 'jouw schatting'}</span><b>${c.box && !it.known ? 'geen idee' : range(it)}</b></div></div>`;
-    if (!c.done) {
-      const g = c.give && S.stock.find(i => i.uid === c.give), pats = c.patMax;
-      body += `<p class="line">${c.t === 'swap' ? `Wil ruilen tegen jouw <b>${D2(D(g).n)}</b> van ${eur(worth(g))}.` : c.t === 'buy' ? `Biedt <b>${eur(c.bid)}</b>. Kaartje ${eur(tagPrice(it))}, jij betaalde ${eur(it.paid)}.` : c.t === 'pawn' ? `Wil <b>${eur(c.ask)}</b> lenen voor ${c.days} dagen, jij krijgt ${Math.round(interest() * 100)}% extra terug.` : `Vraagt <b>${eur(c.ask)}</b>.`}<span class="pat" role="img" aria-label="Geduld ${c.pat} van ${pats}">geduld ${Array.from({ length: Math.max(pats, c.pat) }, (_, i) => `<i class="${i < c.pat ? 'f' : ''}"></i>`).join('')}</span></p>
-        ${c.note ? `<p class="note">${c.note}</p>` : `<p class="note soft">${c.p.name} ${({ haast: 'kijkt steeds op de klok.', sluw: 'glimlacht iets te breed.', naief: 'lijkt weinig van spullen te weten.', trots: 'kijkt je streng aan.', aardig: 'maakt een vriendelijke indruk.', kenner: 'bekijkt alles met een kennersblik.' })[c.p.type]}</p>`}
-        <div class="tools">${c.box ? btn('shake', 'Schudden', { off: c.shook }) : c.t !== 'buy' ? btn('inspect', 'Loep', { off: it.insp }) + (c.t === 'sell' ? btn('origin', 'Herkomst?', { off: c.asked }) : '') + btn('expert', `Expert ${eur(expertCost(it))}`, { off: it.exp || S.cash < expertCost(it) }) : it.knownFake && !c.honest ? btn('confess', 'Zeg dat het nep is') : ''}${c.shady ? btn('police', 'Bel politie', { c: 'bad' }) : ''}${btn('refuse', 'Weigeren')}</div>${c.t === 'swap' ? btn('swap', 'Akkoord, ruilen', { c: 'main wide' }) : haggle(c, it)}`;
+  const c = S.c, key = [S.day, S.left, c ? c.p.seed + c.t : '-', S.pand, S.wall].join(), m = $('main'); let st = $('stage'), fresh = !st || st.dataset.key !== key;
+  if (fresh) {
+    m.innerHTML = `<section class="stage" id="stage" data-key="${key}">${shopSvg()}<div id="bub"></div><div id="stamp"></div></section><section class="panel" id="panel"></section>`; st = $('stage');
+    if (c) {
+      $('who').innerHTML = `<g class="enter"><g class="breathe" id="face"></g></g>`;
+      if (!c.p.cop) $('hands').innerHTML = `<g class="enter2">${layer([150, 250].map(x => re(x - 15, 254, 30, 20, handColor(c.p), 10)).join(''), 6)}</g>`;
+      const it = c.t === 'cop' ? null : c.it || c.sold || S.stock.find(i => i.uid === c.uid);
+      if (it) $('thing').innerHTML = `<g class="drop">${el(86, 276, 50, 6, '#1c123055')}<svg x="24" y="152" width="124" height="124" viewBox="-6 -6 112 112" class="item">${art(it)}</svg></g>`;
+      $('bub').innerHTML = `<div class="bubble" aria-live="polite"><b>${c.p.name}</b><small>${c.p.cop ? 'controle' : MOODTXT[c.p.type]}</small><span id="say"></span></div>${c.done ? '' : '<div class="pat" id="pat"></div>'}`;
+      if (!c.done || c.done === 'info') setTimeout(() => sound('drop'), 420);
     }
   }
-  if (c.done) {
-    const t = c.t === 'cop' ? (c.hit.length ? 'Gestolen waar in beslag genomen.' : 'Je reputatie stijgt.') : c.done === 'gone' ? 'Geen deal.' : c.t === 'buy' ? (c.win >= 0 ? `Verkocht met ${eur(c.win)} winst.` : `Verkocht met ${eur(-c.win)} verlies.`) : c.t === 'pawn' ? `Beleend voor ${eur(it.paid)}. Het ligt in de kluis.` : c.t === 'swap' ? `Geruild. ${c.diff >= 0 ? `Je wint ${eur(c.diff)} aan waarde.` : `Je verliest ${eur(-c.diff)} aan waarde.`}` : `Gekocht voor ${eur(it.paid)}. Echte waarde: ${eur(worth(it))}.`;
-    body += `<p class="result ${c.done === 'deal' ? 'ok' : ''}">${t}</p>${c.note ? `<p class="note">${c.note}</p>` : ''}${c.done === 'deal' && c.it && c.t !== 'pawn' && S.stock.includes(cur(it)) ? cur(it).shown ? '<p class="note">Het staat nu in je etalage.</p>' : `<div class="row">${btn('show', showcase().length < showCap() ? 'Zet in de etalage' : 'Etalage is vol', { v: it.uid, c: 'alt', off: showcase().length >= showCap() })}</div><p class="note soft" style="margin-top:8px">Het ligt nu in de opslagkamer.</p>` : ''}${btn('next', S.left ? 'Volgende klant' : 'Sluit de winkel', { c: 'main wide' })}`;
+  const sh = shelfSvg(); if ($('shelves').dataset.n !== String(sh.length)) { if (!fresh) $('shelves').innerHTML = sh; $('shelves').dataset.n = sh.length; }
+  if (c) {
+    const f = $('face'), sig = c.mood + '|' + c.done + '|' + c.pat;
+    if (f.dataset.m !== sig) {
+      const first = !f.dataset.m; f.dataset.m = sig; f.innerHTML = face(c.p, c.mood); f.setAttribute('class', 'breathe' + (first ? '' : c.mood === 0 ? ' angry' : c.mood === 2 ? ' happy' : ' nod'));
+      const p = $('pat'); if (p) { p.innerHTML = c.done ? '' : `<span>geduld</span>${Array.from({ length: Math.max(c.patMax || 0, c.pat) }, (_, i) => `<i class="${i < c.pat ? 'f' : ''}"></i>`).join('')}`; p.setAttribute('aria-label', `Geduld ${c.pat}`); p.className = 'pat' + (c.pat <= 1 ? ' low' : ''); }
+    }
+    if (c.done === 'deal' && (c.t === 'buy' || c.t === 'pawn' || cur(c.it))) $('thing').setAttribute('class', c.t === 'buy' ? 'sold' : 'mine');
+    speak();
   }
-  return `<section class="stage">${scene()}${b}</section><section class="panel">${body}</section>`;
+  $('panel').innerHTML = panel(); hint();
+  document.querySelectorAll('.pulse').forEach(e => e.classList.remove('pulse')); const h = document.querySelector('.coach'), t = h && $(h.dataset.hint); if (t) t.classList.add('pulse');
 }
-function card(it) {
-  const on = open === it.uid, d = D(it), o = S.order, c = S.c && !S.c.done ? S.c : null, lock = c && (it.uid === c.uid || it.uid === c.give), win = worth(it) - it.paid;
-  const pct = Math.round(it.tag * 100);
-  return `<article class="${on ? 'on' : ''}"><button type="button" id="it-${it.uid}" data-a="open" data-v="${it.uid}" aria-expanded="${on}">${pic(it.id)}<b>${d.n}</b><span>${it.fake ? 'vervalsing' : state(it)}</span><span class="price">waarde ${eur(worth(it))}</span>${it.shown ? `<span>kaartje ${eur(tagPrice(it))}</span>` : ''}</button>${on ? `<div class="acts"><p>Betaald ${eur(it.paid)}, ${win >= 0 ? eur(win) + ' meer waard' : eur(-win) + ' minder waard'}</p>${lock ? '<p>Een klant onderhandelt hier nu over.</p>' : `
-    ${it.shown ? `<p>Prijskaartje: ${eur(tagPrice(it))}, ${pct}% van ${it.fake ? 'een echte' : 'de waarde'}</p><div class="row two">${btn('tagdown', 'Lager', { v: it.uid, off: it.tag < .85 })}${btn('tagup', 'Hoger', { v: it.uid, off: it.tag > 1.95 })}</div>${btn('hide', 'Naar de opslag', { v: it.uid, off: storage().length >= storeCap() })}` : btn('show', 'Zet in de etalage', { v: it.uid, c: 'main', off: showcase().length >= showCap() })}
-    ${it.cond < 3 ? btn('repair', `Repareer ${eur(repairCost(it))}`, { v: it.uid, off: S.cash < repairCost(it) || repairsLeft() < 1 }) : ''}${btn('auction', 'Naar de veiling', { v: it.uid })}
+function stamp(t, good) { const e = $('stamp'); if (e) e.innerHTML = `<b class="${good ? 'g' : 'r'}">${t}</b>`; }
+
+/* ---------- andere schermen ---------- */
+const lockOf = it => { const c = S.c && !S.c.done ? S.c : null; return c && (it.uid === c.uid || it.uid === c.give); };
+function card(it, i) {
+  const on = open === it.uid, d = D(it), o = S.order, lock = lockOf(it), win = worth(it) - it.paid, pct = Math.round(it.tag * 100);
+  return `<article class="${on ? 'on' : ''}" style="--c:${RARE[rarity(it.id)].c};--i:${i}"><button type="button" id="it-${it.uid}" data-a="open" data-v="${it.uid}" aria-expanded="${on}"><span class="art">${pic(it.id)}${o && o.id === it.id ? '<em>gezocht!</em>' : ''}</span><b>${d.n}</b>${on ? `<span class="chips">${chips(it)}</span><span class="info">${INFO[it.id]}</span>` : ''}<span class="price">${it.shown ? `Kaartje ${eur(tagPrice(it))}` : `Waard ${eur(worth(it))}`}</span></button>${on ? `<div class="acts"><p class="sums"><span>Betaald<b>${eur(it.paid)}</b></span><span>Waard<b>${eur(worth(it))}</b></span><span>${win >= 0 ? 'Winst' : 'Verlies'}<b class="${win >= 0 ? 'good' : 'badt'}">${eur(Math.abs(win))}</b></span></p>${lock ? '<p>Een klant onderhandelt hier nu over.</p>' : `
+    ${it.shown ? `<div class="tagrow">${btn('tagdown', '−', { v: it.uid, off: it.tag < .85 })}<p><b>${eur(tagPrice(it))}</b>${it.tag <= 1.05 ? 'gaat snel weg' : it.tag <= 1.35 ? 'eerlijke prijs' : it.tag <= 1.65 ? 'flink aan de prijs' : 'voor geduldige verkopers'}</p>${btn('tagup', '+', { v: it.uid, off: it.tag > 1.95 })}</div>${btn('hide', 'Naar de opslag', { v: it.uid, off: storage().length >= storeCap() })}` : btn('show', showcase().length >= showCap() ? 'Etalage is vol' : 'Zet in de etalage', { v: it.uid, c: 'main', off: showcase().length >= showCap() })}
+    ${it.cond < 3 ? btn('repair', `Opknappen voor ${eur(repairCost(it))}`, { v: it.uid, off: S.cash < repairCost(it) || repairsLeft() < 1 }) : ''}${btn('auction', 'Naar de veiling', { v: it.uid })}
     ${o && o.id === it.id ? btn('deliver', `Lever voor ${eur(o.pay)}`, { v: it.uid, c: 'main' }) : ''}${d.cat === 'artefact' && !it.fake && !S.museum.includes(it.id) ? btn('museum', 'In je museumkast', { v: it.uid }) : ''}`}</div>` : ''}</article>`;
 }
 const holes = (n, t) => Array.from({ length: Math.max(0, n) }, () => `<div class="empty">${t}</div>`).join('');
+const orderHtml = o => `<div class="order">${pic(o.id)}<p><b>Gezocht: ${ITEMS[o.id].n}</b><br>Een verzamelaar betaalt ${eur(o.pay)}, ${days(o.due - S.day + 1)}.</p></div>`;
 function stock() {
-  const o = S.order, a = showcase(), b = storage(), themes = Object.keys(CATS).filter(themed);
-  return `<section class="page"><h1>Etalage <small>${a.length} van ${showCap()}</small></h1><p>Alleen wat hier staat, kunnen klanten kopen. Met een laag kaartje verkoop je sneller, met een hoog kaartje verdien je meer.</p>
-    ${o ? `<div class="order">${pic(o.id)}<p><b>Verzamelaar zoekt: ${ITEMS[o.id].n}</b><br>Betaalt ${eur(o.pay)}, ${days(o.due - S.day + 1)}.</p></div>` : ''}
+  const a = showcase(), b = storage(), themes = Object.keys(CATS).filter(themed);
+  return `<section class="page"><h1>Etalage <small>${a.length}/${showCap()}</small></h1><p>Dit zien je klanten. Tik op iets om de prijs te bepalen.</p>${S.order ? orderHtml(S.order) : ''}
     <div class="grid">${a.map(card).join('')}${holes(showCap() - a.length, 'lege plek')}</div>
-    <p class="fine">${themes.length ? `Thema-etalage: ${themes.map(t => CATS[t].n.toLowerCase()).join(' en ')}. Kopers betalen 10% meer voor deze spullen.` : 'Tip: zet 3 spullen van dezelfde soort neer voor een thema-etalage. Kopers betalen dan 10% meer.'}</p></section>
-    <section class="page store"><h1>Opslagkamer <small>${b.length} van ${storeCap()}</small></h1><p>Alles wat je koopt komt hier binnen. Je ziet meteen wat het echt waard is.</p>
+    <p class="fine">${themes.length ? `Thema-etalage actief: ${themes.map(t => CATS[t].n.toLowerCase()).join(' en ')}. Kopers betalen 10% meer.` : 'Zet 3 spullen van dezelfde soort neer voor een thema-etalage: kopers betalen dan 10% meer.'}</p></section>
+    <section class="page store"><h1>Opslagkamer <small>${b.length}/${storeCap()}</small></h1><p>Alles wat je koopt komt hier binnen. Nog ${repairsLeft()} keer opknappen vandaag.</p>
     <div class="grid">${b.map(card).join('')}${holes(Math.min(2, storeCap() - b.length), 'ruimte vrij')}</div>
-    <p class="fine">Vandaag nog ${repairsLeft()} ${repairsLeft() === 1 ? 'reparatie' : 'reparaties'} mogelijk. De veiling betaalt morgenochtend, meestal 55 tot 95% van de waarde. Vervalsingen worden geweigerd.</p>
-    <h2>In de kluis</h2>${S.pawns.length ? S.pawns.map(p => `<div class="order">${pic(p.it.id)}<p><b>${D(p.it).n}</b> van ${p.name}<br>${eur(p.loan)} geleend, ${eur(p.back)} terug, ${days(p.due - S.day)}.</p></div>`).join('') : '<p>Geen beleende spullen.</p>'}
-    <h2>Museumkast</h2><p>Bewaar hier echte artefacten. Elk stuk laat kopers ${[3, 5, 8][S.up.zaal]}% meer betalen.</p><div class="museum">${Object.keys(ITEMS).filter(i => ITEMS[i].cat === 'artefact').map(i => `<div class="${S.museum.includes(i) ? 'has' : ''}">${pic(i)}<span>${ITEMS[i].n}</span></div>`).join('')}</div></section>`;
+    <p class="fine">De veiling betaalt morgenochtend, meestal 55 tot 95% van de waarde. Vervalsingen worden geweigerd.</p></section>
+    <section class="page vault"><h1>Kluis</h1>${S.pawns.length ? S.pawns.map(p => `<div class="order">${pic(p.it.id)}<p><b>${D(p.it).n}</b> van ${p.name}<br>${eur(p.loan)} geleend, ${eur(p.back)} terug, ${days(p.due - S.day)}.</p></div>`).join('') : '<p>Geen beleende spullen.</p>'}
+    <h1>Museumkast</h1><p>Zet hier echte artefacten in. Elk stuk laat kopers ${[2, 3, 5][S.up.zaal]}% meer betalen.</p><div class="museum">${Object.keys(ITEMS).filter(i => ITEMS[i].cat === 'artefact').map(i => `<div class="${S.museum.includes(i) ? 'has' : ''}">${pic(i)}</div>`).join('')}</div></section>`;
 }
 const dots = (n, m) => `<span class="dots" role="img" aria-label="Niveau ${n} van ${m}">${Array.from({ length: m }, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('')}</span>`;
 const upRow = k => { const u = UPS[k], l = S.up[k], c = u.cost[l]; return `<div><p><b>${u.n}</b> ${dots(l, u.cost.length)}<br>${c == null ? u.d[l] : u.d[l + 1]}${c != null && locked(k) ? `. Eerst verhuizen naar: ${D2(PANDEN[S.pand + 1].n)}` : ''}</p>${c == null ? '<span class="maxed">compleet</span>' : btn('upgrade', eur(c), { v: k, c: 'alt', off: S.cash < c || locked(k) })}</div>`; };
-/** Gevel van een pand, groter en rijker per niveau. */
 function facade(i) {
-  const w = [44, 62, 66, 90][i], h = [46, 56, 80, 82][i], x = 50 - w / 2, y = 92 - h, c = ['#8c6a58', '#d8503a', '#7a3f24', '#efe4cc'][i], n = [1, 2, 3, 4][i], floors = [1, 1, 2, 2][i];
-  const win = Array.from({ length: floors }, (_, f) => Array.from({ length: n }, (_, k) => re(x + 5 + k * ((w - 10) / n) + 1, y + 6 + f * 19, (w - 10) / n - 3, 13, '#ffd98a')).join('')).join('');
-  const roof = [pt(`M${x - 4} ${y}L50 ${y - 16}L${x + w + 4} ${y}Z`, '#4d3a33'), re(x - 3, y - 6, w + 6, 7, '#8e2f20'), pt(`M${x} ${y}V${y - 5}H${x + 14}V${y - 13}H${x + w - 14}V${y - 5}H${x + w}V${y}Z`, '#f1ead8'), pt(`M${x - 3} ${y}L50 ${y - 14}L${x + w + 3} ${y}Z`, '#dcae4c')][i];
-  const cols = i === 3 ? [0, 1, 2, 3].map(k => re(x + 4 + k * 26, y + 42, 5, h - 42, '#dcae4c')).join('') : '';
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">${re(0, 92, 100, 8, '#0e3334')}${re(x, y, w, h, c)}${roof}${win}${re(x + 4, 70, w - 8, 5, ['#4d3a33', '#fbf4e1', '#1f6b68', '#7d1f2d'][i])}${re(43, 75, 14, 17, '#2b1a14')}${ci(54, 84, 1.2, '#ffcf3f')}${cols}</svg>`;
+  const w = [44, 62, 66, 90][i], h = [46, 56, 80, 78][i], x = 50 - w / 2, y = 92 - h, c = ['#d99a6c', '#ff5a4f', '#7b5cff', '#fff3d6'][i], n = [1, 2, 3, 4][i], floors = [1, 1, 2, 2][i];
+  const win = Array.from({ length: floors }, (_, f) => Array.from({ length: n }, (_, k) => layer(re(x + 6 + k * ((w - 10) / n), y + 6 + f * 19, (w - 10) / n - 4, 12, '#ffe27a'), 3)).join('')).join('');
+  const roof = [pt(`M${x - 5} ${y}L50 ${y - 18}L${x + w + 5} ${y}Z`, '#8e4a24'), re(x - 4, y - 8, w + 8, 9, '#2ec4a6', 2), pt(`M${x} ${y}V${y - 5}H${x + 14}V${y - 13}H${x + w - 14}V${y - 5}H${x + w}V${y}Z`, '#fff3d6'), pt(`M${x - 4} ${y}L50 ${y - 13}L${x + w + 4} ${y}Z`, '#ffd23f')][i];
+  const cols = i === 3 ? [0, 1, 2, 3].map(k => layer(re(x + 4 + k * 26, y + 42, 5, h - 42, '#ffd23f'), 3)).join('') : '';
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${re(0, 0, 100, 100, ['#8fe3ff', '#ffc46b', '#ff8fa8', '#8f7bff'][i])}${ci(82, 18, 8, '#fff3d6')}${layer(re(x, y, w, h, c) + roof, 5)}${win}${layer(re(x + 4, 68, w - 8, 6, ['#ff5a4f', '#fff3d6', '#ffd23f', '#c2264f'][i], 2) + re(43, 76, 14, 18, '#3b3550', 2), 3)}${ci(54, 85, 1.4, '#ffd23f')}${cols}${re(0, 92, 100, 8, INK)}</svg>`;
 }
 function ups() {
-  return `<section class="page"><h1>Panden</h1><p>Een groter pand geeft meer plek en klanten, en ruimte om verder uit te bouwen. De huur stijgt mee.</p>
-    <div class="panden">${PANDEN.map((p, i) => `<div class="${i === S.pand ? 'on' : i > S.pand + 1 ? 'far' : ''}">${facade(i)}<div><b>${p.n}</b><p>${i ? `+${p.show} etalage, +${p.store} opslag, +${p.cust} ${p.cust === 1 ? 'klant' : 'klanten'}, ${eur(p.rent)} extra huur` : p.t}</p>${i === S.pand ? '<span class="maxed">Hier zit je nu</span>' : i < S.pand ? '<span>verlaten</span>' : i === S.pand + 1 ? btn('move', `Koop voor ${eur(p.cost)}`, { c: 'main', off: S.cash < p.cost }) : `<span>${eur(p.cost)}</span>`}</div></div>`).join('')}</div>
-    <h2>Ruimtes</h2><div class="list">${ROOMS.map(upRow).join('')}</div>
-    <h2>Gereedschap en winkel</h2><div class="list">${['loep', 'slot', 'bord'].map(upRow).join('')}</div>
-    <h2>Kleur van de winkel</h2><div class="walls">${Object.entries(WALLS).map(([k, w]) => btn('paint', `<i style="background:${w.c[0]}"></i>${w.n}<br>${S.wall === k ? 'in gebruik' : S.walls.includes(k) ? 'gekocht' : eur(w.cost)}`, { v: k, c: S.wall === k ? 'on' : '', off: !S.walls.includes(k) && S.cash < w.cost })).join('')}</div>
-    <h2>Kennis</h2><p>Hoe meer je weet, hoe scherper je de prijs schat en hoe sneller je nep herkent. Je leert van elke deal, of uit een vakboek.</p>
-    <div class="list">${Object.entries(CATS).map(([k, c]) => { const l = level(k); return `<div><p><b>${c.n}</b> ${dots(l, 3)}<br>${['Je weet er niets van', 'Je kent de basis', 'Je bent ervaren', 'Je bent een expert'][l]}</p>${l > 2 ? '<span class="maxed">compleet</span>' : btn('book', `Boek ${eur(bookCost(k))}`, { v: k, c: 'alt', off: S.cash < bookCost(k) })}</div>`; }).join('')}</div></section>`;
+  return `<section class="page"><h1>Panden</h1><p>Groter pand, meer plek, meer klanten. En hogere huur.</p>
+    <div class="panden">${PANDEN.map((p, i) => `<div class="${i === S.pand ? 'on' : i > S.pand + 1 ? 'far' : ''}">${facade(i)}<div><b>${p.n}</b><p>${i ? `+${p.show} etalage, +${p.store} opslag, +${p.cust} ${p.cust === 1 ? 'klant' : 'klanten'}, ${eur(p.rent)} extra huur` : p.t}</p>${i === S.pand ? '<span class="maxed">Hier zit je nu</span>' : i < S.pand ? '<span>Verlaten</span>' : i === S.pand + 1 ? btn('move', `Koop voor ${eur(p.cost)}`, { c: 'main', off: S.cash < p.cost }) : `<span>${eur(p.cost)}</span>`}</div></div>`).join('')}</div></section>
+    <section class="page rooms"><h1>Ruimtes</h1><div class="list">${ROOMS.map(upRow).join('')}</div><h1>Gereedschap</h1><div class="list">${['loep', 'slot', 'bord'].map(upRow).join('')}</div></section>
+    <section class="page paint"><h1>Kleur van de winkel</h1><div class="walls">${Object.entries(WALLS).map(([k, w]) => btn('paint', `<i style="background:${w.c[0]}"></i>${w.n}<br>${S.wall === k ? 'in gebruik' : S.walls.includes(k) ? 'gekocht' : eur(w.cost)}`, { v: k, c: S.wall === k ? 'on' : '', off: !S.walls.includes(k) && S.cash < w.cost })).join('')}</div>
+    <h1>Kennis</h1><p>Hoe meer je weet, hoe scherper je schat en hoe sneller je nep herkent. Je leert van elke deal, of uit een vakboek.</p>
+    <div class="list">${Object.entries(CATS).map(([k, c]) => { const l = level(k); return `<div><p><b>${c.n}</b> ${dots(l, 3)}<br>${['Je weet er niets van', 'Je kent de basis', 'Je bent ervaren', 'Je bent een expert'][l]}</p>${l > 2 ? '<span class="maxed">compleet</span>' : btn('book', eur(bookCost(k)), { v: k, c: 'alt', off: S.cash < bookCost(k) })}</div>`; }).join('')}</div></section>`;
+}
+function album() {
+  const all = Object.keys(ITEMS), n = all.filter(i => S.album[i]).length;
+  return `<section class="page"><h1>Album <small>${n}/${all.length}</small></h1><p>Elk echt stuk dat je koopt komt in je album. Een complete soort levert ${eur(SETBONUS)} op.</p></section>${Object.entries(CATS).map(([k, c], j) => { const ids = all.filter(i => ITEMS[i].cat === k), have = ids.filter(i => S.album[i]).length; return `<section class="page set s${j % 4}"><h2>${c.n} <small>${have}/${ids.length}</small></h2><div class="stickers">${ids.map(i => `<button type="button" id="al-${i}" data-a="look" data-v="${i}" class="${S.album[i] ? 'has' : ''}" style="--c:${RARE[rarity(i)].c}">${pic(i)}<span>${S.album[i] ? ITEMS[i].n : '???'}</span></button>`).join('')}</div></section>`; }).join('')}`;
 }
 function ledger() {
   const s = S.stat, left = DEADLINE - S.day + 1;
   return `<section class="page"><h1>Kasboek</h1>
-    ${S.debt ? `<div class="debt"><p>Schuld bij meneer Krook</p><b>${eur(S.debt)}</b><div class="bar"><i style="width:${100 - S.debt / DEBT * 100}%"></i></div><p>${S.won ? '' : left > 1 ? `Nog ${left} dagen om alles af te lossen.` : 'Vandaag is de laatste dag!'}</p><div class="row">${[100, 500].map(n => btn('pay', `Los ${eur(n)} af`, { v: n, off: S.cash < n })).join('')}${btn('pay', 'Zoveel mogelijk', { v: 999999, c: 'main', off: S.cash < 1 })}</div></div>` : '<div class="debt"><p>Schuld bij meneer Krook</p><b>Afgelost</b><p>De winkel is helemaal van jou.</p></div>'}
+    ${S.debt ? `<div class="debt"><p>Schuld bij meneer Krook</p><b>${eur(S.debt)}</b><div class="prog"><i style="width:${100 - S.debt / DEBT * 100}%"></i></div><p>${S.won ? '' : left > 1 ? `Nog ${left} dagen om alles af te lossen.` : 'Vandaag is de laatste dag!'}</p><div class="row">${[100, 500].map(n => btn('pay', `Los ${eur(n)} af`, { v: n, c: 'alt', off: S.cash < n })).join('')}${btn('pay', 'Zoveel mogelijk', { v: 999999, c: 'main', off: S.cash < 1 })}</div></div>` : '<div class="debt"><p>Schuld bij meneer Krook</p><b>Afgelost</b><p>De winkel is helemaal van jou.</p></div>'}
     <dl>${[['Huur vannacht', eur(rent())], ['Gekocht', s.bought], ['Verkocht', s.sold], ['Totale winst op spullen', eur(s.profit)], ['Beste deal', s.best ? `${eur(s.best)} op ${D2(s.bestN)}` : 'nog geen']].map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>
-    ${btn('help', 'Speluitleg', { c: 'wide' })}${btn('restart', 'Nieuw spel beginnen', { c: 'wide bad' })}</section>`;
+    ${btn('help', 'Speluitleg', { c: 'wide alt' })}${btn('restart', 'Nieuw spel beginnen', { c: 'wide bad' })}</section>`;
 }
-const HELP = `<ul><li>Klanten verkopen, belenen of kopen. Niemand vertelt je wat iets waard is.</li><li>Met de <b>loep</b> zie je de staat en soms een vervalsing. Vragen kost wel geduld.</li><li>Is het geduld op, dan loopt de klant weg.</li><li>Gestolen spullen zijn goedkoop, maar agent Visser komt langs.</li><li>Wat je koopt gaat naar de <b>opslagkamer</b>. Dan zie je de echte waarde.</li><li>Zet spullen in je <b>etalage</b> met een prijskaartje, dan komen er kopers.</li><li>Koop met je winst <b>grotere panden</b> en nieuwe ruimtes.</li><li>Verkoop met winst, of stuur iets naar de veiling als je geld nodig hebt.</li></ul>`;
-function modal(html) { const m = $('modal'); m.hidden = !html; m.innerHTML = html ? `<div class="sheet" role="dialog" aria-modal="true" aria-label="Bericht">${html}</div>` : ''; $('app').inert = !!html; if (html) { const b = m.querySelector('.main'); if (b) b.focus({ preventScroll: true }); } }
+
+/* ---------- vensters ---------- */
+const HELP = `<ol class="steps"><li>${pic('zakhorloge')}<p><b>Koop slim</b>Niemand vertelt je de prijs. Kijk met je loep, vraag door en bied laag.</p></li><li>${pic('vaas')}<p><b>Pas op voor nep</b>Vervalsingen zijn bijna niets waard. Gestolen spullen trekken agent Visser aan.</p></li><li>${pic('ring')}<p><b>Verkoop met winst</b>Zet je vondsten in de etalage, kies een prijs en groei door naar een groter pand.</p></li></ol>`;
+let modalKey = '';
+function modal(html, cls = '') { const m = $('modal'); modalKey = html; m.hidden = !html; m.className = cls; m.innerHTML = html ? `<div class="sheet" role="dialog" aria-modal="true" aria-label="Bericht">${html}</div>` : ''; $('app').inert = !!html || home; if (html) { const b = m.querySelector('.main'); if (b) b.focus({ preventScroll: true }); } }
+function revealHtml(it) {
+  const w = worth(it), win = w - it.paid, r = RARE[rarity(it.id)], v = it.fake ? 'Vervalsing!' : win > it.paid * .8 ? 'Topdeal!' : win > 0 ? 'Goede koop' : win === 0 ? 'Quitte' : 'Miskoop...';
+  return `<div class="rays" style="--c:${it.fake ? '#98a3bd' : r.c}"><i></i>${it.fresh ? '<em>nieuw in album</em>' : ''}${pic(it.id, 'pop')}</div><div class="chips mid">${chips(it)}</div><h1>${D(it).n}</h1><p>${INFO[it.id]}</p><div class="cards"><div class="ask"><span>Betaald</span><b>${eur(it.paid)}</b></div><div class="est"><span>Echte waarde</span><b id="count">€0</b></div></div><p class="verdict ${win > 0 ? 'good' : 'badt'}" id="verdict">${v} ${win ? `${win > 0 ? '+' : '−'}${eur(Math.abs(win))}` : ''}</p>${btn('stow', 'Mooi', { c: 'main wide' })}`;
+}
 function phase() {
-  const over = (t, p) => modal(`<h1>${t}</h1><p>${p}</p><dl><div><dt>Dagen gespeeld</dt><dd>${S.day - 1}</dd></div><div><dt>Totale winst op spullen</dt><dd>${eur(S.stat.profit)}</dd></div></dl>${btn('fresh', 'Opnieuw beginnen', { c: 'main wide' })}`);
-  if (S.phase === 'intro') modal(`<div class="hero">${pic('zakhorloge')}${pic('vaas')}${pic('masker')}</div><h1>De Lommerd</h1><p>Je oom heeft je zijn pandjeshuis nagelaten, en een schuld van ${eur(DEBT)} bij meneer Krook. Los die binnen ${DEADLINE} dagen af.</p>${HELP}${btn('begin', 'Open de winkel', { c: 'main wide' })}`);
-  else if (S.phase === 'news') modal(`<p class="paper">De Stadskrant, dag ${S.day}</p><h1>${S.ev.h}</h1><p>${S.ev.t}</p>${S.order ? `<div class="order">${pic(S.order.id)}<p><b>Verzamelaar zoekt: ${ITEMS[S.order.id].n}</b><br>Betaalt ${eur(S.order.pay)}.</p></div>` : ''}<h2>Afgelopen dag</h2><dl>${S.report.map(r => `<div><dt>${r.t}</dt><dd class="${r.m < 0 ? 'red' : ''}">${r.m || / vandaag$/.test(r.t) ? eur(r.m) : ''}</dd></div>`).join('')}<div class="sum"><dt>In kas</dt><dd>${eur(S.cash)}</dd></div></dl>${btn('begin', 'Open de winkel', { c: 'main wide' })}`);
-  else if (S.phase === 'won') modal(`<div class="hero">${pic('ring')}${pic('helm')}${pic('klok')}</div><h1>Schuldenvrij!</h1><p>Meneer Krook telt het geld, knikt en vertrekt. Op dag ${S.day} is De Lommerd helemaal van jou. Speel door en vul je museumkast.</p>${btn('begin', 'Speel verder', { c: 'main wide' })}`);
-  else if (S.phase === 'broke') over('Failliet', 'De kas is leeg en de rekeningen stapelen zich op. De winkel gaat dicht.');
-  else if (S.phase === 'late') over('Te laat', `De ${DEADLINE} dagen zijn om en er staat nog ${eur(S.debt)} open. Meneer Krook neemt de winkel over.`);
-  else modal('');
+  const over = (t, p) => `<h1>${t}</h1><p>${p}</p><dl><div><dt>Dagen gespeeld</dt><dd>${S.day - 1}</dd></div><div><dt>Totale winst op spullen</dt><dd>${eur(S.stat.profit)}</dd></div></dl>${btn('fresh', 'Opnieuw beginnen', { c: 'main wide' })}`;
+  let h = '', cls = '';
+  const it = reveal_ && S.stock.find(i => i.uid === reveal_);
+  if (home) h = '';
+  else if (S.phase === 'intro') h = `<h1>Jouw winkel, zijn schuld</h1><p>Je oom laat je zijn pandjeshuis na, plus een schuld van <b>${eur(DEBT)}</b> bij meneer Krook. Je hebt <b>${DEADLINE} dagen</b>.</p>${HELP}${btn('begin', 'Open de winkel', { c: 'main wide' })}`;
+  else if (S.phase === 'news') { cls = 'news'; h = `<p class="paper"><b>De Stadskrant</b><span>dag ${S.day}</span></p><h1>${S.ev.h}</h1><p>${S.ev.t}</p>${S.order ? orderHtml(S.order) : ''}<h2>Gisteren in je kas</h2><dl>${S.report.map(r => `<div><dt>${r.t}</dt><dd class="${r.m < 0 ? 'badt' : ''}">${r.m || / vandaag$/.test(r.t) ? eur(r.m) : ''}</dd></div>`).join('')}<div class="sum"><dt>In kas</dt><dd>${eur(S.cash)}</dd></div></dl>${btn('begin', 'Open de winkel', { c: 'main wide' })}`; }
+  else if (S.phase === 'won') h = `<div class="rays" style="--c:#ffd23f"><i></i>${pic('diadeem', 'pop')}</div><h1>Schuldenvrij!</h1><p>Meneer Krook telt het geld, knikt en vertrekt. Op dag ${S.day} is De Lommerd helemaal van jou. Speel door en vul je album.</p>${btn('begin', 'Speel verder', { c: 'main wide' })}`;
+  else if (S.phase === 'broke') h = over('Failliet', 'De kas is leeg en de rekeningen stapelen zich op. De winkel gaat dicht.');
+  else if (S.phase === 'late') h = over('Te laat', `De ${DEADLINE} dagen zijn om en er staat nog ${eur(S.debt)} open. Meneer Krook neemt de winkel over.`);
+  else if (it) { h = revealHtml(it); cls = 'reveal'; }
+  if (h === modalKey && !$('modal').hidden === !!h) return;
+  modal(h, cls);
+  if (S.phase === 'won' && h) { confetti(innerWidth / 2, innerHeight * .35, 60); sound('great'); }
+  if (cls === 'reveal') setTimeout(() => { const e = $('count'); if (!e) return; const w = worth(it); tween(e, 0, w, 900, () => { const v = $('verdict'); if (!v) return; v.classList.add('on'); if (w > it.paid) { sound('great'); confetti(innerWidth / 2, innerHeight * .3, w > it.paid * 1.8 ? 60 : 26); buzz(40); } else sound('gone'); }); }, calm ? 0 : 450);
+}
+function title() {
+  const e = $('home'); e.hidden = !home; $('app').inert = home || !$('modal').hidden;
+  if (!home) { e.innerHTML = ''; return; } if (e.innerHTML) return;
+  const old = S.phase !== 'intro';
+  e.innerHTML = `${titleSvg()}<div class="start"><p>Koop laag. Verkoop hoog. Trap er niet in.</p>${btn('play', old ? `Verder op dag ${S.day}` : 'Spelen', { c: 'main wide' })}</div>`;
 }
 function render(keep) {
   const m = $('main'), y = m.scrollTop, f = document.activeElement && document.activeElement.id;
-  bar(); m.className = tab; m.innerHTML = { shop, stock, up: ups, book: ledger }[tab](); if (keep) m.scrollTop = y; else m.scrollTop = 0;
-  phase(); if (f && S.phase === 'open' && $(f)) $(f).focus({ preventScroll: true });
-  save(); if (window.claude && claude.hot && claude.hot.snapshot) claude.hot.snapshot(() => ({ S, tab, muted }));
+  bar(); m.className = tab + (page !== tab ? ' slide' : ''); page = tab;
+  if (tab === 'shop') { if (!$('stage')) m.innerHTML = ''; shop(); } else m.innerHTML = { stock, up: ups, album, book: ledger }[tab]();
+  if (!keep) m.scrollTop = 0; else { m.classList.add('still'); m.scrollTop = y; }
+  title(); phase(); if (f && S.phase === 'open' && $(f) && $('modal').hidden) $(f).focus({ preventScroll: true });
+  if (S.setDone) { toast(`${CATS[S.setDone].n} compleet! Bonus: ${eur(SETBONUS)}.`); S.setDone = null; }
+  save(); if (window.claude && claude.hot && claude.hot.snapshot) claude.hot.snapshot(() => ({ S, tab, muted, home }));
 }
+/* ---------- acties ---------- */
 const byId = v => S.stock.find(i => i.uid === +v);
+async function slow(ms, before, after) { if (busy) return; busy = true; before(); await wait(ms); busy = false; after(); }
+/** Na een deal of ruzie: stempel, munten, geluid en eventueel de onthulling. */
+function finish() {
+  const c = S.c; if (!c || !c.done || c.done === 'info') return;
+  if (c.done === 'gone') { sound('gone'); stamp('GEEN DEAL', false); return; }
+  sound('deal'); buzz(25); coins(c.t === 'buy');
+  if (c.t === 'buy') { stamp('VERKOCHT', true); if (c.win > 0) { const r = $('stage').getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height * .5, 30); } }
+  else if (c.t === 'pawn') stamp('BELEEND', true);
+  else { stamp(c.t === 'swap' ? 'GERUILD' : 'GEKOCHT', true); const id = c.it.uid, s = S; setTimeout(() => { if (S === s && S.c === c) { reveal_ = id; phase(); } }, calm ? 0 : 750); }
+}
 const ACT = {
-  mute() { muted = !muted; }, tab(v) { tab = v; open = null; },
-  next() { nextCustomer(); if (S.c) sound('bell'); }, begin() { S.phase = 'open'; },
-  inspect, shake, swap, origin: askOrigin, police, refuse, confess, expert() { S.c.note = expert(cItem()); },
+  play() { home = false; sound('bell'); }, mute() { muted = !muted; }, tab(v) { tab = v; open = null; },
+  next() {
+    const go = () => { nextCustomer(); if (S.c) sound('bell'); render(); };
+    if (S.c && $('who')) { slow(380, () => { $('who').classList.add('leave'); $('hands').classList.add('leave'); $('thing').classList.add('leave'); $('bub').innerHTML = ''; $('stamp').innerHTML = ''; }, go); return 1; } if (busy) return 1; nextCustomer(); if (S.c) sound('bell');
+  },
+  begin() { S.phase = 'open'; },
+  inspect() { slow(950, () => { $('stage').insertAdjacentHTML('beforeend', `<svg class="loupe" viewBox="0 0 100 100">${layer('<circle cx="42" cy="42" r="28" fill="#bff0ff66" stroke="#ffd23f" stroke-width="7"/>' + ln('M64 64L88 88', '#c2264f', 12), 6).replace(`fill="${INK}"`, 'fill="none"')}${ln('M28 36Q32 26 42 24', '#fff', 5)}</svg>`); sound('magic'); }, () => { const l = document.querySelector('.loupe'); if (l) l.remove(); inspect(); finish(); render(); }); return 1; },
+  shake() { slow(600, () => { const t = $('thing'); t.classList.add('shaking'); sound('drop'); buzz([30, 30, 30]); }, () => { $('thing') && $('thing').classList.remove('shaking'); shake(); finish(); render(); }); return 1; },
+  swap, origin: askOrigin, police, refuse, confess, expert() { S.c.note = expert(cItem()); sound('magic'); },
   offer() { S.c.t === 'buy' ? price(amount) : amount > S.cash ? toast('Zoveel geld heb je niet.') : offer(amount); },
-  accept() { offer(S.c.ask); }, take() { price(S.c.bid); },
+  accept() { offer(S.c.ask); }, take() { price(S.c.bid); }, stow() { reveal_ = null; $('modal').hidden = true; },
   dec(v) { setAmount(amount - +v); return 1; }, inc(v) { setAmount(amount + +v); return 1; },
   open(v) { open = open === +v ? null : +v; },
-  repair(v) { if (repair(byId(v))) toast(`Gerepareerd, nu: ${CONDS[byId(v).cond].n}.`); }, show(v) { show(byId(v), true); open = null; }, hide(v) { show(byId(v), false); open = null; },
+  repair(v) { if (repair(byId(v))) { toast(`Opgeknapt, nu: ${CONDS[byId(v).cond].n}.`); sound('magic'); } },
+  show(v) { show(byId(v), true); open = null; sound('drop'); }, hide(v) { show(byId(v), false); open = null; },
   tagup(v) { byId(v).tag += .1; }, tagdown(v) { byId(v).tag -= .1; }, paint(v) { paint(v); },
   auction(v) { const it = byId(v); auction(it); toast(`${D(it).n} gaat vannacht onder de hamer.`); },
-  museum(v) { toast(toMuseum(byId(v)) ? 'Een pronkstuk in je museumkast!' : 'De museumcurator ziet het meteen: dit is nep.'); },
-  deliver(v) { const p = S.order.pay; if (deliver(byId(v))) { toast(`De verzamelaar betaalt ${eur(p)}!`); sound('deal'); } else toast('Nep! De verzamelaar loopt boos weg.'); },
-  upgrade(v) { if (upgrade(v)) toast(`${UPS[v].n}: klaar voor gebruik.`); }, move() { if (move()) { toast(`Verhuisd! Welkom in: ${PANDEN[S.pand].n}.`); sound('deal'); } }, book(v) { if (book(v)) toast('Weer iets geleerd.'); }, pay(v) { payDebt(+v); },
-  help() { modal(`<h1>Speluitleg</h1>${HELP}${btn('close', 'Terug naar de winkel', { c: 'main wide' })}`); return 1; },
+  museum(v) { toast(toMuseum(byId(v)) ? 'Een pronkstuk in je museumkast!' : 'De curator ziet het meteen: dit is nep.'); },
+  deliver(v) { const p = S.order.pay; if (deliver(byId(v))) { toast(`De verzamelaar betaalt ${eur(p)}!`); sound('great'); confetti(innerWidth / 2, innerHeight / 2); } else toast('Nep! De verzamelaar loopt boos weg.'); },
+  upgrade(v) { if (upgrade(v)) { toast(`${UPS[v].n}: klaar voor gebruik.`); sound('deal'); } }, move() { if (move()) { toast(`Verhuisd! Welkom in: ${PANDEN[S.pand].n}.`); sound('great'); confetti(innerWidth / 2, innerHeight * .4, 60); } },
+  book(v) { if (book(v)) { toast('Weer iets geleerd.'); sound('magic'); } }, pay(v) { payDebt(+v); sound('deal'); },
+  look(v) { const h = S.album[v]; modal(`<div class="rays${h ? '' : ' dark'}" style="--c:${RARE[rarity(v)].c}"><i></i>${pic(v, 'pop')}</div><div class="chips mid">${chip(RARE[rarity(v)].n, RARE[rarity(v)].c)}${chip(CATS[ITEMS[v].cat].n, '#fff')}</div><h1>${h ? ITEMS[v].n : 'Nog niet ontdekt'}</h1><p>${h ? `${INFO[v]} Jouw beste exemplaar was ${eur(h)} waard.` : 'Koop een echt exemplaar om dit plaatje vrij te spelen.'}</p>${btn('close', 'Terug', { c: 'main wide' })}`, 'reveal'); return 1; },
+  help() { modal(`<h1>Zo speel je</h1>${HELP}${btn('close', 'Terug naar de winkel', { c: 'main wide' })}`); return 1; },
   restart() { modal(`<h1>Opnieuw beginnen?</h1><p>Je huidige winkel gaat verloren.</p><div class="row">${btn('close', 'Doorspelen', { c: 'main' })}${btn('fresh', 'Nieuw spel', { c: 'bad' })}</div>`); return 1; },
-  close() { modal(''); return 1; }, fresh() { newGame(); tab = 'shop'; amountFor = ''; }
+  close() { modal(''); return 1; }, fresh() { newGame(); tab = 'shop'; amountFor = ''; reveal_ = null; $('main').innerHTML = ''; }
 };
-function setAmount(n) { const s = $('slide'); amount = Math.max(0, Math.min(+s.max, n)); s.value = amount; $('amt').textContent = eur(amount); }
+function setAmount(n) { const s = $('slide'); amount = Math.max(0, Math.min(+s.max, n)); s.value = amount; $('amt').textContent = eur(amount); hint(); }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-a]'); if (!b) return;
-  const was = S.c && S.c.done, a = b.dataset.a;
-  const quiet = ACT[a](b.dataset.v);
-  if (S.c && S.c.done && !was && a !== 'next') sound(S.c.done === 'deal' ? 'deal' : 'gone'); else if (a !== 'next') sound('tap');
-  if (!quiet) render(['open', 'repair', 'show', 'hide', 'tagup', 'tagdown', 'paint', 'auction', 'upgrade', 'book', 'museum', 'pay', 'mute'].includes(a));
+  const b = e.target.closest('[data-a]'); if (!b || busy) return;
+  const was = S.c && S.c.done, c = S.c, a = b.dataset.a; sound('tap');
+  if (ACT[a](b.dataset.v)) return;
+  render(['open', 'repair', 'show', 'hide', 'tagup', 'tagdown', 'paint', 'auction', 'upgrade', 'book', 'museum', 'pay', 'mute'].includes(a));
+  if (S.c && S.c === c && S.c.done && !was) finish();
 });
-document.addEventListener('input', e => { if (e.target.id === 'slide') { amount = +e.target.value; $('amt').textContent = eur(amount); } });
+document.addEventListener('input', e => { if (e.target.id === 'slide') { amount = +e.target.value; $('amt').textContent = eur(amount); hint(); } });
 function start(d) {
-  let old = d && d.S; if (d && d.S) { tab = d.tab; muted = d.muted; }
+  let old = d && d.S; if (old) { tab = d.tab; muted = d.muted; home = !!d.home; }
   if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* geen opgeslagen spel */ }
-  if (old && old.v === SAVE_VERSION) S = old; else newGame();
+  if (old && old.v === SAVE_VERSION) {
+    S = old; // Spellen van vóór het album: vul het met wat er al in de winkel staat.
+    if (!S.album) { S.album = {}; S.setDone = null; for (const it of S.stock) if (!it.fake) S.album[it.id] = nice(worth(it)); for (const id of S.museum) S.album[id] = ITEMS[id].base; }
+  } else newGame();
   render();
 }
 if (window.claude && claude.hot && claude.hot.ready) claude.hot.ready(start); else start();

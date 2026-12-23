@@ -67,3 +67,90 @@ const ITEMS = {
   helm: { n: 'Vikinghelm', cat: 'artefact', base: 2900, fake: .26, svg:
     pt('M18 60Q18 16 50 14Q82 16 82 60Z', '#8d9b9c') + pt('M58 15Q82 20 82 60H64Q68 34 58 15Z', '#63716f') + re(45, 12, 10, 48, '#c4933b') + re(14, 54, 72, 12, '#c4933b', 2) + [22, 36, 64, 78].map(x => ci(x, 60, 2.4, '#6b4a14')).join('') + pt('M44 64H56L54 90H46Z', '#a87827') + `<ellipse cx="33" cy="72" rx="11" ry="9" fill="none" stroke="#c4933b" stroke-width="5"/><ellipse cx="67" cy="72" rx="11" ry="9" fill="none" stroke="#c4933b" stroke-width="5"/>` + ln('M28 40Q30 28 38 24', '#d9e2e0', 3) }
 };
+Object.assign(ITEMS, {
+  sneakers: { n: 'Limited sneakers', cat: 'spul', base: 290, fake: .3, svg:
+    pt('M8 44Q20 50 32 34L58 54Q78 58 92 64V74H8Z', '#ff5a4f') + pt('M32 34L58 54L48 60L22 44Z', '#fff3d6') + ln('M34 44L42 38M41 50L49 44M48 55L56 50', '#1c1230', 3) + pt('M8 74H92Q94 84 86 84H14Q6 84 8 74Z', '#fff') + pt('M60 56Q78 58 92 64V74H56Z', '#ffd23f') + ln('M16 60Q34 70 50 62', '#2ec4a6', 5) },
+  step: { n: 'Elektrische step', cat: 'spul', base: 340, fake: .05, svg:
+    ln('M74 74L62 16M52 18H74', '#3b3550', 6) + ln('M66 36L70 56', '#2ec4a6', 5) + pt('M16 66H72L76 76H12Z', '#2ec4a6') + ci(20, 80, 10, '#2b2440') + ci(78, 80, 10, '#2b2440') + ci(20, 80, 4, '#cfd6e6') + ci(78, 80, 4, '#cfd6e6') + ci(64, 24, 5, '#ffd23f') },
+  lavalamp: { n: 'Lavalamp', cat: 'spul', base: 95, fake: 0, svg:
+    pt('M38 14H62L70 62H30Z', '#ff8a3d') + pt('M40 58Q36 44 48 46Q62 50 60 62H38Z', '#ff3d7f') + ci(52, 34, 7, '#ff3d7f') + ci(46, 21, 4, '#ff3d7f') + re(38, 6, 24, 10, '#cfd6e6', 3) + pt('M30 62H70L62 78L72 94H28L38 78Z', '#cfd6e6') + pt('M56 62H70L62 78L72 94H58L52 78Z', '#98a3bd') },
+  shirt: { n: 'Gesigneerd voetbalshirt', cat: 'spul', base: 380, fake: .32, svg:
+    pt('M34 12Q50 24 66 12L94 28L84 48L74 42V90H26V42L16 48L6 28Z', '#ff7a2f') + pt('M66 12L94 28L84 48L74 42V90H60Z', '#e05a14') + ln('M38 16Q50 28 62 16', '#fff', 4) + `<path d="M42 44H58L49 72" fill="none" stroke="#fff" stroke-width="6"/>` + ln('M32 80Q40 70 44 80T56 78T70 76', '#1c1230', 2.5) },
+  telefoon: { n: 'Smartphone', cat: 'elektro', base: 420, fake: .16, svg:
+    re(26, 6, 48, 88, '#2b2440', 9) + re(31, 12, 38, 76, '#3fb8ff', 5) + pt('M31 60Q50 40 69 62V83Q69 88 64 88H36Q31 88 31 83Z', '#ff5a8a') + ci(56, 30, 8, '#ffe27a') + re(43, 14, 14, 4, '#2b2440', 2) + ln('M36 78L50 20', '#ffffff66', 5) },
+  drone: { n: 'Cameradrone', cat: 'elektro', base: 520, fake: .04, svg:
+    ln('M18 34L42 50M82 34L58 50M18 76L42 58M82 76L58 58', '#59617a', 6) + [[18, 32], [82, 32], [18, 76], [82, 76]].map(a => el(a[0], a[1], 16, 5, '#9fe3ff') + ci(a[0], a[1], 4, '#2b2440')).join('') + re(34, 40, 32, 28, '#f1f4fb', 10) + re(34, 56, 32, 12, '#c3cbdc', 6) + ci(50, 60, 8, '#2b2440') + ci(50, 60, 3.5, '#ff5a4f') },
+  handheld: { n: 'Zakspelcomputer', cat: 'elektro', base: 130, fake: .06, svg:
+    re(24, 6, 52, 88, '#ffd23f', 8) + re(64, 6, 12, 88, '#e0a81a', 6) + re(31, 14, 38, 32, '#3b3550', 4) + re(36, 18, 28, 24, '#a9d86e', 1) + re(42, 32, 6, 6, '#37621f') + re(48, 26, 6, 12, '#37621f') + ln('M38 56V68M32 62H44', '#3b3550', 5) + ci(58, 65, 5, '#ff3d7f') + ci(67, 58, 5, '#ff3d7f') + ln('M42 82H48M53 82H59', '#3b3550', 3) },
+  vrbril: { n: 'VR-bril', cat: 'elektro', base: 360, fake: .05, svg:
+    ln('M16 50Q12 18 50 16Q88 18 84 50', '#59617a', 7) + pt('M12 42Q12 34 22 34H78Q88 34 88 42V66Q88 78 76 78H64Q56 78 50 68Q44 78 36 78H24Q12 78 12 66Z', '#f1f4fb') + pt('M12 60Q30 70 88 58V66Q88 78 76 78H64Q56 78 50 68Q44 78 36 78H24Q12 78 12 66Z', '#c3cbdc') + re(20, 42, 60, 18, '#2b2440', 8) + ln('M27 51H40M60 51H73', '#2ec4a6', 5) },
+  robot: { n: 'Blikken speelgoedrobot', cat: 'elektro', base: 310, fake: .18, svg:
+    ln('M50 14V6', '#59617a', 4) + ci(50, 6, 4, '#ff5a4f') + re(32, 12, 36, 26, '#3fb8ff', 5) + ci(42, 24, 6, '#fff') + ci(58, 24, 6, '#fff') + ci(42, 24, 2.6, '#1c1230') + ci(58, 24, 2.6, '#1c1230') + re(40, 32, 20, 3, '#1c1230') + re(26, 40, 48, 34, '#ff5a4f', 5) + re(60, 40, 14, 34, '#cf3a35', 5) + ci(42, 54, 8, '#ffd23f') + ln('M42 54L46 49', '#1c1230', 2.5) + ln('M20 44V64M80 44V64', '#3fb8ff', 8) + re(30, 74, 14, 18, '#59617a', 3) + re(56, 74, 14, 18, '#59617a', 3) },
+  egitaar: { n: 'Elektrische gitaar', cat: 'muziek', base: 780, fake: .2, svg:
+    '<g transform="rotate(35 50 50)">' + re(46, -6, 8, 58, '#e8b678') + pt('M42 -16H56L58 -4H43Z', '#2b2440') + pt('M30 48Q28 36 40 42Q46 48 54 48Q66 36 70 46Q72 56 66 64Q78 92 50 94Q22 92 34 64Q28 56 30 48Z', '#ff3d6e') + pt('M58 47Q66 36 70 46Q72 56 66 64Q78 92 50 94Q68 78 58 47Z', '#c41f4e') + pt('M40 58H60L62 84Q50 90 40 80Z', '#fff3d6') + re(42, 62, 16, 4, '#2b2440', 1) + re(42, 71, 16, 4, '#2b2440', 1) + re(43, 80, 14, 4, '#98a3bd', 1) + '</g>' },
+  synth: { n: 'Synthesizer', cat: 'muziek', base: 640, fake: .05, svg:
+    pt('M8 30H92L96 78H4Z', '#3b3550') + pt('M5 66H95L96 78H4Z', '#241b38') + re(14, 58, 72, 16, '#fff', 1) + Array.from({ length: 9 }, (_, i) => re(20 + i * 7.4, 58, 3.6, 9, '#1c1230')).join('') + [18, 29, 40].map((x, i) => ci(x, 42, 4.5, ['#ff5a4f', '#ffd23f', '#2ec4a6'][i])).join('') + re(50, 36, 34, 13, '#8ff0d4', 2) + ln('M53 44Q57 34 61 43T69 42T80 42', '#1a6b5a', 2.5) },
+  lp: { n: 'Zeldzame elpee', cat: 'muziek', base: 150, fake: .14, svg:
+    ci(62, 50, 32, '#2b2440') + ci(62, 50, 24, '#3b3550') + ci(62, 50, 17, '#2b2440') + re(6, 18, 62, 64, '#ff8a3d', 2) + pt('M6 82L68 30V82Z', '#ff3d7f') + ci(37, 44, 15, '#ffe27a') + ln('M14 74H40', '#fff', 4) },
+  accordeon: { n: 'Accordeon', cat: 'muziek', base: 470, fake: .05, svg:
+    pt('M34 24L66 20V80L34 76Z', '#fff3d6') + ln('M40 24V76M46 23V77M52 22V78M58 21V79', '#ff5a4f', 3) + re(10, 18, 26, 64, '#d8325a', 6) + re(64, 14, 26, 72, '#d8325a', 6) + re(82, 14, 8, 72, '#a01e40', 4) + Array.from({ length: 6 }, (_, i) => re(68, 20 + i * 10, 14, 7, '#fff', 1)).join('') + [28, 40, 52, 64].map(y => ci(18, y, 3, '#ffd23f') + ci(28, y, 3, '#ffd23f')).join('') },
+  ketting: { n: 'Zware gouden ketting', cat: 'sieraad', base: 880, fake: .34, svg:
+    Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (i / 12), x = 50 + Math.cos(a) * 36, y = 16 + Math.sin(a) * 46; return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7" ry="4.6" fill="none" stroke="${i % 2 ? '#ffd23f' : '#e39a16'}" stroke-width="4" transform="rotate(${(i / 12 * 180 + 90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }).join('') + ci(50, 76, 17, '#e39a16') + ci(50, 76, 13, '#ffd23f') + pt('M50 66L53 73L60 73L55 78L57 85L50 81L43 85L45 78L40 73L47 73Z', '#fff3d6') },
+  horloge: { n: 'Zwitsers duikhorloge', cat: 'sieraad', base: 1900, fake: .38, svg:
+    pt('M36 4H64L68 30H32ZM32 70H68L64 96H36Z', '#98a3bd') + pt('M56 4H64L68 30H56ZM56 70H68L64 96H56Z', '#6d7894') + ln('M35 13H65M34 21H66M34 79H66M35 87H65', '#59617a', 2.5) + ci(50, 50, 29, '#1f5fd0') + ci(50, 50, 22, '#dfe6f3') + ci(50, 50, 19, '#16326e') + Array.from({ length: 12 }, (_, i) => `<circle cx="50" cy="25" r="1.8" fill="#fff" transform="rotate(${i * 30} 50 50)"/>`).join('') + ln('M50 50V37M50 50L60 55', '#fff', 3) + re(78, 46, 6, 8, '#98a3bd', 2) },
+  diadeem: { n: 'Prinsessendiadeem', cat: 'sieraad', base: 2400, fake: .28, svg:
+    pt('M10 76Q14 48 22 34L34 56L50 14L66 56L78 34Q86 48 90 76Q50 62 10 76Z', '#dfe6f3') + pt('M66 56L78 34Q86 48 90 76Q74 70 60 69Z', '#a9b6d0') + ci(22, 32, 5, '#ff5a8a') + ci(78, 32, 5, '#ff5a8a') + ci(50, 13, 6, '#3fb8ff') + pt('M50 34L58 48L50 60L42 48Z', '#3fb8ff') + pt('M50 34L58 48L50 60Z', '#1f7fd0') + ci(28, 64, 3.5, '#ff5a8a') + ci(72, 64, 3.5, '#ff5a8a') },
+  globe: { n: 'Antieke wereldbol', cat: 'antiek', base: 450, fake: .1, svg:
+    `<path d="M68 12A40 40 0 1 1 22 74" fill="none" stroke="#c98e22" stroke-width="5"/>` + ci(49, 44, 29, '#3f9fc4') + pt('M30 28Q40 18 50 22Q54 34 42 36Q40 46 32 46Q22 40 30 28ZM56 40Q70 34 74 46Q70 62 60 64Q52 54 56 40Z', '#e8c46a') + pt('M60 17Q78 26 78 44Q78 68 54 73Q72 48 60 17Z', '#1c123026') + re(46, 80, 8, 8, '#8a4f2a') + re(30, 86, 40, 8, '#8a4f2a', 3) },
+  telescoop: { n: 'Koperen telescoop', cat: 'antiek', base: 820, fake: .14, svg:
+    ln('M50 52L28 92M50 52L72 92M50 52V90', '#8a4f2a', 5) + '<g transform="rotate(-24 50 44)">' + re(6, 36, 24, 14, '#8a5a18', 3) + re(26, 33, 34, 20, '#e0a52e', 3) + re(26, 45, 34, 8, '#b87a1a', 3) + re(56, 29, 36, 28, '#f2c14b', 3) + re(56, 46, 36, 11, '#c98e22', 3) + re(88, 27, 7, 32, '#8a5a18', 2) + '</g>' + ci(50, 52, 6, '#3b3550') },
+  sabel: { n: 'Officierssabel', cat: 'antiek', base: 690, fake: .16, svg:
+    pt('M14 10Q58 18 72 68L64 72Q48 32 14 10Z', '#dfe6f3') + pt('M14 10Q54 26 68 70L64 72Q48 32 14 10Z', '#98a3bd') + ln('M56 76L80 64', '#f2c14b', 6) + ln('M70 72L82 92', '#3b3550', 8) + `<path d="M80 64Q98 76 84 94" fill="none" stroke="#f2c14b" stroke-width="4"/>` + ci(83, 93, 4, '#f2c14b') },
+  grammofoon: { n: 'Grammofoon', cat: 'antiek', base: 930, fake: .1, svg:
+    pt('M52 60Q46 46 34 42L30 34Q58 34 60 60Z', '#c98e22') + pt('M6 12Q34 4 46 24Q46 42 22 50Q6 36 6 12Z', '#f2c14b') + pt('M46 24Q46 42 22 50Q32 38 34 12Q42 16 46 24Z', '#c98e22') + el(18, 31, 9, 19, '#8a4f14') + re(22, 66, 60, 24, '#8a4f2a', 3) + re(22, 82, 60, 8, '#6d3b1e', 3) + el(52, 65, 26, 6, '#2b2440') + el(52, 64, 7, 2, '#ff5a4f') + ln('M82 76H94V68', '#59617a', 4) },
+  graffiti: { n: 'Graffitidoek', cat: 'kunst', base: 1250, fake: .26, svg:
+    re(8, 12, 84, 74, '#fff', 2) + pt('M8 60L40 12H70L30 86H8Z', '#2ec4a6') + pt('M92 30V86H50Z', '#ffd23f') + ln('M24 66V34Q42 26 42 42Q40 50 28 50L44 66', '#ff3d7f', 9) + ln('M58 34Q80 26 74 44Q64 54 58 48M58 32V66', '#1c1230', 7) + ln('M30 72V82M62 70V80M44 70V77', '#ff3d7f', 3) + ci(80, 24, 5, '#ff3d7f') },
+  neon: { n: 'Neonflamingo', cat: 'kunst', base: 390, fake: .04, svg:
+    re(8, 8, 84, 84, '#2b1c4a', 10) + ln('M44 84V60M56 84V60', '#ffd23f', 4) + ln('M58 60Q30 66 30 48Q44 36 62 42Q74 50 58 60ZM60 42Q42 30 54 18Q66 14 66 26L72 30', '#ff5a9a', 5) + ln('M22 84H78', '#3fe0ff', 4) + ln('M58 58Q36 62 34 50', '#ffc4dd', 1.8) },
+  ballonhond: { n: 'Ballonhond van staal', cat: 'kunst', base: 2600, fake: .22, svg:
+    [[30, 80, 8, 13], [44, 80, 8, 13], [66, 80, 8, 13], [80, 80, 8, 13]].map((a, i) => el(...a, i % 2 ? '#d11f6a' : '#ff4f96')).join('') + el(56, 58, 26, 12, '#ff4f96') + el(26, 44, 8, 16, '#d11f6a') + el(22, 24, 15, 9, '#ff4f96') + el(36, 14, 6, 11, '#d11f6a') + el(28, 12, 6, 11, '#ff4f96') + el(86, 40, 5, 14, '#ff4f96') + ci(7, 24, 4, '#d11f6a') + ln('M40 54H62M16 21H24', '#ffd3e6', 4) },
+  zwaard: { n: 'Vikingzwaard', cat: 'artefact', base: 3200, fake: .24, svg:
+    '<g transform="rotate(38 50 50)">' + pt('M43 -10L50 -20L57 -10V62H43Z', '#dfe6f3') + pt('M50 -20L57 -10V62H50Z', '#98a3bd') + ln('M50 0V54', '#59617a', 2) + re(28, 62, 44, 9, '#e0a52e', 4) + re(45, 71, 10, 20, '#7a3020', 2) + ln('M45 76H55M45 82H55', '#e0a52e', 2) + ci(50, 95, 8, '#e0a52e') + ci(50, 95, 3.5, '#ff5a4f') + '</g>' },
+  tand: { n: 'Tand van een T. rex', cat: 'artefact', base: 1350, fake: .3, svg:
+    pt('M28 22Q50 8 72 22Q78 40 66 62Q56 84 32 94Q44 74 38 54Q26 40 28 22Z', '#f2e2b8') + pt('M60 16Q68 18 72 22Q78 40 66 62Q56 84 32 94Q62 66 60 16Z', '#cda968') + pt('M28 22Q50 8 72 22L74 34Q50 24 27 36Z', '#8a5a34') + ln('M44 44Q48 56 46 66', '#cda968', 3) },
+  meteoriet: { n: 'Brok meteoriet', cat: 'artefact', base: 1050, fake: .26, svg:
+    pt('M22 30L44 14L70 18L88 42L82 70L58 88L28 80L12 56Z', '#5a5470') + pt('M70 18L88 42L82 70L58 88L62 54Z', '#3b3550') + ci(38, 40, 9, '#3b3550') + ci(56, 66, 7, '#2b2440') + ci(30, 62, 5, '#3b3550') + pt('M50 28L58 34L52 42ZM70 48L76 56L68 60ZM40 72L48 74L42 79Z', '#7dffd6') },
+  kaart: { n: 'Piratenkaart', cat: 'artefact', base: 870, fake: .36, svg:
+    pt('M8 24Q20 14 34 22T64 20T92 24L90 78Q76 86 62 78T34 80T10 78Z', '#ecc981') + pt('M64 20Q78 16 92 24L90 78Q76 86 62 78Z', '#d4a656') + `<path d="M20 64Q30 40 44 52T66 42" fill="none" stroke="#7a3020" stroke-width="3" stroke-dasharray="6 5"/>` + ln('M66 32L78 44M78 32L66 44', '#e0322c', 5) + pt('M20 38Q28 28 36 36Q34 44 24 44Z', '#5aa87a') + ln('M30 68Q34 64 38 68T46 68', '#3f9fc4', 3) },
+  kattenbeeld: { n: 'Kat van de farao', cat: 'artefact', base: 4200, fake: .22, svg:
+    pt('M36 8L42 20H58L64 8L68 32Q66 42 60 46Q74 62 72 86H28Q26 62 40 46Q34 42 32 32Z', '#3b3550') + pt('M58 20L64 8L68 32Q66 42 60 46Q74 62 72 86H54Q62 50 58 20Z', '#241b38') + ln('M38 48Q50 56 62 48', '#ffd23f', 6) + ln('M36 56Q50 66 64 56', '#2ec4a6', 4) + ln('M40 30L46 32M60 30L54 32', '#ffd23f', 4) + ci(50, 60, 4, '#ff5a4f') + re(20, 86, 60, 9, '#c98e22', 2) }
+});
+const INFO = {
+  fiets: 'Heeft meer grachten gezien dan jij. Het slot is er nog, de sleutel niet.', gereedschap: 'Vol sleutels, moeren en één raadselachtige lepel.', skateboard: 'Esdoornhout met verse krassen. Knie niet inbegrepen.', koffiemolen: 'Maalt nog steeds. Ruikt naar oma op zondagochtend.',
+  sneakers: 'Er zijn er maar 500 van gemaakt. Er lopen er 5.000 rond.', step: 'Haalt 25 per uur. Volgens de vorige eigenaar 60.', lavalamp: 'Al vijftig jaar hypnotiserend. Kijk er niet te lang naar.', shirt: 'Met handtekening van de spits. Of van zijn neefje.',
+  console: 'De grijze doos waar een hele generatie blaren van kreeg.', camera: 'Volledig mechanisch. Er zit nog een rolletje in.', koptelefoon: 'Uit een echte studio. De bas voel je in je kiezen.', gettoblaster: 'Acht batterijen, twee cassettes, nul schaamte.',
+  telefoon: 'Een paar jaar oud, keurig gewist. Hoop je.', drone: 'Filmt in haarscherp beeld. De buren zijn er niet blij mee.', handheld: 'Geel, onverwoestbaar en verslavend. Blokjes stapelen maar.', vrbril: 'Zet hem op en loop tegen de kast.', robot: 'Opwindbaar blik uit de jaren zestig. Loopt altijd naar links.',
+  gitaar: 'Warme klank, kampvuurgeur zit er gratis bij.', viool: 'Binnenin staat een vaag etiket. Italiaans misschien?', trompet: 'Koper met karakter. Je buren kennen hem al.', platenspeler: 'Loopt precies op 33 toeren, met een zacht tikje.', egitaar: 'Knalroze en genadeloos luid. Heeft podia gezien.', synth: 'Elke hit uit 1984 zit ergens onder deze knoppen.', lp: 'Teruggetrokken persing. Verzamelaars worden er zenuwachtig van.', accordeon: 'Ademt zwaar, zingt prachtig. Weegt als een hond.',
+  ring: 'Er staat een datum in gegraveerd. Hopelijk is het goed afgelopen.', parels: 'Echte parels voelen ruw langs je tanden. Probeer maar.', zakhorloge: 'Loopt vier minuten achter, al sinds 1911.', broche: 'Acht blaadjes vol diamant. Of heel knap geslepen glas.', ketting: 'Zo zwaar dat je er scheef van loopt.', horloge: 'Waterdicht tot 300 meter. Meestal gedragen op kantoor.', diadeem: 'Gedragen op één bal, daarna spoorloos verdwenen.',
+  typemachine: 'De letter E blijft hangen. Er is een roman op geschreven.', klok: 'Slaat elk uur. Ook om vier uur in de nacht.', theepot: 'Zilver met een keurmerk. Kijk goed of het klopt.', olielamp: 'Wrijven helpt niet. Dat heeft iedereen al geprobeerd.', globe: 'Er staan landen op die niet meer bestaan.', telescoop: 'Van een kapitein die de sterren beter kende dan zijn vrouw.', sabel: 'Voor parades. Zegt men.', grammofoon: 'Krakende muziek uit een enorme koperen bloem.',
+  schilderij: 'Een molen bij zonsondergang. Linksonder staat iets gekrabbeld.', vaas: 'Delfts blauw. De echte hebben een merkje onderop.', beeld: 'Klein, zwaar en trots. Brons hoort koud aan te voelen.', affiche: 'Het circus kwam in 1926. De leeuw is nooit gevonden.', graffiti: 'Van een kunstenaar die niemand ooit gezien heeft.', neon: 'Zoemt zachtjes en maakt elke kamer een feest.', ballonhond: 'Lijkt van lucht, weegt negentig kilo.',
+  munt: 'Een keizer met een grote neus. Gevonden in een akker.', scarabee: 'Beschermt de drager. De vorige drager is overleden.', masker: 'Maakte vijanden bang. Werkt ook bij klanten.', helm: 'Zonder hoorns, dus misschien wel echt.', zwaard: 'Er staat een naam in het staal: Ulfbert, of zoiets.', tand: 'Zesenzestig miljoen jaar oud en nog steeds scherp.', meteoriet: 'Gevallen in een weiland. Gloeit soms een beetje.', kaart: 'X geeft de plek aan. De rest is weggevlekt.', kattenbeeld: 'Vierduizend jaar oud. Volgt je met haar ogen.'
+};
+/** Eigenschappen die één exemplaar bijzonder maken. Je ontdekt ze pas met de loep. */
+const TRAITS = {
+  doos: { n: 'Met originele doos', m: 1.3, c: ['spul', 'elektro', 'sieraad'] }, eerste: { n: 'Eerste editie', m: 1.7, c: ['elektro', 'muziek', 'kunst'] },
+  sign: { n: 'Gesigneerd', m: 1.9, c: ['muziek', 'kunst'] }, ster: { n: 'Van een beroemdheid', m: 2.3, c: ['spul', 'muziek', 'sieraad'] },
+  kleur: { n: 'Zeldzame kleur', m: 1.5, c: ['spul', 'elektro', 'antiek'] }, defect: { n: 'Hapert een beetje', m: .6, c: ['elektro', 'muziek', 'antiek'] },
+  naam: { n: 'Naam ingekrast', m: .75, c: ['spul', 'sieraad', 'antiek'] }, adel: { n: 'Uit adellijk bezit', m: 1.8, c: ['sieraad', 'antiek', 'kunst'] },
+  papier: { n: 'Met certificaat', m: 1.4, c: ['artefact', 'kunst'] }, vloek: { n: 'Er rust een vloek op', m: 1.6, c: ['artefact'] }, barst: { n: 'Met een barst', m: .65, c: ['artefact', 'kunst', 'antiek'] }
+};
+const RARE = [{ n: 'Gewoon', c: '#cfd6e6' }, { n: 'Bijzonder', c: '#5cc8ff' }, { n: 'Zeldzaam', c: '#ff7ab0' }, { n: 'Legendarisch', c: '#ffd23f' }];
+const rarity = id => { const b = ITEMS[id].base; return b < 200 ? 0 : b < 700 ? 1 : b < 1800 ? 2 : 3; };
+/** Dikke inktlijn: tekent alles er eerst iets groter in inkt achter. */
+const INK = '#1c1230';
+const outline = (s, w = 7) => s.replace(/ class="[^"]*"/g, '').replace(/<(path|circle|rect|ellipse)\b([^>]*?)\/>/g, (m, t, a) => {
+  const none = /fill="none"/.test(a), sw = a.match(/stroke-width="([\d.]+)"/);
+  a = a.replace(/ (fill|stroke|stroke-width|stroke-linejoin|stroke-dasharray)="[^"]*"/g, '');
+  return `<${t}${a} fill="${none ? 'none' : INK}" stroke="${INK}" stroke-width="${(sw ? +sw[1] : 0) + w}" stroke-linejoin="round"/>`;
+});
+for (const d of Object.values(ITEMS)) d.art = outline(d.svg) + d.svg;

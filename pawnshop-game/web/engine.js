@@ -24,8 +24,8 @@ const PANDEN = [
 const STORES = {
   thuis: { n: 'De Lommerd', city: 'Thuis', cost: 0, inc: 60, cats: [], t: 'Je eerste winkel. Van alles wat.' },
   haven: { n: 'Havenloods', city: 'Rotterdam', cost: 3500, inc: 180, cats: ['spul', 'elektro'], t: 'Verse lading uit containers.' },
-  parijs: { n: 'Petit Trésor', city: 'Parijs', cost: 9000, inc: 420, cats: ['kunst'], t: 'Schilders, dromers en dure smaak.' },
-  tokio: { n: 'Lucky Neko', city: 'Tokio', cost: 14000, inc: 600, cats: ['elektro', 'antiek'], t: 'Retro-gadgets en oude schatten.' },
+  parijs: { n: 'Petit Trésor', city: 'Parijs', cost: 9000, inc: 420, cats: ['kunst', 'schilderij'], t: 'Schilders, dromers en dure smaak.' },
+  tokio: { n: 'Lucky Neko', city: 'Tokio', cost: 14000, inc: 600, cats: ['elektro', 'kaart'], t: 'Retro-gadgets en zeldzame kaarten.' },
   cairo: { n: 'Bazaar van de Farao', city: 'Caïro', cost: 20000, inc: 850, cats: ['artefact'], t: 'Echte artefacten. En heel veel neppe.' },
   newyork: { n: 'Big Apple Pawn', city: 'New York', cost: 30000, inc: 1250, cats: ['sieraad', 'muziek'], t: 'Grote deals, grote ego\'s.' }
 };
@@ -44,6 +44,7 @@ const dumpPrice = it => nice(worth(it) * .5);
 function dump(it) { const p = dumpPrice(it); S.cash += p; S.today.in += p; S.stat.sold++; S.stat.profit += p - it.paid; S.stock = S.stock.filter(i => i !== it); return p; }
 /** Nieuwe velden voor spellen die met een oudere versie zijn begonnen. */
 function upgradeSave() {
+  if (S.airNext == null) { S.airNext = 0; S.auc = null; }
   if (S.gems == null) { S.gems = 40 + 2 * Object.keys(S.album).length; S.own = { th: ['klassiek'], cat: ['rood'], fx: ['confetti'] }; S.use = { th: 'klassiek', cat: 'rood', fx: 'confetti' }; S.stores = ['thuis']; S.at = 'thuis'; }
 }
 const SHOWCAP = [4, 6, 9, 12], STORECAP = [6, 10, 15, 24];
@@ -59,6 +60,10 @@ const EVENTS = [
   { h: 'Museum opent nieuwe vleugel', t: 'Artefacten zijn vandaag 35% meer waard.', c: 'artefact', m: 1.35 },
   { h: 'Tv-programma over antiek breekt records', t: 'Antiek is vandaag 40% meer waard.', c: 'antiek', m: 1.4 },
   { h: 'Rommelmarkt trekt duizenden mensen', t: 'Dagelijkse spullen zijn vandaag 40% meer waard.', c: 'spul', m: 1.4 },
+  { h: 'Kaartenbeurs in de Jaarbeurs', t: 'Verzamelkaarten zijn vandaag 50% meer waard.', c: 'kaart', m: 1.5 },
+  { h: 'Verloren meesterwerk teruggevonden', t: 'Schilderijen zijn vandaag 35% meer waard.', c: 'schilderij', m: 1.35 },
+  { h: 'Vervalser opgepakt in Antwerpen', t: 'Schilderijen zijn vandaag 30% minder waard.', c: 'schilderij', m: .7 },
+  { h: 'Vliegshow trekt honderdduizend bezoekers', t: 'Luchtvaartspullen zijn vandaag 40% meer waard.', c: 'vlieg', m: 1.4 },
   { h: 'Politie waarschuwt voor helers', t: 'Vandaag is de kans op controle groter. Pas op met gestolen waar.', cop: .3 }
 ];
 const FIRST = ['Bram', 'Fatima', 'Henk', 'Sanne', 'Youssef', 'Ria', 'Milan', 'Aisha', 'Joop', 'Lotte', 'Dewi', 'Kees', 'Noor', 'Omar', 'Tess', 'Willem', 'Ingrid', 'Ravi', 'Greet', 'Luuk', 'Esra', 'Piet', 'Romy', 'Daan'];
@@ -73,6 +78,8 @@ const nice = n => { const s = n < 100 ? 5 : n < 1000 ? 10 : 50; return Math.max(
 const eur = n => (n < 0 ? '−' : '') + '€' + Math.abs(Math.round(n)).toLocaleString('nl-NL');
 const D = it => ITEMS[it.id];
 const showcase = () => S.stock.filter(i => i.shown), storage = () => S.stock.filter(i => !i.shown);
+/** Losse kaarten passen in de map en nemen geen ruimte in. */
+const binder = () => storage().filter(i => D(i).card), bulky = () => storage().length - binder().length;
 const showCap = () => SHOWCAP[S.up.vitrine] + PANDEN[S.pand].show, storeCap = () => STORECAP[S.up.opslag] + PANDEN[S.pand].store;
 /** Drie of meer spullen van dezelfde soort in de etalage: kopers betalen er 10% meer voor. */
 const themed = cat => showcase().filter(i => D(i).cat === cat).length >= 3;
@@ -119,7 +126,7 @@ function makeItem(id) {
 function randomId() {
   if (S.order && R() < .22) return S.order.id;
   const reach = 160 + S.pand * 350 + S.day * 45 + S.rep * 2;
-  const w = Object.entries(ITEMS).map(([id, d]) => [id, (special(d.cat) ? 4 : 1) / (1 + (d.base / reach) ** 1.6)]);
+  const w = Object.entries(ITEMS).filter(([, d]) => d.cat !== 'vlieg').map(([id, d]) => [id, (d.pack ? 1 : d.card ? .12 : d.cat === 'schilderij' ? .5 : 1) * (special(d.cat) ? 4 : 1) / (1 + (d.base / reach) ** 1.6)]);
   let r = R() * w.reduce((a, x) => a + x[1], 0);
   for (const [id, x] of w) if ((r -= x) <= 0) return id;
   return 'fiets';
@@ -170,7 +177,7 @@ function nextCustomer() {
     if (it.fake && p.type === 'kenner') { S.c.spots = true; }
   } else if (!S.first && S.stock.length && R() < .1) {
     const give = pick(S.stock), goal = looks(give) * rnd(.6, 1.7);
-    const id = Object.keys(ITEMS).filter(i => i !== give.id).sort((a, b) => Math.abs(ITEMS[a].base - goal) - Math.abs(ITEMS[b].base - goal))[ri(0, 2)];
+    const id = Object.keys(ITEMS).filter(i => i !== give.id && ITEMS[i].cat !== 'vlieg').sort((a, b) => Math.abs(ITEMS[a].base - goal) - Math.abs(ITEMS[b].base - goal))[ri(0, 2)];
     S.c = { ...base, t: 'swap', it: makeItem(id), give: give.uid, say: say('swap') };
   } else if (!S.first && R() < .1) {
     const it = makeItem(randomId()), min = nice((90 + S.day * 9) * rnd(.7, 1.3));
@@ -200,7 +207,7 @@ function inspect() {
 /** Schudden aan een gesloten kist verraadt alleen de soort. */
 function shake() {
   const c = S.c; if (c.shook) return; c.shook = true;
-  c.note = ({ spul: 'Het rammelt gewoontjes.', elektro: 'Je hoort losse draadjes.', muziek: 'Er klinkt een zachte toon!', sieraad: 'Iets kleins tikt tegen het hout.', antiek: 'Het ruikt naar oud hout en stof.', kunst: 'Er schuift iets in vloeipapier.', artefact: 'Zand loopt uit een kier. Spannend...' })[D(c.it).cat];
+  c.note = ({ spul: 'Het rammelt gewoontjes.', elektro: 'Je hoort losse draadjes.', muziek: 'Er klinkt een zachte toon!', sieraad: 'Iets kleins tikt tegen het hout.', antiek: 'Het ruikt naar oud hout en stof.', kunst: 'Er schuift iets in vloeipapier.', artefact: 'Zand loopt uit een kier. Spannend...', kaart: 'Er ritselt papier.', schilderij: 'Je voelt een zware lijst schuiven.' })[D(c.it).cat];
   tire(1);
 }
 function swap() {
@@ -214,7 +221,7 @@ function askOrigin() {
   c.note = shady ? 'Dat klinkt niet zuiver. Misschien is het gestolen.' : 'Klinkt als een eerlijk verhaal.';
   const line = c.say; tire(1); if (!c.done) c.say = line;
 }
-const expertCost = it => ({ spul: 15, elektro: 25, muziek: 40, sieraad: 45, antiek: 40, kunst: 60, artefact: 90 })[D(it).cat];
+const expertCost = it => ({ spul: 15, elektro: 25, muziek: 40, sieraad: 45, antiek: 40, kunst: 60, artefact: 90, kaart: 20, schilderij: 80, vlieg: 100 })[D(it).cat];
 function expert(it) {
   const cost = expertCost(it); if (it.exp || S.cash < cost) return;
   S.cash -= cost; S.today.out += cost; it.exp = it.insp = true; if (it.fake) it.knownFake = true;
@@ -229,7 +236,7 @@ function acquire(price) {
   end('deal', c.t === 'pawn' ? `Dank je! Over ${c.days} dagen kom ik terug.` : say('yes'));
 }
 const interest = () => [.25, .35, .45][S.up.kluis];
-const canTake = () => S.c.t === 'pawn' || storage().length < storeCap();
+const canTake = () => !S.c.it || S.c.t === 'pawn' || D(S.c.it).card || bulky() < storeCap();
 /** Bod van de speler op iets wat een klant verkoopt of beleent. */
 function offer(n) {
   const c = S.c; if (c.done || n > S.cash || !canTake()) return;
@@ -288,7 +295,7 @@ const rent = () => Math.min(120, 20 + S.day * 2) + PANDEN[S.pand].rent;
 /** Nacht: huur, veiling, leningen, inbraak, en daarna de krant van morgen. */
 function closeDay() {
   const out = [], add = (t, m = 0) => { out.push({ t, m }); S.cash += m; };
-  S.c = null;
+  S.c = null; S.auc = null;
   add('Omzet vandaag', 0); out[0].m = S.today.in; out.push({ t: 'Uitgaven vandaag', m: -S.today.out });
   add('Huur en stroom', -rent());
   for (const l of S.later) {
@@ -306,7 +313,7 @@ function closeDay() {
   });
   if (showcase().length && S.day > 4 && R() < [.07, .03, .01][S.up.slot]) { const it = pick(showcase()); S.stock = S.stock.filter(i => i !== it); add(`Inbraak! Gestolen uit de etalage: ${D(it).n}`); }
   if (S.order && S.order.due < S.day) { out.push({ t: `De bestelling voor ${ITEMS[S.order.id].n} is verlopen`, m: 0 }); S.order = null; }
-  if (!S.order && S.day > 2 && R() < .5) { const id = pick(Object.keys(ITEMS).filter(i => ITEMS[i].base < 300 + S.day * 90)); S.order = { id, pay: nice(ITEMS[id].base * rnd(1.6, 2.1)), due: S.day + 6 }; }
+  if (!S.order && S.day > 2 && R() < .5) { const id = pick(Object.keys(ITEMS).filter(i => ITEMS[i].base < 300 + S.day * 90 && ITEMS[i].base >= 60 && ITEMS[i].cat !== 'vlieg')); S.order = { id, pay: nice(ITEMS[id].base * rnd(1.6, 2.1)), due: S.day + 6 }; }
   S.ev = R() < .3 ? EVENTS[0] : pick(EVENTS.slice(1));
   S.left = 5 + S.up.bord + PANDEN[S.pand].cust; S.repairs = 0; S.today = { in: 0, out: 0 }; S.report = out;
   S.phase = S.cash < -400 || (S.cash < 0 && !S.stock.length && !S.pawns.length) ? 'broke' : !S.won && S.debt > 0 && S.day > DEADLINE ? 'late' : 'news';

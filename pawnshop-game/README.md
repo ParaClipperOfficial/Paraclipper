@@ -6,6 +6,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
 - `web/`: de game zelf (gewone HTML, CSS en JavaScript; open `index.html`)
   - `engine.js`: spelregels, prijzen en balans
   - `items.js`: alle spullen met tekening, basisprijs en kans op vervalsing
+  - `items2.js`: verzamelkaarten, schilderijen en luchtvaart; `auction.js`: de vliegveldveiling
   - `people.js` en `scene.js`: tekenen klanten, winkel en titelscherm; `ui.js`: schermen, bediening en effecten
   - `themes.js`: thema's, katten, effecten en hun prijs in diamanten
 - `android/`: Android-schil. `./build.sh` maakt `android/build/lommerd.apk`

@@ -114,3 +114,16 @@ dl{margin:0 0 14px}dl div{display:flex;justify-content:space-between;gap:16px;pa
 @keyframes fall{0%{transform:translate(0,-60px);opacity:0}15%,80%{opacity:.85}100%{transform:translate(26px,150px);opacity:0}}@keyframes rise{0%{transform:translate(0,90px);opacity:0}20%,75%{opacity:.85}100%{transform:translate(-14px,-120px);opacity:0}}@keyframes twinkle{from{opacity:.35}}
 @media(max-width:380px){#top{gap:6px;padding-inline:8px}#top .gems{padding:6px}#top .money{padding-inline:9px}#top b{font-size:18px}#top .money b{font-size:21px}#t-rep span{font-size:0}#t-rep span:after{content:"rep.";font-size:13px}}
 .panden>div{align-items:stretch}.panden svg{height:auto;min-height:128px}.panden>div>div{align-self:center}
+/* Vliegveldveiling, kaarten en pakjes */
+.air{background:#7b8ce0}.up .page.air:first-child{background:#7b8ce0}.homes{background:var(--sky)}.airpic{position:relative;height:190px;border:var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px}.binder{background:#b59cff}
+#main.hangar{display:flex;flex-direction:column}.lotnr{margin-left:auto;font-size:13px}
+.bidders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:9px}.bidders div{background:#fff;border:var(--line);border-radius:14px;padding:4px 2px 5px;text-align:center;line-height:1.15;transition:transform .2s}.bidders svg{display:block;height:50px;width:100%}.bidders b{display:block;font-size:13px}.bidders span{display:block;font-size:13px;min-height:15px}.bidders .lead{background:var(--mint);transform:translateY(-5px)}.bidders .out{opacity:.45}.warn:empty{display:none}
+.gavel{transform-box:fill-box;transform-origin:50% 100%}
+.loot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.flip{border:var(--line);border-radius:14px;overflow:hidden;text-align:center;line-height:1.15;padding-bottom:7px}.flip span{display:block;background:var(--c);border-bottom:var(--line);padding:6px;margin-bottom:5px}.flip svg{display:block;width:100%}.flip b{display:block;font-size:14px;padding:0 3px}.flip small{display:block;font-size:13px;padding:0 3px}.flip strong{font:400 19px/1.2 Lilita,sans-serif}.lootbox .sheet{text-align:center}.lootbox .cards{text-align:left}
+.holo{background:linear-gradient(120deg,#ff9fd0,#ffe27a,#7dffd6,#7de8ff,#c9a6ff)!important}
+@media(prefers-reduced-motion:no-preference){.flip{animation:flip .55s calc(.25s + var(--i)*.3s) both cubic-bezier(.3,1.5,.5,1)}.gavel.hit{animation:gavel .45s}}
+@keyframes flip{from{transform:perspective(500px) rotateY(100deg) scale(.6);opacity:0}}@keyframes gavel{30%{transform:rotate(35deg)}60%{transform:rotate(-32deg)}}
+@media(max-height:720px){.bidders svg{height:36px}}
+#call{display:block}.loot{display:flex;justify-content:center}.flip{flex:1 1 0;min-width:0;max-width:130px}
+.flip b{overflow-wrap:anywhere;hyphens:auto;font-size:13px}
+@media(max-width:340px){#t-day{white-space:nowrap}.hangar .row .alt{font-size:14px}}

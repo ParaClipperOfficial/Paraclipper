@@ -1,5 +1,5 @@
 // Aanzichten van de winkel: zaal, vitrine, opslag en voorgevel. De toonbank zelf staat in scene.js.
-const LOOKS = { zaal: 'Winkelzaal', balie: 'Toonbank', vitrine: 'Vitrine', muur: 'Muur en vloer', magazijn: 'Opslag', buiten: 'Buiten' };
+const LOOKS = { zaal: 'Winkelzaal', balie: 'Toonbank', vitrine: 'Vitrine', muur: 'Aan de muur', magazijn: 'Opslag', buiten: 'Buiten' };
 /** Kleuren van het gekozen thema, met donker hout als standaard. */
 function decor() {
   const T = THEMES[using('th')], base = using('th') === 'klassiek', w = T.w || WALLS[S.wall].c, wood = base ? ['#8a3527', '#64221b', '#b5523a'] : [T.top[1], T.top[2], T.top[0]];
@@ -13,11 +13,10 @@ const priceCard = (it, x, y, w = 44) => { const h = w * .32; return re(x - w / 2
 const viewBoxed = (label, defs, body) => `<svg class="scene" viewBox="12 4 376 322" preserveAspectRatio="xMidYMax meet" role="group" aria-label="${label}"><defs>${defs}</defs>${body}</svg>`;
 
 /* ---------- waar hoort iets in de winkel? ---------- */
-const HANGS = ['affiche', 'graffiti', 'contract', 'honkbal', 'shirt', 'gitaar', 'egitaar', 'gitaar59', 'viool', 'sabel', 'zwaard', 'musket', 'kruisboog', 'propeller', 'surf', 'skis', 'neon', 'kaart', 'masker', 'lp', 'vertrekbord', 'raampje', 'jack', 'trouwjurk'];
-const STANDS = ['fiets', 'step', 'arcade', 'drumstel', 'harnas', 'kanon', 'motor', 'cockpit', 'stoel', 'golf', 'kinderwagen', 'bagageband', 'staartvin', 'trolley', 'aambeeld', 'stofzuiger', 'ballonhond', 'telescoop', 'detector'];
+const HANGS = ['affiche', 'graffiti', 'contract', 'honkbal', 'shirt', 'gitaar', 'egitaar', 'gitaar59', 'viool', 'sabel', 'zwaard', 'musket', 'kruisboog', 'propeller', 'neon', 'kaart', 'masker'];
 const SMALLS = ['telefoon', 'handheld', 'camera', 'scarabee', 'tand', 'meteoriet', 'meter', 'gebit', 'parfum', 'spin', 'ei', 'adelaar', 'maansteen', 'digitaal', 'kattenbeeld', 'theepot'];
-/** muur, vloer, glas (vitrine) of kast */
-const spotOf = it => { const d = D(it); return d.cat === 'schilderij' || HANGS.includes(it.id) ? 'muur' : STANDS.includes(it.id) ? 'vloer' : ['sieraad', 'horloge', 'munt', 'kaart'].includes(d.cat) || SMALLS.includes(it.id) ? 'glas' : 'kast'; };
+/** muur, glas (de toonbankvitrine) of kast (de hoge wandvitrine). Er staat nooit iets in het looppad. */
+const spotOf = it => { const d = D(it); return d.cat === 'schilderij' || HANGS.includes(it.id) ? 'muur' : ['sieraad', 'horloge', 'munt', 'kaart'].includes(d.cat) || SMALLS.includes(it.id) ? 'glas' : 'kast'; };
 
 /** Een mens met echte verhoudingen (hoofd ongeveer 1/6 van de lengte). x,y = tussen de voeten, h = lengte. */
 function figure(seed, x, y, h, cls = '', back = false) {
@@ -34,34 +33,36 @@ function figure(seed, x, y, h, cls = '', back = false) {
 /* ---------- de winkelzaal, in perspectief ----------
    Eén eenheid is ongeveer 3 cm. Ooghoogte ligt op y = 0, de vloer op 52, het plafond op -62. */
 function roomSvg() {
-  const d = decor(), { T, w, wood } = d, zf = [2.9, 3.4, 4, 4.8][S.pand], f = n => +n.toFixed(1), W = 74, C = 42, B = 64, TOP = 20, DECK = 37, FL = 52, CE = -62, near = .6, ce = zf - .45;
+  const d = decor(), { T, w, wood } = d, zf = [2.9, 3.4, 4, 4.8][S.pand], f = n => +n.toFixed(1), W = 74, C = 42, B = 64, TOP = 10, DECK = 36, KT = -27, KB = 6, FL = 52, CE = -62, near = .6, ce = zf - .45;
   const Q = (x, y, z) => [f(200 + x * 4 / z), f(138 + y * 4 / z)], quad = (a, c) => pt('M' + a.map(p => p.join(' ')).join('L') + 'Z', c);
   const side = (x, y1, y2, z1, z2, c) => quad([Q(x, y1, z1), Q(x, y1, z2), Q(x, y2, z2), Q(x, y2, z1)], c), flat = (y, x1, x2, z1, z2, c) => quad([Q(x1, y, z1), Q(x2, y, z1), Q(x2, y, z2), Q(x1, y, z2)], c), front = (x1, x2, y1, y2, z, c) => quad([Q(x1, y1, z), Q(x2, y1, z), Q(x2, y2, z), Q(x1, y2, z)], c);
   const line = (a, b, c, wd) => ln(`M${a.join(' ')}L${b.join(' ')}`, c, wd);
-  const ceil = d.base ? '#f5ead6' : w[1], floor = d.base ? '#4a3a52' : T.top[2], cuts = [near, 1.45, 2, 2.75, 3.7, 4.8].filter(z => z < zf - .25).concat(zf - .08);
-  // plekken, van voor naar achter en om en om links en rechts
-  const both = zs => zs.filter(z => z < ce - .12).flatMap(z => [[-1, z], [1, z]]);
+  const ceil = d.base ? '#f5ead6' : w[1], floor = d.base ? '#4a3a52' : T.top[2];
+  /* Vakken: elke wand is verdeeld in n vakken, van voor (a) naar achter (b), in pixels vanaf het midden.
+     Een ding krijgt de grootste maat die helemaal binnen de schuine randen van zijn vak past. */
+  const cells = (from, to, n) => Array.from({ length: n }, (_, i) => { const r = (to / from) ** (1 / n), a = from * r ** i, b = a * r; return { a, b, c: (a + b) / 2 }; });
+  const glass = cells(188, C * 4 / ce, [2, 3, 3, 4][S.pand]), closet = cells(190, W * 4 / (zf - .08), [1, 2, 2, 3][S.pand]);
+  const fit = (c, up, low, x) => { let k = c.a - c.b - 6; while (k > 6 && (low / x) * (c.c - k / 2) - k - 3 < (up / x) * (up < 0 ? c.c - k / 2 : c.c + k / 2)) k -= .5; return { k, y: 138 + (low / x) * (c.c - k / 2) - 2 }; };
+  const pairs = a => a.flatMap(o => [{ ...o, s: -1 }, { ...o, s: 1 }]);
   const slots = {
-    glas: both([1.42, 1.92, 2.6, 3.5]).map(([s, z]) => ({ s, z, x: 54, y: DECK, u: 15.500 })),
-    kast: [13, -4].flatMap(y => both([1.72, 2.36, 3.2, 4.15]).map(([s, z]) => ({ s, z, x: 70, y, u: 15 }))),
-    vloer: both([2.15, 3.05]).map(([s, z], i) => ({ s, z: z + i % 2 * .35, x: 32, y: FL, u: 31 })),
-    muur: [[1.62, 2.1], [2.2, 2.85], [2.98, 3.85]].filter(a => a[1] < zf).flatMap(a => [[-1, a], [1, a]]).map(([s, a]) => ({ s, a, z: a[0] })).concat([-1, 1].map(s => ({ s, z: zf, far: 1 })))
+    glas: pairs(glass.map(c => ({ ...c, ...fit(c, TOP + .6, DECK, C) }))), kast: pairs(closet.map(c => ({ ...c, ...fit(c, KT + 2, KB - 2, W) }))),
+    muur: [[1.62, 2.1], [2.2, 2.8], [2.98, 3.85]].filter(a => a[1] < zf).flatMap(a => [[-1, a], [1, a]]).map(([s, a]) => ({ s, a, z: a[0] })).concat([-1, 1].map(s => ({ s, z: zf, far: 1 })))
   };
-  const order = { glas: ['glas', 'kast', 'muur', 'vloer'], kast: ['kast', 'glas', 'vloer', 'muur'], vloer: ['vloer', 'kast', 'glas', 'muur'], muur: ['muur', 'kast', 'glas', 'vloer'] }, used = { glas: [], kast: [], vloer: [], muur: [] };
-  for (const k of ['muur', 'vloer', 'glas', 'kast']) for (const it of showcase()) if (spotOf(it) === k) { const to = order[k].find(q => used[q].length < slots[q].length); if (to) used[to].push({ ...slots[to][used[to].length], it }); }
-  const stand = o => { const [x, y] = Q(o.s * o.x, o.y, o.z), k = o.u * 4 / o.z; return el(x, y, f(k * .42), f(k * .07), '#1c12302e') + tapItem(o.it, f(x - k / 2), f(y - k * .95), f(k)); };
-  const row = k => used[k].slice().sort((a, b) => b.z - a.z).map(stand).join('');
+  const order = { glas: ['glas', 'kast', 'muur'], kast: ['kast', 'glas', 'muur'], muur: ['muur', 'kast', 'glas'] }, used = { glas: [], kast: [], muur: [] };
+  for (const k of ['muur', 'glas', 'kast']) for (const it of showcase()) if (spotOf(it) === k) { const to = order[k].find(q => used[q].length < slots[q].length); if (to) used[to].push({ ...slots[to][used[to].length], it }); }
+  const row = k => used[k].map(o => { const x = 200 + o.s * o.c; return el(f(x), f(o.y - 1), f(o.k * .4), f(o.k * .06), '#1c123033') + tapItem(o.it, f(x - o.k / 2), f(o.y - o.k), f(o.k)); }).join('');
   /** Hangt een werk plat tegen de zijmuur, meebuigend met het perspectief. */
   const hang = o => {
-    const tap = (m, sh) => `<g class="tap" role="button" tabindex="0" aria-label="${D(o.it).n}, ${eur(tagPrice(o.it))}" data-a="goto" data-v="${o.it.uid}"><g transform="matrix(${m.map(n => n.toFixed(4)).join(' ')})">${sh}${D(o.it).art}</g></g>`, shade = D(o.it).cat === 'schilderij' ? re(9, 15, 88, 80, '#1c123033', 3) : '';
-    if (o.far) { const k = 27 * 4 / zf, [x, y] = Q(o.s * 51, -40, zf); return tap([k / 100, 0, 0, k / 100, x - k / 2, y], shade); }
-    const zl = o.s < 0 ? o.a[0] : o.a[1], zr = o.s < 0 ? o.a[1] : o.a[0], a = Q(o.s * W, -54, zl), b = Q(o.s * W, -54, zr), a2 = Q(o.s * W, -25, zl), b2 = Q(o.s * W, -25, zr), mt = (a[1] + a2[1]) / 2, mb = (b[1] + b2[1]) / 2, h = ((a2[1] - a[1]) + (b2[1] - b[1])) / 2, ww = b[0] - a[0];
+    const framed = D(o.it).cat === 'schilderij', shade = framed ? re(9, 15, 88, 80, '#1c123033', 3) : re(-3, -3, 106, 106, INK, 5) + re(1, 1, 98, 98, wood[0], 3) + re(8, 8, 84, 84, '#fff1d2', 2);
+    const tap = (m, sh) => `<g class="tap" role="button" tabindex="0" aria-label="${D(o.it).n}, ${eur(tagPrice(o.it))}" data-a="goto" data-v="${o.it.uid}"><g transform="matrix(${m.map(n => n.toFixed(4)).join(' ')})">${sh}${framed ? D(o.it).art : `<g transform="translate(14 14) scale(.72)">${D(o.it).art}</g>`}</g></g>`;
+    if (o.far) { const k = 27 * 4 / zf, [x, y] = Q(o.s * 52, -44, zf); return tap([k / 100, 0, 0, k / 100, x - k / 2, y], shade); }
+    const zl = o.s < 0 ? o.a[0] : o.a[1], zr = o.s < 0 ? o.a[1] : o.a[0], a = Q(o.s * W, -57, zl), b = Q(o.s * W, -57, zr), a2 = Q(o.s * W, -30, zl), b2 = Q(o.s * W, -30, zr), mt = (a[1] + a2[1]) / 2, mb = (b[1] + b2[1]) / 2, h = ((a2[1] - a[1]) + (b2[1] - b[1])) / 2, ww = b[0] - a[0];
     return tap([ww / 100, (mb - mt) / 100, 0, h / 100, a[0], mt - h / 2], shade);
   };
   const wallSide = s => side(s * W, CE, FL, near, zf, s < 0 ? w[0] : w[1]) + side(s * W, CE, CE + 3, near, zf, wood[0]) +
-    cuts.slice(0, -1).map((z, i) => { const a = z + .05, b = cuts[i + 1] - .05; return side(s * W, -23, FL, a, b, INK) + side(s * W, -22, FL, a + .015, b - .015, wood[0]) + side(s * W, -19.500, 15, a + .06, b - .06, d.base ? '#ffe9bd' : '#fff1d2') + side(s * W, -19.500, -17, a + .06, b - .06, '#fffbe6') + [[-4, 7, .14], [-4, 4, .42], [-4, 9, .62], [13, 9, .1], [13, 5, .36], [13, 11, .7]].map(([y, h, q], j) => side(s * W, y - h - (i + j) % 3, y, a + (b - a) * q, a + (b - a) * (q + .15), d.base ? '#f3d69f' : '#efdcb4')).join('') + side(s * W, -4, -2.600, a + .06, b - .06, wood[1]) + side(s * W, 13, 15, a + .06, b - .06, wood[1]); }).join('');
+    closet.map(c => { const a = W * 4 / c.a + .02, b = W * 4 / c.b - .02, m = (b - a) * .05; return side(s * W, KT - 1.500, FL, a, b, INK) + side(s * W, KT - .5, FL, a + .015, b - .015, wood[0]) + side(s * W, KT + 1.500, KB, a + m, b - m, d.base ? '#ffe9bd' : '#fff1d2') + side(s * W, KT + 1.500, KT + 4, a + m, b - m, '#fffdf0') + side(s * W, KB - 2.500, KB, a + m, b - m, wood[2]); }).join('');
   const caseBack = s => side(s * B, TOP, DECK, near, ce, '#c4d8ea') + flat(DECK, s * C, s * B, near, ce, '#eef5fc');
-  const ribs = cuts.filter(z => z < ce - .1 && z > near).concat(ce), caseFront = s => side(s * C, DECK, FL, near, ce, wood[0]) + side(s * C, 49.500, FL, near, ce, wood[1]) + [near, ...ribs].slice(0, -1).map((z, i) => side(s * C, DECK + 3.500, 47, z + .08, [near, ...ribs][i + 1] - .08, wood[1])).join('') +
+  const ribs = glass.map(c => C * 4 / c.b), caseFront = s => side(s * C, DECK, FL, near, ce, wood[0]) + side(s * C, 49.500, FL, near, ce, wood[1]) + [near, ...ribs].slice(0, -1).map((z, i) => side(s * C, DECK + 3.500, 47, z + .08, [near, ...ribs][i + 1] - .08, wood[1])).join('') +
     side(s * C, TOP, DECK, near, ce, '#bfe6ff26') + flat(TOP, s * C, s * B, near, ce, '#ffffff1f') + ribs.map(z => line(Q(s * C, TOP, z), Q(s * C, DECK, z), '#7a88a4', f(5 / z)) + line(Q(s * C, TOP, z), Q(s * B, TOP, z), '#7a88a4', f(4 / z))).join('') +
     line(Q(s * C, TOP, near), Q(s * C, TOP, ce), INK, 4) + line(Q(s * C, TOP, near), Q(s * C, TOP, ce), '#e6ecff', 1.500) + line(Q(s * C, DECK, near), Q(s * C, DECK, ce), INK, 3) + line(Q(s * C, FL, near), Q(s * C, FL, ce), INK, 2.500) + line(Q(s * B, TOP, near), Q(s * B, TOP, ce), INK, 2) + line(Q(s * C, TOP, ce), Q(s * C, FL, ce), INK, 2);
   const lamps = [1.7, 2.3, 3.1, 4.2].filter(z => z < zf - .1).map(z => [-45, 45].map(x => { const [a, b] = Q(x, CE, z); return el(a, b, f(16 / z), f(5 / z), '#fff'); }).join('')).join('');
@@ -69,21 +70,21 @@ function roomSvg() {
   const posts = S.pand ? [1.75, 2.4, 3.3].filter(z => z < zf - .4) : [], PX = -7, post = z => { const [x, y] = Q(PX, FL, z), k = 4 / z; return `<g transform="translate(${x} ${y}) scale(${k.toFixed(3)})">${layer(el(0, 0, 4.500, 1.400, '#e0a52e') + re(-.7, -30, 1.400, 30, '#e0a52e') + ci(0, -31, 1.300, '#ffd23f'), 1.300)}</g>`; };
   const rope = posts.slice(0, -1).map((z, i) => { const a = Q(PX, 23, z), b = Q(PX, 23, posts[i + 1]); return `<path d="M${a.join(' ')}Q${f((a[0] + b[0]) / 2)} ${f(Q(PX, 34, (z + posts[i + 1]) / 2)[1])} ${b.join(' ')}" fill="none" stroke="#c2264f" stroke-width="${f(6 / z)}" stroke-linecap="round"/>`; }).join('');
   // klanten: de een kijkt in een vitrine (rug naar ons), de ander loopt rond
-  const crowd = Math.min(5, 2 + S.pand - (S.rep < 30 ? 1 : 0)), folk = [[12, 2.05, 0], [-27, 2.75, 1], [27, 3.15, 1], [8, 3.6, 0], [-19, 4.1, 0]].filter(a => a[1] < zf - .15).slice(0, crowd).map((a, i) => { const seed = S.day * 977 + i * 5311 + S.pand * 13, [x, y] = Q(a[0], FL, a[1]); return { z: a[1], s: figure(seed, x, y, f((55 + seed % 6) * 4 / a[1]), 'stroll', !!a[2]) }; });
-  const actors = [...folk, ...posts.map(z => ({ z, s: post(z) })), ...used.vloer.map(o => ({ z: o.z, s: stand(o) }))].sort((a, b) => b.z - a.z).map(a => a.s).join('');
+  const crowd = Math.min(5, 2 + S.pand - (S.rep < 30 ? 1 : 0)), folk = [[9, 2.05, 0], [-18, 2.75, 1], [17, 3.15, 1], [8, 3.6, 0], [-19, 4.1, 0]].filter(a => a[1] < zf - .15).slice(0, crowd).map((a, i) => { const seed = S.day * 977 + i * 5311 + S.pand * 13, [x, y] = Q(a[0], FL, a[1]); return { z: a[1], s: figure(seed, x, y, f((55 + seed % 6) * 4 / a[1]), 'stroll', !!a[2]) }; });
+  const actors = [...folk, ...posts.map(z => ({ z, s: post(z) }))].sort((a, b) => b.z - a.z).map(a => a.s).join('');
   const [dx, dy] = Q(-25, -17, zf), [ex, ey] = Q(25, FL, zf), win = [dx, dy, f(ex - dx), f(ey - dy)], [sx, sy] = Q(-32, -36, zf), [tx, ty] = Q(32, -21, zf);
   return viewBoxed('Je winkelzaal', grad('vsky', d.sky[0], d.sky[1]),
     `<rect x="-1200" y="-900" width="2800" height="1800" fill="${ceil}"/>` + flat(FL, -W, W, near, zf, floor) + [-28, -14, 0, 14, 28].map(x => line(Q(x, FL, near), Q(x, FL, zf), '#ffffff17', 2)).join('') + [1.15, 1.45, 1.85, 2.4, 3.2, 4.2].filter(z => z < zf).map(z => line(Q(-W, FL, z), Q(W, FL, z), '#ffffff17', 2)).join('') + lamps + wallSide(-1) + wallSide(1) +
     front(-W, W, CE, FL, zf, d.base ? '#fbe3b8' : w[0]) + front(-W, W, CE, CE + 3, zf, wood[0]) + re(win[0] - 4, win[1] - 4, win[2] + 8, win[3] + 4, INK, 2) + outsideView(d, win) + re(f(win[0] + win[2] / 2 - 1.500), win[1], 3, win[3], INK) + [-4.500, 4.500].map(o => re(f(200 + o - .8), f(win[1] + win[3] * .5), 1.600, 9, '#ffd23f', .8)).join('') +
     layer(re(sx, sy, f(tx - sx), f(ty - sy), '#2b1c4a', 2), 3) + `<text x="200" y="${f(ty - (ty - sy) * .24)}" text-anchor="middle" font-size="${f((ty - sy) * .74)}" textLength="${f((tx - sx) * .86)}" lengthAdjust="spacingAndGlyphs" fill="#ffe27a" style="font-family:Lilita,sans-serif">DE LOMMERD</text>` +
     [-1, 1].flatMap(s => [[s * W, CE, near, zf], [s * W, FL, near, zf]]).map(a => line(Q(a[0], a[1], a[2]), Q(a[0], a[1], a[3]), INK, 2.500)).join('') + [-1, 1].map(s => line(Q(s * W, CE, zf), Q(s * W, FL, zf), INK, 2.500)).join('') + line(Q(-W, CE, zf), Q(W, CE, zf), INK, 2.500) + line(Q(-W, FL, zf), Q(W, FL, zf), INK, 2.500) +
-    used.muur.map(hang).join('') + row('kast') + [-1, 1].map(caseBack).join('') + row('glas') + [-1, 1].map(caseFront).join('') + (S.pand > 1 ? fan(3.2) : '') + fan(1.9) + actors + rope +
-    (T.fall ? Array.from({ length: 9 }, (_, i) => `<g transform="translate(${-10 + i * 50} 0)"><g class="fall ${T.fall === 'bubble' || T.fall === 'ghost' ? 'rise' : ''}" style="animation-delay:-${i * 1.7 % 9}s;animation-duration:${8 + i % 4}s"><g transform="translate(0 ${(i * 67) % 230}) scale(.6)">${FALL[T.fall]()}</g></g></g>`).join('') : '') + `<g transform="translate(222 268) scale(.5)">${cat()}</g>`).replace('class="scene"', 'class="scene room"');
+    used.muur.map(hang).join('') + row('kast') + [-1, 1].map(caseBack).join('') + [-1, 1].map(caseFront).join('') + row('glas') + `<g transform="translate(${f(200 + closet.at(-1).b - 25)} ${f(138 + (closet.at(-1).b - 17) * .2 - 28)}) scale(.41)">${cat()}</g>` + (S.pand > 1 ? fan(3.2) : '') + fan(1.9) + actors + rope +
+    (T.fall ? Array.from({ length: 9 }, (_, i) => `<g transform="translate(${-10 + i * 50} 0)"><g class="fall ${T.fall === 'bubble' || T.fall === 'ghost' ? 'rise' : ''}" style="animation-delay:-${i * 1.7 % 9}s;animation-duration:${8 + i % 4}s"><g transform="translate(0 ${(i * 67) % 230}) scale(.6)">${FALL[T.fall]()}</g></g></g>`).join('') : '')).replace('class="scene"', 'class="scene room"');
 }
 
 /* ---------- de vitrine van dichtbij ---------- */
 function vitrineSvg() {
-  const d = decor(), all = showcase().filter(i => !['muur', 'vloer'].includes(spotOf(i))), cap = Math.max(all.length, Math.min(8, showCap() - showcase().length + all.length)), cols = cap > 15 ? 6 : cap > 12 ? 5 : cap > 6 ? 4 : cap > 4 ? 3 : 2, rows = Math.max(1, Math.ceil(cap / cols)), cw = 332 / cols, rh = 222 / rows, s = Math.min(cw - 10, rh - 30, 96);
+  const d = decor(), all = showcase().filter(i => spotOf(i) !== 'muur'), cap = Math.max(all.length, Math.min(8, showCap() - showcase().length + all.length)), cols = cap > 15 ? 6 : cap > 12 ? 5 : cap > 6 ? 4 : cap > 4 ? 3 : 2, rows = Math.max(1, Math.ceil(cap / cols)), cw = 332 / cols, rh = 222 / rows, s = Math.min(cw - 10, rh - 30, 96);
   let body = '';
   for (let r = 0; r < rows; r++) {
     const y = 40 + (r + 1) * rh;
@@ -126,13 +127,12 @@ function buitenSvg() {
 }
 /* ---------- de muur met schilderijen, instrumenten en wapens ---------- */
 function muurSvg() {
-  const d = decor(), all = showcase().filter(i => spotOf(i) === 'muur'), big = showcase().filter(i => spotOf(i) === 'vloer'), bs = Math.min(92, 356 / Math.max(1, big.length) - 8), n = Math.max(all.length, 3), cols = n > 12 ? 6 : n > 8 ? 5 : n > 6 ? 4 : n > 4 ? 3 : n > 3 ? 2 : 3, rows = Math.ceil(n / cols), cw = 356 / cols, rh = (big.length ? 132 : 236) / rows, fy = big.length ? 250 : 272, s = Math.min(cw - 12, rh - 30, 132);
+  const d = decor(), all = showcase().filter(i => spotOf(i) === 'muur'), n = Math.max(all.length, 3), cols = n > 12 ? 6 : n > 8 ? 5 : n > 6 ? 4 : n > 4 ? 3 : n > 3 ? 2 : 3, rows = Math.ceil(n / cols), cw = 356 / cols, rh = 236 / rows, fy = 272, s = Math.min(cw - 12, rh - 30, 132);
   const lamp = x => layer(ln(`M${x} 4V14`, '#7a88a4', 3) + pt(`M${x - 12} 26L${x - 7} 14H${x + 7}L${x + 12} 26Z`, '#ffd23f'), 4) + pt(`M${x - 12} 27L${x - 62} 250H${x + 62}L${x + 12} 27Z`, 'url(#spot)');
   return viewBoxed('De muur van je winkel', grad('spot', '#fff6cc77', '#fff6cc00'),
     `<rect x="-600" y="-500" width="1600" height="1000" fill="${d.w[0]}"/>` + Array.from({ length: 28 }, (_, i) => re(-600 + i * 58, -500, 29, 1000, d.w[1])).join('') + re(-600, fy, 1600, 240, d.wood[0]) + re(-600, fy, 1600, 9, d.wood[2]) + ln(`M-600 ${fy}H1000`, INK, 4) + Array.from({ length: 16 }, (_, i) => re(-560 + i * 96, fy + 20, 80, 80, d.wood[1], 3)).join('') + [80, 200, 320].map(lamp).join('') +
     Array.from({ length: n }, (_, i) => { const r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols), x = 200 + (i % cols - (inRow - 1) / 2) * cw, y = 30 + r * rh + (rh - s - 26) / 2, it = all[i]; return it ? `${D(it).cat === 'schilderij' ? `<rect x="${x - s / 2 + 8}" y="${y + s * .13}" width="${s - 10}" height="${s * .8}" rx="4" fill="#1c123022"/>` : ''}` + tapItem(it, x - s / 2, y, s, priceCard(it, x, y + s + 3, Math.min(60, cw - 12))) : `<rect x="${x - s / 2 + 8}" y="${y + 8}" width="${s - 16}" height="${s - 24}" rx="4" fill="none" stroke="#ffffff77" stroke-width="3" stroke-dasharray="8 7"/>` + ci(x, y + 2, 3, INK); }).join('') +
-    big.map((it, i) => { const x = 200 + (i - (big.length - 1) / 2) * (bs + 8); return el(x, fy, bs * .42, 6, '#1c123055') + tapItem(it, x - bs / 2, fy + 2 - bs, bs, priceCard(it, x, fy - 12, Math.min(60, bs - 6))); }).join('') +
-    (all.length || big.length ? '' : `<text x="200" y="264" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">Hier hangen schilderijen, gitaren en zwaarden</text>`));
+    (all.length ? '' : `<text x="200" y="264" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">Hier hangen schilderijen, gitaren en zwaarden</text>`));
 }
 const VIEW = { muur: muurSvg, zaal: roomSvg, vitrine: vitrineSvg, magazijn: magazijnSvg, buiten: buitenSvg };
 const viewNav = look => { const ks = Object.keys(LOOKS); return `<div class="views${look === 'balie' && S.c ? ' slim' : ''}">${btn('view', '‹', { v: 'prev' })}<span><b>${LOOKS[look]}</b><i>${ks.map(k => `<u class="${k === look ? 'on' : ''}"></u>`).join('')}</i></span>${btn('view', '›', { v: 'next' })}</div>`; };

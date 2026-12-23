@@ -15,21 +15,29 @@ const UPS = {
 const ROOMS = ['vitrine', 'opslag', 'bank', 'kluis', 'thee', 'zaal'];
 /** Panden: elk pand geeft ruimte en klanten, en laat je de ruimtes verder uitbouwen. */
 const PANDEN = [
-  { n: 'Winkeltje in de steeg', cost: 0, show: 0, store: 0, cust: 0, rent: 0, t: 'Klein, tochtig, maar van jou.' },
-  { n: 'Zaak in de winkelstraat', cost: 1500, show: 2, store: 3, cust: 1, rent: 20, t: 'Meer etalage, meer loop.' },
-  { n: 'Grachtenpand', cost: 5000, show: 4, store: 8, cust: 2, rent: 50, t: 'Statig pand met rijkere klanten.' },
-  { n: 'Veilinghuis De Lommerd', cost: 14000, show: 8, store: 16, cust: 3, rent: 110, t: 'Het beroemdste adres van de stad.' }
+  { n: 'Winkeltje in de steeg', cost: 0, show: 0, store: 0, cust: 0, rent: 0, cats: ['spul', 'gereed'], t: 'Klein, tochtig, maar van jou.' },
+  { n: 'Zaak in de winkelstraat', cost: 1500, show: 2, store: 3, cust: 1, rent: 20, cats: ['elektro', 'muziek'], t: 'Meer etalage, meer loop.' },
+  { n: 'Grachtenpand', cost: 5000, show: 4, store: 8, cust: 2, rent: 50, cats: ['antiek', 'schilderij'], t: 'Statig pand met rijkere klanten.' },
+  { n: 'Veilinghuis De Lommerd', cost: 14000, show: 8, store: 16, cust: 3, rent: 110, cats: ['kunst', 'sieraad', 'horloge'], t: 'Het beroemdste adres van de stad.' }
 ];
 /** Winkels in andere steden. Ze verdienen elke nacht geld, en je kunt er zelf gaan staan. */
 const STORES = {
   thuis: { n: 'De Lommerd', city: 'Thuis', cost: 0, inc: 60, cats: [], t: 'Je eerste winkel. Van alles wat.' },
-  haven: { n: 'Havenloods', city: 'Rotterdam', cost: 3500, inc: 180, cats: ['spul', 'gereed'], t: 'Verse lading uit containers.' },
-  parijs: { n: 'Petit Trésor', city: 'Parijs', cost: 9000, inc: 420, cats: ['kunst', 'schilderij'], t: 'Schilders, dromers en dure smaak.' },
-  tokio: { n: 'Lucky Neko', city: 'Tokio', cost: 14000, inc: 600, cats: ['elektro', 'kaart'], t: 'Retro-gadgets en zeldzame kaarten.' },
-  cairo: { n: 'Bazaar van de Farao', city: 'Caïro', cost: 20000, inc: 850, cats: ['artefact', 'munt'], t: 'Echte artefacten en oude munten. En heel veel neppe.' },
-  newyork: { n: 'Big Apple Pawn', city: 'New York', cost: 30000, inc: 1250, cats: ['sieraad', 'horloge', 'muziek'], t: 'Grote deals, grote ego\'s.' }
+  haven: { n: 'Havenloods', city: 'Rotterdam', cost: 3500, inc: 180, cats: ['spul', 'gereed', 'bagage'], hot: ['scheepsbel', 'lantaarn', 'harpoen', 'scheepsklok', 'kleipijp', 'k_walvis', 'piaster', 'melkbus'], t: 'Verse lading uit containers.' },
+  parijs: { n: 'Petit Trésor', city: 'Parijs', cost: 9000, inc: 420, cats: ['kunst', 'schilderij', 'antiek'], hot: ['lelies', 'zelfkat', 'banaan', 'glasinlood', 'secretaire', 'affiche', 'accordeon', 'deco'], t: 'Schilders, dromers en dure smaak.' },
+  tokio: { n: 'Lucky Neko', city: 'Tokio', cost: 14000, inc: 600, cats: ['elektro', 'kaart'], hot: ['katana', 'masker', 'arcade', 'robot', 'robothond', 'k_tijger', 'snoermunt', 'synth'], t: 'Retro-gadgets en zeldzame kaarten.' },
+  cairo: { n: 'Bazaar van de Farao', city: 'Caïro', cost: 20000, inc: 850, cats: ['artefact', 'munt', 'wapen'], hot: ['goudmasker', 'canope', 'scarabee', 'kattenbeeld', 'sarcofaag', 'goudendolk', 'olielamp', 'romlamp'], t: 'Echte artefacten en oude munten. En heel veel neppe.' },
+  newyork: { n: 'Big Apple Pawn', city: 'New York', cost: 30000, inc: 1250, cats: ['sieraad', 'horloge', 'muziek'], hot: ['graffiti', 'jukebox', 'saxofoon', 'pophandschoen', 'honkbal', 'arcade', 'diamantuur', 'sneakers'], t: 'Grote deals, grote ego\'s.' }
 };
 const special = cat => STORES[S.at].cats.includes(cat);
+/** Wat hier het meest langskomt: in een andere stad sterk, thuis per pand een beetje. */
+const spotCats = () => S.at === 'thuis' ? PANDEN[S.pand].cats : STORES[S.at].cats;
+const pull = id => { const c = ITEMS[id].cat; return (special(c) ? 5 : spotCats().includes(c) ? 2.5 : 1) * ((STORES[S.at].hot || []).includes(id) ? 4 : 1); };
+/** Faam: elk groter pand en elke extra stad brengt zeldzamere spullen naar je toonbank. */
+const fame = (pand = S.pand, stores = S.stores.length) => pand + stores - 1, FAMEMAX = 8;
+const DULL = [260, 6];
+const ODDS_LOW = [34, 40, 22, 3.6, .4], ODDS_HIGH = [20, 30, 29, 16, 5];
+const odds = (f = fame()) => ODDS_LOW.map((a, i) => a + (ODDS_HIGH[i] - a) * Math.min(1, f / FAMEMAX));
 const gem = n => { S.gems += n; };
 /** Koopt een winkel, of reist ernaartoe als hij al van jou is. */
 function store(k) {
@@ -98,17 +106,18 @@ const CM = { cat: { sieraad: 4, horloge: 6, munt: 3, kaart: 9, schilderij: 70, k
   gitaar: 100, egitaar: 100, gitaar59: 100, viool: 60, trompet: 48, platenspeler: 44, synth: 92, lp: 31, accordeon: 44, drumstel: 150, saxofoon: 68, versterker: 58, parels: 14, ketting: 14, diadeem: 15, goudbaar: 9, klok: 36, theepot: 24, olielamp: 32, telescoop: 110, grammofoon: 60, vaas: 38, beeld: 55, affiche: 85, graffiti: 90, neon: 80, ballonhond: 45,
   masker: 34, helm: 32, kaart: 60, meteoriet: 12, tand: 11, kattenbeeld: 19, scarabee: 6, duel: 34, kanon: 150, trolley: 58, raampje: 45, vliegkap: 30, meter: 10, jack: 74, zwartedoos: 42, propeller: 180, stoel: 120, staartvin: 170, motor: 185, cockpit: 180, pet: 28, vertrekbord: 130, bagageband: 185,
   gebit: 9, paraplu: 92, tulpen: 42, snorkel: 38, parfum: 10, skis: 165, surf: 185, kinderwagen: 105, golf: 120, trouwjurk: 150, harnas: 180, diplomaat: 45, scheepsbel: 40, codeer: 34, spin: 5, maansteen: 9, honkbal: 7, contract: 50, ei: 11, adelaar: 16 };
-const cmOf = it => CM[it.id] || CM.cat[D(it).cat] || 40, isTiny = it => cmOf(it) <= 7, room = it => isTiny(it) ? .5 : 1, showUse = () => showcase().reduce((a, i) => a + room(i), 0);
+const cmOf = it => D(it).cm || CM[it.id] || CM.cat[D(it).cat] || 40, isTiny = it => cmOf(it) <= 7, room = it => isTiny(it) ? .5 : 1, showUse = () => showcase().reduce((a, i) => a + room(i), 0);
 const canShow = it => showUse() + room(it) <= showCap();
 function show(it, on) { if (on && !canShow(it)) return false; it.shown = on; return true; }
-/** Een aankoop: echte waarde zichtbaar, en een plaatje in het album. Volledige soort = bonus. */
-const SETBONUS = 750;
+/** Een aankoop: echte waarde zichtbaar, en een plaatje in het album. Tien stuks van een soort en een volle soort geven een bonus. */
+const SETBONUS = 2500, HALFBONUS = 500, HALFSET = 10;
 function reveal(it) {
   it.known = it.insp = true; it.knownFake = it.fake;
   if (it.fake) return;
-  const cat = D(it).cat, all = Object.keys(ITEMS).filter(i => ITEMS[i].cat === cat), had = all.every(i => S.album[i]);
+  const cat = D(it).cat, all = Object.keys(ITEMS).filter(i => ITEMS[i].cat === cat), had = all.filter(i => S.album[i]).length;
   it.fresh = !S.album[it.id]; if (it.fresh) gem(2); S.album[it.id] = Math.max(S.album[it.id] || 0, nice(worth(it)));
-  if (!had && all.every(i => S.album[i])) { S.cash += SETBONUS; S.today.in += SETBONUS; S.setDone = cat; gem(25); }
+  const now = all.filter(i => S.album[i]).length, prize = (b, g, half) => { S.cash += b; S.today.in += b; S.setDone = { cat, b, g, half }; gem(g); };
+  if (now > had) { if (now === all.length) prize(SETBONUS, 50); else if (now === HALFSET) prize(HALFBONUS, 10, 1); }
 }
 const kin = cat => CATS[cat].kin || cat;
 const level = cat => { const x = S.know[kin(cat)] || 0; return x >= 12 ? 3 : x >= 6 ? 2 : x >= 2 ? 1 : 0; };
@@ -141,8 +150,11 @@ function makeItem(id) {
 }
 function randomId() {
   if (S.order && R() < .22) return S.order.id;
-  const reach = 160 + S.pand * 350 + S.day * 45 + S.rep * 2;
-  const w = Object.entries(ITEMS).filter(([, d]) => !AIRONLY.includes(d.cat) && (d.cat !== 'legende' || !S.debt)).map(([id, d]) => [id, (d.pack ? 1 : d.cat === 'legende' ? 3 : d.card ? .12 : d.cat === 'schilderij' ? .5 : 1) * (special(d.cat) ? 4 : 1) / (1 + (d.base / reach) ** 1.6)]);
+  // reach remt wat nog te duur is, dull remt prullaria naarmate je zaak groeit
+  const reach = 160 + S.pand * 350 + S.day * 45 + S.rep * 2, dull = DULL[0] + S.day * DULL[1] + S.pand * 40;
+  // eerst de zeldzaamheid, daarna een stuk dat daarbij past
+  let q = R() * 100, tier = 0; const o = odds(); while (tier < 4 && (q -= o[tier]) > 0) tier++;
+  const w = Object.entries(ITEMS).filter(([id, d]) => TIER[id] === tier && (!AIRONLY.includes(d.cat) || special(d.cat)) && (d.cat !== 'legende' || !S.debt)).map(([id, d]) => [id, (d.pack ? 1 : d.card ? special('kaart') ? .7 : .3 : d.cat === 'legende' ? 3 : d.cat === 'schilderij' ? .7 : 1) * pull(id) / (1 + (d.base / reach) ** 1.6) / (1 + (dull / d.base) ** 1.6)]);
   let r = R() * w.reduce((a, x) => a + x[1], 0);
   for (const [id, x] of w) if ((r -= x) <= 0) return id;
   return 'fiets';
@@ -154,6 +166,7 @@ function person() {
   S.seen = [...(S.seen || []), name].slice(-Math.floor(crowd().length * .7));
   return { name, type, seed: Math.floor(R() * 1e9) };
 }
+const MUSEUMMAX = 7;
 const LINES = {
   sell: ['Goedendag. Wat krijg ik hiervoor?', 'Ik ben aan het opruimen. Interesse?', 'Deze stond nog op zolder. Wat denk je?', 'Mijn schoonmoeder wil hem niet meer zien. Kopen?', 'Zeg eens eerlijk, wat is dit waard?', 'Ik verhuis morgen. Dit moet weg.', 'Mijn ex heeft hem laten liggen. Pech.', 'Pas op, hij is ouder dan jij.', 'Online kreeg ik alleen rare berichten.'],
   pawn: ['Ik zit even krap. Kan ik dit belenen?', 'Ik heb snel geld nodig, maar ik wil hem wel terug.', 'Mag dit een paar dagen in je kluis staan?'],
@@ -193,7 +206,7 @@ function newCustomer() {
     const w = sellable.map(i => i.tag ** -3); let r = R() * w.reduce((x, y) => x + y, 0);
     const it = sellable.find((_, i) => (r -= w[i]) <= 0) || sellable[0], rich = S.up.bord === 3 ? 1.08 : 1;
     // Wie niet weet dat iets nep is, betaalt de prijs van een echte. Het kaartje verraadt niets.
-    const max = nice(looks(it) * rnd(.8, 1.25) * T.buyer * (.9 + S.rep / 500) * (1 + [.02, .03, .05][S.up.zaal] * S.museum.length) * (1 + .03 * S.pand) * rich * (themed(D(it).cat) ? 1.1 : 1) * (special(D(it).cat) ? 1.15 : 1) * (1 + (it.tag - 1.2) * .15));
+    const max = nice(looks(it) * rnd(.8, 1.25) * T.buyer * (.9 + S.rep / 500) * (1 + [.02, .03, .05][S.up.zaal] * Math.min(MUSEUMMAX, S.museum.length)) * (1 + .03 * S.pand) * rich * (themed(D(it).cat) ? 1.1 : 1) * (special(D(it).cat) ? 1.15 : 1) * (1 + (it.tag - 1.2) * .15));
     const label = nice(looks(it) * it.tag), full = max >= label, bid = full ? label : nice(max * rnd(.5, .75));
     S.c = { ...base, t: 'buy', uid: it.uid, max, bid, full, say: say(full ? 'tag' : 'buy') };
     if (it.fake && p.type === 'kenner') { S.c.spots = true; }

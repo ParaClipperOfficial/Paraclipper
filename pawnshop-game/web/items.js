@@ -145,7 +145,6 @@ const TRAITS = {
   papier: { n: 'Met certificaat', m: 1.4, c: ['artefact', 'kunst'] }, vloek: { n: 'Er rust een vloek op', m: 1.6, c: ['artefact'] }, barst: { n: 'Met een barst', m: .65, c: ['artefact', 'kunst', 'antiek'] }
 };
 const RARE = [{ n: 'Gewoon', c: '#cfd6e6' }, { n: 'Bijzonder', c: '#5cc8ff' }, { n: 'Zeldzaam', c: '#ff7ab0' }, { n: 'Legendarisch', c: '#ffd23f' }];
-const rarity = id => { const b = ITEMS[id].base; return b < 200 ? 0 : b < 700 ? 1 : b < 1800 ? 2 : 3; };
 /** Dikke inktlijn: tekent alles er eerst iets groter in inkt achter. */
 const INK = '#1c1230';
 const outline = (s, w = 7) => s.replace(/ class="[^"]*"/g, '').replace(/<(path|circle|rect|ellipse)\b([^>]*?)\/>/g, (m, t, a) => {

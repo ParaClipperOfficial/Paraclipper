@@ -135,4 +135,5 @@ dl{margin:0 0 14px}dl div{display:flex;justify-content:space-between;gap:16px;pa
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes stroll{0%,30%{transform:none}70%,100%{transform:translateX(9px)}}@keyframes front{from{transform:translateX(-120px)}to{transform:translateX(520px)}}
 @media(max-height:720px){.views button{min-height:40px;width:40px}.views span{min-width:80px;padding:3px 8px 5px}}
 .views.slim{bottom:3px;left:5px}.views.slim span{display:none}.views.slim button{min-height:38px;width:42px;font-size:24px}
-@media(prefers-reduced-motion:no-preference){.room .stroll{animation-name:stroll2}}@keyframes stroll2{0%,35%{transform:none}65%,100%{transform:translateX(5px)}}
+.stage .sOpen{display:none}.stage.open .sOpen{display:inline}.stage.open .sDicht{display:none}.mens{cursor:pointer}
+#praat{position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:160px;padding:6px 10px;border:3px solid var(--ink,#1c1230);border-radius:12px;background:#fff;color:#1c1230;font-weight:800;font-size:13px;line-height:1.25;text-align:center;pointer-events:none;z-index:2}#praat[hidden]{display:none}

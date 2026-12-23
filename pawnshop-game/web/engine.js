@@ -71,7 +71,6 @@ const EVENTS = [
   { h: 'Ridderfilm breekt alle records', t: 'Historische wapens zijn vandaag 40% meer waard.', c: 'wapen', m: 1.4 },
   { h: 'Politie waarschuwt voor helers', t: 'Vandaag is de kans op controle groter. Pas op met gestolen waar.', cop: .3 }
 ];
-const FIRST = ['Bram', 'Fatima', 'Henk', 'Sanne', 'Youssef', 'Ria', 'Milan', 'Aisha', 'Joop', 'Lotte', 'Dewi', 'Kees', 'Noor', 'Omar', 'Tess', 'Willem', 'Ingrid', 'Ravi', 'Greet', 'Luuk', 'Esra', 'Piet', 'Romy', 'Daan'];
 const TYPES = {
   haast: { n: 'heeft haast', pat: 3, seller: .82, buyer: 1.08 }, sluw: { n: 'sluwe onderhandelaar', pat: 5, seller: 1.05, buyer: .86 },
   naief: { n: 'weet niet veel van spullen', pat: 5, seller: .72, buyer: 1.05 }, trots: { n: 'trots en snel beledigd', pat: 3, seller: 1.1, buyer: 1.05 },
@@ -90,7 +89,17 @@ const showCap = () => SHOWCAP[S.up.vitrine] + PANDEN[S.pand].show, storeCap = ()
 const themed = cat => showcase().filter(i => D(i).cat === cat).length >= 3;
 /** Op het kaartje van een kopie staat de prijs van een echte; dat is jouw risico. */
 const tagPrice = it => nice(looks(it) * it.tag);
-function show(it, on) { if (on && showcase().length >= showCap()) return false; it.shown = on; return true; }
+/** De deur gaat open bij de eerste klant van de dag en weer dicht bij sluitingstijd. */
+const isOpen = () => !!S.c || S.phase === 'open' && S.door === S.day;
+/* Echte grootte in centimeters. Kleine dingen (munt, ring) nemen maar een halve plek in. */
+const CM = { cat: { sieraad: 4, horloge: 6, munt: 3, kaart: 9, schilderij: 70, kunst: 50, antiek: 34, elektro: 30, muziek: 70, gereed: 36, spul: 32, artefact: 14, wapen: 95, vlieg: 60, bagage: 60, legende: 18 },
+  fiets: 175, skateboard: 80, koffiemolen: 22, sneakers: 30, step: 105, lavalamp: 38, shirt: 72, rooster: 27, stofzuiger: 95, kettingzaag: 75, naaimachine: 42, detector: 125, laskap: 32, aambeeld: 50, camera: 14, koptelefoon: 20, gettoblaster: 48, telefoon: 14, handheld: 13, vrbril: 22, robot: 40, laptop: 36, arcade: 172, bandrecorder: 42,
+  gitaar: 100, egitaar: 100, gitaar59: 100, viool: 60, trompet: 48, platenspeler: 44, synth: 92, lp: 31, accordeon: 44, drumstel: 150, saxofoon: 68, versterker: 58, parels: 14, ketting: 14, diadeem: 15, goudbaar: 9, klok: 36, theepot: 24, olielamp: 32, telescoop: 110, grammofoon: 60, vaas: 38, beeld: 55, affiche: 85, graffiti: 90, neon: 80, ballonhond: 45,
+  masker: 34, helm: 32, kaart: 60, meteoriet: 12, tand: 11, kattenbeeld: 19, scarabee: 6, duel: 34, kanon: 150, trolley: 58, raampje: 45, vliegkap: 30, meter: 10, jack: 74, zwartedoos: 42, propeller: 180, stoel: 120, staartvin: 170, motor: 185, cockpit: 180, pet: 28, vertrekbord: 130, bagageband: 185,
+  gebit: 9, paraplu: 92, tulpen: 42, snorkel: 38, parfum: 10, skis: 165, surf: 185, kinderwagen: 105, golf: 120, trouwjurk: 150, harnas: 180, diplomaat: 45, scheepsbel: 40, codeer: 34, spin: 5, maansteen: 9, honkbal: 7, contract: 50, ei: 11, adelaar: 16 };
+const cmOf = it => CM[it.id] || CM.cat[D(it).cat] || 40, isTiny = it => cmOf(it) <= 7, room = it => isTiny(it) ? .5 : 1, showUse = () => showcase().reduce((a, i) => a + room(i), 0);
+const canShow = it => showUse() + room(it) <= showCap();
+function show(it, on) { if (on && !canShow(it)) return false; it.shown = on; return true; }
 /** Een aankoop: echte waarde zichtbaar, en een plaatje in het album. Volledige soort = bonus. */
 const SETBONUS = 750;
 function reveal(it) {
@@ -139,7 +148,10 @@ function randomId() {
 }
 function person() {
   const type = pick(Object.keys(TYPES));
-  return { name: pick(FIRST), type, seed: Math.floor(R() * 1e9) };
+  // niemand komt terug zolang er nog genoeg andere gezichten zijn
+  const names = FOLK.map(f => f.name), fresh = names.filter(n => !(S.seen || []).includes(n)), name = pick(fresh.length ? fresh : names);
+  S.seen = [...(S.seen || []), name].slice(-35);
+  return { name, type, seed: Math.floor(R() * 1e9) };
 }
 const LINES = {
   sell: ['Goedendag. Wat krijg ik hiervoor?', 'Ik ben aan het opruimen. Interesse?', 'Deze stond nog op zolder. Wat denk je?', 'Mijn schoonmoeder wil hem niet meer zien. Kopen?', 'Zeg eens eerlijk, wat is dit waard?', 'Ik verhuis morgen. Dit moet weg.', 'Mijn ex heeft hem laten liggen. Pech.', 'Pas op, hij is ouder dan jij.', 'Online kreeg ik alleen rare berichten.'],
@@ -159,7 +171,7 @@ const LINES = {
 const say = k => pick(LINES[k]);
 function nextCustomer() {
   if (S.left <= 0) return closeDay();
-  S.left--;
+  S.left--; S.door = S.day;
   const p = person(), T = TYPES[p.type], base = { p, pat: T.pat + S.up.thee, patMax: T.pat + S.up.thee, mood: 1, done: null };
   if (!S.first && R() < (S.ev.cop || .035)) {
     const hit = S.stock.filter(i => i.stolen);

@@ -14,7 +14,7 @@ const skyline = c => pt('M-20 200V120H20V96H52V130H78V78H112V120H140V60H150V48H1
 const buildings = [[28, 106], [28, 120], [90, 88], [100, 102], [90, 116], [150, 72], [160, 88], [212, 102], [226, 116], [282, 114]];
 function shelfSvg() {
   const spots = []; for (const y of [128, 196, 60]) for (const x of [58, 298, 8, 348]) spots.push([x, y]);
-  return showcase().slice(0, 12).map((it, i) => `<g class="ware" style="animation-delay:${i * .05}s"><svg x="${spots[i][0]}" y="${spots[i][1] - 47}" width="46" height="46" viewBox="-4 -4 108 108">${D(it).art}</svg>${re(spots[i][0] + 3, spots[i][1] - 3, 40, 13, INK, 4)}${re(spots[i][0] + 5, spots[i][1] - 1, 36, 9, '#ffd23f', 2)}<text x="${spots[i][0] + 23}" y="${spots[i][1] + 6.4}" text-anchor="middle" font-size="8.5" font-weight="900" fill="${INK}">${eur(tagPrice(it))}</text></g>`).join('');
+  return showcase().slice(0, 12).map((it, i) => `<g class="ware" style="animation-delay:${i * .05}s">${(k => `<svg x="${spots[i][0] + 23 - k / 2}" y="${spots[i][1] - 1 - k}" width="${k}" height="${k}" viewBox="-4 -4 108 108">${D(it).art}</svg>`)(46 * relOf(it))}${re(spots[i][0] + 3, spots[i][1] - 3, 40, 13, INK, 4)}${re(spots[i][0] + 5, spots[i][1] - 1, 36, 9, '#ffd23f', 2)}<text x="${spots[i][0] + 23}" y="${spots[i][1] + 6.4}" text-anchor="middle" font-size="8.5" font-weight="900" fill="${INK}">${eur(tagPrice(it))}</text></g>`).join('');
 }
 /** Dingen die door de winkel zweven, passend bij het thema. */
 const FALL = { snow: () => ci(0, 0, 4, '#fff'), leaf: () => pt('M-8 6Q-8 -8 8 -8Q8 6 -8 6Z', '#8ee06a'), bubble: () => `<circle r="7" fill="#ffffff44" stroke="#fff" stroke-width="2"/>`, candy: () => ci(0, 0, 5, '#fff') + ci(0, 0, 3, '#ff5a8a'), ghost: () => pt('M-9 10V-2Q-9 -13 0 -13Q9 -13 9 -2V10L4 6L0 10L-4 6Z', '#ffffffbb') + ci(-3, -3, 1.7, INK) + ci(3, -3, 1.7, INK), spark: () => pt('M0 -7L2 -2L7 0L2 2L0 7L-2 2L-7 0L-2 -2Z', '#fff') };
@@ -41,7 +41,7 @@ function shopSvg(id = '') {
   ${T.fall ? Array.from({ length: 12 }, (_, i) => `<g transform="translate(${-20 + i * 38} 0)"><g class="fall ${T.fall === 'bubble' || T.fall === 'ghost' ? 'rise' : ''}" style="animation-delay:-${i * 1.7 % 9}s;animation-duration:${8 + i % 4}s"><g transform="translate(0 ${(i * 67) % 230}) scale(${.8 + i % 3 * .25})">${FALL[T.fall]()}</g></g></g>`).join('') : [[60, 120], [120, 60], [300, 150], [340, 90], [210, 190], [30, 200]].map((a, i) => `<circle class="dust" cx="${a[0]}" cy="${a[1]}" r="2.2" fill="#fff2b0" style="animation-delay:-${i * 1.3}s"/>`).join('')}
   ${id ? '' : '<g id="who"></g>'}
   ${re(-600, 264, 1600, 200, INK)}${re(-600, 268, 1600, 16, top[0])}${re(-600, 279, 1600, 5, '#1c123033')}${re(-600, 288, 1600, 180, top[1])}${Array.from({ length: 17 }, (_, i) => re(-556 + i * 92, 300, 74, 60, INK, 8) + re(-552 + i * 92, 304, 66, 60, '#8f1639', 6) + re(-552 + i * 92, 304, 66, 9, '#fff2b0aa', 5) + (id || i < 5 || i > 11 ? '' : `<svg x="${-548 + i * 92}" y="306" width="28" height="28" viewBox="-6 -6 112 112">${ITEMS[gems[i % 6]].art}</svg><svg x="${-518 + i * 92}" y="306" width="28" height="28" viewBox="-6 -6 112 112">${ITEMS[gems[(i + 3) % 6]].art}</svg>`) + pt(`M${-544 + i * 92} 304h14l-18 30v-20Z`, '#ffffff44')).join('')}
-  ${id ? '' : '<g id="hands"></g>'}<g transform="translate(330 202)">${cat()}</g>${id ? '' : '<g id="thing"></g>'}</svg>`;
+  ${id ? '' : '<g id="hands"></g>'}${id || catAt() === 'balie' ? `<g transform="translate(330 202)">${cat()}</g>` : ''}${id ? '' : '<g id="thing"></g>'}</svg>`;
 }
 function titleSvg() {
   const sign = 'DE LOMMERD';
@@ -58,6 +58,5 @@ function titleSvg() {
   ${layer(Array.from({ length: 8 }, (_, i) => pt(`M${44 + i * 39} 330H${83 + i * 39}V364Q${63.5 + i * 39} 386 ${44 + i * 39} 364Z`, i % 2 ? '#fff3d6' : '#ff5a4f')).join(''), 10)}
   <g class="sign">${layer(re(64, 262, 272, 58, '#2b1c4a', 12), 10)}<rect x="70" y="268" width="260" height="46" rx="9" fill="none" stroke="#ffd23f" stroke-width="3"/><text x="200" y="305" text-anchor="middle" font-size="41" textLength="236" fill="#ffe27a">${[...sign].map((c, i) => `<tspan class="bulb" style="animation-delay:${i * .12}s">${c}</tspan>`).join('')}</text></g>
   ${re(-400, 556, 1200, 200, INK)}${re(-400, 564, 1200, 200, '#ff8f6b')}${Array.from({ length: 14 }, (_, i) => ln(`M${-60 + i * 40} 564L${-120 + i * 48} 660`, '#d9604f', 4)).join('')}
-  <g class="walker far">${(() => { const p = { seed: 123456, name: 'Noor' }; return `<svg x="-60" y="440" width="120" height="150" viewBox="70 40 260 310">${face(p, 2)}</svg>`; })()}</g>
-  <g transform="translate(262 506) scale(1.15)">${cat()}</g></svg>`;
+  <g class="walker far">${(() => { const p = { seed: 123456, name: 'Noor' }; return `<svg x="-60" y="440" width="120" height="150" viewBox="70 40 260 310">${face(p, 2)}</svg>`; })()}</g></svg>`;
 }

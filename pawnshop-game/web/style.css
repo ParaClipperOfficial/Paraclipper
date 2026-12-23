@@ -135,3 +135,4 @@ dl{margin:0 0 14px}dl div{display:flex;justify-content:space-between;gap:16px;pa
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes stroll{0%,30%{transform:none}70%,100%{transform:translateX(9px)}}@keyframes front{from{transform:translateX(-120px)}to{transform:translateX(520px)}}
 @media(max-height:720px){.views button{min-height:40px;width:40px}.views span{min-width:80px;padding:3px 8px 5px}}
 .views.slim{bottom:3px;left:5px}.views.slim span{display:none}.views.slim button{min-height:38px;width:42px;font-size:24px}
+@media(prefers-reduced-motion:no-preference){.room .stroll{animation-name:stroll2}}@keyframes stroll2{0%,35%{transform:none}65%,100%{transform:translateX(5px)}}

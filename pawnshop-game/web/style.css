@@ -127,3 +127,4 @@ dl{margin:0 0 14px}dl div{display:flex;justify-content:space-between;gap:16px;pa
 #call{display:block}.loot{display:flex;justify-content:center}.flip{flex:1 1 0;min-width:0;max-width:130px}
 .flip b{overflow-wrap:anywhere;hyphens:auto;font-size:13px}
 @media(max-width:340px){#t-day{white-space:nowrap}.hangar .row .alt{font-size:14px}}
+.hallpic{position:relative;display:block;width:104px;flex:0 0 104px;min-height:128px;overflow:hidden;border-right:var(--line)}.hallpic svg{position:absolute;inset:0;width:100%;height:100%!important}

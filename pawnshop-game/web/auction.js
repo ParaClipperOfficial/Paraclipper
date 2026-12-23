@@ -65,7 +65,7 @@ function openPack(it) {
 /* ---------- beeld ---------- */
 let loot = null, aucTimer = null;
 const lotArt = l => BAGS[l.kind] ? outline(bagArt[l.kind]) + bagArt[l.kind] : D(l.items[0]).art;
-const bust = (p, mood) => `<svg viewBox="96 36 208 190" aria-hidden="true">${face(p, mood)}</svg>`;
+const bust = (p, mood) => `<svg viewBox="96 36 208 190" aria-hidden="true">${face({ F: FOLK.find(f => f.name === (DOUBLES[p.name] || p.name)) || FOLK[(p.seed || 0) % 50] }, mood)}</svg>`;
 const mini = (k, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${outline(bagArt[k]) + bagArt[k]}</g>`, prop = (i, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${ITEMS[i].art}</g>`;
 const wall = (a, b) => `<rect x="-600" y="-500" width="1600" height="900" fill="${a}"/>${Array.from({ length: 24 }, (_, i) => re(-590 + i * 68, -500, 30, 900, b)).join('')}`;
 const HALLBACK = {
@@ -80,7 +80,7 @@ const HALLBACK = {
 function hallSvg(h, id = '') {
   const H = HALLS[h], [p, q] = H.pod, live = !id;
   return `<svg class="scene" viewBox="12 4 376 322" preserveAspectRatio="xMidYMax ${live ? 'meet' : 'slice'}" role="img" aria-label="${H.n}"><defs><linearGradient id="hsky${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff9a7a"/><stop offset="1" stop-color="#ffe0a0"/></linearGradient></defs>
-  ${HALLBACK[h](id)}<g transform="translate(116 76) scale(.6)"><g${live ? ' id="who"' : ''}><g class="breathe"${live ? ' id="face"' : ''}>${face({ seed: H.face, name: 'Willem' }, 1)}</g></g></g>
+  ${HALLBACK[h](id)}<g transform="translate(116 76) scale(.6)"><g${live ? ' id="who"' : ''}><g class="breathe"${live ? ' id="face"' : ''}>${face({ F: FOLK[H.face % 50] }, 1)}</g></g></g>
   ${layer(pt('M176 216H296L288 330H184Z', p) + re(168, 206, 136, 16, q, 4), 8)}${layer(ci(236, 266, 20, '#ffd23f'), 5)}${pt('M222 268L250 258L246 266L252 272L244 272L238 282L234 272Z', '#ff5a4f')}
   <g class="gavel"${live ? ' id="gavel"' : ''}>${layer(re(286, 176, 12, 34, '#8e4a24', 3) + re(270, 164, 44, 20, '#c9743f', 5), 5)}</g>${re(-600, 296, 1600, 100, '#2b1c4a')}${live ? '<g id="lot"></g>' : ''}</svg>`;
 }

@@ -19,6 +19,7 @@ const VIEWS = {
   west: () => pt('M112 290V214H290V290Z', '#e88a4a') + layer(pt('M126 216V130H150V112H176V140H188V216Z', '#c9573a') + pt('M224 216V156H240V136H270V216Z', '#c9573a'), 4) + layer(ln('M206 262V176M206 226Q184 226 184 200M206 214Q230 214 230 188', '#2fae6b', 14), 5)
 };
 const PATTERNS = {
+  panel: c => `<rect x="3" y="3" width="22" height="22" rx="1" fill="none" stroke="${c}" stroke-width="2.200"/>`,
   dots: c => ci(7, 7, 2.6, c) + ci(21, 21, 2.6, c), lines: c => re(0, 0, 10, 28, c), bricks: c => ln('M0 1H28M0 15H28M8 1V15M22 15V28', c, 2.4), waves: c => ln('M0 8Q7 0 14 8T28 8M0 22Q7 14 14 22T28 22', c, 2.6),
   stars: c => pt('M14 4L16.500 11L24 14L16.500 17L14 24L11.500 17L4 14L11.500 11Z', c), grid: c => ln('M0 1H28M1 0V28', c, 2), leaves: c => pt('M4 24Q4 6 24 4Q24 24 4 24Z', c), checks: c => re(0, 0, 14, 14, c) + re(14, 14, 14, 14, c), planks: c => ln('M0 1H28M0 15H28', c, 3) + ci(5, 8, 1.4, c) + ci(23, 22, 1.4, c)
 };

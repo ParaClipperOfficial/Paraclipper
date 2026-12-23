@@ -150,8 +150,8 @@ function randomId() {
 function person() {
   const type = pick(Object.keys(TYPES));
   // niemand komt terug zolang er nog genoeg andere gezichten zijn
-  const names = FOLK.map(f => f.name), fresh = names.filter(n => !(S.seen || []).includes(n)), name = pick(fresh.length ? fresh : names);
-  S.seen = [...(S.seen || []), name].slice(-35);
+  const names = crowd().map(f => f.name), fresh = names.filter(n => !(S.seen || []).includes(n)), name = pick(fresh.length ? fresh : names);
+  S.seen = [...(S.seen || []), name].slice(-Math.floor(crowd().length * .7));
   return { name, type, seed: Math.floor(R() * 1e9) };
 }
 const LINES = {
@@ -171,6 +171,9 @@ const LINES = {
 };
 const say = k => pick(LINES[k]);
 function nextCustomer() {
+  newCustomer(); const g = S.c && S.c.t !== 'cop' && talk('greet'); if (g && R() < .6) S.c.say = `${pick(g)} ${S.c.say}`;
+}
+function newCustomer() {
   if (S.left <= 0) return closeDay();
   S.left--; S.door = S.day;
   const p = person(), T = TYPES[p.type], base = { p, pat: T.pat + S.up.thee, patMax: T.pat + S.up.thee, mood: 1, done: null };

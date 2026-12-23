@@ -4,7 +4,7 @@ let mobDay = '', mobRaf = 0, mobT = 0, mobNext = 0, mobDoor = 0, mobLook = '';
 const FL = 52, depthOf = () => [2.9, 3.4, 4, 4.8][S.pand], between = (a, b) => a + Math.random() * (b - a), oneOf = a => a[Math.floor(Math.random() * a.length)];
 const CHAT = ['Mooi spul heb je hier!', 'Ik kijk even rond, hoor.', 'Is dat echt goud?', 'Mijn oma had er ook zo een.', 'Wat een leuke kat!', 'Zo, dat is geen koopje...', 'Hier had ik nou naar gezocht.', 'Mag ik dat even vasthouden?', 'Ik kom zo bij je.', 'Dat zou mooi staan op de kast.'], CHAT2 = ['Goedemorgen!', 'Leuke etalage!', 'Ik moet door, de bus komt zo.', 'Hé, die wil ik hebben!', 'Lekker weertje, hè?', 'Tot hoe laat ben je open?'];
 /** Wie nu niet al rondloopt of aan de toonbank staat. */
-function stranger() { const busyNames = [...mobs.zaal, ...mobs.buiten].map(p => p.F.name).concat(S.c ? who(S.c.p).name : ''); return oneOf(FOLK.filter(f => !busyNames.includes(f.name))); }
+function stranger() { const busyNames = [...mobs.zaal, ...mobs.buiten].map(p => p.F.name).concat(S.c ? who(S.c.p).name : ''); return oneOf(crowd().filter(f => !busyNames.includes(f.name))); }
 /** Rondje door de zaal: langs een paar vitrines, dingen bekijken, en weer naar buiten. */
 function tour() {
   const zf = depthOf(), stops = [], n = 2 + Math.floor(Math.random() * 3);
@@ -88,7 +88,7 @@ function mobDraw() {
     const v = p.view || 'v'; if (p.drawn !== v) { p.drawn = v; p.el.innerHTML = '<ellipse rx="12" ry="2.600" fill="#1c123044"/>' + human(p.F, v); p.q = {}; for (const c of ['up', 'hd', 'l1', 'l2', 'l1k', 'l2k', 'a1', 'a2', 'a1k', 'a2k']) p.q[c] = p.el.querySelector('.' + c); }
     const k = hall ? 4 / p.z : 1, sc = hall ? k * p.F.cm / 300 : 1.42 * p.F.cm / 175, X = hall ? 200 + p.x * k : p.x, Y = hall ? 138 + FL * k : p.y, flip = v === 'z' && p.dir < 0 ? -1 : 1;
     p.el.setAttribute('transform', `translate(${r1(X)} ${r1(Y)}) scale(${r1(sc * flip)} ${r1(sc)})`); if (!hall) p.el.setAttribute('opacity', r1(p.a));
-    const s = Math.sin(p.ph) * p.amp, c = Math.cos(p.ph) * p.amp, set = (n, t) => p.q[n] && p.q[n].setAttribute('transform', t), rot = (n, a) => set(n, `rotate(${r1(a)})`), up = Math.max(0, s), dn = Math.max(0, -s);
+    const wide = p.F.robe ? .55 : 1, s = Math.sin(p.ph) * p.amp * wide, c = Math.cos(p.ph) * p.amp * wide, set = (n, t) => p.q[n] && p.q[n].setAttribute('transform', t), rot = (n, a) => set(n, `rotate(${r1(a)})`), up = Math.max(0, s), dn = Math.max(0, -s);
     if (v === 'z') {
       rot('l1', -25 * s); rot('l2', 25 * s); rot('l1k', 4 * p.amp + 34 * Math.max(0, c)); rot('l2k', 4 * p.amp + 34 * Math.max(0, -c));
       // bij een vitrine: voorover kijken en af en toe een hand aan de kin
@@ -110,7 +110,7 @@ function mobDraw() {
   if (bub) { bub.hidden = !t; if (t) { const h = t.el.querySelector('.hd').getBoundingClientRect(), b = box.ownerSVGElement.parentNode.getBoundingClientRect(); bub.textContent = t.line; bub.style.left = Math.max(84, Math.min(b.width - 84, h.x - b.x + h.width / 2)) + 'px'; bub.style.top = Math.max(38, h.y - b.y - 6) + 'px'; } }
 }
 /** Tik op iemand: die blijft staan, zwaait en zegt wat. */
-function mobTalk(name) { const p = (mobs[mobLook] || []).find(q => q.F.name === name); if (!p || p.main) return; for (const q of mobs[mobLook]) q.say = 0; p.say = 2.4; p.line = oneOf(p.staff ? STAFF[p.staff].say : mobLook === 'zaal' ? CHAT : CHAT2); if (calm) { p.view = 'v'; mobDraw(); } }
+function mobTalk(name) { const p = (mobs[mobLook] || []).find(q => q.F.name === name); if (!p || p.main) return; for (const q of mobs[mobLook]) q.say = 0; p.say = 2.4; p.line = oneOf(p.staff ? STAFF[p.staff].say : mobLook === 'zaal' ? talk('chat') || CHAT : talk('chat2') || CHAT2); if (calm) { p.view = 'v'; mobDraw(); } }
 /** De klant voor de toonbank komt binnen; geeft terug hoeveel milliseconden dat duurt. */
 function mobArrive(p) {
   const F = who(p), zf = depthOf(), first = guests(mobLook) === 0;

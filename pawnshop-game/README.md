@@ -7,6 +7,14 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `engine.js`: spelregels, prijzen en balans
   - `items.js`: alle spullen met tekening, basisprijs en kans op vervalsing
   - `people.js` en `scene.js`: tekenen klanten, winkel en titelscherm; `ui.js`: schermen, bediening en effecten
+  - `themes.js`: thema's, katten, effecten en hun prijs in diamanten
 - `android/`: Android-schil. `./build.sh` maakt `android/build/lommerd.apk`
 
 Lettertypen: Lilita One en Nunito, SIL Open Font License 1.1.
+
+## Echt geld (nog niet actief)
+
+De Stijlwinkel toont de pakketten uit `PACKS` in `web/themes.js` als "binnenkort". Om ze te verkopen is nodig:
+een Google Play-ontwikkelaarsaccount met betaalprofiel, een app met eigen releasesleutel, de producten `gems_100`,
+`gems_300` en `gems_700` in Play Console, en de Google Play Billing Library in de Android-schil. Controleer elke
+aankoop voordat er diamanten worden bijgeschreven.

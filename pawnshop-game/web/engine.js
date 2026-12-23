@@ -20,6 +20,32 @@ const PANDEN = [
   { n: 'Grachtenpand', cost: 5000, show: 4, store: 8, cust: 2, rent: 50, t: 'Statig pand met rijkere klanten.' },
   { n: 'Veilinghuis De Lommerd', cost: 14000, show: 8, store: 16, cust: 3, rent: 110, t: 'Het beroemdste adres van de stad.' }
 ];
+/** Winkels in andere steden. Ze verdienen elke nacht geld, en je kunt er zelf gaan staan. */
+const STORES = {
+  thuis: { n: 'De Lommerd', city: 'Thuis', cost: 0, inc: 60, cats: [], t: 'Je eerste winkel. Van alles wat.' },
+  haven: { n: 'Havenloods', city: 'Rotterdam', cost: 3500, inc: 180, cats: ['spul', 'elektro'], t: 'Verse lading uit containers.' },
+  parijs: { n: 'Petit Trésor', city: 'Parijs', cost: 9000, inc: 420, cats: ['kunst'], t: 'Schilders, dromers en dure smaak.' },
+  tokio: { n: 'Lucky Neko', city: 'Tokio', cost: 14000, inc: 600, cats: ['elektro', 'antiek'], t: 'Retro-gadgets en oude schatten.' },
+  cairo: { n: 'Bazaar van de Farao', city: 'Caïro', cost: 20000, inc: 850, cats: ['artefact'], t: 'Echte artefacten. En heel veel neppe.' },
+  newyork: { n: 'Big Apple Pawn', city: 'New York', cost: 30000, inc: 1250, cats: ['sieraad', 'muziek'], t: 'Grote deals, grote ego\'s.' }
+};
+const special = cat => STORES[S.at].cats.includes(cat);
+const gem = n => { S.gems += n; };
+/** Koopt een winkel, of reist ernaartoe als hij al van jou is. */
+function store(k) {
+  if (S.c && !S.c.done) return; const s = STORES[k];
+  if (!S.stores.includes(k)) { if (S.cash < s.cost) return; S.cash -= s.cost; S.today.out += s.cost; S.stores.push(k); gem(20); rep(5); }
+  S.at = k; S.c = null; return true;
+}
+/** Stijl kopen met diamanten, of omwisselen als je hem al hebt. */
+function style(kind, k) { const own = S.own[kind]; if (!own.includes(k)) { const c = STYLES[kind][k].gems; if (S.gems < c) return; S.gems -= c; own.push(k); } S.use[kind] = k; return true; }
+/** Direct verkopen aan een opkoper: snel geld, slechte prijs. */
+const dumpPrice = it => nice(worth(it) * .5);
+function dump(it) { const p = dumpPrice(it); S.cash += p; S.today.in += p; S.stat.sold++; S.stat.profit += p - it.paid; S.stock = S.stock.filter(i => i !== it); return p; }
+/** Nieuwe velden voor spellen die met een oudere versie zijn begonnen. */
+function upgradeSave() {
+  if (S.gems == null) { S.gems = 40 + 2 * Object.keys(S.album).length; S.own = { th: ['klassiek'], cat: ['rood'], fx: ['confetti'] }; S.use = { th: 'klassiek', cat: 'rood', fx: 'confetti' }; S.stores = ['thuis']; S.at = 'thuis'; }
+}
 const SHOWCAP = [4, 6, 9, 12], STORECAP = [6, 10, 15, 24];
 const WALLS = { groen: { n: 'Zeegroen', c: ['#2bb8a3', '#25a794'], cost: 0 }, wijn: { n: 'Wijnrood', c: ['#e0486a', '#d03c5e'], cost: 150 }, paars: { n: 'Pruimpaars', c: ['#8a6bff', '#7c5cf2'], cost: 150 }, oker: { n: 'Okergeel', c: ['#ffb03a', '#f5a026'], cost: 150 } };
 const EVENTS = [
@@ -59,8 +85,8 @@ function reveal(it) {
   it.known = it.insp = true; it.knownFake = it.fake;
   if (it.fake) return;
   const cat = D(it).cat, all = Object.keys(ITEMS).filter(i => ITEMS[i].cat === cat), had = all.every(i => S.album[i]);
-  it.fresh = !S.album[it.id]; S.album[it.id] = Math.max(S.album[it.id] || 0, nice(worth(it)));
-  if (!had && all.every(i => S.album[i])) { S.cash += SETBONUS; S.today.in += SETBONUS; S.setDone = cat; }
+  it.fresh = !S.album[it.id]; if (it.fresh) gem(2); S.album[it.id] = Math.max(S.album[it.id] || 0, nice(worth(it)));
+  if (!had && all.every(i => S.album[i])) { S.cash += SETBONUS; S.today.in += SETBONUS; S.setDone = cat; gem(25); }
 }
 const level = cat => { const x = S.know[cat] || 0; return x >= 12 ? 3 : x >= 6 ? 2 : x >= 2 ? 1 : 0; };
 const learn = (cat, n = 1) => { S.know[cat] = (S.know[cat] || 0) + n; };
@@ -83,6 +109,7 @@ function newGame() {
   S = { v: SAVE_VERSION, day: 1, cash: 750, debt: DEBT, rep: 50, stock: [], pawns: [], know: { spul: 2 }, up: { vitrine: 0, opslag: 0, kluis: 0, thee: 0, zaal: 0, loep: 0, bank: 0, slot: 0, bord: 0 },
     ev: EVENTS[0], left: 5, c: null, phase: 'intro', order: null, museum: [], album: {}, setDone: null, pand: 0, wall: 'groen', walls: ['groen'], later: [], repairs: 0, uid: 1, report: [], won: false, first: true,
     today: { in: 0, out: 0 }, stat: { bought: 0, sold: 0, profit: 0, best: 0, bestN: '' } };
+  upgradeSave();
 }
 function makeItem(id) {
   const d = ITEMS[id];
@@ -92,7 +119,7 @@ function makeItem(id) {
 function randomId() {
   if (S.order && R() < .22) return S.order.id;
   const reach = 160 + S.pand * 350 + S.day * 45 + S.rep * 2;
-  const w = Object.entries(ITEMS).map(([id, d]) => [id, 1 / (1 + (d.base / reach) ** 1.6)]);
+  const w = Object.entries(ITEMS).map(([id, d]) => [id, (special(d.cat) ? 4 : 1) / (1 + (d.base / reach) ** 1.6)]);
   let r = R() * w.reduce((a, x) => a + x[1], 0);
   for (const [id, x] of w) if ((r -= x) <= 0) return id;
   return 'fiets';
@@ -137,7 +164,7 @@ function nextCustomer() {
     const w = sellable.map(i => i.tag ** -3); let r = R() * w.reduce((x, y) => x + y, 0);
     const it = sellable.find((_, i) => (r -= w[i]) <= 0) || sellable[0], rich = S.up.bord === 3 ? 1.08 : 1;
     // Wie niet weet dat iets nep is, betaalt de prijs van een echte. Het kaartje verraadt niets.
-    const max = nice(looks(it) * rnd(.8, 1.25) * T.buyer * (.9 + S.rep / 500) * (1 + [.02, .03, .05][S.up.zaal] * S.museum.length) * (1 + .03 * S.pand) * rich * (themed(D(it).cat) ? 1.1 : 1) * (1 + (it.tag - 1.2) * .15));
+    const max = nice(looks(it) * rnd(.8, 1.25) * T.buyer * (.9 + S.rep / 500) * (1 + [.02, .03, .05][S.up.zaal] * S.museum.length) * (1 + .03 * S.pand) * rich * (themed(D(it).cat) ? 1.1 : 1) * (special(D(it).cat) ? 1.15 : 1) * (1 + (it.tag - 1.2) * .15));
     const label = nice(looks(it) * it.tag), full = max >= label, bid = full ? label : nice(max * rnd(.5, .75));
     S.c = { ...base, t: 'buy', uid: it.uid, max, bid, full, say: say(full ? 'tag' : 'buy') };
     if (it.fake && p.type === 'kenner') { S.c.spots = true; }
@@ -256,7 +283,7 @@ function upgrade(k) { const c = UPS[k].cost[S.up[k]]; if (c == null || locked(k)
 function paint(k) { if (!S.walls.includes(k)) { const c = WALLS[k].cost; if (S.cash < c) return; S.cash -= c; S.today.out += c; S.walls.push(k); } S.wall = k; return true; }
 const bookCost = cat => 90 + level(cat) * 140;
 function book(cat) { const k = bookCost(cat); if (level(cat) > 2 || S.cash < k) return; S.cash -= k; S.today.out += k; S.know[cat] = [2, 6, 12][level(cat)]; return true; }
-function payDebt(n) { n = Math.min(n, S.cash, S.debt); if (n <= 0) return; S.cash -= n; S.debt -= n; if (!S.debt && !S.won) { S.won = true; S.phase = 'won'; } }
+function payDebt(n) { n = Math.min(n, S.cash, S.debt); if (n <= 0) return; S.cash -= n; S.debt -= n; if (!S.debt && !S.won) { S.won = true; gem(50); S.phase = 'won'; } }
 const rent = () => Math.min(120, 20 + S.day * 2) + PANDEN[S.pand].rent;
 /** Nacht: huur, veiling, leningen, inbraak, en daarna de krant van morgen. */
 function closeDay() {
@@ -269,7 +296,8 @@ function closeDay() {
     else if (l.it.fake) add(`Veiling: ${D(l.it).n} geweigerd, het is een vervalsing. Keuringskosten`, -25);
     else { const m = nice(worth(l.it) * rnd(.55, .95)); add(`Veiling: ${D(l.it).n} verkocht`, m); S.stat.sold++; S.stat.profit += m - l.it.paid; }
   }
-  S.later = []; S.day++;
+  for (const k of S.stores) if (k !== S.at) add(`Winkel ${STORES[k].city} verdiende`, nice(STORES[k].inc * rnd(.6, 1.4)));
+  gem(3); S.later = []; S.day++;
   S.pawns = S.pawns.filter(p => {
     if (p.due > S.day) return true;
     if (R() > p.risk) { add(`${p.name} loste de lening af: ${D(p.it).n}`, p.back); S.stat.profit += p.back - p.loan; }

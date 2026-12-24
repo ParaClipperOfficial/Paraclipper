@@ -1,10 +1,10 @@
 // Laat mensen echt lopen: door de winkelzaal en over straat. Elk beeldje schuift iedereen een stukje op.
-const mobs = { zaal: [], buiten: [] };
+const mobs = { zaal: [], buiten: [], parkeer: [] };
 let mobDay = '', mobRaf = 0, mobT = 0, mobNext = 0, mobDoor = 0, mobLook = '';
 const FL = 52, depthOf = () => [2.9, 3.4, 4, 4.8][S.pand], between = (a, b) => a + Math.random() * (b - a), oneOf = a => a[Math.floor(Math.random() * a.length)];
-const CHAT = [tl('Mooi spul heb je hier!'), tl('Ik kijk even rond, hoor.'), tl('Is dat echt goud?'), tl('Mijn oma had er ook zo een.'), tl('Wat een leuke kat!'), tl('Zo, dat is geen koopje...'), tl('Hier had ik nou naar gezocht.'), tl('Mag ik dat even vasthouden?'), tl('Ik kom zo bij je.'), tl('Dat zou mooi staan op de kast.')], CHAT2 = [tl('Goedemorgen!'), tl('Leuke etalage!'), tl('Ik moet door, de bus komt zo.'), tl('Hé, die wil ik hebben!'), tl('Lekker weertje, hè?'), tl('Tot hoe laat ben je open?')];
+const CHAT = [tl('Mooi spul heb je hier!'), tl('Ik kijk even rond, hoor.'), tl('Is dat echt goud?'), tl('Mijn oma had er ook zo een.'), tl('Wat een leuke kat!'), tl('Zo, dat is geen koopje...'), tl('Hier had ik nou naar gezocht.'), tl('Mag ik dat even vasthouden?'), tl('Ik kom zo bij je.'), tl('Dat zou mooi staan op de kast.')], CHAT2 = [tl('Goedemorgen!'), tl('Leuke etalage!'), tl('Ik moet door, de bus komt zo.'), tl('Hé, die wil ik hebben!'), tl('Lekker weertje, hè?'), tl('Tot hoe laat ben je open?')], CHAT3 = [tl('Wat een plaatje!'), tl('Doet hij het nog?'), tl('Mag ik er even in zitten?'), tl('Zo een had mijn vader ook!'), tl('Hoeveel loopt hij op een liter?'), tl('Die past nooit in mijn garage.')];
 /** Wie nu niet al rondloopt of aan de toonbank staat. */
-function stranger() { const busyNames = [...mobs.zaal, ...mobs.buiten].map(p => p.F.name).concat(S.c ? who(S.c.p).name : ''); return oneOf(crowd().filter(f => !busyNames.includes(f.name))); }
+function stranger() { const busyNames = [...mobs.zaal, ...mobs.buiten, ...mobs.parkeer].map(p => p.F.name).concat(S.c ? who(S.c.p).name : ''); return oneOf(crowd().filter(f => !busyNames.includes(f.name))); }
 /** Rondje door de zaal: langs een paar vitrines, dingen bekijken, en weer naar buiten. */
 function tour() {
   const zf = depthOf(), stops = [], n = 2 + Math.floor(Math.random() * 3);
@@ -22,6 +22,14 @@ function enterStreet(F, o = {}) {
   if (out && !o.plan) Object.assign(p, { x: 312, y: 286.500, a: 0, plan: [{ x: 312, y: 294, show: 1 }, end] });
   mobs.buiten.push(p); return p;
 }
+/** Over de parkeerplaats: langs een paar auto's, even bewonderen, en weer verder. */
+const PAD = [280, 242, 209];
+function enterLot(F) {
+  const [l, r] = streetSpan(), links = Math.random() < .5, vol = vakken().filter(v => lot().some(i => i.plek === v.i)), plan = [];
+  for (let n = 0, w = [...vol]; n < 1 + Math.floor(Math.random() * 3) && w.length; n++) { const v = w.splice(Math.floor(Math.random() * w.length), 1)[0]; plan.push({ x: v.x + between(-.5, .5) * 80 * v.k, y: PAD[v.r], wait: between(2.5, 5.5), back: 1, auto: 1 }); }
+  const y = plan.length ? plan[0].y : oneOf(PAD), p = { F, ph: 0, amp: 0, sp: between(.8, 1.05), a: 1, y, x: links ? Math.max(l, -70) : r, plan: [...plan, { x: links ? r : Math.max(l, -70), y: plan.length ? plan.at(-1).y : y, end: 1 }] };
+  mobs.parkeer.push(p); return p;
+}
 /** Je personeel hoort bij de winkel en blijft de hele dag: ze doen rondjes en lopen niet weg. */
 const staffHere = { zaal: ['expert', 'wacht'], buiten: ['promo'] };
 function staffPlan(k) {
@@ -38,7 +46,7 @@ function staffJoin(look) {
 const guests = look => mobs[look].filter(p => !p.staff).length;
 /** Wordt aangeroepen zodra een aanzicht opnieuw getekend is. */
 function mobStart(look) {
-  const key = [S.day, S.at, S.pand].join(); if (key !== mobDay) { mobDay = key; mobs.zaal = []; mobs.buiten = []; }
+  const key = [S.day, S.at, S.pand].join(); if (key !== mobDay) { mobDay = key; mobs.zaal = []; mobs.buiten = []; mobs.parkeer = []; }
   mobLook = look; cancelAnimationFrame(mobRaf); mobRaf = 0;
   if (!mobs[look] || !document.getElementById('mob')) return;
   const list = mobs[look]; for (const p of list) p.el = null;
@@ -48,6 +56,7 @@ function mobStart(look) {
   mobNext = .5;
   if (look === 'zaal' && isOpen() && guests('zaal') < 2) for (let i = guests('zaal'); i < crowdSize() - 1; i++) { const p = enterHall(stranger()), q = p.plan[1]; p.plan.shift(); Object.assign(p, { x: q.x * .6, z: q.z }); }
   if (look === 'buiten' && !guests('buiten')) { const p = enterStreet(stranger()); if (p.a) p.x = between(60, 330); }
+  if (look === 'parkeer' && !guests('parkeer')) { const p = enterLot(stranger()), q = p.plan[0]; if (q.wait) { p.plan.shift(); Object.assign(p, { x: q.x, y: q.y }); p.plan.unshift(q); } }
   if (calm) { for (let i = 0; i < 12; i++) mobStep(.25); mobDraw(); return; }
   mobT = performance.now(); mobRaf = requestAnimationFrame(mobTick);
 }
@@ -59,7 +68,7 @@ function mobTick(now) {
 function mobStep(dt) {
   const hall = mobLook === 'zaal', list = mobs[mobLook];
   mobNext -= dt;
-  if (mobNext <= 0) { mobNext = between(1.4, 4); if (hall ? isOpen() && guests('zaal') < crowdSize() : guests('buiten') < 2 + Math.min(2, S.pand)) hall ? enterHall(stranger()) : enterStreet(stranger()); }
+  if (mobNext <= 0) { mobNext = between(1.4, 4); if (hall ? isOpen() && guests('zaal') < crowdSize() : mobLook === 'parkeer' ? guests('parkeer') < Math.min(4, 1 + lot().length) : guests('buiten') < 2 + Math.min(2, S.pand)) hall ? enterHall(stranger()) : mobLook === 'parkeer' ? enterLot(stranger()) : enterStreet(stranger()); }
   for (const p of list) {
     if (p.staff && !p.plan.length) p.plan = staffPlan(p.staff);
     const t = p.plan[0]; if (!t) { p.gone = !p.main; p.amp = Math.max(0, p.amp - dt * 5); continue; }
@@ -67,7 +76,7 @@ function mobStep(dt) {
     if (p.say) { p.say -= dt; if (p.say <= 0) p.say = 0; else { p.amp = Math.max(0, p.amp - dt * 5); p.view = 'v'; continue; } }
     if (far > step) {
       p.x += dx * step / far; if (hall) p.z += dy * step / far; else p.y += dy * step / far;
-      p.ph += dt * p.sp * 4.6; p.amp = Math.min(1, p.amp + dt * 5); p.peer = 0;
+      const tred = Math.floor(p.ph / Math.PI); p.ph += dt * p.sp * 4.6; if (p.main && !calm && Math.floor(p.ph / Math.PI) !== tred) voetstap(hall ? .22 + .5 / Math.max(1, p.z) : .4, hall ? 0 : Math.max(-.7, Math.min(.7, (p.x - 200) / 200))); p.amp = Math.min(1, p.amp + dt * 5); p.peer = 0;
       const across = hall ? Math.abs(dx) / 24 > Math.abs(dy) / .5 : Math.abs(dx) > 3;
       p.view = across ? 'z' : dy > 0 === hall ? 'a' : 'v'; if (across) p.dir = Math.sign(dx) || 1;
       if (t.fade) p.a = Math.min(p.a, Math.max(0, 1 - (p.fa = (p.fa || 0) + dt * 2.4))); if (t.show) p.a = Math.min(1, p.a + dt * 3);
@@ -77,7 +86,7 @@ function mobStep(dt) {
     } else { p.plan.shift(); if (t.end) p.gone = 1; }
   }
   mobs[mobLook] = list.filter(p => { if (p.gone && p.el) p.el.remove(); return !p.gone; });
-  const zf = depthOf(), inDoor = mobs[mobLook].filter(p => p.staff ? false : hall ? Math.abs(p.z - zf) < .5 : Math.abs(p.x - 312) < 13 && p.y < 293.500), want = inDoor.length ? 1 : 0;
+  const zf = depthOf(), inDoor = mobs[mobLook].filter(p => p.staff ? false : hall ? Math.abs(p.z - zf) < .5 : mobLook === 'buiten' && Math.abs(p.x - 312) < 13 && p.y < 293.500), want = inDoor.length ? 1 : 0;
   if (!calm) for (const p of inDoor) if (!p.rang) { p.rang = 1; deurbel(!p.main); }
   mobDoor += Math.max(-dt * 2.6, Math.min(dt * 3.4, want - mobDoor));
 }
@@ -87,22 +96,23 @@ function mobDraw() {
   for (const p of mobs[mobLook]) {
     if (!p.el || !p.el.isConnected) { p.el = document.createElementNS('http://www.w3.org/2000/svg', 'g'); p.el.setAttribute('class', 'mens'); p.el.dataset.a = 'hoi'; p.el.dataset.v = p.F.name; p.drawn = ''; box.append(p.el); }
     const v = p.view || 'v'; if (!p.drawn) { p.drawn = 1; p.fr = -1; p.el.innerHTML = '<ellipse rx="13" ry="2.800" fill="url(#schaduw)"/>' + human(p.F, v); p.q = p.el.querySelector('.lijf'); }
-    const k = hall ? 4 / p.z : 1, sc = hall ? k * p.F.cm / 300 : 1.42 * p.F.cm / 175, X = hall ? 200 + p.x * k : p.x, Y = hall ? 138 + FL * k : p.y, flip = v === 'z' && p.dir < 0 ? -1 : 1;
+    const k = hall ? 4 / p.z : 1, op = mobLook === 'parkeer', sc = hall ? k * p.F.cm / 300 : op ? .66 * (p.y - 60) / 230 * p.F.cm / 175 : 1.42 * p.F.cm / 175, X = hall ? 200 + p.x * k : p.x, Y = hall ? 138 + FL * k : p.y, flip = v === 'z' && p.dir < 0 ? -1 : 1;
     p.el.setAttribute('transform', `translate(${r1(X)} ${r1(Y)}) scale(${r1(sc * flip)} ${r1(sc)})`); if (!hall) p.el.setAttribute('opacity', r1(p.a));
     // welke houding: een stap uit de loop, of stilstaan, kijken, hand aan de kin, zwaaien
     const t = ((p.ph / 6.283) % 1 + 1) % 1, step = p.amp > .4, still = v === 'z' ? p.peer > 1.1 && p.F.cm % 3 ? POSE.kin : p.peer > .25 ? POSE.kijk : POSE.z : p.say ? POSE.zwaai + (Math.floor(p.say * 5) & 1) : v === 'v' && p.peer % 3 > 1.6 ? POSE.om : POSE[v];
     const fr = step ? v === 'z' ? Math.floor(t * 12) : (v === 'v' ? 12 : 20) + Math.floor(t * 8) : still; if (fr !== p.fr) { p.fr = fr; p.q.setAttribute('viewBox', poseBox(fr)); }
     if (outer) { const to = p.z > zf ? outer : box; if (p.el.parentNode !== to) to.append(p.el); }
+    if (op) { const to = document.getElementById(p.y > 262 ? 'mob' : p.y > 224 ? 'mobr1' : 'mobr2') || box; if (p.el.parentNode !== to) to.append(p.el); }
     order.push([hall ? -p.z : p.y, p.el]);
   }
-  for (const g of [box, outer]) if (g) { const o = order.filter(a => a[1].parentNode === g).sort((a, b) => a[0] - b[0]); if (o.some((a, i) => g.children[i] !== a[1])) o.forEach(a => g.append(a[1])); }
+  for (const g of [box, outer, ...['mobr1', 'mobr2'].map(i => document.getElementById(i))]) if (g) { const o = order.filter(a => a[1].parentNode === g).sort((a, b) => a[0] - b[0]); if (o.some((a, i) => g.children[i] !== a[1])) o.forEach(a => g.append(a[1])); }
   const l = document.getElementById('leafL'), r = document.getElementById('leafR'), e = mobDoor * mobDoor * (3 - 2 * mobDoor);
   if (l) { const w = +l.dataset.w; l.setAttribute('transform', `translate(${r1(-w * e)} 0)`); r.setAttribute('transform', `translate(${r1(w * e)} 0)`); } else if (r) r.setAttribute('transform', `translate(358 0) scale(${r1(1 - .72 * e)} 1) translate(-358 0)`);
   const bub = document.getElementById('praat'), t = mobs[mobLook].find(p => p.say);
   if (bub) { bub.hidden = !t; if (t) { const h = t.el.querySelector('.hd').getBoundingClientRect(), b = box.ownerSVGElement.parentNode.getBoundingClientRect(); bub.textContent = t.line; bub.style.left = Math.max(84, Math.min(b.width - 84, h.x - b.x + h.width / 2)) + 'px'; bub.style.top = Math.max(38, h.y - b.y - 6) + 'px'; } }
 }
 /** Tik op iemand: die blijft staan, zwaait en zegt wat. */
-function mobTalk(name) { const p = (mobs[mobLook] || []).find(q => q.F.name === name); if (!p || p.main) return; for (const q of mobs[mobLook]) q.say = 0; p.say = 2.4; p.line = oneOf(p.staff ? STAFF[p.staff].say : mobLook === 'zaal' ? talk('chat') || CHAT : talk('chat2') || CHAT2); if (calm) { p.view = 'v'; mobDraw(); } }
+function mobTalk(name) { const p = (mobs[mobLook] || []).find(q => q.F.name === name); if (!p || p.main) return; for (const q of mobs[mobLook]) q.say = 0; p.say = 2.4; p.line = oneOf(p.staff ? STAFF[p.staff].say : mobLook === 'zaal' ? talk('chat') || CHAT : mobLook === 'parkeer' && lot().length ? CHAT3 : talk('chat2') || CHAT2); if (calm) { p.view = 'v'; mobDraw(); } }
 /** De klant voor de toonbank komt binnen; geeft terug hoeveel milliseconden dat duurt. */
 function mobArrive(p) {
   const F = who(p), zf = depthOf(), first = guests(mobLook) === 0;

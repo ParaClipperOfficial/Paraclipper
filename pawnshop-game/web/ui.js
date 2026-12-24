@@ -24,20 +24,6 @@ const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k
 const tool = (a, t, o = {}) => btn(a, icon(a) + `<span>${t}</span>`, { ...o, c: 'tool ' + (o.c || '') });
 
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* spelen kan ook zonder opslag */ } }
-function sound(kind) {
-  if (muted) return;
-  try {
-    soundCtx();
-    const N = { deal: [[660, 0], [880, .08], [1320, .16], [1760, .24]], gone: [[260, 0], [190, .12]], bell: [[1568, 0], [1245, .14]], tap: [[520, 0]], drop: [[180, 0], [120, .05]], great: [[523, 0], [659, .09], [784, .18], [1047, .27], [1319, .36], [1568, .45]], count: [[900, 0]], magic: [[1200, 0], [1500, .1], [1900, .2]] }[kind];
-    for (const [f, d] of N) {
-      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d;
-      o.type = kind === 'gone' || kind === 'drop' ? 'triangle' : kind === 'great' ? 'square' : 'sine'; o.frequency.value = f;
-      const v = kind === 'tap' || kind === 'count' ? .035 : kind === 'great' ? .05 : .12;
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + (kind === 'bell' ? .6 : .17));
-      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .65);
-    }
-  } catch (e) { /* geen geluid beschikbaar */ }
-}
 const buzz = n => { try { if (!muted && navigator.vibrate) navigator.vibrate(n); } catch (e) { /* mag ontbreken */ } };
 function toast(t) { const e = $('toast'); e.textContent = t; e.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => e.className = '', 2800); }
 
@@ -67,10 +53,10 @@ function tween(el, from, to, ms, done) {
   (function f(t) { if (el.dataset.run != id) return; const k = Math.max(0, Math.min(1, (t - t0) / ms)); el.textContent = eur(from + (to - from) * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(f); else if (done) done(); })(t0);
 }
 function speak() {
-  const c = S.c, box = $('say'); if (!box || !c) return; const who = $('who').firstElementChild;
-  const id = c.p.seed + c.say; if (typed === id) { box.textContent = c.say; return; }
-  typed = id; clearInterval(typeT); let n = calm ? c.say.length : 0; who.classList.add('talk');
-  const step = () => { if (!box.isConnected) return clearInterval(typeT); n = Math.min(c.say.length, n + 2); box.innerHTML = `${c.say.slice(0, n)}<span class="ghost">${c.say.slice(n)}</span>`; if (n >= c.say.length) { clearInterval(typeT); who.classList.remove('talk'); setTimeout(() => { if (box.isConnected && typed === id) box.parentNode.classList.add('old'); }, 2600); } };
+  const c = S.c, box = $('say'); if (!box || !c) return; const who = $('who').firstElementChild, zin = moetMee(c) ? c.t === 'buy' ? tl('Die op je parkeerplaats wil ik hebben. Loop je even mee?') : tl('Hij staat buiten. Loop je even mee?') : c.say;
+  const id = c.p.seed + zin; if (typed === id) { box.textContent = zin; return; }
+  typed = id; clearInterval(typeT); let n = calm ? zin.length : 0; who.classList.add('talk');
+  const step = () => { if (!box.isConnected) return clearInterval(typeT); n = Math.min(zin.length, n + 2); box.innerHTML = `${zin.slice(0, n)}<span class="ghost">${zin.slice(n)}</span>`; if (n >= zin.length) { clearInterval(typeT); who.classList.remove('talk'); setTimeout(() => { if (box.isConnected && typed === id) box.parentNode.classList.add('old'); }, 2600); } };
   box.parentNode.classList.remove('old');
   step(); typeT = setInterval(step, 34);
 }
@@ -92,7 +78,7 @@ function bar() {
 function coach(c) {
   if (S.day > 2) return null;
   if (!c || c.done) return storage().some(i => !i.shown) && !showcase().length ? [tl('Zet je aankoop in de etalage, dan komen er kopers op af.'), c ? 'b-show-' + storage()[0].uid : 'b-tab-stock'] : null;
-  const it = cItem();
+  const it = cItem(); if (moetMee(c)) return null;
   if (c.t === 'buy') return [tl('Een koper! Vraag wat meer dan het bod, maar let op het geduld.'), 'b-offer'];
   if (c.t === 'swap') return [tl('Kijk goed of je er met ruilen op vooruitgaat.'), 'b-inspect'];
   if (c.box) return [tl('Een gok! Schud eraan voor een hint, of betaal om hem te openen.'), 'b-shake'];
@@ -109,7 +95,7 @@ function haggle(c, it) {
   const key2 = buying ? `<span><i class="k paid"></i>${tl`betaald ${eur(it.paid)}`}</span><span><i class="k val"></i>${tl`waarde ${eur(worth(it))}`}</span>` : g ? `<span><i class="k band"></i>${tl`jouw schatting`}</span>${g[0] >= max ? `<span>${tl`vraagprijs ligt eronder!`}</span>` : ''}` : '';
   return `<div class="amt">${btn('dec', '−', { v: step })}<div><output id="amt">${eur(amount)}</output><span id="hint"></span></div>${btn('inc', '+', { v: step })}</div>
     <div class="scale">${band}<input type="range" id="slide" aria-label="${buying ? tl('Jouw vraagprijs') : tl('Jouw bod')}" min="0" max="${max}" step="5" value="${amount}"></div>${key2 ? `<p class="keys">${key2}</p>` : ''}
-    ${full ? `<p class="warn">${tl`Je opslagkamer is vol. Zet iets in de etalage of veil iets.`}</p>` : ''}
+    ${full ? `<p class="warn">${c.it && isBig(c.it) ? tl`Je parkeerplaats is vol. Verkoop eerst iets, of maak hem groter.` : tl`Je opslagkamer is vol. Zet iets in de etalage of veil iets.`}</p>` : ''}
     <div class="row">${btn('offer', buying ? tl('Vraag dit') : tl('Bied dit'), { c: 'main', off: full })}${buying ? btn('take', tl`Verkoop voor ${eur(c.bid)}`, { c: 'alt' }) : btn('accept', tl`Koop voor ${eur(c.ask)}`, { c: 'alt', off: full || poor })}</div>`;
 }
 function hint() {
@@ -126,8 +112,9 @@ function panel() {
   const it = c.t === 'cop' ? null : cItem() || c.sold, next = btn('next', S.left ? tl('Volgende klant') : tl('Sluit de winkel'), { c: 'main wide' });
   if (c.done) {
     const good = c.done === 'deal', here = good && c.it && c.t !== 'pawn' && cur(it), t = c.t === 'cop' ? (c.hit.length ? tl('Gestolen waar in beslag genomen') : tl('Alles in orde. Reputatie omhoog!')) : c.done === 'gone' ? tl('Geen deal') : c.t === 'buy' ? (c.win >= 0 ? tl`${eur(c.win)} winst!` : tl`${eur(-c.win)} verlies`) : c.t === 'pawn' ? tl`${eur(it.paid)} uitgeleend` : c.t === 'swap' ? (c.diff >= 0 ? tl`Goed geruild: ${eur(c.diff)} erbij` : tl`Slecht geruild: ${eur(-c.diff)} eraf`) : tl`${D(it).n} is van jou`;
-    return `<div class="done"><h2>${t}</h2>${here ? `<p>${tl`Betaald ${eur(it.paid)}, waard ${eur(worth(it))}. ${cur(it).shown ? tl('Staat in je etalage.') : tl('Ligt in je opslagkamer.')}`}</p>` : c.t === 'pawn' && good ? `<p>${tl`${D(it).n} ligt ${c.days} dagen in je kluis.`}</p>` : ''}${c.note ? `<p>${c.note}</p>` : ''}</div>${coachHtml(c)}${here && !cur(it).shown ? btn('show', canShow(cur(it)) ? tl('Zet in de etalage') : tl('Etalage is vol'), { v: it.uid, c: 'alt wide', off: !canShow(cur(it)) }) : ''}${next}`;
+    return `<div class="done"><h2>${t}</h2>${here ? `<p>${tl`Betaald ${eur(it.paid)}, waard ${eur(worth(it))}. ${isBig(it) ? tl('Staat op je parkeerplaats.') : cur(it).shown ? tl('Staat in je etalage.') : tl('Ligt in je opslagkamer.')}`}</p>` : c.t === 'pawn' && good ? `<p>${isBig(it) ? tl`${D(it).n} staat ${c.days} dagen achter slot en grendel.` : tl`${D(it).n} ligt ${c.days} dagen in je kluis.`}</p>` : ''}${c.note ? `<p>${c.note}</p>` : ''}</div>${coachHtml(c)}${here && !cur(it).shown && !isBig(it) ? btn('show', canShow(cur(it)) ? tl('Zet in de etalage') : tl('Etalage is vol'), { v: it.uid, c: 'alt wide', off: !canShow(cur(it)) }) : ''}${next}`;
   }
+  if (moetMee(c)) return `<div class="title"><h2>${D(it).n}</h2></div><p class="info">${c.t === 'buy' ? tl`${c.p.name} wil deze kopen. Hij staat buiten op je parkeerplaats.` : tl`${c.p.name} heeft hem buiten neergezet. Loop mee, bekijk hem goed en doe daar je bod.`}</p>${btn('mee', tl('Loop mee naar buiten'), { c: 'main wide' })}<div class="tools los">${tool('refuse', tl('Weigeren'))}</div>`;
   const g = c.give && S.stock.find(i => i.uid === c.give), box = hidden(it);
   const deal = c.t === 'swap' ? [tl('Wil jouw'), `${D(g).n}, ${eur(worth(g))}`] : c.t === 'buy' ? [tl`${c.p.name} biedt`, eur(c.bid)] : c.t === 'pawn' ? [tl`Wil ${c.days} dagen lenen`, eur(c.ask)] : [tl`${c.p.name} vraagt`, eur(c.ask)];
   return `<div class="title"><h2>${box ? tl('Gesloten kist') : D(it).n}</h2>${box ? chip(tl('Inhoud onbekend'), '#e0d8cb') : chips(it)}</div>
@@ -141,27 +128,29 @@ const cur = it => S.stock.find(i => i.uid === it.uid);
 /** Bouwt de winkel alleen opnieuw als er een andere klant is, zodat animaties doorlopen. */
 let look = 'buiten', lookFor = '';
 function shop() {
-  const c = S.c, visit = [S.day, S.left, c ? c.p.seed + c.t : '-'].join(); if (visit !== lookFor) { lookFor = visit; look = c ? 'balie' : isOpen() ? 'zaal' : 'buiten'; }
-  const key = [zaak, look, look === 'balie' ? '' : S.stock.map(i => i.uid + (i.shown ? tagPrice(i) : '')).join() + S.pawns.length, S.day, S.left, c ? c.p.seed + c.t + (c.box ? 'dicht' : '') : '-', S.pand, S.wall, S.use.th, S.use.cat, S.at].join(), m = $('main'); let st = $('stage'), fresh = !st || st.dataset.key !== key;
+  ['vitrine', 'muur', 'parkeer'].forEach(zetels);
+  const c = S.c, visit = [S.day, S.left, c ? c.p.seed + c.t : '-'].join(); if (visit !== lookFor) { lookFor = visit; look = c ? werkplek() : isOpen() ? 'zaal' : 'buiten'; }
+  const key = [zaak, look, look === 'balie' ? '' : S.stock.map(i => i.uid + (i.shown ? tagPrice(i) + 'p' + i.plek : '')).join() + S.pawns.length, S.day, S.left, c ? c.p.seed + c.t + (c.box ? 'dicht' : '') + (c.mee ? 'mee' : '') : '-', S.pand, S.wall, S.use.th, S.use.cat, S.at].join(), m = $('main'); let st = $('stage'), fresh = !st || st.dataset.key !== key;
   if (fresh) {
     m.innerHTML = `<section class="stage${isOpen() ? ' open' : ''}" id="stage" data-key="${key}">${look === 'balie' ? shopSvg() : VIEW[look]()}<div id="bub"></div><div id="stamp"></div><div id="praat" hidden></div>${viewNav(look)}</section><section class="panel" id="panel"></section>`; st = $('stage');
-    if (c && look === 'balie') {
+    if (c && look === werkplek()) {
       $('who').innerHTML = `<g class="enter"><g class="breathe" id="face"></g></g>`;
       const it = c.t === 'cop' ? null : c.it || c.sold || S.stock.find(i => i.uid === c.uid);
-      if (it) $('thing').innerHTML = `<g class="drop">${el(86, 276, 50, 6, '#1c123055')}<svg x="24" y="152" width="124" height="124" viewBox="-6 -6 112 112" class="item">${art(it)}</svg></g>`;
+      if (it && look === 'balie' && !buitenKlant(c)) $('thing').innerHTML = `<g class="drop">${el(86, 276, 50, 6, '#1c123055')}<svg x="24" y="152" width="124" height="124" viewBox="-6 -6 112 112" class="item">${art(it)}</svg></g>`;
       $('bub').innerHTML = `<div class="bubble" aria-live="polite"><b>${c.p.name}</b><small>${c.p.cop ? 'controle' : MOODTXT[c.p.type]}</small><span id="say"></span></div>${c.done ? '' : '<div class="pat" id="pat"></div>'}`;
-      if (!c.done || c.done === 'info') setTimeout(() => sound('drop'), 420);
+      if (it && !c.done && look === 'balie' && !buitenKlant(c)) setTimeout(() => sound('drop'), 420);
     }
   }
   if (fresh) mobStart(look);
+  if (!home && !S.versleept && !S.sleeptip && !c && ['vitrine', 'muur', 'parkeer'].includes(look) && inGroep(look).length) { S.sleeptip = 1; toast(tl('Houd iets 2 seconden vast om het te verplaatsen.')); }
   const sh = shelfSvg(); if ($('shelves') && $('shelves').dataset.n !== String(sh.length)) { if (!fresh) $('shelves').innerHTML = sh; $('shelves').dataset.n = sh.length; }
-  if (c && look === 'balie') {
+  if (c && look === werkplek()) {
     const f = $('face'), sig = c.mood + '|' + c.done + '|' + c.pat;
     if (f.dataset.m !== sig) {
-      const first = !f.dataset.m; f.dataset.m = sig; f.innerHTML = face(c.p, c.mood); f.setAttribute('class', 'breathe' + (first ? '' : c.mood === 0 ? ' angry' : c.mood === 2 ? ' happy' : ' nod'));
+      const first = !f.dataset.m; f.dataset.m = sig; f.innerHTML = c.mee ? shade(0, 0, 14, 3) + human(who(c.p), 'v', c.mood === 2 ? POSE.zwaai : POSE.v) : face(c.p, c.mood); f.setAttribute('class', 'breathe' + (first ? '' : c.mood === 0 ? ' angry' : c.mood === 2 ? ' happy' : ' nod'));
       const p = $('pat'); if (p) { p.innerHTML = c.done ? '' : `<span>${tl`geduld`}</span>${Array.from({ length: Math.max(c.patMax || 0, c.pat) }, (_, i) => `<i class="${i < c.pat ? 'f' : ''}"></i>`).join('')}`; p.setAttribute('aria-label', tl`Geduld ${c.pat}`); p.className = 'pat' + (c.pat <= 1 ? ' low' : ''); }
     }
-    if (c.done === 'deal' && (c.t === 'buy' || c.t === 'pawn' || cur(c.it))) $('thing').setAttribute('class', c.t === 'buy' ? 'sold' : 'mine');
+    if (c.done === 'deal' && (c.t === 'buy' || c.t === 'pawn' || cur(c.it))) $('thing').setAttribute('class', c.t === 'buy' ? 'sold' : c.mee ? '' : 'mine');
     speak();
   }
   $('panel').innerHTML = panel(); hint();
@@ -174,17 +163,18 @@ const lockOf = it => { const c = S.c && !S.c.done ? S.c : null; return c && (it.
 function card(it, i) {
   const on = open === it.uid, d = D(it), o = S.order, lock = lockOf(it), win = worth(it) - it.paid, pct = Math.round(it.tag * 100);
   return `<article class="${on ? 'on' : ''}" style="--c:${RARE[rarity(it.id)].c};--i:${i}"><button type="button" id="it-${it.uid}" data-a="open" data-v="${it.uid}" aria-expanded="${on}"><span class="art">${pic(it.id)}${o && o.id === it.id ? `<em>${tl`gezocht!`}</em>` : ''}</span><b>${d.n}</b>${on ? `<span class="chips">${chips(it)}</span><span class="info">${INFO[it.id]}</span>` : ''}<span class="price">${it.shown ? tl`Kaartje ${eur(tagPrice(it))}` : tl`Waard ${eur(worth(it))}`}</span></button>${on ? `<div class="acts"><p class="sums"><span>${tl`Betaald`}<b>${eur(it.paid)}</b></span><span>${tl`Waard`}<b>${eur(worth(it))}</b></span><span>${win >= 0 ? tl('Winst') : tl('Verlies')}<b class="${win >= 0 ? 'good' : 'badt'}">${eur(Math.abs(win))}</b></span></p>${lock ? `<p>${tl`Een klant onderhandelt hier nu over.`}</p>` : `
-    ${it.shown ? `<div class="tagrow">${btn('tagdown', '−', { v: it.uid, off: it.tag < .85 })}<p><b>${eur(tagPrice(it))}</b>${it.tag <= 1.05 ? tl('gaat snel weg') : it.tag <= 1.35 ? tl('eerlijke prijs') : it.tag <= 1.65 ? tl('flink aan de prijs') : tl('voor geduldige verkopers')}</p>${btn('tagup', '+', { v: it.uid, off: it.tag > 1.95 })}</div>${btn('hide', tl('Naar de opslag'), { v: it.uid, off: !D(it).card && bulky() >= storeCap() })}` : btn('show', !canShow(it) ? tl('Etalage is vol') : tl('Zet in de etalage'), { v: it.uid, c: 'main', off: !canShow(it) })}
+    ${it.shown ? `<div class="tagrow">${btn('tagdown', '−', { v: it.uid, off: it.tag < .85 })}<p><b>${eur(tagPrice(it))}</b>${it.tag <= 1.05 ? tl('gaat snel weg') : it.tag <= 1.35 ? tl('eerlijke prijs') : it.tag <= 1.65 ? tl('flink aan de prijs') : tl('voor geduldige verkopers')}</p>${btn('tagup', '+', { v: it.uid, off: it.tag > 1.95 })}</div>${isBig(it) ? '' : btn('hide', tl('Naar de opslag'), { v: it.uid, off: !D(it).card && bulky() >= storeCap() })}` : btn('show', !canShow(it) ? isBig(it) ? tl('Je parkeerplaats is vol.') : tl('Etalage is vol') : tl('Zet in de etalage'), { v: it.uid, c: 'main', off: !canShow(it) })}
     ${d.pack ? btn('unpack', tl('Scheur open!'), { v: it.uid, c: 'main' }) : ''}${it.cond < 3 && !d.pack ? btn('repair', tl`Opknappen voor ${eur(repairCost(it))}`, { v: it.uid, off: S.cash < repairCost(it) || repairsLeft() < 1 }) : ''}${btn('auction', tl('Naar de veiling'), { v: it.uid })}${S.stores.length > 1 ? btn('stuur', tl('Naar een andere winkel'), { v: it.uid }) : ''}${it.fake ? btn('report', tl('Aangifte van vervalsing'), { v: it.uid }) : ''}${btn('dump', tl`Nu weg voor ${eur(dumpPrice(it))}`, { v: it.uid })}
     ${o && o.id === it.id ? btn('deliver', tl`Lever voor ${eur(o.pay)}`, { v: it.uid, c: 'main' }) : ''}${d.cat === 'artefact' && !it.fake && !S.museum.includes(it.id) ? btn('museum', tl('In je museumkast'), { v: it.uid }) : ''}`}</div>` : ''}</article>`;
 }
 const holes = (n, t) => Array.from({ length: Math.max(0, n) }, () => `<div class="empty">${t}</div>`).join('');
 const orderHtml = o => `<div class="order">${pic(o.id)}<p><b>${tl`Gezocht: ${ITEMS[o.id].n}`}</b><br>${tl`Een verzamelaar betaalt ${eur(o.pay)}, ${days(o.due - S.day + 1)}.`}</p></div>`;
 function stock() {
-  const a = showcase(), b = storage().filter(i => !D(i).card), k = binder(), themes = Object.keys(CATS).filter(themed);
+  const a = inside(), p = lot(), b = storage().filter(i => !D(i).card), k = binder(), themes = Object.keys(CATS).filter(themed);
   return `<section class="page"><h1>${tl`Etalage`} <small>${showUse().toLocaleString('nl')}/${showCap()}</small></h1><p>${tl`Dit zien je klanten. Tik op iets om de prijs te bepalen. Munten, ringen en andere kleintjes nemen maar een halve plek in.`}</p>${S.order ? orderHtml(S.order) : ''}
     <div class="grid">${a.map(card).join('')}${holes(Math.floor(showCap() - showUse()), tl('lege plek'))}</div>
     <p class="fine">${themes.length ? tl`Thema-etalage actief: ${themes.map(t => low(CATS[t].n)).join(tl(' en '))}. Kopers betalen 10% meer.` : tl('Zet 3 spullen van dezelfde soort neer voor een thema-etalage: kopers betalen dan 10% meer.')}</p></section>
+    <section class="page"><h1>${tl`Parkeerplaats`} <small>${p.length}/${lotCap()}</small></h1><p>${tl`Auto's en andere grote dingen staan buiten, waar iedereen ze kan bewonderen. Houd iets in je winkel 2 seconden vast om het te verplaatsen.`}</p><div class="grid">${p.map(card).join('')}${holes(lotCap() - p.length, tl('lege plek'))}</div></section>
     <section class="page store"><h1>${tl`Opslagkamer`} <small>${b.length}/${storeCap()}</small></h1><p>${tl`Alles wat je koopt komt hier binnen. Nog ${repairsLeft()} keer opknappen vandaag.`}</p>
     <div class="grid">${b.map(card).join('')}${holes(Math.min(2, storeCap() - b.length), tl('ruimte vrij'))}</div>
     <p class="fine">${tl`De veiling betaalt morgenochtend, meestal 55 tot 95% van de waarde. Vervalsingen worden geweigerd.`}</p></section>
@@ -324,6 +314,7 @@ function title() {
   e.innerHTML = `${titleSvg()}<b class="logo">${GAME}</b>${btn('talen', LANGS[LANG], { c: 'taalknop' })}<div class="start"><p>${tl`Koop laag. Verkoop hoog. Trap er niet in.`}</p>${btn('play', old ? tl`Verder op dag ${S.day}` : tl('Spelen'), { c: 'main wide' })}</div>`;
 }
 function render(keep) {
+  parkAll();
   if (tab === 'hangar' && !S.auc) tab = 'shop';
   const m = $('main'), y = m.scrollTop, f = document.activeElement && document.activeElement.id;
   bar(); m.className = tab + (page !== tab ? ' slide' : ''); page = tab;
@@ -367,8 +358,8 @@ const ACT = {
   play() { if (!shopNamed()) { askName(); return 1; } home = false; sound('bell'); }, naam() { askName(); return 1; }, naamok() { setName(); return 1; }, talen() { langMenu(); return 1; }, taal(v) { save(); setLang(v); return 1; }, mute() { muted = !muted; try { localStorage.setItem('lommerd-stil', muted ? '1' : ''); } catch (e) { /* mag ontbreken */ } }, tab(v) { tab = v; open = null; },
   next() {
     const go = () => { nextCustomer(); if (S.c) deurbel(); render(); };
-    if (S.c) mobLeave(S.c.p);
-    if (S.c && $('who')) { slow(380, () => { $('who').classList.add('leave'); $('thing').classList.add('leave'); $('bub').innerHTML = ''; $('stamp').innerHTML = ''; }, go); return 1; } if (busy) return 1;
+    if (S.c && !S.c.mee) mobLeave(S.c.p);
+    if (S.c && $('who')) { slow(380, () => { $('who').classList.add('leave'); if (!S.c.mee || S.c.done !== 'deal') $('thing').classList.add('leave'); $('bub').innerHTML = ''; $('stamp').innerHTML = ''; }, go); return 1; } if (busy) return 1;
     // de deur gaat open, de klant loopt naar binnen en komt naar de toonbank
     if (S.left && !S.c && !calm && $('mob')) { let ms = 0; nextCustomer(); ms = mobArrive(S.c.p); $('stage').classList.add('open'); save(); $('b-next').disabled = true; slow(ms, () => { }, () => { render(true); }); return 1; }
     nextCustomer(); if (S.c) deurbel();
@@ -384,6 +375,7 @@ const ACT = {
   view(v) { const k = Object.keys(LOOKS); look = k[(k.indexOf(look) + (v === 'next' ? 1 : k.length - 1)) % k.length]; sound('tap'); }, goto(v) { open = +v; tab = 'stock'; render(); const e = $('it-' + v); if (e) e.scrollIntoView({ block: 'center' }); return 1; },
   open(v) { open = open === +v ? null : +v; },
   repair(v) { if (repair(byId(v))) { toast(tl`Opgeknapt, nu: ${CONDS[byId(v).cond].n}.`); sound('magic'); } },
+  mee() { S.c.mee = 1; look = 'parkeer'; sound('deur'); },
   show(v) { show(byId(v), true); open = null; sound('drop'); }, hide(v) { show(byId(v), false); open = null; },
   tagup(v) { byId(v).tag += .1; }, tagdown(v) { byId(v).tag -= .1; }, paint(v) { paint(v); },
   auction(v) { const it = byId(v); auction(it); toast(tl`${D(it).n} gaat vannacht onder de hamer.`); },
@@ -392,7 +384,7 @@ const ACT = {
   upgrade(v) { if (upgrade(v)) { toast(tl`${UPS[v].n}: klaar voor gebruik.`); sound('deal'); } }, move() { if (move()) { toast(tl`Verhuisd! Welkom in: ${PANDEN[S.pand].n}.`); sound('great'); confetti(innerWidth / 2, innerHeight * .4, 60); } },
   book(v) { if (book(v)) { toast(tl('Weer iets geleerd.')); sound('magic'); } }, pay(v) { payDebt(+v); sound('deal'); },
   look(v) { const h = S.album[v]; modal(`<div class="rays${h ? '' : ' dark'}" style="--c:${RARE[rarity(v)].c}"><i></i>${pic(v, 'pop')}</div><div class="chips mid">${chip(RARE[rarity(v)].n, RARE[rarity(v)].c)}${chip(CATS[ITEMS[v].cat].n, '#fff')}</div><h1>${h ? ITEMS[v].n : tl('Nog niet ontdekt')}</h1><p>${h ? tl`${INFO[v]} Jouw beste exemplaar was ${eur(h)} waard.` : tl('Koop een echt exemplaar om dit plaatje vrij te spelen.')}</p><p class="where">${whereTo(v)}</p>${btn('close', tl('Terug'), { c: 'main wide' })}`, 'reveal'); return 1; },
-  help() { modal(`<h1>${tl`Zo speel je`}</h1>${HELP}${btn('close', tl('Terug naar de winkel'), { c: 'main wide' })}`); return 1; },
+  help() { modal(`<h1>${tl`Zo speel je`}</h1>${HELP}<p class="fine">♪ ${KLANKBRON}</p>${btn('close', tl('Terug naar de winkel'), { c: 'main wide' })}`); return 1; },
   restart() { modal(`<h1>${tl`Opnieuw beginnen?`}</h1><p>${tl`Je huidige winkel gaat verloren.`}</p><div class="row">${btn('close', tl('Doorspelen'), { c: 'main' })}${btn('fresh', tl('Nieuw spel'), { c: 'bad' })}</div>`); return 1; },
   close() { modal(''); return 1; }, fresh() { newGame(); tab = 'shop'; amountFor = ''; reveal_ = null; loot = null; $('main').innerHTML = ''; }
 };
@@ -400,7 +392,7 @@ function setAmount(n) { const s = $('slide'); amount = Math.max(0, Math.min(+s.m
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || busy) return;
   // wie iets met de klant doet, kijkt vanzelf weer naar de toonbank
-  if (S.c && tab === 'shop' && look !== 'balie' && !['view', 'goto', 'hoi', 'team', 'cities', 'tab', 'mute', 'inc', 'dec'].includes(b.dataset.a)) { look = 'balie'; shop(); }
+  if (S.c && tab === 'shop' && look !== werkplek() && !['view', 'goto', 'hoi', 'team', 'cities', 'tab', 'mute', 'inc', 'dec'].includes(b.dataset.a)) { look = werkplek(); shop(); }
   const was = S.c && S.c.done, c = S.c, a = b.dataset.a; sound('tap');
   if (ACT[a](b.dataset.v)) return;
   render(['open', 'repair', 'show', 'hide', 'tagup', 'tagdown', 'paint', 'auction', 'upgrade', 'book', 'museum', 'pay', 'mute', 'dump'].includes(a));

@@ -232,6 +232,38 @@ for (const d of Object.values(ITEMS)) if (!d.art) d.art = outline(d.svg) + d.svg
 const FIT = { egitaar: [-3.5, 9, 1], zwaard: [-2, 5, 0.99], gitaar59: [-4.9, 7.9, 0.99], skis: [-1, 3.9, 0.98], surf: [4, 4, 0.92], zaag: [5.4, -2.7, 0.95], zaklamp: [-5.9, 10.8, 0.98], ukelele: [-7.5, 11, 1], beddenpan: [6.3, 0.1, 0.96], mobiel: [-5.5, 5.5, 1], kleipijp: [-0.3, 1.6, 0.95], blaaspijp: [5.4, -0.8, 0.95], harpoen: [2.1, 5.4, 0.93], strijdbijl: [6.3, 7.2, 0.92], drietand: [1, 16.4, 0.81], goudendolk: [3.9, 4.4, 0.95], koningszwaard: [3, 10.1, 0.94], labelvlucht: [1.3, 5.9, 0.91], gordel: [5, 3.6, 0.9], toverstok: [-3, 2, 0.99], maestroviool: [0, 5, 0.99] };
 for (const k in FIT) ITEMS[k].art = `<g transform="translate(${FIT[k][0]} ${FIT[k][1]}) scale(${FIT[k][2]})">${ITEMS[k].art}</g>`;
 
+/* ---------- auto's: te groot voor binnen, ze staan op je parkeerplaats ---------- */
+CATS.auto = { n: 'Auto\'s', repair: 180 };
+more('auto', [
+  ['a_deuk', 'Stadsautootje vol deuken', 260, 0, 335, 'Elke deuk is een parkeerplek die net te klein was.', ''],
+  ['a_hatch', 'Sportieve hatchback', 480, 0, 370, 'De spoiler doet niets, maar je gaat er wel harder van praten.', ''],
+  ['a_station', 'Stationwagen', 620, 0, 460, 'Ruikt naar natte hond, vakantie en broodjes ei.', ''],
+  ['a_bestel', 'Witte bestelbus', 850, 0, 470, 'Stond altijd dubbel geparkeerd. Heel even maar.', ''],
+  ['a_les', 'Oude lesauto', 980, 0, 390, 'De rem aan de rechterkant is het meest gebruikt.', ''],
+  ['a_sedan', 'Keurige sedan', 1200, 0, 450, 'Van een oud dametje. Reed er alleen op zondag mee.', ''],
+  ['a_pickup', 'Roestige pick-up', 1500, 0, 500, 'De roest houdt hem bij elkaar.', ''],
+  ['a_taxi', 'Gele taxi', 2100, .04, 490, 'De meter loopt nog. Al sinds 1987.', ''],
+  ['a_kever', 'Rond autootje uit 1963', 2800, .05, 400, 'Motor achterin, bagage voorin, glimlach achter het stuur.', ''],
+  ['a_jeep', 'Terreinwagen', 3400, .04, 400, 'Beklom drie bergen. De laatste was een stoeprand.', ''],
+  ['a_politie', 'Oude politieauto', 4300, .12, 460, 'Iedereen voor je gaat ineens heel netjes rijden.', ''],
+  ['a_busje', 'Kampeerbusje uit 1967', 6500, .06, 425, 'Haalt net tachtig. Bergaf, met de wind mee.', ''],
+  ['a_cabrio', 'Cabrio uit 1959', 8800, .08, 470, 'Het dak doet het niet meer. Dat hoeft ook niet.', ''],
+  ['a_brand', 'Brandweerwagen', 11000, .04, 600, 'Wie wilde hem vroeger niet?', ''],
+  ['a_muscle', 'Zwarte krachtpatser', 14500, .1, 475, 'Je hoort hem drie straten eerder dan je hem ziet.', ''],
+  ['a_limo', 'Witte limousine', 19000, .06, 690, 'Keren duurt een kwartier.', ''],
+  ['a_hotrod', 'Paarse hotrod', 27000, .1, 385, 'Zelf gebouwd in een schuur, met meer motor dan auto.', ''],
+  ['a_sport', 'Rode sportwagen', 48000, .14, 430, 'Zo laag dat je bij elke drempel je adem inhoudt.', ''],
+  ['a_race', 'Raceauto van een kampioen', 85000, .12, 490, 'Won in de regen, met één hand aan het stuur.', ''],
+  ['a_vleugel', 'Zilveren vleugeldeur uit 1955', 240000, .16, 450, 'Er staan er nog negen op de wereld. Dit is nummer tien.', '']
+]);
+Object.assign(TRAITS, {
+  eigenaar: { n: 'Van de eerste eigenaar', m: 1.4, c: ['auto'] }, film: { n: 'Reed mee in een film', m: 2.2, c: ['auto'] }, origineel: { n: 'Alles nog origineel', m: 1.6, c: ['auto'] },
+  teller: { n: 'Teller teruggedraaid', m: .6, c: ['auto'] }, deuk: { n: 'Met een flinke deuk', m: .7, c: ['auto'] }, start: { n: 'Start niet altijd', m: .75, c: ['auto'] }
+});
+/** Alles wat buiten op de parkeerplaats hoort. Dit past nooit in een vitrine, kist of tas. */
+const RIJDT = ['fiets', 'bakfiets', 'scooter', 'ijscokar', 'koets', 'minigraver', 'dubbeldekker', 'cockpit', 'motor', 'bagageband', 'staartvin'];
+const isBig = it => ITEMS[it.id].cat === 'auto' || RIJDT.includes(it.id);
+
 /* ---------- zeldzaamheid: per soort van gewoon naar uniek, op volgorde van waarde ---------- */
 RARE.push({ n: 'Uniek', c: '#c9a2ff' });
 const TIER = {}, BYCAT = {};

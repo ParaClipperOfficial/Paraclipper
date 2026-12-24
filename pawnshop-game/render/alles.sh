@@ -3,9 +3,9 @@
 cd "$(dirname "$0")"; O=$1; mkdir -p "$O" ../web/img; J=()
 add() { J+=("$1"); }
 H="steeg:2.9 winkelstraat:3.4 gracht:4 veilinghuis:4.8"; F="haven parijs tokio cairo newyork west jungle snoep zee spook kerst neon ruimte"
-for h in $H; do k=${h%%:*}; add toog:$k; add gevel:$k; add opslag:$k; for p in groen wijn paars oker; do add zaal:$h:$p; for v in balie vitrine muur; do add $v:$k:$p; done; done; done
+for h in $H; do k=${h%%:*}; add toog:$k; add gevel:$k; add parkeer:$k; add opslag:$k; for p in groen wijn paars oker; do add zaal:$h:$p; for v in balie vitrine muur; do add $v:$k:$p; done; done; done
 for k in $F; do for v in balie toog vitrine muur gevel; do add $v:$k; done; for z in 2.9 3.4 4 4.8; do add zaal:$k:$z; done; done
-for k in haven parijs tokio cairo newyork; do add opslag:$k; done
+for k in haven parijs tokio cairo newyork; do add opslag:$k; add parkeer:$k; done
 add titel:gracht
 T=(); for j in "${J[@]}"; do IFS=: read -r v k a b <<<"$j"; case $a in 4) a=4.0;; esac; n="$v-$k${a:+-$a}${b:+-$b}"; [ -f "$O/$n.png" ] || T+=("$j"); done
 echo "${#J[@]} beelden, nog ${#T[@]}"; N=8; for ((i = 0; i < ${#T[@]}; i += N)); do python3 -W ignore rooms.py "$O" "${T[@]:i:N}" | grep -c Saved; done

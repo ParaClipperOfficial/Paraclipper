@@ -14,7 +14,7 @@ const hallNow = () => S.auc.hall || 'hangar', rival = i => RIVALS[HALLS[hallNow(
 const BAGS = { rugzak: { n: tl('Verloren rugzak'), c: [2, 2], t: tl('Er zitten 2 dingen in.') }, koffer: { n: tl('Verloren koffer'), c: [2, 3], t: tl('Nooit opgehaald van de bagageband. Er zitten 2 of 3 dingen in.') }, kist: { n: tl('Vergeten vrachtkist'), c: [4, 5], t: tl('Stond jaren in een loods. Er zitten 4 of 5 dingen in.') } };
 /** Wat er in een tas zit: vaak iets gewoons, soms iets dat niemand had verwacht. */
 function bagItem(kind) {
-  const r = R(), from = f => pick(Object.keys(ITEMS).filter(i => !ITEMS[i].card && f(ITEMS[i])));
+  const r = R(), from = f => pick(Object.keys(ITEMS).filter(i => !ITEMS[i].card && !isBig({ id: i }) && f(ITEMS[i])));
   const id = r < .5 ? from(d => d.cat === 'bagage' && d.base < (kind === 'kist' ? 9999 : 1000)) : r < .955 ? from(d => !RARECATS.includes(d.cat) && d.base < (kind === 'rugzak' ? 500 : 1500)) : r < .998 ? from(d => !RARECATS.includes(d.cat) && d.base >= 1500 && d.base < 6000) : from(d => d.cat === 'legende' && d.base < 40000);
   const it = makeItem(id); it.stolen = false; return it;
 }
@@ -116,7 +116,7 @@ function settled() {
 }
 function runAuction() {
   clearInterval(aucTimer); if (!S.auc || tab !== 'hangar') return; paintAuction();
-  aucTimer = setInterval(() => { if (tab !== 'hangar' || !S.auc || S.auc.done) return clearInterval(aucTimer); if (document.hidden || !$('modal').hidden) return; const e = airTick(); paintAuction(); if (e === 'raise') sound('count'); else if (e === 'call') sound('tap'); if (S.auc.done) settled(); else save(); }, 850);
+  aucTimer = setInterval(() => { if (tab !== 'hangar' || !S.auc || S.auc.done) return clearInterval(aucTimer); if (document.hidden || !$('modal').hidden) return; const e = airTick(); paintAuction(); if (e === 'raise') sound('count'); else if (e === 'call') sound('tap'); if (S.auc.done) { if (S.auc.done !== 'none') sound('hamer'); settled(); } else save(); }, 850);
 }
 function lootHtml() {
   const its = loot.ids.map(id => S.stock.find(i => i.uid === id)).filter(Boolean), sum = its.reduce((a, i) => a + worth(i), 0), win = sum - loot.paid;

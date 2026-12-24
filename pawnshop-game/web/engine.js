@@ -8,15 +8,16 @@ const UPS = {
   bank: { n: tl('Werkplaats'), d: [tl('1 reparatie per dag'), tl('2 reparaties per dag, 20% goedkoper'), tl('3 reparaties per dag, 40% goedkoper')], cost: [350, 950] },
   kluis: { n: tl('Kluisruimte'), d: [tl('25% rente op leningen'), tl('35% rente op leningen'), tl('45% rente op leningen')], cost: [450, 1300] },
   thee: { n: tl('Theehoek'), d: [tl('Klanten staan te wachten'), tl('Klanten hebben 1 extra geduld'), tl('Klanten hebben 2 extra geduld')], cost: [400, 1100] },
+  parkeer: { n: tl('Parkeerplaats'), d: [tl('Een stukje stoep naast je winkel'), tl('1 extra plek'), tl('2 extra plekken'), tl('4 extra plekken')], cost: [350, 1100, 2600] },
   zaal: { n: tl('Museumzaal'), d: [tl('Museumstuk: kopers betalen 2% meer'), tl('Museumstuk: kopers betalen 3% meer'), tl('Museumstuk: kopers betalen 5% meer')], cost: [900, 2400] },
   slot: { n: tl('Slot en alarm'), d: [tl('Een roestig hangslot'), tl('Minder kans op inbraak'), tl('Inbrekers lopen liever door')], cost: [300, 900] },
   bord: { n: tl('Uithangbord'), d: [tl('Een verbleekt bordje'), tl('1 extra klant per dag'), tl('2 extra klanten per dag'), tl('3 extra klanten per dag, rijkere kopers')], cost: [400, 1000, 2200] }
 };
-const ROOMS = ['vitrine', 'opslag', 'bank', 'kluis', 'thee', 'zaal'];
+const ROOMS = ['vitrine', 'opslag', 'bank', 'kluis', 'thee', 'zaal', 'parkeer'];
 /** Panden: elk pand geeft ruimte en klanten, en laat je de ruimtes verder uitbouwen. */
 const PANDEN = [
   { n: tl('Winkeltje in de steeg'), cost: 0, show: 0, store: 0, cust: 0, rent: 0, cats: ['spul', 'gereed'], t: tl('Klein, tochtig, maar van jou.') },
-  { n: tl('Zaak in de winkelstraat'), cost: 1500, show: 2, store: 3, cust: 1, rent: 20, cats: ['elektro', 'muziek'], t: tl('Meer etalage, meer loop.') },
+  { n: tl('Zaak in de winkelstraat'), cost: 1500, show: 2, store: 3, cust: 1, rent: 20, cats: ['elektro', 'muziek', 'auto'], t: tl('Meer etalage, meer loop.') },
   { n: tl('Grachtenpand'), cost: 5000, show: 4, store: 8, cust: 2, rent: 50, cats: ['antiek', 'schilderij'], t: tl('Statig pand met rijkere klanten.') },
   { n: tl('Het oude veilinghuis'), cost: 14000, show: 8, store: 16, cust: 3, rent: 110, cats: ['kunst', 'sieraad', 'horloge'], t: tl('Het beroemdste adres van de stad.') }
 ];
@@ -24,10 +25,10 @@ const PANDEN = [
 const STORES = {
   thuis: { n: tl('Thuis'), city: tl('Thuis'), cost: 0, cats: [], t: tl('Je eerste winkel. Van alles wat.') },
   haven: { n: tl('Havenloods'), city: tl('Rotterdam'), cost: 3500, cats: ['spul', 'gereed', 'bagage'], hot: ['scheepsbel', 'lantaarn', 'harpoen', 'scheepsklok', 'kleipijp', 'k_walvis', 'piaster', 'melkbus'], t: tl('Verse lading uit containers.') },
-  parijs: { n: tl('Petit Trésor'), city: tl('Parijs'), cost: 9000, cats: ['kunst', 'schilderij', 'antiek'], hot: ['lelies', 'zelfkat', 'banaan', 'glasinlood', 'secretaire', 'affiche', 'accordeon', 'deco'], t: tl('Schilders, dromers en dure smaak.') },
+  parijs: { n: tl('Petit Trésor'), city: tl('Parijs'), cost: 9000, cats: ['kunst', 'schilderij', 'antiek'], hot: ['a_cabrio', 'lelies', 'zelfkat', 'banaan', 'glasinlood', 'secretaire', 'affiche', 'accordeon', 'deco'], t: tl('Schilders, dromers en dure smaak.') },
   tokio: { n: tl('Lucky Neko'), city: tl('Tokio'), cost: 14000, cats: ['elektro', 'kaart'], hot: ['katana', 'masker', 'arcade', 'robot', 'robothond', 'k_tijger', 'snoermunt', 'synth'], t: tl('Retro-gadgets en zeldzame kaarten.') },
   cairo: { n: tl('Bazaar van de Farao'), city: tl('Caïro'), cost: 20000, cats: ['artefact', 'munt', 'wapen'], hot: ['goudmasker', 'canope', 'scarabee', 'kattenbeeld', 'sarcofaag', 'goudendolk', 'olielamp', 'romlamp'], t: tl('Echte artefacten en oude munten. En heel veel neppe.') },
-  newyork: { n: tl('Big Apple Pawn'), city: tl('New York'), cost: 30000, cats: ['sieraad', 'horloge', 'muziek'], hot: ['graffiti', 'jukebox', 'saxofoon', 'pophandschoen', 'honkbal', 'arcade', 'diamantuur', 'sneakers'], t: tl('Grote deals, grote ego\'s.') }
+  newyork: { n: tl('Big Apple Pawn'), city: tl('New York'), cost: 30000, cats: ['sieraad', 'horloge', 'muziek', 'auto'], hot: ['a_taxi', 'a_muscle', 'graffiti', 'jukebox', 'saxofoon', 'pophandschoen', 'honkbal', 'arcade', 'diamantuur', 'sneakers'], t: tl('Grote deals, grote ego\'s.') }
 };
 const special = cat => STORES[S.at].cats.includes(cat);
 /** Wat hier het meest langskomt: in een andere stad sterk, thuis per pand een beetje. */
@@ -53,6 +54,8 @@ function dump(it) { const p = dumpPrice(it); S.cash += p; S.today.in += p; S.sta
 /** Nieuwe velden voor spellen die met een oudere versie zijn begonnen. */
 function upgradeSave() {
   S.ev = EVENTS.find(e => e.c === S.ev.c && e.m === S.ev.m && e.cop === S.ev.cop) || S.ev; // het nieuws in de taal van nu
+  if (S.up.parkeer == null) { S.up.parkeer = 0; for (const it of S.stock) if (isBig(it)) it.shown = false; for (const k in S.branch || {}) for (const it of S.branch[k].stock) if (isBig(it)) it.shown = false; }
+  parkAll();
   if (S.airNext == null) { S.airNext = 0; S.auc = null; }
   if (!S.halls) S.halls = {};
   if (!S.staff) S.staff = {};
@@ -111,8 +114,12 @@ const CM = { cat: { sieraad: 4, horloge: 6, munt: 3, kaart: 9, schilderij: 70, k
   gitaar: 100, egitaar: 100, gitaar59: 100, viool: 60, trompet: 48, platenspeler: 44, synth: 92, lp: 31, accordeon: 44, drumstel: 150, saxofoon: 68, versterker: 58, parels: 14, ketting: 14, diadeem: 15, goudbaar: 9, klok: 36, theepot: 24, olielamp: 32, telescoop: 110, grammofoon: 60, vaas: 38, beeld: 55, affiche: 85, graffiti: 90, neon: 80, ballonhond: 45,
   masker: 34, helm: 32, kaart: 60, meteoriet: 12, tand: 11, kattenbeeld: 19, scarabee: 6, duel: 34, kanon: 150, trolley: 58, raampje: 45, vliegkap: 30, meter: 10, jack: 74, zwartedoos: 42, propeller: 180, stoel: 120, staartvin: 170, motor: 185, cockpit: 180, pet: 28, vertrekbord: 130, bagageband: 185,
   gebit: 9, paraplu: 92, tulpen: 42, snorkel: 38, parfum: 10, skis: 165, surf: 185, kinderwagen: 105, golf: 120, trouwjurk: 150, harnas: 180, diplomaat: 45, scheepsbel: 40, codeer: 34, spin: 5, maansteen: 9, honkbal: 7, contract: 50, ei: 11, adelaar: 16 };
-const cmOf = it => D(it).cm || CM[it.id] || CM.cat[D(it).cat] || 40, isTiny = it => cmOf(it) <= 7, room = it => isTiny(it) ? .5 : 1, showUse = () => showcase().reduce((a, i) => a + room(i), 0);
-const canShow = it => showUse() + room(it) <= showCap();
+const cmOf = it => D(it).cm || CM[it.id] || CM.cat[D(it).cat] || 40, isTiny = it => cmOf(it) <= 7, room = it => isTiny(it) ? .5 : 1, inside = () => showcase().filter(i => !isBig(i)), showUse = () => inside().reduce((a, i) => a + room(i), 0);
+/** De parkeerplaats naast de winkel: groeit mee met je pand en is los uit te breiden. */
+const lot = () => showcase().filter(isBig), lotCap = () => 2 + S.pand + [0, 1, 2, 4][S.up.parkeer];
+/** Auto's gaan niet door de deur van de opslag: ze staan altijd buiten zodra er plek is. */
+const parkAll = () => { for (const it of S.stock) if (!it.shown && isBig(it) && canShow(it)) it.shown = true; };
+const canShow = it => isBig(it) ? lot().length < lotCap() : showUse() + room(it) <= showCap();
 function show(it, on) { if (on && !canShow(it)) return false; it.shown = on; return true; }
 /** Een aankoop: echte waarde zichtbaar, en een plaatje in het album. Tien stuks van een soort en een volle soort geven een bonus. */
 const SETBONUS = 2500, HALFBONUS = 500, HALFSET = 10;
@@ -143,7 +150,7 @@ function guess(it) {
   return [nice(mid * (1 - e)), nice(mid * (1 + e))];
 }
 function newGame() {
-  S = { v: SAVE_VERSION, day: 1, cash: 750, debt: DEBT, rep: 50, stock: [], pawns: [], know: { spul: 2 }, up: { vitrine: 0, opslag: 0, kluis: 0, thee: 0, zaal: 0, loep: 0, bank: 0, slot: 0, bord: 0 },
+  S = { v: SAVE_VERSION, day: 1, cash: 750, debt: DEBT, rep: 50, stock: [], pawns: [], know: { spul: 2 }, up: { vitrine: 0, opslag: 0, kluis: 0, thee: 0, zaal: 0, loep: 0, bank: 0, slot: 0, bord: 0, parkeer: 0 },
     ev: EVENTS[0], left: 5, c: null, phase: 'intro', order: null, museum: [], album: {}, setDone: null, pand: 0, wall: 'groen', walls: ['groen'], later: [], repairs: 0, uid: 1, report: [], won: false, first: true,
     today: { in: 0, out: 0 }, stat: { bought: 0, sold: 0, profit: 0, best: 0, bestN: '' } };
   upgradeSave();
@@ -159,7 +166,7 @@ function randomId() {
   const reach = 160 + S.pand * 350 + S.day * 45 + S.rep * 2, dull = DULL[0] + S.day * DULL[1] + S.pand * 40;
   // eerst de zeldzaamheid, daarna een stuk dat daarbij past
   let q = R() * 100, tier = 0; const o = odds(); while (tier < 4 && (q -= o[tier]) > 0) tier++;
-  const w = Object.entries(ITEMS).filter(([id, d]) => TIER[id] === tier && (!AIRONLY.includes(d.cat) || special(d.cat)) && (d.cat !== 'legende' || !S.debt)).map(([id, d]) => [id, (d.pack ? 1 : d.card ? special('kaart') ? .7 : .3 : d.cat === 'legende' ? 3 : d.cat === 'schilderij' ? .7 : 1) * pull(id) / (1 + (d.base / reach) ** 1.6) / (1 + (dull / d.base) ** 1.6)]);
+  const w = Object.entries(ITEMS).filter(([id, d]) => TIER[id] === tier && (!AIRONLY.includes(d.cat) || special(d.cat)) && (d.cat !== 'legende' || !S.debt)).map(([id, d]) => [id, (d.pack ? 1 : d.card ? special('kaart') ? .7 : .3 : d.cat === 'legende' ? 3 : d.cat === 'schilderij' ? .7 : d.cat === 'auto' ? .55 : 1) * pull(id) / (1 + (d.base / reach) ** 1.6) / (1 + (dull / d.base) ** 1.6)]);
   let r = R() * w.reduce((a, x) => a + x[1], 0);
   for (const [id, x] of w) if ((r -= x) <= 0) return id;
   return 'fiets';
@@ -217,10 +224,11 @@ function newCustomer() {
     if (it.fake && p.type === 'kenner') { S.c.spots = true; }
   } else if (!S.first && S.stock.length && R() < .1) {
     const give = pick(S.stock), goal = looks(give) * rnd(.6, 1.7);
-    const id = Object.keys(ITEMS).filter(i => i !== give.id && !RARECATS.includes(ITEMS[i].cat)).sort((a, b) => Math.abs(ITEMS[a].base - goal) - Math.abs(ITEMS[b].base - goal))[ri(0, 2)];
+    const id = Object.keys(ITEMS).filter(i => i !== give.id && isBig({ id: i }) === isBig(give) && !RARECATS.includes(ITEMS[i].cat)).sort((a, b) => Math.abs(ITEMS[a].base - goal) - Math.abs(ITEMS[b].base - goal))[ri(0, 2)];
     S.c = { ...base, t: 'swap', it: makeItem(id), give: give.uid, say: say('swap') };
   } else if (!S.first && R() < .1) {
-    const it = makeItem(randomId()), min = nice((90 + S.day * 4.5) * rnd(.7, 1.3));
+    let id; do id = randomId(); while (isBig({ id }));
+    const it = makeItem(id), min = nice((90 + S.day * 4.5) * rnd(.7, 1.3));
     S.c = { ...base, t: 'sell', box: true, it, min, ask: nice(min * rnd(1.2, 1.7)), say: say('box') };
   } else {
     const it = makeItem(S.first ? 'gettoblaster' : randomId());
@@ -232,6 +240,8 @@ function newCustomer() {
     S.first = false;
   }
 }
+/** Een auto bekijk je buiten: pas als je bent meegelopen begint het bieden. */
+const buitenKlant = c => !!c && c.t !== 'cop' && !c.box && isBig(c.it || c.sold || S.stock.find(i => i.uid === c.uid) || { id: 'ring' }), moetMee = c => buitenKlant(c) && !c.mee && !c.done;
 const cItem = () => S.c.it || S.stock.find(i => i.uid === S.c.uid);
 function tire(n) { const c = S.c; c.pat -= n; c.mood = n > 1 ? 0 : c.pat <= 2 ? 0 : 1; if (c.pat <= 0) { c.done = 'gone'; c.mood = 0; c.say = say('gone'); } }
 function end(kind, line) { S.c.done = kind; S.c.mood = kind === 'deal' ? 2 : 0; S.c.say = line; }
@@ -271,7 +281,7 @@ function askOrigin() {
   c.note = shady ? tl('Dat klinkt niet zuiver. Misschien is het gestolen.') : tl('Klinkt als een eerlijk verhaal.');
   const line = c.say; tire(1); if (!c.done) c.say = line;
 }
-const expertCost = it => ({ spul: 15, elektro: 25, muziek: 40, sieraad: 45, antiek: 40, kunst: 60, artefact: 90, kaart: 20, schilderij: 80, vlieg: 100, gereed: 15, horloge: 70, munt: 50, wapen: 60, bagage: 15, legende: 400 })[D(it).cat];
+const expertCost = it => ({ spul: 15, elektro: 25, muziek: 40, sieraad: 45, antiek: 40, kunst: 60, artefact: 90, kaart: 20, schilderij: 80, vlieg: 100, gereed: 15, horloge: 70, munt: 50, wapen: 60, bagage: 15, legende: 400, auto: 90 })[D(it).cat];
 const expertFee = it => hired('expert') ? 0 : expertCost(it);
 function expert(it) {
   const cost = expertFee(it); if (it.exp || S.cash < cost) return;
@@ -287,7 +297,7 @@ function acquire(price) {
   end('deal', c.t === 'pawn' ? tl`Dank je! Over ${c.days} dagen kom ik terug.` : say('yes'));
 }
 const interest = () => [.25, .35, .45][S.up.kluis];
-const canTake = () => !S.c.it || S.c.t === 'pawn' || D(S.c.it).card || bulky() < storeCap();
+const canTake = () => !S.c.it || S.c.t === 'pawn' || (isBig(S.c.it) ? canShow(S.c.it) : D(S.c.it).card || bulky() < storeCap());
 /** Bod van de speler op iets wat een klant verkoopt of beleent. */
 function offer(n) {
   const c = S.c; if (c.done || n > S.cash || !canTake()) return;
@@ -363,7 +373,7 @@ function closeDay() {
     else { p.it.paid = p.loan; reveal(p.it); if (p.at && p.at !== S.at) { p.it.by = 1; branch(p.at).stock.push(p.it); } else S.stock.push(p.it); add(tl`${p.name} kwam niet terug. ${D(p.it).n} is nu van jou`); }
     return false;
   });
-  if (showcase().length && S.day > 4 && R() < [.07, .03, .01][S.up.slot]) { if (hired('wacht') && R() < .8) { rep(2); add(tl`${staffName('wacht')} betrapte een inbreker. Alles staat er nog!`); } else { const it = pick(showcase()); S.stock = S.stock.filter(i => i !== it); add(tl`Inbraak! Gestolen uit de etalage: ${D(it).n}`); } }
+  if (inside().length && S.day > 4 && R() < [.07, .03, .01][S.up.slot]) { if (hired('wacht') && R() < .8) { rep(2); add(tl`${staffName('wacht')} betrapte een inbreker. Alles staat er nog!`); } else { const it = pick(inside()); S.stock = S.stock.filter(i => i !== it); add(tl`Inbraak! Gestolen uit de etalage: ${D(it).n}`); } }
   payroll(add);
   if (S.order && S.order.due < S.day) { out.push({ t: tl`De bestelling voor ${ITEMS[S.order.id].n} is verlopen`, m: 0 }); S.order = null; }
   if (!S.order && S.day > 2 && R() < .5) { const id = pick(Object.keys(ITEMS).filter(i => ITEMS[i].base < 300 + S.day * 90 && ITEMS[i].base >= 60 && !RARECATS.includes(ITEMS[i].cat))); S.order = { id, pay: nice(ITEMS[id].base * rnd(1.6, 2.1)), due: S.day + 6 }; }

@@ -14,12 +14,12 @@ for (const c in BYCAT) BYCAT[c].forEach((id, i) => {
 const BAGSVG = { ...bagArt };
 for (const k in bagArt) bagArt[k] = `<image href="img/tas-${k}.webp" x="-6" y="-6" width="112" height="112"/>`;
 /** Beelden die net gebruikt zijn blijven klaarstaan, zodat wisselen van aanzicht niet flitst. */
-const KEEP = new Map(), keep = n => { if (!KEEP.has(n)) { const i = new Image(); i.src = `img/${n}.webp`; i.decode?.().catch(() => {}); KEEP.set(n, i); if (KEEP.size > 14) KEEP.delete(KEEP.keys().next().value); } };
+const KEEP = new Map(), keep = n => { if (!KEEP.has(n)) { const i = new Image(); i.src = `img/${n}.webp`; i.decode?.().catch(() => {}); KEEP.set(n, i); if (KEEP.size > 16) KEEP.delete(KEEP.keys().next().value); } };
 
-/** De zes aanzichten van de huidige plek alvast klaarzetten, eentje per keer zodat het spel niet hapert. */
+/** De aanzichten van de huidige plek alvast klaarzetten, eentje per keer zodat het spel niet hapert. */
 const readyViews = () => {
   const s = skinOf(), p = paintOf(), z = [2.9, 3.4, 4, 4.8][S.pand].toFixed(1);
-  [`zaal-${s}-${z}${p}`, `balie-${s}${p}`, `vitrine-${s}${p}`, `muur-${s}${p}`, `opslag-${away() ? S.at : HOMES[S.pand].n}`, `gevel-${s}`, `toog-${s}`].forEach((n, i) => KEEP.has(n) || setTimeout(keep, 300 + i * 150, n));
+  [`zaal-${s}-${z}${p}`, `balie-${s}${p}`, `vitrine-${s}${p}`, `muur-${s}${p}`, `opslag-${away() ? S.at : HOMES[S.pand].n}`, `gevel-${s}`, `parkeer-${away() ? S.at : HOMES[S.pand].n}`, `toog-${s}`].forEach((n, i) => KEEP.has(n) || setTimeout(keep, 300 + i * 150, n));
 };
 
 /** Zeldzaamheid in rustige kleuren: tin, blauw, paars, goud en robijn. */

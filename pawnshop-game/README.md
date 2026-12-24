@@ -8,13 +8,14 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `talen/`: de vertalingen Engels, Duits, Frans, Spaans, Portugees, Italiaans en Turks; de Nederlandse tekst is de sleutel
   - `engine.js`: spelregels, prijzen en balans
   - `items.js`: alle spullen met tekening, basisprijs en kans op vervalsing
-  - `views.js`: de aanzichten zaal, vitrine, muur, opslag en voorgevel
+  - `views.js`: de aanzichten voorgevel, parkeerplaats, zaal, vitrine, muur en opslag
   - `items2.js`: verzamelkaarten, schilderijen en luchtvaart; `items3.js`: gereedschap, horloges, munten, wapens, topstukken en verloren bagage; `auction.js`: de luchthaven met vier veilingzalen
   - `items4.js`: vult elke categorie aan tot minstens 20 stuks, plus zeldzaamheid, faam en specialiteiten per plek
   - `echt.js` en `img/`: de gerenderde 3D-beelden en hoe ze aan de spullen hangen
   - `people.js` en `scene.js`: klanten, toonbank en titelscherm; `ui.js`: schermen, bediening en effecten
   - `ui.js`, `MENU` en `LEAF`: de groepen en bladen onder Uitbreiden; `LOOKS` in `views.js` bepaalt de volgorde van de aanzichten
-  - `geluid.js`: sfeergeluid per winkel (`PLEK`), de deurbellen (`DEURBEL`) en alle losse geluiden, ter plekke gemaakt zonder geluidsbestanden
+  - `geluid.js` en `klank/`: echte opnames per winkel, de deurbel, voetstappen en alle korte geluiden (gebouwd met `render/geluid.py`)
+  - `versleep.js`: vaste plekken voor spullen, en twee seconden vasthouden om iets te verplaatsen
   - `mob.js`: laat klanten en voorbijgangers lopen, kijken en praten; de vijftig personages staan in `FOLK` in `people.js`
   - `staff.js`: personeel in je eigen winkel, weekloon, aangifte, en de beheerders (`BOSSES`) die je andere winkels runnen. Elke winkel heeft een eigen voorraad: `S.stock` waar jij staat, `S.branch` voor de rest
   - `places.js`: per pand en per stad de mensen, hun kleding en wat ze zeggen
@@ -44,3 +45,22 @@ Pas `GAME` aan in `web/taal.js`, `app_name` in `android/res/values/values.xml` e
 Zet de code en naam in `LANGS` in `web/taal.js` en maak `web/talen/<code>.js` naar het voorbeeld van `en.js`.
 Zet nieuwe tekst in de code altijd in `tl('...')` of tl`` `...${waarde}` ``; ontbreekt de vertaling, dan verschijnt het Nederlands.
 `web/fonts/lilita-tr.woff2` bevat de Turkse letters die in Lilita One ontbreken (afgeleid van Lilita One, SIL Open Font License).
+
+## Bronnen van de geluiden
+
+Alle geluiden zijn echte opnames, bijgesneden en gemengd met `render/geluid.py`. De mengsels in `web/klank/` vallen waar nodig onder CC BY-SA.
+
+| Geluid | Maker of project | Licentie |
+| --- | --- | --- |
+| Vogels, haven, stad, café, golven, beek, krekels, wind, trein | kvgarlic, Falcet, gezortenplotz, stephan, Luftrum, gluckose, Lisa Redfern, felix.blume, SDLx (via Blanket, bewerkt door Porrumentzio) | CC0, publiek domein of CC BY |
+| Menigte | OpenRCT2 OpenSoundEffects, Ted John | CC BY 4.0 |
+| Scheepsbel (ook de basis van de winkelbel), plein | Unknown Horizons | CC BY-SA 3.0 |
+| Auto, motor, kerkklok, haan, paard, voetstappen, deur | Scratch 1.4 | CC BY-SA 3.0 |
+| Eenden, tikkende klok, hond, verkeer | LinCity-NG | CC BY-SA 2.0 |
+| Meeuwen, scheepshoorn, veilinghamer | Simutrans pak64 | Artistic License |
+| Kassa | kiddpark | CC BY 3.0 |
+| Munten | Flare | CC BY-SA 3.0 |
+| Deur open en dicht | Vanessa Ezekowitz (Home Decor) | CC BY-SA 4.0 |
+| Claxons | Eclipse SUMO | CC0 |
+
+De auto's op de parkeerplaats komen uit `render/autos.py`: `python3 autos.py <uitmap>`.

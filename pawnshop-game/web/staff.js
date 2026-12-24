@@ -54,7 +54,7 @@ const branch = k => S.branch[k] = S.branch[k] || { stock: [] };
 /** Jouw winkels waar nu niemand staat. */
 const unmanned = () => S.stores.filter(k => k !== S.at && !S.boss[k]);
 const storeName = k => k === 'thuis' ? myShop() : STORES[k].n;
-const branchRoom = (k, it) => D(it).card || branch(k).stock.filter(i => !i.shown && !D(i).card).length < storeCap();
+const branchRoom = (k, it) => isBig(it) ? branch(k).stock.filter(isBig).length < lotCap() : D(it).card || branch(k).stock.filter(i => !i.shown && !D(i).card && !isBig(i)).length < storeCap();
 /** Zet een beheerder in een winkel. De eerste week betaal je vooraf. */
 function hireBoss(who, k) {
   const M = BOSSES[who]; if (postOf(who) || k === S.at || S.boss[k] || !S.stores.includes(k) || S.cash < M.pay) return;
@@ -69,7 +69,7 @@ function goTo(k) {
   if (S.boss[k]) { S.boss[van] = S.boss[k]; delete S.boss[k]; }
 }
 function send(it, k) { if (k === S.at || !S.stores.includes(k) || !branchRoom(k, it)) return; S.stock = S.stock.filter(i => i !== it); it.shown = false; it.by = 1; branch(k).stock.push(it); return true; }
-function fetchItem(k, uid) { const it = branch(k).stock.find(i => i.uid === uid); if (!it || !D(it).card && bulky() >= storeCap()) return; branch(k).stock = branch(k).stock.filter(i => i !== it); it.shown = false; delete it.by; S.stock.push(it); return it; }
+function fetchItem(k, uid) { const it = branch(k).stock.find(i => i.uid === uid); if (!it || (isBig(it) ? !canShow(it) : !D(it).card && bulky() >= storeCap())) return; branch(k).stock = branch(k).stock.filter(i => i !== it); it.shown = false; delete it.by; S.stock.push(it); return it; }
 /** Laagste prijs die een beheerder accepteert: altijd winst, en dicht bij de echte waarde. */
 const bossMin = (M, it) => Math.max(Math.ceil(it.paid * 1.1), Math.ceil(worth(it) * M.sell), it.paid + 1);
 /** Eén klant bij de beheerder. pot is wat hij vandaag nog mag uitgeven. */

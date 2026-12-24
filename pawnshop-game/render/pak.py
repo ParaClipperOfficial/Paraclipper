@@ -11,6 +11,7 @@ for M in sys.argv[4:]: jobs += [(f'{M}/{f}', f'{O}/{f[:-4]}.webp', 76, 0) for f 
 with P(4) as p: list(p.map(one, jobs))
 S = 256
 for cat, ids in json.load(open(V + '/volgorde.json')).items():
+    S = 448 if cat == 'auto' else 256  # auto's zie je buiten van dichtbij
     if not all(os.path.exists(f'{I}/{i}.png') for i in ids): print('nog niet af:', cat); continue
     o = Image.new('RGBA', (5 * S, math.ceil(len(ids) / 5) * S))
     for n, i in enumerate(ids): o.paste(Image.open(f'{I}/{i}.png').convert('RGBA').resize((S, S), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1, 40, 2)), (n % 5 * S, n // 5 * S))

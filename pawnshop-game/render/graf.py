@@ -1,4 +1,4 @@
-# De ondergrondse plekken van de opgravingen: per plek een zaal met drie gangen en een schatkamer. Gebruik: python3 graf.py <uitmap> [gang:romeins schat:stad ...]
+# De ondergrondse plekken van de opgravingen: per plek een zaal met drie gangen en een schatkamer. Gebruik: python3 graf.py <uitmap> [gang:romeins schat:verzonken ...]
 import sys, math, random
 A = sys.argv[:]; sys.argv = [A[0], A[1]]
 import rooms as R
@@ -9,7 +9,7 @@ SITE = {
  'viking':  dict(muur=('planks', '#6a4a2e'), vloer=('sand', '#5a4632', '#4a3a2a'), dak=('planks', '#4a3420'), licht=(1, .66, .36), vlam='#ff9a3c', waas=(.36, .36, .42)),
  'jungle':  dict(muur=('stone', '#6f7a58'), vloer=('stone', '#6a6f52'), dak=('stone', '#4f5a42'), licht=(.86, 1, .66), vlam='#e8e060', waas=(.3, .46, .34)),
  'egypte':  dict(muur=('stone', '#d0a562'), vloer=('sand', '#d8b272', '#c49a5a'), dak=('stone', '#b08a50'), licht=(1, .78, .42), vlam='#ffb848', waas=(.56, .42, .26)),
- 'stad':    dict(muur=('marble', '#5f8f9a'), vloer=('sand', '#6f8f8a', '#5a7a7a'), dak=('stone', '#3a5f6a'), licht=(.5, .92, 1), vlam='#5ff0ff', waas=(.16, .42, .52)),
+ 'verzonken':    dict(muur=('marble', '#5f8f9a'), vloer=('sand', '#6f8f8a', '#5a7a7a'), dak=('stone', '#3a5f6a'), licht=(.5, .92, 1), vlam='#5ff0ff', waas=(.16, .42, .52)),
 }
 def zaal2(soort, k):
     R.reset(); R.U = u = .011; F, Z = 520, 5.72; s = SITE[k]; rnd = random.Random(k); goud = surf('gold', '#d9a432'); muur = surf(*s['muur'], None, 'xz'); zij = surf(*s['muur'], None, 'yz'); vlam = surf('glow', s['vlam'], e=9.); ijz = surf('steel', '#2a2624')
@@ -24,7 +24,7 @@ def zaal2(soort, k):
         L((b0 + b1) / 2, 112, Z + 2.6, .5, .5, (26, 34, 20)[i], None if i < 2 else (1, .4, .3), ((b0 + b1) / 2, 290, Z + 2.4))
     [box(q, q + 4, -300, 292, .3, Z + .2, zij, 0) for q in (-212, 608)]
     def fakkel(x, y, z=Z, e=52):
-        tube([(x, y + 30, z - .1), (x, y + 6, z - .22)], 3.4, surf('wood', '#4a3018') if k != 'stad' else goud); lathe(x, y + 8, z - .22, [(4, 0), (7, 8), (6, 8)], ijz if k != 'stad' else goud); [ball(x + a, y - b, z - .22, r, vlam, 1.5) for a, b, r in ((0, 6, 6.5), (-3, 2, 4.4), (3, 1, 4.4), (1, 15, 3.4))]; L(x, y - 8, z - .5, .25, .25, e, None, (x, 200, z - 1.4))
+        tube([(x, y + 30, z - .1), (x, y + 6, z - .22)], 3.4, surf('wood', '#4a3018') if k != 'verzonken' else goud); lathe(x, y + 8, z - .22, [(4, 0), (7, 8), (6, 8)], ijz if k != 'verzonken' else goud); [ball(x + a, y - b, z - .22, r, vlam, 1.5) for a, b, r in ((0, 6, 6.5), (-3, 2, 4.4), (3, 1, 4.4), (1, 15, 3.4))]; L(x, y - 8, z - .5, .25, .25, e, None, (x, 200, z - 1.4))
     fx = ((133, 150), (267, 150), (-20, 140), (420, 140)) if X else ((20, 120), (380, 120)); [fakkel(x, y, Z - (.3 if k == 'viking' and X else 0), 90 if k == 'viking' else 52) for x, y in fx]
     puin = lambda x, z, n, c: [ball(x + rnd.uniform(-34, 34), 288 - rnd.uniform(0, 8), z + rnd.uniform(-.3, .3), rnd.uniform(4, 13), surf('concrete', c), .75) for _ in range(n)]
     def munten(x, z, r, n): [lathe(x + rnd.gauss(0, r * .45), 288 - max(0, (1 - rnd.random() ** .5)) * r * .55, z + rnd.gauss(0, r * .4) * u, [(.1, 0), (3.6, 0), (3.6, 1.2), (.1, 1.2)], goud, 10) for _ in range(n)]; ball(x, 294, z, r * .8, goud, .5)
@@ -58,7 +58,7 @@ def zaal2(soort, k):
         for b0, b1 in deur: box(b0 - 10, b1 + 10, 100, 118, Z - .16, Z + .02, surf('stone', '#dcb878', None, 'xz'), .02); ball(b0 + 40, 109, Z - .18, 6, goud); [tube([(b0 + 40 + d * 6, 109, Z - .18), (b0 + 40 + d * 32, 104, Z - .18)], 3, goud) for d in (-1, 1)]; [box(q, q + 9, 118, 290, Z - .12, Z + .02, surf('stone', '#dcb878', None, 'xz'), .02) for q in (b0 - 9, b1)]
         zw = surf('gem', '#1d1a1c')
         for x, d in ((-40, 1), (440, -1)): m = Z - 1.4; box(x - 26, x + 26, 262, 290, m - .3, m + .3, surf('stone', '#c99a56', None, 'xz'), .02); lathe(x, 262, m, [(16, 0), (14, 20), (20, 44), (17, 62), (6, 70)], zw); ball(x, 184, m, 13, zw, 1.1); tube([(x + d * 6, 184, m), (x + d * 25, 190, m)], 5, zw); [tube([(x + q, 174, m), (x + q * 1.5, 146, m)], 3.4, zw) for q in (-7, 7)]; ring(x, 204, m, .1, .1, goud); lathe(x, 206, m, [(19, 0), (13, 8)], goud); ball(x + d * 8, 181, m - .13, 1.9, surf('glow', '#ffd23f', e=5.))
-    elif k == 'stad':
+    elif k == 'verzonken':
         kl = ('#e0675a', '#f0a04a', '#c95a9a', '#e8d06a', '#7a5ac0'); [lathe(x, 290, Z - .5, [(22, 0), (22, 10), (15, 16), (13, 210), (22, 224), (24, 240)], surf('marblew', '#a9cdd0')) for x in (-4, 404)]
         def koraal(x, z, h, c):
             def tak(p, a, l, d, n): e = (p[0] + math.cos(a) * l, p[1] - math.sin(a) * l, p[2] + rnd.uniform(-.05, .05)); tube([p, e], d, surf('enamel', c)); ball(*e, d * 1.2, surf('enamel', c)); n and [tak(e, a + t, l * .76, d * .8, n - 1) for t in (.5, -.45)]
@@ -69,11 +69,11 @@ def zaal2(soort, k):
         for x, y, z, c in ((90, 40, Z - 1., '#f0a030'), (310, 10, Z - .8, '#e0563a'), (250, 66, Z - 1.6, '#5ab0f0')): ball(x, y, z, 11, surf('gem', c), .62); R.mesh([((x + 8) * u, z, -y * u), ((x + 20) * u, z, -(y - 8) * u), ((x + 20) * u, z, -(y + 8) * u)], [(0, 1, 2)], surf('gem', c)); ball(x - 6, y - 2, z - .1, 1.8, surf('gem', '#0a0a10'))
         [(box(-206 + i * 40, -178 + i * 40, 74, 78, Z - .04, Z, goud, .004), tube([(-206 + i * 40 + j * 4, 66 + 6 * math.sin(j * .9), Z - .03) for j in range(8)], 1.6, goud)) for i in range(21)]
     if soort == 'schat':
-        m = {'romeins': ('marblew', '#e2d6bd'), 'viking': ('wood', '#6b4726'), 'jungle': ('stone', '#8a9470'), 'egypte': ('gold', '#d0a040'), 'stad': ('marblew', '#bfe0e2')}[k]; m = surf(*m, None, 'xz'); z = Z - 1.5
+        m = {'romeins': ('marblew', '#e2d6bd'), 'viking': ('wood', '#6b4726'), 'jungle': ('stone', '#8a9470'), 'egypte': ('gold', '#d0a040'), 'verzonken': ('marblew', '#bfe0e2')}[k]; m = surf(*m, None, 'xz'); z = Z - 1.5
         for i, (w, y) in enumerate(((104, 290), (82, 276), (60, 262))): box(200 - w, 200 + w, y - 14, y, z - .7 + i * .16, z + .9 - i * .1, m, .02)
         lathe(200, 248, z, [(30, 0), (30, 6), (20, 12), (18, 26), (32, 36), (34, 42), (.1, 42)], m); lathe(200, 206, z, [(27, 0), (30, 4), (.1, 5)], surf('cloth', '#7a1c30'))
         [munten(x, Z - d, r, n) for x, d, r, n in ((54, 1., 44, 260), (350, 1., 46, 270), (8, 1.8, 30, 130), (396, 1.8, 32, 140))]
         for x, d in ((86, .6), (318, .6)): h = surf('wood', '#6b3f20', None, 'xz'); a = Z - d; box(x - 34, x + 34, 248, 288, a - .25, a + .25, h, .02); box(x - 34, x + 34, 218, 224, a + .1, a + .5, h, .02); [box(x + q - 3, x + q + 3, 246, 289, a - .27, a + .27, goud, .006) for q in (-22, 22)]; ball(x, 250, a, 30, goud, .4); [ball(x + rnd.uniform(-24, 24), 244 - rnd.uniform(0, 6), a - rnd.uniform(0, .18), rnd.uniform(3, 5), surf('gem', rnd.choice(('#c0223a', '#1f6fd0', '#1f9a5a', '#e6e6f0')))) for _ in range(12)]
         [lathe(x, 288, Z - .5, [(.1, 0), (8, 0), (15, 20), (12, 38), (5, 46), (8, 54)], goud) for x in (140, 262)]; L(200, -160, z, .5, .5, 210, (1, .93, .76), (200, 210, z)); L(200, 60, 1., 1.6, .8, 70, (1, .9, .74), (200, 230, z))
-    L(200, -40, .6, 3.6, 2.4, (190 if k == 'viking' else 105) if soort == 'gang' else 60, (1, .95, .88) if k != 'stad' else (.6, .92, 1), (200, 190, Z)); world(s['waas'], .34); g = R.camera(F, -130, -210, 530, 330, 200, 165, (200 * u, 0, -165 * u)); render(f'{soort}-{k}', .25)
+    L(200, -40, .6, 3.6, 2.4, (190 if k == 'viking' else 105) if soort == 'gang' else 60, (1, .95, .88) if k != 'verzonken' else (.6, .92, 1), (200, 190, Z)); world(s['waas'], .34); g = R.camera(F, -130, -210, 530, 330, 200, 165, (200 * u, 0, -165 * u)); render(f'{soort}-{k}', .25)
 for j in A[2:] or [f'{a}:{b}' for b in SITE for a in ('gang', 'schat')]: zaal2(*j.split(':'))

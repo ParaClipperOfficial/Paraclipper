@@ -266,11 +266,3 @@ const isBig = it => ITEMS[it.id].cat === 'auto' || RIJDT.includes(it.id);
 
 /* ---------- zeldzaamheid: per soort van gewoon naar uniek, op volgorde van waarde ---------- */
 RARE.push({ n: 'Uniek', c: '#c9a2ff' });
-const TIER = {}, BYCAT = {};
-for (const cat of Object.keys(CATS)) {
-  const ids = BYCAT[cat] = Object.keys(ITEMS).filter(i => ITEMS[i].cat === cat).sort((a, b) => ITEMS[a].base - ITEMS[b].base), n = ids.length;
-  // topstukken zijn nooit gewoon; van de rest is ongeveer een derde gewoon en is alleen het duurste stuk uniek
-  ids.forEach((id, i) => { const p = i / n; TIER[id] = i === n - 1 ? 4 : cat === 'legende' ? p < .4 ? 2 : p < .8 ? 3 : 4 : p < .35 ? 0 : p < .6 ? 1 : p < .8 ? 2 : 3; });
-}
-for (const [id, o] of Object.entries(CARDS)) if (TIER[id] < 4) TIER[id] = o.r;
-const rarity = id => TIER[id];

@@ -2,11 +2,11 @@
 // kin = de soort waar je kennis mee deelt, zodat meer variatie het spel niet moeilijker maakt.
 Object.assign(CATS, {
   gereed: { n: 'Gereedschap', repair: 15, kin: 'spul' }, horloge: { n: 'Horloges', repair: 60, kin: 'sieraad' }, munt: { n: 'Munten en goud', repair: 30, kin: 'artefact' },
-  wapen: { n: 'Historische wapens', repair: 70, kin: 'antiek' }, bagage: { n: 'Verloren bagage', repair: 15, kin: 'spul' }, legende: { n: 'Topstukken', repair: 400, kin: 'artefact' }
+  wapen: { n: 'Historische wapens', repair: 70, kin: 'antiek' }, bagage: { n: 'Verloren bagage', repair: 15, kin: 'spul' }, legende: { n: 'Topstukken', repair: 400, kin: 'artefact' }, opgraving: { n: 'Opgravingen', repair: 120, kin: 'artefact' }
 });
 for (const [i, c] of [['gereedschap', 'gereed'], ['horloge', 'horloge'], ['zakhorloge', 'horloge'], ['munt', 'munt'], ['sabel', 'wapen'], ['zwaard', 'wapen']]) ITEMS[i].cat = c;
 /** Deze soorten komen niet zomaar aan de toonbank. */
-const AIRONLY = ['vlieg', 'bagage'], RARECATS = [...AIRONLY, 'legende'];
+const AIRONLY = ['vlieg', 'bagage', 'opgraving'], RARECATS = [...AIRONLY, 'legende'];
 const watch = (band, d2, kast, plaat, extra) => re(36, 2, 28, 26, band, 4) + re(36, 72, 28, 26, band, 4) + re(52, 2, 12, 26, d2, 4) + re(52, 72, 12, 26, d2, 4) + re(74, 45, 9, 10, kast, 2) + ci(50, 50, 28, kast) + ci(50, 50, 22, plaat) + extra;
 const ticks = c => Array.from({ length: 12 }, (_, i) => `<rect x="49" y="31" width="2" height="${i % 3 ? 3 : 6}" fill="${c}" transform="rotate(${i * 30} 50 50)"/>`).join('');
 const coin = (a, b, s) => ci(50, 50, 42, b) + ci(50, 50, 36, a) + `<circle cx="50" cy="50" r="31" fill="none" stroke="${b}" stroke-width="2.5" stroke-dasharray="3 4"/>` + s + `<path d="M22 38Q28 24 42 20" fill="none" stroke="#ffffffaa" stroke-width="4" stroke-linecap="round"/>`;

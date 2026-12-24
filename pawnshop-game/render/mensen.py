@@ -39,7 +39,7 @@ bx, by, bz = B.T; ax = abs(bx); BODY = np.zeros(len(B), bool); BODY[ix('body')] 
 # ---------- wie is dit ----------
 def shape(P, rng):
     m = 'male' if P['man'] else 'female'; s = P['si']; pl = P['plek']; M = P['b']
-    race = {'asian': 1.} if pl == 'tokio' or P['name'].split()[0] in ('Mei', 'Dewi') else {'african': 1.} if s >= 4 else {'african': .55, 'caucasian': .45} if s == 3 else {'caucasian': .8, 'african': .2} if s == 2 else {'caucasian': 1.}
+    race = {'asian': 1.} if pl == 'tokio' or P['name'].split()[0] in ('Mei', 'Dewi', 'Chen') else {'african': 1.} if s >= 4 else {'african': .55, 'caucasian': .45} if s == 3 else {'caucasian': .8, 'african': .2} if s == 2 else {'caucasian': 1.}
     ages = [{'young': 1.}, {'young': .62, 'old': .38}, {'young': .12, 'old': .88}][P['age']]; v = B.copy(); heavy = np.clip((M - 1.02) / .24, 0, 1) * .8; slim = np.clip((1. - M) / .14, 0, 1) * .5
     for a, wa in ages.items():
         for r, wr in race.items(): v += target(f'macrodetails/{r}-{m}-{a}') * wa * wr

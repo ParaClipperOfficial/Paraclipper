@@ -1,14 +1,14 @@
 // De reis naar een andere winkel: met de auto als het dichtbij is, anders met de boot of het vliegtuig. Tikken slaat hem over.
 /** Waar een winkel ligt; wat hier niet staat, gaat met het vliegtuig. */
-const VERVOER = { 'haven-thuis': 'auto', 'parijs-thuis': 'auto', 'haven-parijs': 'auto', 'cairo-haven': 'boot', 'haven-newyork': 'boot', 'cairo-parijs': 'boot' };
-const vervoer = (a, b) => VERVOER[[a, b].sort().join('-')] || 'vliegtuig';
+const VERVOER = { 'haven-thuis': 'auto', 'parijs-thuis': 'auto', 'haven-parijs': 'auto', 'cairo-haven': 'boot', 'haven-newyork': 'boot', 'cairo-parijs': 'boot', 'londen-thuis': 'boot', 'berlijn-thuis': 'auto', 'haven-londen': 'boot', 'berlijn-haven': 'auto', 'londen-parijs': 'auto', 'berlijn-parijs': 'auto', 'parijs-venetie': 'auto', 'berlijn-venetie': 'auto', 'athene-venetie': 'boot', 'athene-istanbul': 'boot', 'cairo-istanbul': 'boot', 'athene-cairo': 'boot', 'istanbul-venetie': 'boot' };
+const oord = k => STORES[k] || SITES[k], vervoer = (a, b) => SITES[b] ? SITES[b].met : SITES[a] ? SITES[a].met : VERVOER[[a, b].sort().join('-')] || 'vliegtuig';
 const REISTEKST = { auto: tl('Met de auto'), boot: tl('Met de boot'), vliegtuig: tl('Met het vliegtuig') };
-const REISLUCHT = { thuis: ['#8fc4e8', '#f4e3c4'], haven: ['#86b7d6', '#dfe9ec'], parijs: ['#9ec8ea', '#fbe3cf'], tokio: ['#241a4d', '#b0508f'], cairo: ['#79bfe6', '#ffe2ae'], newyork: ['#28305e', '#e8935e'] };
+const REISLUCHT = { thuis: ['#8fc4e8', '#f4e3c4'], haven: ['#86b7d6', '#dfe9ec'], parijs: ['#9ec8ea', '#fbe3cf'], tokio: ['#241a4d', '#b0508f'], cairo: ['#79bfe6', '#ffe2ae'], newyork: ['#28305e', '#e8935e'], londen: ['#9fb4c4', '#e6dccb'], berlijn: ['#96bfe0', '#e6e4dc'], venetie: ['#8fc0e0', '#ffd9b0'], istanbul: ['#6fa0d0', '#ffc890'], athene: ['#5fb0ea', '#f4ecd8'], mumbai: ['#7aa8d0', '#ffc27a'], sydney: ['#5cb8ea', '#e6f2ee'], rio: ['#58b4ea', '#ffe6a8'], lasvegas: ['#1c1240', '#c0407a'], romeins: ['#8fc4e8', '#f4e3c4'], viking: ['#7f9cb4', '#dfe6e4'], jungle: ['#7cc0b0', '#eef0c4'], egypte: ['#79bfe6', '#ffe2ae'], verzonken: ['#2f8fb0', '#cfe9e4'] };
 let reisKlaar = null;
 function reisBeeld(a, b, v) {
   const lucht = (k, id) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${REISLUCHT[k][0]}"/><stop offset="1" stop-color="${REISLUCHT[k][1]}"/></linearGradient>`;
   // de horizon ligt op 300; een skyline is 704 x 483 en staat met zijn voet op de horizon
-  const stad = (k, c) => `<g class="${c}"><image mask="url(#rand)" href="img/uit-${k === 'thuis' ? 'stad0' : k}.webp" x="-60" y="${v === 'vliegtuig' ? 96 : 14}" width="520" height="357" preserveAspectRatio="none"/></g>`;
+  const stad = (k, c) => `<g class="${c}"><image mask="url(#rand)" href="img/uit-${k === 'thuis' ? 'stad0' : SITES[k] ? SITES[k].beeld : k}.webp" x="-60" y="${v === 'vliegtuig' ? 96 : 14}" width="520" height="357" preserveAspectRatio="none"/></g>`;
   const wolk = (x, y, s, o = .9) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity="${o}"><ellipse cx="0" cy="0" rx="46" ry="15"/><ellipse cx="-18" cy="-10" rx="22" ry="15"/><ellipse cx="12" cy="-15" rx="27" ry="20"/><ellipse cx="34" cy="-5" rx="18" ry="12"/></g>`;
   const wolken = (n, y0, y1, s0, s1, c) => `<g class="${c}" filter="url(#wolkzacht)">${[0, 1].map(d => Array.from({ length: n }, (_, i) => wolk(-600 * d + (i + .5) * 600 / n + (i * 37 % 50) - 25, y0 + (i * 61 % 100) / 100 * (y1 - y0), s0 + (i * 43 % 100) / 100 * (s1 - s0))).join('')).join('')}</g>`;
   const boom = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-26" width="6" height="28" fill="#5a4030"/><circle cy="-44" r="22" fill="#3f7a3c"/><circle cx="-9" cy="-50" r="13" fill="#5a9a4c"/><circle cx="12" cy="-38" r="13" fill="#356a34"/></g>`;
@@ -25,7 +25,7 @@ function reisBeeld(a, b, v) {
 /** Speelt de reis van a naar b af; klaar als hij voorbij is of als je tikt. */
 async function reis(a, b) {
   if (reisKlaar || a === b) return; const v = vervoer(a, b), e = document.createElement('div'); e.id = 'reis'; e.setAttribute('role', 'status');
-  e.innerHTML = `<div class="raam ${v}">${reisBeeld(a, b, v)}</div><div class="kaartje"><small>${REISTEKST[v]}</small><b>${esc(STORES[a].city)} <i>→</i> ${esc(STORES[b].city)}</b><div class="spoor"><u></u></div></div>`;
+  e.innerHTML = `<div class="raam ${v}">${reisBeeld(a, b, v)}</div><div class="kaartje"><small>${REISTEKST[v]}</small><b>${esc(oord(a).city)} <i>→</i> ${esc(oord(b).city)}</b><div class="spoor"><u></u></div></div>`;
   let weg, tijden = []; const klaar = new Promise(r => weg = r); reisKlaar = weg; e.addEventListener('click', ev => { ev.stopPropagation(); weg(); }); document.body.append(e);
   await beeldenKlaar(e.innerHTML);
   if (calm) { e.className = 'stil'; tijden.push(setTimeout(weg, 1800)); } else { e.className = 'loopt'; reisGeluid(v); tijden.push(setTimeout(weg, 5200)); }

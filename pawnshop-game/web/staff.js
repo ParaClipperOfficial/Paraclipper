@@ -8,7 +8,7 @@ const STAFF = {
 Object.values(STAFF).forEach((s, i) => s.F.nr = 52 + i);
 const hired = k => !!(S.staff && S.staff[k]), staffName = k => STAFF[k].F.name;
 /** Hoeveel klanten er per dag langskomen. */
-const custMax = () => 5 + S.up.bord + PANDEN[S.pand].cust + staffCust('promo') + (kat('tijger') ? 2 : 0);
+const custMax = () => 5 + S.up.bord + PANDEN[S.pand].cust + staffCust('promo') + (kat('tijger') ? 2 : 0) + plus('klant');
 const staffCust = k => k === 'promo' && hired(k) ? 2 : 0;
 /** De eerste week betaal je vooraf. */
 function hire(k) {
@@ -46,7 +46,15 @@ const BOSSES = {
   mila: { n: tl('Vlotte verkoper'), pay: 220, nr: 229, cust: 6, mis: .2, oog: .55, buy: .78, sell: .88, F: folk('Mila|v|0|3|golf|zwart|overhemd|#d9694a|#33405f|170|.95|'), t: tl('Kent iedereen en trekt veel klanten. Verkoopt snel, voor een vriendelijke prijs.') },
   nadir: { n: tl('Kenner'), pay: 260, nr: 230, cust: 5, mis: .06, oog: .97, buy: .8, sell: 1, F: folk('Nadir|m|2|3|kort|grijs|vest|#7a4a2e|#3a3a46|178|1.1|bril+snor'), t: tl('Weet precies wat iets waard is en haalt bijna elke vervalsing eruit.') },
   lorenzo: { n: tl('Gladde onderhandelaar'), pay: 320, nr: 232, cust: 5, mis: .12, oog: .7, buy: .72, sell: 1.08, F: folk('Lorenzo|m|1|1|zij|zwart|pak|#33303f|#33303f|186|1.02|baard'), t: tl('Koopt laag en verkoopt duur. Klanten lopen soms weg, maar de winst per stuk is hoog.') },
-  helga: { n: tl('Topbeheerder'), pay: 450, nr: 231, cust: 7, mis: .08, oog: .9, buy: .8, sell: 1, F: folk('Helga|v|2|0|bob|grijs|pak|#2f5a6e|#2f5a6e|173|1|bril'), t: tl('Dertig jaar ervaring. Veel klanten, scherpe prijzen en een goed oog voor nep.') }
+  helga: { n: tl('Topbeheerder'), pay: 450, nr: 231, cust: 7, mis: .08, oog: .9, buy: .8, sell: 1, F: folk('Helga|v|2|0|bob|grijs|pak|#2f5a6e|#2f5a6e|173|1|bril'), t: tl('Dertig jaar ervaring. Veel klanten, scherpe prijzen en een goed oog voor nep.') },
+  priya: { n: tl('Juwelenkenner'), pay: 480, nr: 341, cust: 6, mis: .08, oog: .92, buy: .78, sell: 1.02, F: folk('Priya|v|0|3|vlechten|zwart|overhemd|#a32a6a|#2f3446|166|.93|oorbel'), t: tl('Ziet aan de glans of iets echt is. Verkoopt nooit te goedkoop.') },
+  henk: { n: tl('Oude rot'), pay: 380, nr: 342, cust: 5, mis: .1, oog: .85, buy: .74, sell: .98, F: folk('Henk|m|2|1|kaal|wit|tuinbroek|#4a5f7a|#d9c39a|177|1.14|bril+baard'), t: tl('Heeft alles al een keer gezien. Koopt rustig en scherp in.') },
+  zola: { n: tl('Publiekstrekker'), pay: 540, nr: 343, cust: 8, mis: .14, oog: .75, buy: .8, sell: .94, F: folk('Zola|v|0|5|afro|zwart|jurk|#e0a02c|#b57a1c|174|1|oorbel'), t: tl('Waar Zola werkt, staat een rij. Veel klanten, vlotte verkoop.') },
+  emil: { n: tl('Rekenwonder'), pay: 600, nr: 344, cust: 6, mis: .04, oog: .88, buy: .76, sell: 1.06, F: folk('Emil|m|0|0|zij|rood|vest|#2f5a4a|#3a3a46|180|.92|bril'), t: tl('Kent elke prijs uit het hoofd en geeft nooit een euro te veel weg.') },
+  sofia: { n: tl('Kunstkenner'), pay: 660, nr: 345, cust: 6, mis: .05, oog: .98, buy: .8, sell: 1.05, F: folk('Sofia|v|1|1|knot|kastanje|pak|#7a2434|#7a2434|172|.96|sjaal'), t: tl('Werkte jaren in een museum. Een vervalsing komt er bij haar niet in.') },
+  chen: { n: tl('Snelle handelaar'), pay: 720, nr: 346, cust: 9, mis: .1, oog: .84, buy: .8, sell: .98, F: folk('Chen|m|1|1|stekel|zwart|hoodie|#c0392e|#23262f|175|.98|koptel'), t: tl('Doet drie deals tegelijk en onthoudt ze allemaal.') },
+  olga: { n: tl('IJskoude onderhandelaar'), pay: 800, nr: 347, cust: 7, mis: .06, oog: .93, buy: .7, sell: 1.12, F: folk('Olga|v|1|0|lang|lichtblond|jas|#3a5f7a|#23262f|178|1.02|zonnebril'), t: tl('Knippert nooit met haar ogen. Klanten geven vanzelf toe.') },
+  baptiste: { n: tl('Meester van het vak'), pay: 950, nr: 348, cust: 9, mis: .03, oog: .99, buy: .8, sell: 1.08, F: folk('Baptiste|m|2|4|kort|wit|pak|#23262f|#23262f|185|1.06|snor'), t: tl('De beste die er is. Leerde het vak van zijn grootvader, en die van de zijne.') }
 };
 for (const k in BOSSES) BOSSES[k].F.nr = BOSSES[k].nr;
 const bossOf = k => S.boss[k] && BOSSES[S.boss[k].who], postOf = who => Object.keys(S.boss).find(k => S.boss[k].who === who);

@@ -1,7 +1,7 @@
 // Haalt elke vorm van elk voorwerp los uit de tekening, als masker voor de 3D-render. Gebruik: node masks.js <uitmap> [ids]
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), out = process.argv[2], only = (process.argv[3] || '').split(',').filter(Boolean), N = 384;
 (async () => {
-  const b = await chromium.launch(), p = await b.newPage(); await p.goto('file://' + path.resolve(__dirname, '../web/index.html')); await p.evaluate(() => { for (const k in bagArt) ITEMS['tas-' + k] = { svg: BAGSVG[k], cat: 'bagage' }; return document.fonts.ready; });
+  const b = await chromium.launch(), p = await b.newPage(); await p.goto('file://' + path.resolve(__dirname, process.env.WEB || '../web', 'index.html')); await p.evaluate(() => { for (const k in bagArt) ITEMS['tas-' + k] = { svg: BAGSVG[k], cat: 'bagage' }; return document.fonts.ready; });
   const ids = only.length ? only : await p.evaluate(() => Object.keys(ITEMS)); fs.mkdirSync(out, { recursive: true });
   for (const id of ids) {
     const r = await p.evaluate(async ([id, N]) => {

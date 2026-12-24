@@ -11,6 +11,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `views.js`: de aanzichten voorgevel, parkeerplaats, zaal, vitrine, muur en opslag
   - `items2.js`: verzamelkaarten, schilderijen en luchtvaart; `items3.js`: gereedschap, horloges, munten, wapens, topstukken en verloren bagage; `auction.js`: de luchthaven met vier veilingzalen
   - `items4.js`: vult elke categorie aan tot minstens 20 stuks, plus zeldzaamheid, faam en specialiteiten per plek
+  - `items5.js` en `graven.js`: de opgravingen. `SITES` zijn de vijf vindplaatsen, `KUNDE` de training, `ZWAAR` hoe gevaarlijk een gang is en wat erin ligt. Tijdens de reis sluit `graafThuis` de dagen af; de winkel waar je stond is dan dicht
   - `echt.js` en `img/`: de gerenderde 3D-beelden en hoe ze aan de spullen hangen
   - `people.js` en `scene.js`: klanten, toonbank en titelscherm; `ui.js`: schermen, bediening en effecten
   - `film.js`: het filmpje bij een uitbreiding, met je winkel ervoor en erna
@@ -22,13 +23,13 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `versleep.js`: vaste plekken voor spullen, en twee seconden vasthouden om iets te verplaatsen
   - `mob.js`: laat klanten en voorbijgangers lopen, kijken en praten; de vijftig personages staan in `FOLK` in `people.js`
   - `staff.js`: personeel in je eigen winkel, weekloon, aangifte, en de beheerders (`BOSSES`) die je andere winkels runnen. Elke winkel heeft een eigen voorraad: `S.stock` waar jij staat, `S.branch` voor de rest
-  - Prijzen en niveaus staan boven in `engine.js`: `UPS` (ruimtes en gereedschap), `BOOKS` (kennis), `PANDEN` (zes panden thuis), `STORES` (zes winkels) en `LOANS` (de schuld bij elke nieuwe winkel). De winkelzaal wordt dieper met het aantal plekken (`maat` in `places.js`)
+  - Prijzen en niveaus staan boven in `engine.js`: `UPS` (ruimtes en gereedschap), `BOOKS` (kennis), `PANDEN` (vijftien panden thuis), `STORES` (vijftien winkels), `PLUS` (het eigen voordeel van elke plek) en `LOANS` (de schuld bij elke nieuwe winkel). De winkelzaal wordt dieper met het aantal plekken (`maat` in `places.js`)
   - `places.js`: per pand en per stad de mensen, hun kleding en wat ze zeggen
   - `themes.js`: thema's, katten, effecten en hun prijs in diamanten. Wat een kat oplevert staat in `b` en wordt met `kat()` toegepast; `GEMS` in `engine.js` bepaalt wat je verdient
   - `versleep.js`, `groepVan`: waar iets staat. Tot 20 cm achter de toonbank, groter in de vitrine, de grootste dingen buiten
 - `render/`: maakt alle beelden met Blender (`pip install bpy scipy pillow numpy`). Alleen nodig als er iets aan het uiterlijk verandert
   - `masks.js` + `items.py`: van tekening naar 3D-voorwerp (goud, staal, hout, stof)
-  - `rooms.py`, `views3d.py`, `alles.sh`: de winkels, van binnen en van buiten; `plein.py`: bomen, bankjes en spullen op elke parkeerplaats; `uitzichten.py`: wat je door het raam ziet
+  - `rooms.py`, `views3d.py`, `alles.sh`: de winkels, van binnen en van buiten; `plein.py`: bomen, bankjes en spullen op elke parkeerplaats; `uitzichten.py`: wat je door het raam ziet; `meer.py`: de tweede reeks panden en steden; `graf.py`: gangen en schatkamers van de opgravingen
   - `mensen.py`: klanten met gezicht, haar, kleding en loophoudingen; `klein.py`: katten, veilingmeubels
   - `speler.py` en `kapsel.py`: alle lagen van je eigen poppetje, van voren en van achteren, met haar en hoeden; `reis.py`: auto, boot, vliegtuig, kassa en het hek van de parkeerplaats
   - `pak.py`: verkleint alles naar webp in `web/img`

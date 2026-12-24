@@ -6,12 +6,12 @@ from scipy import ndimage as nd
 SRC, OUT = sys.argv[1:3]; ids = sys.argv[3].split(',') if len(sys.argv) > 3 and sys.argv[3] else sorted(f[:-5] for f in os.listdir(SRC) if f.endswith('.json'))
 N, G, SIZE, SPP = 384, 260, 288, 20
 Image.MAX_IMAGE_PIXELS = None
-METAL = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende', 'muziek', 'kunst', 'gereed', 'vlieg', 'spul', 'elektro', 'bagage'}
-GOLDCAT = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende', 'muziek', 'kunst'}
+METAL = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende', 'muziek', 'kunst', 'gereed', 'vlieg', 'spul', 'elektro', 'bagage', 'opgraving'}
+GOLDCAT = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende', 'muziek', 'kunst', 'opgraving'}
 LEATHER = {'horloge', 'sieraad', 'bagage', 'vlieg'}; CLOTH = {'shirt', 'sok', 'teddy', 'trouwjurk', 'pophandschoen', 'mascotte', 'zwemvest', 'jack', 'nekkussen', 'gordel', 'parachute', 'pet', 'bandje'}
 FLAT = {'affiche', 'contract', 'honkbal', 'postzegel', 'vkaart', 'graffiti', 'booster', 'lp', 'kaart', 'spuugzakje', 'labelvlucht', 'mozaiek', 'shirt', 'reisgids'}
 PEOPLE = {'kabouter', 'poes', 'teddy', 'mascotte'}
-STONE = {'runensteen', 'steenbijl', 'pijlpunt', 'meteoriet', 'maansteen', 'kleitablet', 'potscherf', 'romlamp', 'ammoniet', 'trilobiet', 'marmerhand', 'dinoschedel', 'tand', 'haaientand', 'kleipijp', 'canope', 'koningszwaard'}
+STONE = {'runensteen', 'steenbijl', 'pijlpunt', 'meteoriet', 'maansteen', 'kleitablet', 'potscherf', 'romlamp', 'ammoniet', 'trilobiet', 'marmerhand', 'dinoschedel', 'tand', 'haaientand', 'kleipijp', 'canope', 'koningszwaard', 'j_fluit', 'r_dobbel'}
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 def rgb(h):
     h = h.lstrip('#'); h = ''.join(x * 2 for x in h) if len(h) == 3 else h[:6]; return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])

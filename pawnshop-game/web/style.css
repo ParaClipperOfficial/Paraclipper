@@ -184,3 +184,16 @@ body[data-sleep] .stage{touch-action:none}body[data-sleep] .mens{pointer-events:
 .tools.los{margin-top:12px}
 .panden .maxed{display:block}
 #tijd{height:8px;border-radius:6px;background:#1c123022;overflow:hidden;margin:10px 0}#tijd[hidden]{display:none}#tijd i{display:block;height:100%;border-radius:6px;background:var(--hot);transform-origin:0 50%;animation:tijd linear both}@keyframes tijd{to{transform:scaleX(0)}}
+
+#film{position:fixed;inset:0;z-index:7;background:#140d09fc;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;overflow:hidden;transition:opacity .22s}#film.uit{opacity:0;pointer-events:none}
+#film .doek{flex:none;width:100%;max-width:640px;aspect-ratio:1.2;max-height:62vh;border:0;border-block:3px solid #c9a050;background:#1a120d}#film .doek>div,#film .doek>i{position:absolute;inset:0}#film .doek *{pointer-events:none}#film .na,#film .flits,#film .stof{opacity:0}
+#film .flits{background:radial-gradient(circle,#fff 10%,#ffe9a0 45%,#ff9d3c00 80%)}#film .stof{background:radial-gradient(circle at 25% 80%,#d8c8a8 0,#d8c8a800 45%),radial-gradient(circle at 75% 80%,#d8c8a8 0,#d8c8a800 45%),radial-gradient(circle at 50% 95%,#e8dcc4 0,#e8dcc400 50%)}
+#film .boem{position:absolute;top:26%;left:50%;font:400 clamp(58px,20vw,120px)/1 Lilita,sans-serif;color:#ffd23f;-webkit-text-stroke:3px #7a2016;text-shadow:0 6px 0 #7a2016,0 10px 24px #000a;transform:translate(-50%,-50%) scale(0);white-space:nowrap}
+#film .bij{min-height:104px;padding:0 18px;display:grid;gap:3px;text-align:center;color:#f3e8d2;opacity:0;line-height:1.25}#film .bij b{font:400 32px/1.1 Lilita,sans-serif;color:#f3d27c}#film .bij span{font-weight:800;font-size:18px}#film .bij small{font-size:16px;color:#d8c8ac}
+#film.loopt .voor{animation:fbeef 1s linear}#film.loopt .na{animation:fna 3.2s cubic-bezier(.2,.9,.3,1) 1s both}#film.loopt .flits{animation:fflits .7s ease-out 1s both}#film.loopt .stof{animation:fstof 1.7s ease-out 1s both}#film.loopt .doek{animation:fschud .5s linear 1s}#film.loopt .boem{animation:fboem 1.25s cubic-bezier(.2,1.5,.4,1) 1s both}#film.loopt .bij{animation:fbij .4s ease-out 1.7s both}
+#film.stil .na,#film.stil .bij{opacity:1}#film.stil .boem{display:none}
+@keyframes fbeef{0%,14%,20%,41%,47%,68%,74%,100%{transform:none}16%,43%,70%{transform:translate(3px,4px) rotate(.5deg)}18%,45%,72%{transform:translate(-3px,-2px) rotate(-.4deg)}}
+@keyframes fna{0%{opacity:1;transform:scale(1.35)}22%{opacity:1;transform:scale(.97)}32%,100%{opacity:1;transform:none}}@keyframes fflits{0%{opacity:1}30%{opacity:.9}100%{opacity:0}}@keyframes fstof{0%{opacity:.95;transform:scale(.7)}100%{opacity:0;transform:scale(1.7) translateY(-8%)}}
+@keyframes fschud{0%,100%{transform:none}15%{transform:translate(-9px,6px)}30%{transform:translate(8px,-6px)}45%{transform:translate(-6px,-4px)}60%{transform:translate(5px,4px)}80%{transform:translate(-2px,2px)}}
+@keyframes fboem{0%{transform:translate(-50%,-50%) scale(0) rotate(-14deg)}35%{transform:translate(-50%,-50%) scale(1.12) rotate(-6deg)}75%{transform:translate(-50%,-50%) scale(1) rotate(-6deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1.25) rotate(-6deg);opacity:0}}
+@keyframes fbij{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}

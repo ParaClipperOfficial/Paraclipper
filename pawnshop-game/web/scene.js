@@ -9,7 +9,7 @@ function shelfSvg() {
   const its = opPlek('balie'), v0 = vel * VEL.balie, n = Math.min(VEL.balie, zetels('balie') - v0); let uit = '';
   for (let i = 0; i < n; i++) {
     const x = [81, 319, 35, 365][i % 4], y = [131, 198, 64, 252][i >> 2], it = its.find(q => q.plek === v0 + i), k = it && 44 * relOf(it, 12.3);
-    uit += leeg('balie', v0 + i, x - 21, y - 48, 42, 60) + (it ? `<g class="ware" style="animation-delay:${i * .04}s">${shade(x, y - 1, 21, 3) + tapItem(it, x - k / 2, y - k, k, priceCard(it, x, y - 1, 42))}</g>` : '');
+    uit += (it ? '' : `<rect x="${x - 19}" y="${y - 44}" width="38" height="43" rx="4" fill="#ffffff0d" stroke="#ffffff40" stroke-dasharray="4 3" pointer-events="none"/>`) + leeg('balie', v0 + i, x - 21, y - 48, 42, 60) + (it ? `<g class="ware" style="animation-delay:${i * .04}s">${shade(x, y - 1, 21, 3) + tapItem(it, x - k / 2, y - k, k, priceCard(it, x, y - 1, 42))}</g>` : '');
   }
   return uit;
 }

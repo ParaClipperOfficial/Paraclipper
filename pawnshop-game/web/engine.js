@@ -90,6 +90,8 @@ function upgradeSave() {
   if (S.up.parkeer == null) { S.up.parkeer = 0; for (const it of S.stock) if (isBig(it)) it.shown = false; for (const k in S.branch || {}) for (const it of S.branch[k].stock) if (isBig(it)) it.shown = false; }
   if (S.up.toonbank == null) S.up.toonbank = 0;
   parkAll();
+  // tot 8.1 telden de vakken in de vitrine gewoon van links naar rechts; alles blijft staan waar het stond
+  if (!S.vak) { S.vak = 1; for (const st of [S.stock, ...Object.values(S.branch || {}).map(b => b.stock)]) for (const it of st) if (it.plek != null && it.shown && groepVan(it) === 'vitrine') it.plek += [0, 1, 1, -2][it.plek % 4]; }
   if (S.airNext == null) { S.airNext = 0; S.auc = null; }
   if (!S.halls) S.halls = {};
   if (!S.staff) S.staff = {};

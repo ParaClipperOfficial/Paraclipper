@@ -13,6 +13,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `items4.js`: vult elke categorie aan tot minstens 20 stuks, plus zeldzaamheid, faam en specialiteiten per plek
   - `echt.js` en `img/`: de gerenderde 3D-beelden en hoe ze aan de spullen hangen
   - `people.js` en `scene.js`: klanten, toonbank en titelscherm; `ui.js`: schermen, bediening en effecten
+  - `film.js`: het filmpje bij een uitbreiding, met je winkel ervoor en erna
   - `ui.js`, `MENU` en `LEAF`: de groepen en bladen onder Uitbreiden; `LOOKS` in `views.js` bepaalt de volgorde van de aanzichten
   - `geluid.js` en `klank/`: echte opnames per winkel, de deurbel, voetstappen en alle korte geluiden (gebouwd met `render/geluid.py`)
   - `versleep.js`: vaste plekken voor spullen, en twee seconden vasthouden om iets te verplaatsen

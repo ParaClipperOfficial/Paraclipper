@@ -15,9 +15,9 @@ const PLACES = {
   newyork: { wood: ['#33373f', '#1f2228', '#f0b429'] }
 };
 const away = () => S.at !== 'thuis', place = () => away() ? PLACES[S.at] : HOMES[S.pand];
-/** De winkelzaal wordt dieper als je meer plekken hebt. Elk pand begint op zijn eigen maat en kan een stap groeien. */
+/** De winkelzaal wordt dieper als je meer plekken hebt. Elk pand begint op zijn eigen maat; om de drie uitbreidingen van de etalage komt er een stuk bij. */
 const DIEP = [2.9, 3.4, 4, 4.8, 5.8], DIEP0 = [0, 1, 2, 3, 3, 4];
-const maat = () => { const c = showCap(), g = DIEP0[S.pand]; return Math.min(4, g + 1, Math.max(g, c < 8 ? 0 : c < 13 ? 1 : c < 19 ? 2 : c < 27 ? 3 : 4)); }, zaalDiep = () => DIEP[maat()];
+const maat = () => { const c = showCap(), g = DIEP0[S.pand]; return Math.min(4, Math.max(g + Math.floor(S.up.vitrine / 3), Math.min(g + 1, c < 8 ? 0 : c < 13 ? 1 : c < 19 ? 2 : c < 27 ? 3 : 4))); }, zaalDiep = () => DIEP[maat()];
 
 /* ---------- het volk ---------- */
 // kleding:kleur:tweede kleur[:hoofddeksel/kleur]

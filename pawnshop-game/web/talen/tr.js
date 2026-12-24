@@ -271,7 +271,6 @@ TEKST = {
  "De curator ziet het meteen: dit is nep.": "Müze uzmanı hemen anladı: bu sahte.",
  "De verzamelaar betaalt {0}!": "Koleksiyoncu {0} ödedi!",
  "Nep! De verzamelaar loopt boos weg.": "Sahte! Koleksiyoncu kızıp gitti.",
- "{0}: klaar voor gebruik.": "{0}: kullanıma hazır.",
  "Verhuisd! Welkom in: {0}.": "Taşındın! Hoş geldin: {0}.",
  "Weer iets geleerd.": "Bir şey daha öğrendin.",
  "Nog niet ontdekt": "Henüz keşfedilmedi",
@@ -809,7 +808,11 @@ TEKST = {
  "Alles inklappen": "Tümünü daralt",
  "Alles openklappen": "Tümünü genişlet",
  "Rechtermuur": "Sağ duvar",
- "Linkermuur": "Sol duvar"
+ "Linkermuur": "Sol duvar",
+ "BOEM!": "BUM!",
+ "Geüpgraded!": "Geliştirildi!",
+ "niveau {0}": "seviye {0}",
+ "Je winkelzaal is nu ook dieper.": "Dükkânın artık daha derin."
 };
 SPUL = {
  "c:spul": "Günlük eşya",

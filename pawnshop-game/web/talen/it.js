@@ -271,7 +271,6 @@ TEKST = {
  "De curator ziet het meteen: dit is nep.": "Il curatore lo vede subito: è falso.",
  "De verzamelaar betaalt {0}!": "Il collezionista paga {0}!",
  "Nep! De verzamelaar loopt boos weg.": "Falso! Il collezionista se ne va arrabbiato.",
- "{0}: klaar voor gebruik.": "{0}: pronto all'uso.",
  "Verhuisd! Welkom in: {0}.": "Trasloco fatto! Benvenuto qui: {0}.",
  "Weer iets geleerd.": "Hai imparato qualcosa.",
  "Nog niet ontdekt": "Non ancora scoperto",
@@ -809,7 +808,11 @@ TEKST = {
  "Alles inklappen": "Comprimi tutto",
  "Alles openklappen": "Espandi tutto",
  "Rechtermuur": "Parete destra",
- "Linkermuur": "Parete sinistra"
+ "Linkermuur": "Parete sinistra",
+ "BOEM!": "BOOM!",
+ "Geüpgraded!": "Migliorato!",
+ "niveau {0}": "livello {0}",
+ "Je winkelzaal is nu ook dieper.": "Ora il negozio è anche più profondo."
 };
 SPUL = {
  "c:spul": "Tutti i giorni",

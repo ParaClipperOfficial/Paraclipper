@@ -878,7 +878,6 @@ TEKST = {
  "Dit ben jij": "This is you",
  "Zo wil ik eruitzien": "This is my look",
  "Maak je eigen poppetje": "Create your own character",
- "Zo sta jij straks achter de kassa. Je kunt dit later altijd veranderen in de Stijlwinkel.": "This is you behind the till. You can always change it later in the Style shop.",
  "Welkom terug!": "Welcome back!",
  "Dag {0} van {1}. Vandaag krijg je:": "Day {0} of {1}. Today you get:",
  "Elke dag eentje meer. Op dag {0} krijg je er {1}. Een dag gemist? Dan ga je gewoon verder waar je was.": "One more every day. On day {0} you get {1}. Missed a day? You simply carry on where you were.",
@@ -896,8 +895,16 @@ TEKST = {
  "Elke dag inloggen: elke dag eentje meer": "Log in daily: one more every day",
  "Inlogdag {0}": "Login day {0}",
  "Je winkel ziet er weer gewoon uit.": "Your shop looks normal again.",
- "Je poppetje staat achter de kassa.": "Your character is behind the till.",
- "Diamanten erbij: {0}": "Diamonds added: {0}"
+ "Diamanten erbij: {0}": "Diamonds added: {0}",
+ "Roze bloes": "Pink blouse",
+ "Zomerjurk": "Summer dress",
+ "Laat mij zien aan de toonbank": "Show me at the counter",
+ "Verberg mij aan de toonbank": "Hide me at the counter",
+ "Zichtbaar aan de toonbank": "Visible at the counter",
+ "Zo sta jij straks achter de toonbank en in je winkel. Je kunt dit later altijd veranderen in de Stijlwinkel.": "This is how you will look behind the counter and in your shop. You can always change it later in the Style shop.",
+ "Je poppetje is nu verborgen aan de toonbank.": "Your character is now hidden at the counter.",
+ "Je poppetje staat nu aan de toonbank.": "Your character is now at the counter.",
+ "Je poppetje staat achter de toonbank.": "Your character is behind the counter."
 };
 SPUL = {
  "c:spul": "Everyday",

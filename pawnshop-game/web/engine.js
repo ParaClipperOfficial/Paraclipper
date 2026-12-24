@@ -100,6 +100,7 @@ function upgradeSave() {
   if (!S.inlog) S.inlog = { n: 0, d: '' };
   if (!S.own.ik) S.own.ik = [];
   if (!S.ik) S.ik = ikNieuw();
+  if (!S.ik.v) ikOpruimen();
   // vroeger was Sjors een hulp aan jouw toonbank; nu runt hij een van je andere winkels, of je krijgt zijn weekloon terug
   if (S.staff.hulp) { const k = unmanned()[0]; if (k) S.boss[k] = { who: 'sjors', due: S.staff.hulp }; else S.cash += BOSSES.sjors.pay; delete S.staff.hulp; }
   if (!S.loans) { S.loans = {}; for (const k in VROEGER) S.up[k] = VROEGER[k][S.up[k]] ?? S.up[k]; }

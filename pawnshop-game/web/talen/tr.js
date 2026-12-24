@@ -878,7 +878,6 @@ TEKST = {
  "Dit ben jij": "Bu sensin",
  "Zo wil ik eruitzien": "Böyle görünmek istiyorum",
  "Maak je eigen poppetje": "Kendi karakterini yarat",
- "Zo sta jij straks achter de kassa. Je kunt dit later altijd veranderen in de Stijlwinkel.": "Kasanın arkasında böyle duracaksın. Bunu daha sonra Stil mağazasında değiştirebilirsin.",
  "Welkom terug!": "Tekrar hoş geldin!",
  "Dag {0} van {1}. Vandaag krijg je:": "{1} günün {0}. günü. Bugünkü ödülün:",
  "Elke dag eentje meer. Op dag {0} krijg je er {1}. Een dag gemist? Dan ga je gewoon verder waar je was.": "Her gün bir tane fazla. {0}. günde {1} tane alırsın. Bir gün mü kaçırdın? Kaldığın yerden devam edersin.",
@@ -896,8 +895,16 @@ TEKST = {
  "Elke dag inloggen: elke dag eentje meer": "Her gün giriş: her gün bir fazla",
  "Inlogdag {0}": "Giriş günü {0}",
  "Je winkel ziet er weer gewoon uit.": "Dükkânın yine normal görünüyor.",
- "Je poppetje staat achter de kassa.": "Karakterin kasanın arkasında.",
- "Diamanten erbij: {0}": "Eklenen elmas: {0}"
+ "Diamanten erbij: {0}": "Eklenen elmas: {0}",
+ "Roze bloes": "Pembe bluz",
+ "Zomerjurk": "Yazlık elbise",
+ "Laat mij zien aan de toonbank": "Beni tezgâhta göster",
+ "Verberg mij aan de toonbank": "Beni tezgâhta gizle",
+ "Zichtbaar aan de toonbank": "Tezgâhta görünür",
+ "Zo sta jij straks achter de toonbank en in je winkel. Je kunt dit later altijd veranderen in de Stijlwinkel.": "Tezgâhın arkasında ve dükkânında böyle görüneceksin. Bunu daha sonra Stil dükkânında her zaman değiştirebilirsin.",
+ "Je poppetje is nu verborgen aan de toonbank.": "Karakterin artık tezgâhta gizli.",
+ "Je poppetje staat nu aan de toonbank.": "Karakterin artık tezgâhta.",
+ "Je poppetje staat achter de toonbank.": "Karakterin tezgâhın arkasında."
 };
 SPUL = {
  "c:spul": "Günlük eşya",

@@ -15,7 +15,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `people.js` en `scene.js`: klanten, toonbank en titelscherm; `ui.js`: schermen, bediening en effecten
   - `film.js`: het filmpje bij een uitbreiding, met je winkel ervoor en erna
   - `reis.js`: de reis naar een andere winkel; `VERVOER` bepaalt wat met de auto of de boot gaat, de rest vliegt
-  - `ik.js`: je eigen poppetje achter de kassa, opgebouwd uit losse lagen (`img/ik-*`), met de prijs van kleding en hoeden
+  - `ik.js`: je eigen poppetje, opgebouwd uit losse lagen (`img/ik-*`, plekken in `ikplek.js`), met heren- en dameskleding, hoeden en prijzen. Aan de toonbank zie je jezelf van achteren (aan of uit te zetten), in de zaal van voren
   - `inlog.js`: de dagelijkse inlogbonus (dag 1 geeft 1 diamant, dag 100 geeft er 200). Diamanten, stijl, poppetje en inlogdagen blijven bij een nieuw spel
   - `ui.js`, `MENU` en `LEAF`: de groepen en bladen onder Uitbreiden; `LOOKS` in `views.js` bepaalt de volgorde van de aanzichten
   - `geluid.js` en `klank/`: echte opnames per winkel, de deurbel, voetstappen en alle korte geluiden (gebouwd met `render/geluid.py`)
@@ -30,7 +30,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `masks.js` + `items.py`: van tekening naar 3D-voorwerp (goud, staal, hout, stof)
   - `rooms.py`, `views3d.py`, `alles.sh`: de winkels, van binnen en van buiten; `plein.py`: bomen, bankjes en spullen op elke parkeerplaats; `uitzichten.py`: wat je door het raam ziet
   - `mensen.py`: klanten met gezicht, haar, kleding en loophoudingen; `klein.py`: katten, veilingmeubels
-  - `speler.py`: alle lagen van je eigen poppetje; `reis.py`: auto, boot, vliegtuig, kassa en het hek van de parkeerplaats
+  - `speler.py` en `kapsel.py`: alle lagen van je eigen poppetje, van voren en van achteren, met haar en hoeden; `reis.py`: auto, boot, vliegtuig, kassa en het hek van de parkeerplaats
   - `pak.py`: verkleint alles naar webp in `web/img`
 - `android/`: Android-schil. `./build.sh` maakt `android/build/lommerd.apk`
 

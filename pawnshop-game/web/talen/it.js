@@ -878,7 +878,6 @@ TEKST = {
  "Dit ben jij": "Questo sei tu",
  "Zo wil ik eruitzien": "Voglio essere così",
  "Maak je eigen poppetje": "Crea il tuo personaggio",
- "Zo sta jij straks achter de kassa. Je kunt dit later altijd veranderen in de Stijlwinkel.": "Così starai dietro la cassa. Potrai sempre cambiare più tardi nel negozio di stile.",
  "Welkom terug!": "Ciao di nuovo!",
  "Dag {0} van {1}. Vandaag krijg je:": "Giorno {0} di {1}. Oggi ricevi:",
  "Elke dag eentje meer. Op dag {0} krijg je er {1}. Een dag gemist? Dan ga je gewoon verder waar je was.": "Uno in più ogni giorno. Il giorno {0} ne ricevi {1}. Hai saltato un giorno? Riprendi da dove eri.",
@@ -896,8 +895,16 @@ TEKST = {
  "Elke dag inloggen: elke dag eentje meer": "Accesso quotidiano: uno in più ogni giorno",
  "Inlogdag {0}": "Giorno di accesso {0}",
  "Je winkel ziet er weer gewoon uit.": "Il tuo negozio è tornato normale.",
- "Je poppetje staat achter de kassa.": "Il tuo personaggio è dietro la cassa.",
- "Diamanten erbij: {0}": "Diamanti ottenuti: {0}"
+ "Diamanten erbij: {0}": "Diamanti ottenuti: {0}",
+ "Roze bloes": "Camicetta rosa",
+ "Zomerjurk": "Vestito estivo",
+ "Laat mij zien aan de toonbank": "Mostrami al bancone",
+ "Verberg mij aan de toonbank": "Nascondimi al bancone",
+ "Zichtbaar aan de toonbank": "Visibile al bancone",
+ "Zo sta jij straks achter de toonbank en in je winkel. Je kunt dit later altijd veranderen in de Stijlwinkel.": "Ecco come sarai dietro il bancone e nel tuo negozio. Potrai sempre cambiarlo più tardi nel negozio di stile.",
+ "Je poppetje is nu verborgen aan de toonbank.": "Il tuo personaggio ora è nascosto al bancone.",
+ "Je poppetje staat nu aan de toonbank.": "Il tuo personaggio ora è al bancone.",
+ "Je poppetje staat achter de toonbank.": "Il tuo personaggio è dietro il bancone."
 };
 SPUL = {
  "c:spul": "Tutti i giorni",

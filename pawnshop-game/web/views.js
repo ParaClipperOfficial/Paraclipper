@@ -2,6 +2,15 @@
 /** Waar je met de klant staat: aan de toonbank, of buiten bij de auto. */
 const werkplek = () => S.c && S.c.mee ? 'parkeer' : 'balie';
 const LOOKS = { buiten: tl('Buiten'), parkeer: tl('Parkeerplaats'), zaal: tl('Winkelzaal'), vitrine: tl('Vitrine'), muur: tl('Aan de muur'), balie: tl('Toonbank'), magazijn: tl('Opslag') };
+/* Grote winkels hebben meer dan één vitrine, muur, opslagrek of rij auto's: dan blader je per vel verder. */
+const VEL = { vitrine: 12, muur: 9, parkeer: 9, magazijn: 12 };
+let vel = 0;
+const vellen = l => l === 'magazijn' ? Math.max(1, Math.ceil(bulky() / VEL.magazijn)) : l === 'parkeer' && S.c && S.c.mee ? 1 : VEL[l] ? Math.max(1, Math.ceil(zetels(l) / VEL[l])) : 1;
+/** Eén stap verder of terug: eerst door de vellen, dan naar het volgende aanzicht. */
+function blader(d) {
+  const k = Object.keys(LOOKS); vel += d; if (vel >= 0 && vel < vellen(look)) return;
+  look = k[(k.indexOf(look) + d + k.length) % k.length]; vel = d > 0 ? 0 : vellen(look) - 1;
+}
 const shopName = () => upper(myShop());
 /** Lucht, uitzicht en houtkleur van de plek of het gekozen thema. */
 function decor() {
@@ -34,13 +43,13 @@ const catAt = () => ['zaal', 'zaal', 'balie', 'zaal', 'magazijn'][(S.day * 2 + S
 const openSign = (x, y, w) => { const h = w * .46; return ln(`M${x + w * .12} ${y}L${x + w / 2} ${y - w * .22}L${x + w * .88} ${y}`, '#3a3028', Math.max(.6, w * .025)) + [['sOpen', '#1f7a4d', tl('OPEN')], ['sDicht', '#a32a24', tl('DICHT')]].map(a => `<g class="${a[0]}">${re(x, y, w, h, '#f4ecd9', w * .05) + re(x + w * .035, y + w * .035, w * .93, h - w * .07, a[1], w * .035)}<text x="${x + w / 2}" y="${y + h * .72}" text-anchor="middle" font-size="${(h * .58).toFixed(1)}" font-weight="900" fill="#fdf6e6">${a[2]}</text></g>`).join(''); };
 
 function roomSvg() {
-  const d = decor(), { T, wood } = d, zf = [2.9, 3.4, 4, 4.8][S.pand], f = n => +n.toFixed(1), W = 74, C = 42, B = 64, TOP = 10, DECK = 36, KT = -27, KB = 6, CE = -62, near = .6, ce = zf - .45;
+  const d = decor(), { T, wood } = d, zf = zaalDiep(), f = n => +n.toFixed(1), W = 74, C = 42, B = 64, TOP = 10, DECK = 36, KT = -27, KB = 6, CE = -62, near = .6, ce = zf - .45;
   const Q = (x, y, z) => [f(200 + x * 4 / z), f(138 + y * 4 / z)], quad = (a, c) => pt('M' + a.map(p => p.join(' ')).join('L') + 'Z', c);
   const side = (x, y1, y2, z1, z2, c) => quad([Q(x, y1, z1), Q(x, y1, z2), Q(x, y2, z2), Q(x, y2, z1)], c), flat = (y, x1, x2, z1, z2, c) => quad([Q(x1, y, z1), Q(x2, y, z1), Q(x2, y, z2), Q(x1, y, z2)], c), front = (x1, x2, y1, y2, z, c) => quad([Q(x1, y1, z), Q(x2, y1, z), Q(x2, y2, z), Q(x1, y2, z)], c);
   /* Vakken: elke wand is verdeeld in n vakken, van voor (a) naar achter (b), in pixels vanaf het midden.
      Een ding krijgt de grootste maat die helemaal binnen de schuine randen van zijn vak past. */
   const cells = (from, to, n) => Array.from({ length: n }, (_, i) => { const r = (to / from) ** (1 / n), a = from * r ** i, b = a * r; return { a, b, c: (a + b) / 2 }; });
-  const glass = cells(188, C * 4 / ce, [2, 3, 3, 4][S.pand]), closet = cells(190, W * 4 / (zf - .08), [1, 2, 2, 3][S.pand]);
+  const glass = cells(188, C * 4 / ce, [2, 3, 3, 4, 5][maat()]), closet = cells(190, W * 4 / (zf - .08), [1, 2, 2, 3, 4][maat()]);
   const put = { muur: [], kast: [], glas: [] }, shelves = [], its = { muur: [], kast: [], glas: [] }; for (const it of [...opPlek('muur'), ...opPlek('vitrine')]) its[spotOf(it)].push(it);
   const kleinst = () => its.kast.reduce((a, b) => cmOf(b) < cmOf(a) ? b : a);
   const bays = closet.flatMap(o => [{ ...o, s: -1, its: [], n: 0 }, { ...o, s: 1, its: [], n: 0 }]);
@@ -92,22 +101,21 @@ function roomSvg() {
 /* ---------- de vitrine van dichtbij ---------- */
 const leeg = (g, i, x, y, w, h) => `<rect class="plek" data-plek="${g}:${i}" x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/>`;
 function vitrineSvg() {
-  const its = opPlek('vitrine'), cap = zetels('vitrine'), cols = cap > 15 ? 6 : cap > 12 ? 5 : cap > 6 ? 4 : cap > 4 ? 3 : 2, rows = Math.max(1, Math.ceil(cap / cols)), cw = 332 / cols, rh = 222 / rows, s = Math.min(cw - 10, rh - 30, 96);
+  const its = opPlek('vitrine'), alle = zetels('vitrine'), v0 = vel * VEL.vitrine, cap = Math.min(VEL.vitrine, alle - v0), veel = alle > VEL.vitrine ? VEL.vitrine : alle, cols = veel > 6 ? 4 : veel > 4 ? 3 : 2, rows = Math.ceil(veel / cols), cw = 332 / cols, rh = 222 / rows, s = Math.min(cw - 10, rh - 30, 96);
   let body = '';
   for (let r = 0; r < rows; r++) {
     const y = 40 + (r + 1) * rh;
     body += re(34, y - 1, 332, 9, '#00000030') + re(34, y - 6, 332, 6, '#dff4f638') + re(34, y, 332, 2, '#e9fffbcc', 1);
-    for (let c = 0; c < cols && r * cols + c < cap; c++) { const p = r * cols + c, g = its.filter(i => i.plek === p), x = 34 + cw * (c + .5), nauw = g.length > 1; body += leeg('vitrine', p, x - cw / 2 + 4, y - rh + 14, cw - 8, rh - 20) + (g.length ? shade(x, y - 4, s * .5, 6) : '') + g.map((it, i) => { const mx = nauw ? x + (i - .5) * cw * .47 : x, k = Math.min(s * relOf(it), nauw ? cw * .44 : s); return tapItem(it, mx - k / 2, y - 15 - k, k, priceCard(it, mx, y - 14, Math.min(58, nauw ? cw * .47 - 3 : cw - 12))); }).join(''); }
+    for (let c = 0; c < cols && r * cols + c < cap; c++) { const p = v0 + r * cols + c, g = its.filter(i => i.plek === p), x = 34 + cw * (c + .5), nauw = g.length > 1; body += leeg('vitrine', p, x - cw / 2 + 4, y - rh + 14, cw - 8, rh - 20) + (g.length ? shade(x, y - 4, s * .5, 6) : '') + g.map((it, i) => { const mx = nauw ? x + (i - .5) * cw * .47 : x, k = Math.min(s * relOf(it), nauw ? cw * .44 : s); return tapItem(it, mx - k / 2, y - 15 - k, k, priceCard(it, mx, y - 14, Math.min(58, nauw ? cw * .47 - 3 : cw - 12))); }).join(''); }
   }
   return viewBoxed(tl('Je vitrine van dichtbij'), '', DARK + shot(`vitrine-${skinOf()}${paintOf()}`) + body + `<g pointer-events="none">${pt('M60 34H120L34 230V90Z', '#ffffff12') + pt('M150 34H172L34 266V262Z', '#ffffff0d') + pt('M366 130V190L300 266H250Z', '#ffffff0d')}</g>`);
 }
 
 /* ---------- de opslagkamer ---------- */
 function magazijnSvg() {
-  const its = storage().filter(i => !D(i).card), show = its.slice(0, 12), more = its.length - show.length, spots = []; for (const y of [102, 182, 262]) for (const x of [26, 88, 150, 212]) spots.push([x, y]);
+  const its = storage().filter(i => !D(i).card), show = its.slice(vel * VEL.magazijn, (vel + 1) * VEL.magazijn), spots = []; for (const y of [102, 182, 262]) for (const x of [26, 88, 150, 212]) spots.push([x, y]);
   return viewBoxed(tl('Je opslagkamer'), '', DARK + shot(`opslag-${away() ? S.at : HOMES[S.pand].n}`) +
     '<rect class="plek" data-plek="opslag:0" x="18" y="26" width="260" height="242" rx="5"/>' + spots.map(([x, y], i) => show[i] ? shade(x + 28, y, 28, 4) + tapItem(show[i], x, y - 58, 60) : '').join('') +
-    (more > 0 ? re(222, 30, 48, 22, 'url(#kaartje)', 3) + `<text x="246" y="46" text-anchor="middle" font-size="14" font-weight="800" fill="#2a2018">+${more}</text>` : '') +
     re(300, 246, 70, 18, 'url(#kaartje)', 2) + `<text x="335" y="259" text-anchor="middle" font-size="12" font-weight="800" fill="#2a2018">${tl`${S.pawns.length} in pand`}</text>` + (catAt() === 'magazijn' ? `<g transform="translate(238 264) scale(.72)">${cat()}</g>` : '') +
     (hired('klus') ? `<g transform="translate(284 306) scale(1.32)">${shade(0, 0, 14, 3)}${human(STAFF.klus.F, 'v')}</g>` : '') + (its.length ? '' : re(36, 128, 222, 32, '#000000a0', 6) + `<text x="147" y="150" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${tl`Hier ligt nog niets van jou`}</text>`));
 }
@@ -126,18 +134,18 @@ function buitenSvg() {
 /** Drie panelen onder de drie lampen; alles hangt recht binnen de lijsten van zijn paneel. */
 const PANEEL = { x: [81, 200, 319], w: 96, y0: 27, y1: 246 };
 function muurSvg() {
-  const all = opPlek('muur'), n = zetels('muur'), rij = n / 3, kol = rij > 3 ? 2 : 1, rows = Math.ceil(rij / kol), cw = PANEEL.w / kol, rh = (PANEEL.y1 - PANEEL.y0) / rows, kaart = kol > 1 ? 13 : 19, s = Math.min(cw - 4, rh - kaart - 6);
+  const all = opPlek('muur'), alle = zetels('muur'), v0 = vel * VEL.muur, n = Math.min(VEL.muur, alle - v0), rows = alle > VEL.muur ? 3 : alle / 3, cw = PANEEL.w, rh = (PANEEL.y1 - PANEEL.y0) / rows, kaart = 19, s = Math.min(cw - 4, rh - kaart - 6);
   return viewBoxed(tl('De muur van je winkel'), '', DARK + shot(`muur-${skinOf()}${paintOf()}`) +
     Array.from({ length: n }, (_, i) => {
-      const k = Math.floor(i / 3), x = PANEEL.x[i % 3] + (k % kol - (kol - 1) / 2) * cw, y = PANEEL.y0 + Math.floor(k / kol) * rh + (rh - s - kaart) / 2, it = all.find(q => q.plek === i);
-      return leeg('muur', i, x - s / 2 + 2, y + 2, s - 4, s - 4) + (it ? (D(it).cat === 'schilderij' ? `<rect x="${x - s / 2 + 6}" y="${y + s * .12}" width="${s - 10}" height="${s * .84}" rx="3" fill="#00000055"/>` : '') + tapItem(it, x - s / 2, y, s, priceCard(it, x, y + s + 1, Math.min(54, cw - 4))) : `<rect x="${x - s / 2 + 8}" y="${y + 8}" width="${s - 16}" height="${s - 16}" rx="4" fill="none" stroke="#ffffff38" stroke-width="1.500" stroke-dasharray="6 6" pointer-events="none"/>` + ci(x, y + 2, 2, '#c9a050'));
+      const k = Math.floor(i / 3), x = PANEEL.x[i % 3], y = PANEEL.y0 + k * rh + (rh - s - kaart) / 2, it = all.find(q => q.plek === v0 + i);
+      return leeg('muur', v0 + i, x - s / 2 + 2, y + 2, s - 4, s - 4) + (it ? (D(it).cat === 'schilderij' ? `<rect x="${x - s / 2 + 6}" y="${y + s * .12}" width="${s - 10}" height="${s * .84}" rx="3" fill="#00000055"/>` : '') + tapItem(it, x - s / 2, y, s, priceCard(it, x, y + s + 1, Math.min(54, cw - 4))) : `<rect x="${x - s / 2 + 8}" y="${y + 8}" width="${s - 16}" height="${s - 16}" rx="4" fill="none" stroke="#ffffff38" stroke-width="1.500" stroke-dasharray="6 6" pointer-events="none"/>` + ci(x, y + 2, 2, '#c9a050'));
     }).join('') +
     (all.length ? '' : `<text x="200" y="264" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">${tl`Hier hangen schilderijen, gitaren en zwaarden`}</text>`));
 }
 /* ---------- de parkeerplaats naast de winkel ---------- */
 /** Drie rijen, van voor naar achter. k = hoe groot iets daar lijkt. */
 const RIJEN = [{ y: 269, k: 1 }, { y: 227, k: .8 }, { y: 198, k: .66 }];
-const vakken = () => { const n = lotCap(), uit = []; for (let r = 0, i = 0; i < n; r++) { const in_ = Math.min(3, n - i), R = RIJEN[r]; for (let c = 0; c < in_; c++, i++) uit.push({ i, r, y: R.y, k: R.k, x: 200 + (c - (in_ - 1) / 2) * 122 * R.k }); } return uit; };
+const vakken = () => { const v0 = look === 'parkeer' ? vel * VEL.parkeer : 0, n = Math.min(lotCap(), v0 + VEL.parkeer), uit = []; for (let r = 0, i = v0; i < n; r++) { const in_ = Math.min(3, n - i), R = RIJEN[r]; for (let c = 0; c < in_; c++, i++) uit.push({ i, r, y: R.y, k: R.k, x: 200 + (c - (in_ - 1) / 2) * 122 * R.k }); } return uit; };
 const lotMaat = it => 122 * Math.min(1.12, Math.max(.52, (cmOf(it) / 460) ** .6));
 /** De auto staat met zijn wielen op de grond: onder in het plaatje zit nog wat lucht. */
 const parkeerItem = (it, x, y, s, extra = '') => shade(x, y - s * .02, s * .47, s * .07) + tapItem(it, x - s / 2, y - s * .9, s, extra);
@@ -152,4 +160,4 @@ function parkeerSvg() {
     (its.length ? '' : re(62, 226, 276, 28, '#000000a0', 5) + `<text x="200" y="245" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${tl`Hier staan je auto's en andere grote dingen`}</text>`));
 }
 const VIEW = { muur: muurSvg, parkeer: parkeerSvg, zaal: roomSvg, vitrine: vitrineSvg, magazijn: magazijnSvg, buiten: buitenSvg };
-const viewNav = look => { const ks = Object.keys(LOOKS); return `<div class="views${look === werkplek() && S.c ? ' slim' : ''}">${btn('view', '‹', { v: 'prev' })}<span><b>${LOOKS[look]}</b><i>${ks.map(k => `<u class="${k === look ? 'on' : ''}"></u>`).join('')}</i></span>${btn('view', '›', { v: 'next' })}</div>`; };
+const viewNav = look => { const ks = Object.keys(LOOKS); return `<div class="views${look === werkplek() && S.c ? ' slim' : ''}">${btn('view', '‹', { v: 'prev' })}<span><b>${LOOKS[look]}${vellen(look) > 1 ? ` ${vel + 1}/${vellen(look)}` : ''}</b><i>${ks.map(k => `<u class="${k === look ? 'on' : ''}"></u>`).join('')}</i></span>${btn('view', '›', { v: 'next' })}</div>`; };

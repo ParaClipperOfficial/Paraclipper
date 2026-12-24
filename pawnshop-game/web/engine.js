@@ -1,49 +1,77 @@
 // Spelregels. Alles staat in S (gewone JSON), zodat opslaan en laden vanzelf werkt.
 const DEBT = 7500, DEADLINE = 30, SAVE_VERSION = 1;
 const CONDS = [{ n: tl('versleten'), m: .5 }, { n: tl('gebruikt'), m: .75 }, { n: tl('goed'), m: 1 }, { n: tl('topstaat'), m: 1.25 }];
+/** Een reeks teksten, één per niveau: stap(0) tot en met stap(n). */
+const trap = (n, stap) => Array.from({ length: n + 1 }, (_, i) => stap(i));
+/* Wat elk niveau doet. De eerste waarde is het begin, zonder verbetering. */
+const REPAIR = [0, 10, 20, 30, 40, 50, 60], INTEREST = [25, 35, 40, 45, 50, 55], MUSEUM = [2, 3, 4, 5, 6], BREAKIN = [.07, .05, .03, .02, .01, .003], RICH = [0, 0, 0, 8, 10, 12, 15];
+const LOEP = [tl('Een krasserig vergrootglas'), tl('Schattingen nauwkeuriger, meer vervalsingen gezien'), tl('Juweliersloep: nog scherper'), tl('Lamp met vergrootglas: ook kleine krasjes vallen op'), tl('Uv-lamp: oude verf en nieuwe lijm lichten op'), tl('Microscoop: bijna niets ontgaat je'), tl('Röntgenapparaat: je kijkt dwars door de verf'), tl('Eigen laboratorium: je schat bijna altijd raak')];
 const UPS = {
-  vitrine: { n: tl('Grotere etalage'), d: [tl('Een paar planken'), tl('2 extra plekken'), tl('5 extra plekken'), tl('8 extra plekken')], cost: [300, 800, 1800] },
-  opslag: { n: tl('Grotere opslagkamer'), d: [tl('Een klein hok'), tl('4 extra plekken'), tl('9 extra plekken'), tl('18 extra plekken')], cost: [200, 550, 1200] },
-  loep: { n: tl('Betere loep'), d: [tl('Een krasserig vergrootglas'), tl('Schattingen nauwkeuriger, meer vervalsingen gezien'), tl('Juweliersloep: nog scherper'), tl('Microscoop: bijna niets ontgaat je')], cost: [250, 700, 1600] },
-  bank: { n: tl('Werkplaats'), d: [tl('1 reparatie per dag'), tl('2 reparaties per dag, 20% goedkoper'), tl('3 reparaties per dag, 40% goedkoper')], cost: [350, 950] },
-  kluis: { n: tl('Kluisruimte'), d: [tl('25% rente op leningen'), tl('35% rente op leningen'), tl('45% rente op leningen')], cost: [450, 1300] },
-  thee: { n: tl('Theehoek'), d: [tl('Klanten staan te wachten'), tl('Klanten hebben 1 extra geduld'), tl('Klanten hebben 2 extra geduld')], cost: [400, 1100] },
-  parkeer: { n: tl('Parkeerplaats'), d: [tl('Een stukje stoep naast je winkel'), tl('1 extra plek'), tl('2 extra plekken'), tl('4 extra plekken')], cost: [350, 1100, 2600] },
-  zaal: { n: tl('Museumzaal'), d: [tl('Museumstuk: kopers betalen 2% meer'), tl('Museumstuk: kopers betalen 3% meer'), tl('Museumstuk: kopers betalen 5% meer')], cost: [900, 2400] },
-  slot: { n: tl('Slot en alarm'), d: [tl('Een roestig hangslot'), tl('Minder kans op inbraak'), tl('Inbrekers lopen liever door')], cost: [300, 900] },
-  bord: { n: tl('Uithangbord'), d: [tl('Een verbleekt bordje'), tl('1 extra klant per dag'), tl('2 extra klanten per dag'), tl('3 extra klanten per dag, rijkere kopers')], cost: [400, 1000, 2200] }
+  vitrine: { n: tl('Grotere etalage'), d: trap(10, i => i ? tl`${i * 2} extra plekken` : tl('Een paar planken')), cost: [400, 700, 1300, 2200, 3800, 6500, 11000, 18000, 28000, 42000] },
+  opslag: { n: tl('Grotere opslagkamer'), d: trap(10, i => i ? tl`${i * 6} extra plekken` : tl('Een klein hok')), cost: [300, 600, 1100, 2000, 3600, 6000, 10000, 16000, 24000, 34000] },
+  loep: { n: tl('Betere loep'), d: LOEP, cost: [300, 600, 1200, 2200, 4500, 11000, 25000] },
+  bank: { n: tl('Werkplaats'), d: trap(6, i => i ? tl`${i + 1} reparaties per dag, ${REPAIR[i]}% goedkoper` : tl('1 reparatie per dag')), cost: [300, 700, 1400, 3000, 8000, 20000] },
+  kluis: { n: tl('Kluisruimte'), d: trap(5, i => tl`${INTEREST[i]}% rente op leningen`), cost: [650, 1200, 2400, 8000, 20000] },
+  thee: { n: tl('Theehoek'), d: trap(4, i => i > 1 ? tl`Klanten hebben ${i} extra geduld` : i ? tl('Klanten hebben 1 extra geduld') : tl('Klanten staan te wachten')), cost: [600, 1700, 6000, 16000] },
+  parkeer: { n: tl('Parkeerplaats'), d: trap(6, i => i > 1 ? tl`${i} extra plekken` : i ? tl('1 extra plek') : tl('Een stukje stoep naast je winkel')), cost: [500, 1000, 1800, 3600, 9000, 20000] },
+  zaal: { n: tl('Museumzaal'), d: trap(4, i => tl`Museumstuk: kopers betalen ${MUSEUM[i]}% meer`), cost: [1300, 2600, 8000, 22000] },
+  slot: { n: tl('Slot en alarm'), d: [tl('Een roestig hangslot'), tl('Een stevig slot: minder kans op inbraak'), tl('Rolluik: nog minder kans op inbraak'), tl('Alarm met sirene'), tl('Camera\'s: inbrekers lopen liever door'), tl('Een kluisdeur: vrijwel niemand komt binnen')], cost: [300, 700, 1400, 3500, 10000] },
+  bord: { n: tl('Uithangbord'), d: trap(6, i => i > 2 ? tl`${i} extra klanten per dag, kopers betalen ${RICH[i]}% meer` : i > 1 ? tl`${i} extra klanten per dag` : i ? tl('1 extra klant per dag') : tl('Een verbleekt bordje')), cost: [600, 1500, 3300, 7500, 16000, 30000] }
 };
 const ROOMS = ['vitrine', 'opslag', 'bank', 'kluis', 'thee', 'zaal', 'parkeer'];
+/** Tot 7.5 waren er minder, grotere stappen. Zo krijgt niemand iets terug dat minder kan dan wat hij kocht. */
+const VROEGER = { vitrine: [0, 1, 3, 4], opslag: [0, 1, 2, 3], loep: [0, 2, 3, 5], bank: [0, 2, 4], kluis: [0, 1, 3], thee: [0, 1, 2], parkeer: [0, 1, 2, 4], zaal: [0, 1, 3], slot: [0, 2, 4], bord: [0, 1, 2, 3] };
 /** Panden: elk pand geeft ruimte en klanten, en laat je de ruimtes verder uitbouwen. */
 const PANDEN = [
   { n: tl('Winkeltje in de steeg'), cost: 0, show: 0, store: 0, cust: 0, rent: 0, cats: ['spul', 'gereed'], t: tl('Klein, tochtig, maar van jou.') },
-  { n: tl('Zaak in de winkelstraat'), cost: 1500, show: 2, store: 3, cust: 1, rent: 20, cats: ['elektro', 'muziek', 'auto'], t: tl('Meer etalage, meer loop.') },
-  { n: tl('Grachtenpand'), cost: 5000, show: 4, store: 8, cust: 2, rent: 50, cats: ['antiek', 'schilderij'], t: tl('Statig pand met rijkere klanten.') },
-  { n: tl('Het oude veilinghuis'), cost: 14000, show: 8, store: 16, cust: 3, rent: 110, cats: ['kunst', 'sieraad', 'horloge'], t: tl('Het beroemdste adres van de stad.') }
+  { n: tl('Zaak in de winkelstraat'), cost: 2500, show: 2, store: 3, cust: 1, rent: 20, cats: ['elektro', 'muziek', 'auto'], t: tl('Meer etalage, meer loop.') },
+  { n: tl('Grachtenpand'), cost: 8000, show: 4, store: 8, cust: 2, rent: 50, cats: ['antiek', 'schilderij'], t: tl('Statig pand met rijkere klanten.') },
+  { n: tl('Het oude veilinghuis'), cost: 25000, show: 8, store: 16, cust: 3, rent: 110, cats: ['kunst', 'sieraad', 'horloge'], t: tl('Het beroemdste adres van de stad.') },
+  { n: tl('Warenhuis aan het plein'), cost: 70000, show: 10, store: 24, cust: 4, rent: 200, cats: ['elektro', 'horloge', 'auto'], t: tl('Vijf etalages breed en altijd druk.') },
+  { n: tl('Het stadspaleis'), cost: 160000, show: 12, store: 34, cust: 5, rent: 350, cats: ['artefact', 'schilderij', 'sieraad'], t: tl('Marmer, goud en klanten met een chauffeur.') }
 ];
 /** Winkels in andere steden. Je staat er zelf, of je zet er een beheerder neer (zie staff.js). */
 const STORES = {
   thuis: { n: tl('Thuis'), city: tl('Thuis'), cost: 0, cats: [], t: tl('Je eerste winkel. Van alles wat.') },
-  haven: { n: tl('Havenloods'), city: tl('Rotterdam'), cost: 3500, cats: ['spul', 'gereed', 'bagage'], hot: ['scheepsbel', 'lantaarn', 'harpoen', 'scheepsklok', 'kleipijp', 'k_walvis', 'piaster', 'melkbus'], t: tl('Verse lading uit containers.') },
-  parijs: { n: tl('Petit Trésor'), city: tl('Parijs'), cost: 9000, cats: ['kunst', 'schilderij', 'antiek'], hot: ['a_cabrio', 'lelies', 'zelfkat', 'banaan', 'glasinlood', 'secretaire', 'affiche', 'accordeon', 'deco'], t: tl('Schilders, dromers en dure smaak.') },
-  tokio: { n: tl('Lucky Neko'), city: tl('Tokio'), cost: 14000, cats: ['elektro', 'kaart'], hot: ['katana', 'masker', 'arcade', 'robot', 'robothond', 'k_tijger', 'snoermunt', 'synth'], t: tl('Retro-gadgets en zeldzame kaarten.') },
-  cairo: { n: tl('Bazaar van de Farao'), city: tl('Caïro'), cost: 20000, cats: ['artefact', 'munt', 'wapen'], hot: ['goudmasker', 'canope', 'scarabee', 'kattenbeeld', 'sarcofaag', 'goudendolk', 'olielamp', 'romlamp'], t: tl('Echte artefacten en oude munten. En heel veel neppe.') },
-  newyork: { n: tl('Big Apple Pawn'), city: tl('New York'), cost: 30000, cats: ['sieraad', 'horloge', 'muziek', 'auto'], hot: ['a_taxi', 'a_muscle', 'graffiti', 'jukebox', 'saxofoon', 'pophandschoen', 'honkbal', 'arcade', 'diamantuur', 'sneakers'], t: tl('Grote deals, grote ego\'s.') }
+  haven: { n: tl('Havenloods'), city: tl('Rotterdam'), cost: 6000, cats: ['spul', 'gereed', 'bagage'], hot: ['scheepsbel', 'lantaarn', 'harpoen', 'scheepsklok', 'kleipijp', 'k_walvis', 'piaster', 'melkbus'], t: tl('Verse lading uit containers.') },
+  parijs: { n: tl('Petit Trésor'), city: tl('Parijs'), cost: 14000, cats: ['kunst', 'schilderij', 'antiek'], hot: ['a_cabrio', 'lelies', 'zelfkat', 'banaan', 'glasinlood', 'secretaire', 'affiche', 'accordeon', 'deco'], t: tl('Schilders, dromers en dure smaak.') },
+  tokio: { n: tl('Lucky Neko'), city: tl('Tokio'), cost: 28000, cats: ['elektro', 'kaart'], hot: ['katana', 'masker', 'arcade', 'robot', 'robothond', 'k_tijger', 'snoermunt', 'synth'], t: tl('Retro-gadgets en zeldzame kaarten.') },
+  cairo: { n: tl('Bazaar van de Farao'), city: tl('Caïro'), cost: 50000, cats: ['artefact', 'munt', 'wapen'], hot: ['goudmasker', 'canope', 'scarabee', 'kattenbeeld', 'sarcofaag', 'goudendolk', 'olielamp', 'romlamp'], t: tl('Echte artefacten en oude munten. En heel veel neppe.') },
+  newyork: { n: tl('Big Apple Pawn'), city: tl('New York'), cost: 85000, cats: ['sieraad', 'horloge', 'muziek', 'auto'], hot: ['a_taxi', 'a_muscle', 'graffiti', 'jukebox', 'saxofoon', 'pophandschoen', 'honkbal', 'arcade', 'diamantuur', 'sneakers'], t: tl('Grote deals, grote ego\'s.') }
 };
 const special = cat => STORES[S.at].cats.includes(cat);
 /** Wat hier het meest langskomt: in een andere stad sterk, thuis per pand een beetje. */
 const spotCats = () => S.at === 'thuis' ? PANDEN[S.pand].cats : STORES[S.at].cats;
 const pull = id => { const c = ITEMS[id].cat; return (special(c) ? 5 : spotCats().includes(c) ? 2.5 : 1) * ((STORES[S.at].hot || []).includes(id) ? 4 : 1); };
 /** Faam: elk groter pand en elke extra stad brengt zeldzamere spullen naar je toonbank. */
-const fame = (pand = S.pand, stores = S.stores.length) => pand + stores - 1, FAMEMAX = 8;
+const fame = (pand = S.pand, stores = S.stores.length) => pand + stores - 1, FAMEMAX = 10;
 const DULL = [260, 6];
-const ODDS_LOW = [34, 40, 22, 3.6, .4], ODDS_HIGH = [20, 30, 29, 16, 5];
+const ODDS_LOW = [34, 40, 22, 3.6, .4], ODDS_HIGH = [16.5, 27.5, 30.75, 19.1, 6.15];
 const odds = (f = fame()) => ODDS_LOW.map((a, i) => a + (ODDS_HIGH[i] - a) * Math.min(1, f / FAMEMAX));
 const gem = n => { S.gems += n; };
+/** Elke nieuwe winkel brengt een eigen schuld mee, en elke volgende is hoger. */
+const LOANS = [10000, 17500, 30000, 50000, 80000], LOANDAYS = 30, nextLoan = () => LOANS[Math.min(LOANS.length, S.stores.length) - 1];
+function payLoan(k, n) { const l = S.loans[k]; n = Math.min(n, S.cash, l ? l.left : 0); if (n <= 0) return; S.cash -= n; l.left -= n; if (!l.left) { delete S.loans[k]; gem(25); rep(3); return 'af'; } return true; }
+/** De bank neemt een winkel terug. De spullen die er lagen komen naar jou toe. */
+function loseStore(k) {
+  if (S.at === k) goTo('thuis');
+  for (const it of branch(k).stock) { it.shown = false; delete it.by; delete it.plek; S.stock.push(it); }
+  for (const p of S.pawns) if (p.at === k) p.at = S.at;
+  delete S.branch[k]; delete S.boss[k]; delete S.loans[k]; S.stores = S.stores.filter(s => s !== k); parkAll(); rep(-10);
+}
+/** 's Nachts: op de laatste dag haalt de bank het restant zelf uit je kas. Is dat er niet, dan ben je de winkel kwijt. */
+function loansDue(add) {
+  for (const k of Object.keys(S.loans)) {
+    const l = S.loans[k], left = l.due - S.day;
+    if (left > 0) { if (left <= 5) add(tl`Schuld voor ${STORES[k].city}: nog ${eur(l.left)}, ${days(left)}`); }
+    else if (S.cash >= l.left) { add(tl`Schuld voor ${STORES[k].city} afgelost`, -l.left); l.left = 0; delete S.loans[k]; gem(25); rep(3); }
+    else { add(tl`Schuld voor ${STORES[k].city} niet op tijd betaald. De bank neemt de winkel terug, jouw spullen liggen bij jou`); loseStore(k); }
+  }
+}
 /** Koopt een winkel, of reist ernaartoe als hij al van jou is. */
 function store(k) {
   if (S.c && !S.c.done) return; const s = STORES[k];
-  if (!S.stores.includes(k)) { if (S.cash < s.cost) return; S.cash -= s.cost; S.today.out += s.cost; S.stores.push(k); gem(20); rep(5); }
+  if (!S.stores.includes(k)) { if (S.cash < s.cost) return; S.cash -= s.cost; S.today.out += s.cost; const n = LOANS[S.stores.length - 1]; S.loans[k] = { left: n, total: n, due: S.day + LOANDAYS }; S.stores.push(k); gem(20); rep(5); }
   goTo(k); S.c = null; return true;
 }
 /** Stijl kopen met diamanten, of omwisselen als je hem al hebt. */
@@ -63,9 +91,9 @@ function upgradeSave() {
   if (S.gems == null) { S.gems = 40 + 2 * Object.keys(S.album).length; S.own = { th: ['klassiek'], cat: ['rood'], fx: ['confetti'] }; S.use = { th: 'klassiek', cat: 'rood', fx: 'confetti' }; S.stores = ['thuis']; S.at = 'thuis'; }
   // vroeger was Sjors een hulp aan jouw toonbank; nu runt hij een van je andere winkels, of je krijgt zijn weekloon terug
   if (S.staff.hulp) { const k = unmanned()[0]; if (k) S.boss[k] = { who: 'sjors', due: S.staff.hulp }; else S.cash += BOSSES.sjors.pay; delete S.staff.hulp; }
+  if (!S.loans) { S.loans = {}; for (const k in VROEGER) S.up[k] = VROEGER[k][S.up[k]] ?? S.up[k]; }
   if (S.tip == null) S.tip = S.stores.length > 1 && !S.phase.startsWith('intro') ? 1 : 0;
 }
-const SHOWCAP = [4, 6, 9, 12], STORECAP = [6, 10, 15, 24];
 const WALLS = { groen: { n: tl('Zeegroen'), c: ['#2bb8a3', '#25a794'], cost: 0 }, wijn: { n: tl('Wijnrood'), c: ['#e0486a', '#d03c5e'], cost: 150 }, paars: { n: tl('Pruimpaars'), c: ['#8a6bff', '#7c5cf2'], cost: 150 }, oker: { n: tl('Okergeel'), c: ['#ffb03a', '#f5a026'], cost: 150 } };
 const EVENTS = [
   { h: tl('Rustige dag in de stad'), t: tl('Geen bijzonder nieuws. De prijzen zijn normaal.') },
@@ -101,7 +129,7 @@ const D = it => ITEMS[it.id];
 const showcase = () => S.stock.filter(i => i.shown), storage = () => S.stock.filter(i => !i.shown);
 /** Losse kaarten passen in de map en nemen geen ruimte in. */
 const binder = () => storage().filter(i => D(i).card), bulky = () => storage().length - binder().length;
-const showCap = () => SHOWCAP[S.up.vitrine] + PANDEN[S.pand].show, storeCap = () => STORECAP[S.up.opslag] + PANDEN[S.pand].store;
+const showCap = () => 4 + 2 * S.up.vitrine + PANDEN[S.pand].show, storeCap = () => 6 + 6 * S.up.opslag + PANDEN[S.pand].store;
 /** Drie of meer spullen van dezelfde soort in de etalage: kopers betalen er 10% meer voor. */
 const themed = cat => showcase().filter(i => D(i).cat === cat).length >= 3;
 /** Op het kaartje van een kopie staat de prijs van een echte; dat is jouw risico. */
@@ -116,7 +144,7 @@ const CM = { cat: { sieraad: 4, horloge: 6, munt: 3, kaart: 9, schilderij: 70, k
   gebit: 9, paraplu: 92, tulpen: 42, snorkel: 38, parfum: 10, skis: 165, surf: 185, kinderwagen: 105, golf: 120, trouwjurk: 150, harnas: 180, diplomaat: 45, scheepsbel: 40, codeer: 34, spin: 5, maansteen: 9, honkbal: 7, contract: 50, ei: 11, adelaar: 16 };
 const cmOf = it => D(it).cm || CM[it.id] || CM.cat[D(it).cat] || 40, isTiny = it => cmOf(it) <= 7, room = it => isTiny(it) ? .5 : 1, inside = () => showcase().filter(i => !isBig(i)), showUse = () => inside().reduce((a, i) => a + room(i), 0);
 /** De parkeerplaats naast de winkel: groeit mee met je pand en is los uit te breiden. */
-const lot = () => showcase().filter(isBig), lotCap = () => 2 + S.pand + [0, 1, 2, 4][S.up.parkeer];
+const lot = () => showcase().filter(isBig), lotCap = () => 2 + S.pand + S.up.parkeer;
 /** Auto's gaan niet door de deur van de opslag: ze staan altijd buiten zodra er plek is. */
 const parkAll = () => { for (const it of S.stock) if (!it.shown && isBig(it) && canShow(it)) it.shown = true; };
 const canShow = it => isBig(it) ? lot().length < lotCap() : showUse() + room(it) <= showCap();
@@ -132,7 +160,9 @@ function reveal(it) {
   if (now > had) { if (now === all.length) prize(SETBONUS, 50); else if (now === HALFSET) prize(HALFBONUS, 10, 1); }
 }
 const kin = cat => CATS[cat].kin || cat;
-const level = cat => { const x = S.know[kin(cat)] || 0; return x >= 12 ? 3 : x >= 6 ? 2 : x >= 2 ? 1 : 0; };
+/** Zoveel ervaring heb je nodig voor elk kennisniveau. */
+const KNOW = [2, 6, 12, 25, 45, 80], KNOWMAX = KNOW.length;
+const level = cat => { const x = S.know[kin(cat)] || 0; return KNOW.filter(n => x >= n).length; };
 const learn = (c, n = 1) => { const cat = kin(c); S.know[cat] = (S.know[cat] || 0) + n; };
 const rep = n => { S.rep = Math.max(0, Math.min(100, S.rep + n)); };
 const market = cat => S.ev.c === cat ? S.ev.m : 1;
@@ -143,14 +173,14 @@ const worth = it => { const v = looks(it) * (it.fake ? .08 : 1); return it.known
 function guess(it) {
   if (it.known) return [nice(worth(it)), nice(worth(it))];
   if (it.knownFake) return [nice(worth(it) * .8), nice(worth(it) * 1.2)];
-  let e = it.exp ? .08 : [0, .55, .4, .27, .18][level(D(it).cat) + (it.insp ? 1 : 0)];
+  let e = it.exp ? .08 : [0, .55, .4, .27, .18, .14, .11, .08][level(D(it).cat) + (it.insp ? 1 : 0)];
   if (!e) return null;
-  if (!it.exp) e *= 1 - .12 * S.up.loep;
+  if (!it.exp) e *= 1 - .08 * S.up.loep;
   const mid = looks(it) * (1 + it.bias * .5 * e);
   return [nice(mid * (1 - e)), nice(mid * (1 + e))];
 }
 function newGame() {
-  S = { v: SAVE_VERSION, day: 1, cash: 750, debt: DEBT, rep: 50, stock: [], pawns: [], know: { spul: 2 }, up: { vitrine: 0, opslag: 0, kluis: 0, thee: 0, zaal: 0, loep: 0, bank: 0, slot: 0, bord: 0, parkeer: 0 },
+  S = { v: SAVE_VERSION, day: 1, cash: 750, debt: DEBT, rep: 50, stock: [], pawns: [], know: { spul: 2 }, up: { vitrine: 0, opslag: 0, kluis: 0, thee: 0, zaal: 0, loep: 0, bank: 0, slot: 0, bord: 0, parkeer: 0 }, loans: {},
     ev: EVENTS[0], left: 5, c: null, phase: 'intro', order: null, museum: [], album: {}, setDone: null, pand: 0, wall: 'groen', walls: ['groen'], later: [], repairs: 0, uid: 1, report: [], won: false, first: true,
     today: { in: 0, out: 0 }, stat: { bought: 0, sold: 0, profit: 0, best: 0, bestN: '' } };
   upgradeSave();
@@ -216,9 +246,9 @@ function newCustomer() {
   if (R() < pb) {
     // Goedkoop geprijsde spullen trekken vaker een koper; een hoog kaartje stuurt het bod iets omhoog.
     const w = sellable.map(i => i.tag ** -3); let r = R() * w.reduce((x, y) => x + y, 0);
-    const it = sellable.find((_, i) => (r -= w[i]) <= 0) || sellable[0], rich = S.up.bord === 3 ? 1.08 : 1;
+    const it = sellable.find((_, i) => (r -= w[i]) <= 0) || sellable[0], rich = 1 + RICH[S.up.bord] / 100;
     // Wie niet weet dat iets nep is, betaalt de prijs van een echte. Het kaartje verraadt niets.
-    const max = nice(looks(it) * rnd(.8, 1.25) * T.buyer * (.9 + S.rep / 500) * (1 + [.02, .03, .05][S.up.zaal] * Math.min(MUSEUMMAX, S.museum.length)) * (1 + .03 * S.pand) * rich * (themed(D(it).cat) ? 1.1 : 1) * (special(D(it).cat) ? 1.15 : 1) * (1 + (it.tag - 1.2) * .15));
+    const max = nice(looks(it) * rnd(.8, 1.25) * T.buyer * (.9 + S.rep / 500) * (1 + MUSEUM[S.up.zaal] / 100 * Math.min(MUSEUMMAX, S.museum.length)) * (1 + .03 * S.pand) * rich * (themed(D(it).cat) ? 1.1 : 1) * (special(D(it).cat) ? 1.15 : 1) * (1 + (it.tag - 1.2) * .15));
     const label = nice(looks(it) * it.tag), full = max >= label, bid = full ? label : nice(max * rnd(.5, .75));
     S.c = { ...base, t: 'buy', uid: it.uid, max, bid, full, say: say(full ? 'tag' : 'buy') };
     if (it.fake && p.type === 'kenner') { S.c.spots = true; }
@@ -248,7 +278,7 @@ function end(kind, line) { S.c.done = kind; S.c.mood = kind === 'deal' ? 2 : 0; 
 /** Goed kijken: staat zichtbaar, scherpere schatting, en soms val je over een vervalsing. */
 function loupe(it) {
   const d = D(it); it.insp = true;
-  if (it.fake && R() < .35 + .13 * level(d.cat) + .13 * S.up.loep) { it.knownFake = true; return tl('De details kloppen niet. Dit is een vervalsing!'); }
+  if (it.fake && R() < .35 + .09 * level(d.cat) + .08 * S.up.loep) { it.knownFake = true; return tl('De details kloppen niet. Dit is een vervalsing!'); }
   return d.fake ? tl('Je ziet niets verdachts, maar helemaal zeker weet je het niet.') : tl('Eerlijk spul, hier maakt niemand een kopie van.');
 }
 /** Loep: laat staat zien, verkleint de marge en ontmaskert soms een vervalsing. */
@@ -296,7 +326,7 @@ function acquire(price) {
   else { reveal(it); S.stock.push(it); S.stat.bought++; rep(1); }
   end('deal', c.t === 'pawn' ? tl`Dank je! Over ${c.days} dagen kom ik terug.` : say('yes'));
 }
-const interest = () => [.25, .35, .45][S.up.kluis];
+const interest = () => INTEREST[S.up.kluis] / 100;
 const canTake = () => !S.c.it || S.c.t === 'pawn' || (isBig(S.c.it) ? canShow(S.c.it) : D(S.c.it).card || bulky() < storeCap());
 /** Bod van de speler op iets wat een klant verkoopt of beleent. */
 function offer(n) {
@@ -332,7 +362,7 @@ function police() {
   else { rep(-6); c.note = tl('Vals alarm. Het verhaal klopte, en de klant is woedend.'); end('gone', tl('Schandalig! Hier kom ik nooit meer.')); }
 }
 const refuse = () => { S.c.done = 'gone'; S.c.mood = 1; S.c.say = tl('Jammer. Dan niet. Fijne dag!'); };
-const repairCost = it => Math.round(CATS[D(it).cat].repair * (1 - .2 * S.up.bank) * (hired('klus') ? .5 : 1));
+const repairCost = it => Math.round(CATS[D(it).cat].repair * (1 - REPAIR[S.up.bank] / 100) * (hired('klus') ? .5 : 1));
 const repairsLeft = () => S.up.bank + 1 + (hired('klus') ? 3 : 0) - S.repairs;
 function repair(it) { const k = repairCost(it); if (it.cond > 2 || S.cash < k || repairsLeft() < 1) return; S.cash -= k; S.today.out += k; it.paid += k; it.cond++; S.repairs++; learn(D(it).cat); return true; }
 function auction(it) { S.stock = S.stock.filter(i => i !== it); S.later.push({ k: 'auction', it }); }
@@ -345,12 +375,14 @@ function deliver(it) {
   S.cash += S.order.pay; S.today.in += S.order.pay; S.stat.sold++; S.stat.profit += S.order.pay - it.paid; S.stock = S.stock.filter(i => i !== it); S.order = null; rep(4); return true;
 }
 /** Ruimtes groeien mee met je pand: niveau 1 kan altijd, daarna heb je een groter pand nodig. */
-const locked = k => ROOMS.includes(k) && S.up[k] > S.pand;
+/** Hoe ver je iets kunt uitbouwen hangt af van je pand; in het grootste pand kan alles. */
+const ruimte = (k, pand = S.pand) => ROOMS.includes(k) ? Math.ceil(UPS[k].cost.length * (pand + 2) / (PANDEN.length + 1)) : UPS[k].cost.length;
+const locked = k => S.up[k] >= ruimte(k), pandVoor = k => PANDEN.find((_, i) => ruimte(k, i) > S.up[k]);
 function move() { const p = PANDEN[S.pand + 1]; if (!p || S.cash < p.cost) return; S.cash -= p.cost; S.today.out += p.cost; S.pand++; S.left++; rep(5); return true; }
 function upgrade(k) { const c = UPS[k].cost[S.up[k]]; if (c == null || locked(k) || S.cash < c) return; S.cash -= c; S.today.out += c; S.up[k]++; return true; }
 function paint(k) { if (!S.walls.includes(k)) { const c = WALLS[k].cost; if (S.cash < c) return; S.cash -= c; S.today.out += c; S.walls.push(k); } S.wall = k; return true; }
-const bookCost = cat => 90 + level(cat) * 140;
-function book(cat) { const k = bookCost(cat); if (level(cat) > 2 || S.cash < k) return; S.cash -= k; S.today.out += k; S.know[cat] = [2, 6, 12][level(cat)]; return true; }
+const BOOKS = [200, 450, 900, 2500, 6000, 14000], bookCost = cat => BOOKS[level(cat)];
+function book(cat) { const k = bookCost(cat); if (level(cat) >= KNOWMAX || S.cash < k) return; S.cash -= k; S.today.out += k; S.know[cat] = KNOW[level(cat)]; return true; }
 function payDebt(n) { n = Math.min(n, S.cash, S.debt); if (n <= 0) return; S.cash -= n; S.debt -= n; if (!S.debt && !S.won) { S.won = true; gem(50); S.phase = 'won'; } }
 const rent = () => Math.min(120, 20 + S.day * 2) + PANDEN[S.pand].rent;
 /** Nacht: huur, veiling, leningen, inbraak, en daarna de krant van morgen. */
@@ -373,8 +405,8 @@ function closeDay() {
     else { p.it.paid = p.loan; reveal(p.it); if (p.at && p.at !== S.at) { p.it.by = 1; branch(p.at).stock.push(p.it); } else S.stock.push(p.it); add(tl`${p.name} kwam niet terug. ${D(p.it).n} is nu van jou`); }
     return false;
   });
-  if (inside().length && S.day > 4 && R() < [.07, .03, .01][S.up.slot]) { if (hired('wacht') && R() < .8) { rep(2); add(tl`${staffName('wacht')} betrapte een inbreker. Alles staat er nog!`); } else { const it = pick(inside()); S.stock = S.stock.filter(i => i !== it); add(tl`Inbraak! Gestolen uit de etalage: ${D(it).n}`); } }
-  payroll(add);
+  if (inside().length && S.day > 4 && R() < BREAKIN[S.up.slot]) { if (hired('wacht') && R() < .8) { rep(2); add(tl`${staffName('wacht')} betrapte een inbreker. Alles staat er nog!`); } else { const it = pick(inside()); S.stock = S.stock.filter(i => i !== it); add(tl`Inbraak! Gestolen uit de etalage: ${D(it).n}`); } }
+  payroll(add); loansDue(add);
   if (S.order && S.order.due < S.day) { out.push({ t: tl`De bestelling voor ${ITEMS[S.order.id].n} is verlopen`, m: 0 }); S.order = null; }
   if (!S.order && S.day > 2 && R() < .5) { const id = pick(Object.keys(ITEMS).filter(i => ITEMS[i].base < 300 + S.day * 90 && ITEMS[i].base >= 60 && !RARECATS.includes(ITEMS[i].cat))); S.order = { id, pay: nice(ITEMS[id].base * rnd(1.6, 2.1)), due: S.day + 6 }; }
   S.ev = R() < .3 ? EVENTS[0] : pick(EVENTS.slice(1));

@@ -1,7 +1,7 @@
 // Laat mensen echt lopen: door de winkelzaal en over straat. Elk beeldje schuift iedereen een stukje op.
 const mobs = { zaal: [], buiten: [], parkeer: [] };
 let mobDay = '', mobRaf = 0, mobT = 0, mobNext = 0, mobDoor = 0, mobLook = '';
-const FL = 52, depthOf = () => [2.9, 3.4, 4, 4.8][S.pand], between = (a, b) => a + Math.random() * (b - a), oneOf = a => a[Math.floor(Math.random() * a.length)];
+const FL = 52, depthOf = () => zaalDiep(), between = (a, b) => a + Math.random() * (b - a), oneOf = a => a[Math.floor(Math.random() * a.length)];
 const CHAT = [tl('Mooi spul heb je hier!'), tl('Ik kijk even rond, hoor.'), tl('Is dat echt goud?'), tl('Mijn oma had er ook zo een.'), tl('Wat een leuke kat!'), tl('Zo, dat is geen koopje...'), tl('Hier had ik nou naar gezocht.'), tl('Mag ik dat even vasthouden?'), tl('Ik kom zo bij je.'), tl('Dat zou mooi staan op de kast.')], CHAT2 = [tl('Goedemorgen!'), tl('Leuke etalage!'), tl('Ik moet door, de bus komt zo.'), tl('Hé, die wil ik hebben!'), tl('Lekker weertje, hè?'), tl('Tot hoe laat ben je open?')], CHAT3 = [tl('Wat een plaatje!'), tl('Doet hij het nog?'), tl('Mag ik er even in zitten?'), tl('Zo een had mijn vader ook!'), tl('Hoeveel loopt hij op een liter?'), tl('Die past nooit in mijn garage.')];
 /** Wie nu niet al rondloopt of aan de toonbank staat. */
 function stranger() { const busyNames = [...mobs.zaal, ...mobs.buiten, ...mobs.parkeer].map(p => p.F.name).concat(S.c ? who(S.c.p).name : ''); return oneOf(crowd().filter(f => !busyNames.includes(f.name))); }
@@ -60,7 +60,7 @@ function mobStart(look) {
   if (calm) { for (let i = 0; i < 12; i++) mobStep(.25); mobDraw(); return; }
   mobT = performance.now(); mobRaf = requestAnimationFrame(mobTick);
 }
-const crowdSize = () => Math.min(5, 2 + S.pand + (S.rep >= 60 ? 1 : 0) - (S.rep < 30 ? 1 : 0));
+const crowdSize = () => Math.min(6, 2 + maat() + (S.rep >= 60 ? 1 : 0) - (S.rep < 30 ? 1 : 0));
 function mobTick(now) {
   if (!document.getElementById('mob')) { mobRaf = 0; return; }
   const dt = Math.max(0, Math.min(.06, (now - mobT) / 1000)); mobT = now; mobStep(dt); mobDraw(); mobRaf = requestAnimationFrame(mobTick);

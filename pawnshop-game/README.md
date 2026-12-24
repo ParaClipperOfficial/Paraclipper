@@ -18,6 +18,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `versleep.js`: vaste plekken voor spullen, en twee seconden vasthouden om iets te verplaatsen
   - `mob.js`: laat klanten en voorbijgangers lopen, kijken en praten; de vijftig personages staan in `FOLK` in `people.js`
   - `staff.js`: personeel in je eigen winkel, weekloon, aangifte, en de beheerders (`BOSSES`) die je andere winkels runnen. Elke winkel heeft een eigen voorraad: `S.stock` waar jij staat, `S.branch` voor de rest
+  - Prijzen en niveaus staan boven in `engine.js`: `UPS` (ruimtes en gereedschap), `BOOKS` (kennis), `PANDEN` (zes panden thuis), `STORES` (zes winkels) en `LOANS` (de schuld bij elke nieuwe winkel). De winkelzaal wordt dieper met het aantal plekken (`maat` in `places.js`)
   - `places.js`: per pand en per stad de mensen, hun kleding en wat ze zeggen
   - `themes.js`: thema's, katten, effecten en hun prijs in diamanten
 - `render/`: maakt alle beelden met Blender (`pip install bpy scipy pillow numpy`). Alleen nodig als er iets aan het uiterlijk verandert

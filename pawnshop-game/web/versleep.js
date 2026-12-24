@@ -5,8 +5,8 @@ const groepVan = it => isBig(it) ? 'parkeer' : spotOf(it) === 'muur' ? 'muur' : 
 const inGroep = g => showcase().filter(i => groepVan(i) === g);
 /** Geeft alles in een groep een eigen plek en onthoudt die. Twee kleintjes passen samen op één plek. */
 function zetels(g) {
-  const its = inGroep(g), n = its.length, klein = i => g === 'vitrine' && isTiny(i), k = its.filter(klein).length, nodig = n - k + Math.ceil(k / 2), hoogst = Math.max(-1, ...its.map(i => i.plek ?? -1));
-  const ruim = g === 'parkeer' ? lotCap() : g === 'muur' ? Math.max(3, Math.ceil((n + (canShow({ id: 'affiche' }) ? 1 : 0)) / 3) * 3) : Math.max(nodig, Math.min(Math.ceil(showCap()), Math.max(8, nodig + 2, hoogst + 1)));
+  const its = inGroep(g), n = its.length, klein = i => g === 'vitrine' && isTiny(i), k = its.filter(klein).length, nodig = n - k + Math.ceil(k / 2);
+  const ruim = g === 'parkeer' ? lotCap() : g === 'muur' ? Math.max(3, Math.ceil((n + (canShow({ id: 'affiche' }) ? 1 : 0)) / 3) * 3, Math.floor(showCap() / 6) * 3) : Math.max(nodig, Math.ceil(showCap()));
   const vol = Array(ruim).fill(0), past = (i, p) => p != null && p < ruim && vol[p] + (klein(i) ? .5 : 1) <= 1, zet = (i, p) => { i.plek = p; vol[p] += klein(i) ? .5 : 1; }, los = [];
   for (const i of its) past(i, i.plek) ? zet(i, i.plek) : los.push(i);
   for (const i of bySize(los)) { let p = klein(i) ? vol.indexOf(.5) : -1; if (p < 0) p = vol.indexOf(0); if (p < 0) { vol.fill(0); bySize(its).forEach(j => { let q = klein(j) ? vol.indexOf(.5) : -1; if (q < 0) q = vol.indexOf(0); zet(j, q); }); break; } zet(i, p); }

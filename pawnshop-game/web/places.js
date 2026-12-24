@@ -3,7 +3,9 @@ const HOMES = [
   { n: 'steeg', wood: ['#8a6848', '#64492f', '#a98660'] },
   { n: 'winkelstraat', wood: ['#8a3527', '#64221b', '#b5523a'] },
   { n: 'gracht', wood: ['#2d5068', '#1f394c', '#5e8ba6'] },
-  { n: 'veilinghuis', wood: ['#6a2236', '#471423', '#d9a93b'] }
+  { n: 'veilinghuis', wood: ['#6a2236', '#471423', '#d9a93b'] },
+  { n: 'warenhuis', wood: ['#4a352a', '#2b1e17', '#c79a45'] },
+  { n: 'paleis', wood: ['#24563f', '#143327', '#d9ae45'] }
 ];
 const PLACES = {
   haven: { wood: ['#d8622c', '#a5431b', '#f39452'] },
@@ -13,6 +15,9 @@ const PLACES = {
   newyork: { wood: ['#33373f', '#1f2228', '#f0b429'] }
 };
 const away = () => S.at !== 'thuis', place = () => away() ? PLACES[S.at] : HOMES[S.pand];
+/** De winkelzaal wordt dieper als je meer plekken hebt. Elk pand begint op zijn eigen maat en kan een stap groeien. */
+const DIEP = [2.9, 3.4, 4, 4.8, 5.8], DIEP0 = [0, 1, 2, 3, 3, 4];
+const maat = () => { const c = showCap(), g = DIEP0[S.pand]; return Math.min(4, g + 1, Math.max(g, c < 8 ? 0 : c < 13 ? 1 : c < 19 ? 2 : c < 27 ? 3 : 4)); }, zaalDiep = () => DIEP[maat()];
 
 /* ---------- het volk ---------- */
 // kleding:kleur:tweede kleur[:hoofddeksel/kleur]
@@ -43,10 +48,10 @@ const makeLocals = k => {
   }); });
 };
 const crowds = {}, NR0 = { haven: 56, parijs: 82, tokio: 106, cairo: 130, newyork: 154, chic: 178 };
-/** In het veilinghuis komt men netjes gekleed. */
+/** In de chiquere panden komt men netjes gekleed. */
 const CHIC = { tshirt: 'overhemd', hoodie: 'jas', sport: 'pak', streep: 'overhemd', tuinbroek: 'pak', vest: 'pak' };
 function crowd() {
-  const k = away() ? S.at : S.pand === 3 ? 'chic' : 'thuis';
+  const k = away() ? S.at : S.pand >= 3 ? 'chic' : 'thuis';
   return crowds[k] = crowds[k] || (k === 'thuis' ? FOLK : k === 'chic' ? FOLK.map((F, i) => { const w = !F.man && i % 2 && F.wear !== 'jas' ? 'jurk' : CHIC[F.wear] || F.wear; return { ...F, nr: NR0.chic + i, wear: w, c: w === F.wear ? F.c : ['#2f3446', '#6a2236', '#3f5a4c', '#54406e', '#2b4468', '#7a5a34'][i % 6], c2: w === 'pak' || w === 'overhemd' ? '#2b2d3a' : F.c2, x: F.x.filter(x => x !== 'rugzak' && x !== 'koptel') }; }) : makeLocals(k).map((F, i) => (F.nr = NR0[k] + i, F)));
 }
 const talk = k => away() ? LOCALS[S.at][k] : null;

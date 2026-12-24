@@ -129,8 +129,9 @@ const cur = it => S.stock.find(i => i.uid === it.uid);
 let look = 'buiten', lookFor = '';
 function shop() {
   ['vitrine', 'muur', 'parkeer'].forEach(zetels);
-  const c = S.c, visit = [S.day, S.left, c ? c.p.seed + c.t : '-'].join(); if (visit !== lookFor) { lookFor = visit; look = c ? werkplek() : isOpen() ? 'zaal' : 'buiten'; }
-  const key = [zaak, look, look === 'balie' ? '' : S.stock.map(i => i.uid + (i.shown ? tagPrice(i) + 'p' + i.plek : '')).join() + S.pawns.length, S.day, S.left, c ? c.p.seed + c.t + (c.box ? 'dicht' : '') + (c.mee ? 'mee' : '') : '-', S.pand, S.wall, S.use.th, S.use.cat, S.at].join(), m = $('main'); let st = $('stage'), fresh = !st || st.dataset.key !== key;
+  const c = S.c, visit = [S.day, S.left, c ? c.p.seed + c.t : '-'].join(); if (visit !== lookFor) { lookFor = visit; look = c ? werkplek() : isOpen() ? 'zaal' : 'buiten'; vel = 0; }
+  vel = Math.max(0, Math.min(vel, vellen(look) - 1));
+  const key = [zaak, look, vel, look === 'balie' ? '' : S.stock.map(i => i.uid + (i.shown ? tagPrice(i) + 'p' + i.plek : '')).join() + S.pawns.length, S.day, S.left, c ? c.p.seed + c.t + (c.box ? 'dicht' : '') + (c.mee ? 'mee' : '') : '-', S.pand, showCap(), lotCap(), S.wall, S.use.th, S.use.cat, S.at].join(), m = $('main'); let st = $('stage'), fresh = !st || st.dataset.key !== key;
   if (fresh) {
     m.innerHTML = `<section class="stage${isOpen() ? ' open' : ''}" id="stage" data-key="${key}">${look === 'balie' ? shopSvg() : VIEW[look]()}<div id="bub"></div><div id="stamp"></div><div id="praat" hidden></div>${viewNav(look)}</section><section class="panel" id="panel"></section>`; st = $('stage');
     if (c && look === werkplek()) {
@@ -180,13 +181,13 @@ function stock() {
     <p class="fine">${tl`De veiling betaalt morgenochtend, meestal 55 tot 95% van de waarde. Vervalsingen worden geweigerd.`}</p></section>
     ${k.length ? `<section class="page binder"><h1>${tl`Kaartenmap`} <small>${k.length}</small></h1><p>${tl`Losse kaarten nemen geen opslagruimte in.`}</p><div class="grid">${k.map(card).join('')}</div></section>` : ''}
     <section class="page vault"><h1>${tl`Kluis`}</h1>${S.pawns.length ? S.pawns.map(p => `<div class="order">${pic(p.it.id)}<p><b>${D(p.it).n}</b> ${tl`van ${p.name}`}<br>${tl`${eur(p.loan)} geleend, ${eur(p.back)} terug, ${days(p.due - S.day)}.`}</p></div>`).join('') : `<p>${tl`Geen beleende spullen.`}</p>`}
-    <h1>${tl`Museumkast`}</h1><p>${tl`Zet hier echte artefacten in. Elk stuk laat kopers ${[2, 3, 5][S.up.zaal]}% meer betalen, tot ${MUSEUMMAX} stuks. Nu: ${S.museum.length}.`}</p><div class="museum">${BYCAT.artefact.map(i => `<div class="${S.museum.includes(i) ? 'has' : ''}">${pic(i)}</div>`).join('')}</div></section>`;
+    <h1>${tl`Museumkast`}</h1><p>${tl`Zet hier echte artefacten in. Elk stuk laat kopers ${MUSEUM[S.up.zaal]}% meer betalen, tot ${MUSEUMMAX} stuks. Nu: ${S.museum.length}.`}</p><div class="museum">${BYCAT.artefact.map(i => `<div class="${S.museum.includes(i) ? 'has' : ''}">${pic(i)}</div>`).join('')}</div></section>`;
 }
 const dots = (n, m) => `<span class="dots" role="img" aria-label="${tl`Niveau ${n} van ${m}`}">${Array.from({ length: m }, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('')}</span>`;
-const upRow = k => { const u = UPS[k], l = S.up[k], c = u.cost[l]; return `<div><p><b>${u.n}</b> ${dots(l, u.cost.length)}<br>${c == null ? u.d[l] : u.d[l + 1]}${c != null && locked(k) ? tl`. Eerst verhuizen naar: ${D2(PANDEN[S.pand + 1].n)}` : ''}</p>${c == null ? `<span class="maxed">${tl`compleet`}</span>` : btn('upgrade', eur(c), { v: k, c: 'alt', off: S.cash < c || locked(k) })}</div>`; };
-const facade = i => gevelPic(HOMES[i].n, SKY[[0, 0, 1, 2][i]]);
+const upRow = k => { const u = UPS[k], l = S.up[k], c = u.cost[l], dicht = c != null && locked(k); return `<div><p><b>${u.n}</b>${dots(l, u.cost.length)}${l ? `<span class="nu">${tl`Nu: ${u.d[l]}`}</span>` : ''}${c == null ? '' : `<span>${tl`Volgende: ${u.d[l + 1]}`}</span>`}${dicht ? `<span class="nu">${tl`Eerst verhuizen naar: ${D2(pandVoor(k).n)}`}</span>` : ''}</p>${c == null ? `<span class="maxed">${tl`compleet`}</span>` : btn('upgrade', eur(c), { v: k, c: 'alt', off: S.cash < c || dicht })}</div>`; };
+const facade = i => gevelPic(HOMES[i].n, SKY[[0, 0, 1, 2, 0, 1][i]]);
 const catList = c => c.map(k => low(CATS[k].n)).join(', ').replace(/, ([^,]*)$/, (m, a) => tl(' en ') + a);
-const pct = n => n < 1 ? n.toFixed(1).replace('.', ',') : Math.round(n);
+const pct = n => n.toLocaleString(LANG, { maximumFractionDigits: 1 });
 /** Hoe vaak iets zeldzaams langskomt, nu en na de volgende stap. */
 const fameHtml = () => { const f = Math.min(FAMEMAX, fame()), now = odds(), next = odds(f + 1); return `<div class="fame"><p><b>${tl`Faam ${f} van ${FAMEMAX}`}</b> ${tl`Elk groter pand en elke winkel in een andere stad geeft 1 faam. Hoe meer faam, hoe vaker klanten iets zeldzaams meebrengen.`}</p>${RARE.map((r, i) => `<div><span>${r.n}</span><i><u style="width:${Math.max(2, now[i])}%;background:${r.c}"></u></i><em>${pct(now[i])}%${f < FAMEMAX && i > 1 ? ` <small>→ ${pct(next[i])}%</small>` : ''}</em></div>`).join('')}</div>`; };
 /** Waar je iets het vaakst tegenkomt. */
@@ -219,15 +220,15 @@ const MENU = {
 let group = 'plek'; const leaf = { plek: 'panden', team: 'personeel', beter: 'ruimtes', lucht: 'lucht' };
 const openLeaf = (g, b) => { tab = 'up'; group = g; if (b) leaf[g] = b; modal(''); render(); return 1; };
 const LEAF = {
-  panden: () => `<section class="page homes"><h1>${tl`Panden`}</h1><p>${tl`Groter pand, meer plek, meer klanten. En hogere huur.`}</p>${fameHtml()}
+  panden: () => `<section class="page homes"><h1>${tl`Panden`} <small>${S.pand + 1}/${PANDEN.length}</small></h1><p>${tl`Je eigen winkel thuis. Je verhuist naar een groter pand: meer plek, meer klanten, en hogere huur.`}</p>${fameHtml()}
     <div class="panden">${PANDEN.map((p, i) => `<div class="${i === S.pand ? 'on' : i > S.pand + 1 ? 'far' : ''}">${facade(i)}<div><b>${p.n}</b><p>${i ? tl`+${p.show} etalage, +${p.store} opslag, +${p.cust} ${p.cust === 1 ? tl('klant') : tl('klanten')}, ${eur(p.rent)} extra huur` : p.t}<br><b class="spot">${tl`Vooral ${catList(p.cats)}`}</b></p>${i === S.pand ? `<span class="maxed">${tl`Hier zit je nu`}</span>` : i < S.pand ? `<span>${tl`Verlaten`}</span>` : i === S.pand + 1 ? btn('move', tl`Koop voor ${eur(p.cost)}`, { c: 'main', off: S.cash < p.cost }) : `<span>${eur(p.cost)}</span>`}</div></div>`).join('')}</div></section>`,
-  winkels: () => `<section class="page cities" id="cities"><h1>${tl`Winkels`} <small>${S.stores.length}/${Object.keys(STORES).length}</small></h1><p>${tl`Koop winkels in andere steden. Ze trekken zeldzamere spullen aan, en met een beheerder draaien ze door als jij er niet bent. Sta je er zelf, dan komen er vooral spullen van hun specialiteit langs, en kopers betalen er 15% meer voor.`}</p><div class="panden">${Object.entries(STORES).map(([k, s]) => { const own = S.stores.includes(k), here = S.at === k, wait = S.c && !S.c.done; return `<div class="${here ? 'on' : ''}">${cityPic(k)}<div><b>${k === 'thuis' ? esc(myShop()) : s.n}</b><p>${s.city}. ${s.t}${s.cats.length ? ` <b class="spot">${tl`Vooral ${catList(s.cats)}`}</b>` : ''}</p>${here ? `<span class="maxed">${tl`Hier sta je nu`}</span>` : (own ? branchHtml(k) : '') + btn('store', own ? tl('Ga hierheen') : tl`Koop voor ${eur(s.cost)}`, { v: k, c: own ? 'alt' : 'main', off: wait || !own && S.cash < s.cost })}</div></div>`; }).join('')}</div>${S.c && !S.c.done ? `<p class="fine">${tl`Help eerst je klant, dan kun je reizen.`}</p>` : ''}</section>`,
+  winkels: () => `<section class="page cities" id="cities"><h1>${tl`Winkels`} <small>${S.stores.length}/${Object.keys(STORES).length}</small></h1><p>${tl`Extra winkels in andere steden, naast je pand thuis. Kopers betalen er 15% meer voor de specialiteit. Elke nieuwe winkel brengt een eigen schuld mee, en elke volgende is hoger.`}</p><div class="panden">${Object.entries(STORES).map(([k, s]) => { const own = S.stores.includes(k), here = S.at === k, wait = S.c && !S.c.done; return `<div class="${here ? 'on' : ''}">${cityPic(k)}<div><b>${k === 'thuis' ? esc(myShop()) : s.n}</b><p>${s.city}. ${s.t}${s.cats.length ? ` <b class="spot">${tl`Vooral ${catList(s.cats)}`}</b>` : ''}</p>${here ? `<span class="maxed">${tl`Hier sta je nu`}</span>` : (own ? branchHtml(k) : '') + btn('store', own ? tl('Ga hierheen') : tl`Koop voor ${eur(s.cost)}`, { v: k, c: own ? 'alt' : 'main', off: wait || !own && S.cash < s.cost })}${S.loans[k] ? `<p class="warn">${tl`Schuld: ${eur(S.loans[k].left)}, ${days(S.loans[k].due - S.day)}`}</p>` : own ? '' : `<p>${tl`Plus ${eur(nextLoan())} schuld, af te lossen in ${LOANDAYS} dagen.`}</p>`}</div></div>`; }).join('')}</div>${S.c && !S.c.done ? `<p class="fine">${tl`Help eerst je klant, dan kun je reizen.`}</p>` : ''}</section>`,
   personeel: () => `<section class="page team" id="team"><h1>${tl`Personeel`} <small>${Object.keys(S.staff).length}/4</small></h1><p>${tl`Zij werken in de winkel waar jij staat. Je betaalt per week, de eerste week meteen. Kun je het loon niet betalen, dan vertrekt iemand.`}</p><div class="panden">${Object.entries(STAFF).map(([k, s]) => personCard(s.F, s.n, s.t, hired(k), hired(k) ? `<span class="maxed">${tl`In dienst.`} ${wage(s.pay, S.staff[k])}</span>${btn('fire', tl('Ontslaan'), { v: k })}` : btn('hire', tl`Huur in: ${eur(s.pay)} per week`, { v: k, c: 'main', off: S.cash < s.pay }))).join('')}</div></section>`,
   beheerders: () => bossPage(),
   ruimtes: () => `<section class="page rooms"><h1>${tl`Ruimtes`}</h1><div class="list">${ROOMS.map(upRow).join('')}</div></section>`,
   gereedschap: () => `<section class="page rooms"><h1>${tl`Gereedschap`}</h1><div class="list">${['loep', 'slot', 'bord'].map(upRow).join('')}</div></section>`,
   kennis: () => `<section class="page paint"><h1>${tl`Kennis`}</h1><p>${tl`Hoe meer je weet, hoe scherper je schat en hoe sneller je nep herkent. Je leert van elke deal, of uit een vakboek.`}</p>
-    <div class="list">${Object.entries(CATS).map(([k, c]) => { const l = level(k); return `<div><p><b>${c.n}</b> ${dots(l, 3)}<br>${[tl('Je weet er niets van'), tl('Je kent de basis'), tl('Je bent ervaren'), tl('Je bent een expert')][l]}</p>${l > 2 ? `<span class="maxed">${tl`compleet`}</span>` : btn('book', eur(bookCost(k)), { v: k, c: 'alt', off: S.cash < bookCost(k) })}</div>`; }).join('')}</div></section>`,
+    <div class="list">${Object.entries(CATS).map(([k, c]) => { const l = level(k); return `<div><p><b>${c.n}</b>${dots(l, KNOWMAX)}<span>${[tl('Je weet er niets van'), tl('Je kent de basis'), tl('Je bent ervaren'), tl('Je bent een expert'), tl('Handelaren vragen jou om raad'), tl('Musea bellen je op'), tl('Niemand weet er meer van dan jij')][l]}</span></p>${l >= KNOWMAX ? `<span class="maxed">${tl`compleet`}</span>` : btn('book', eur(bookCost(k)), { v: k, c: 'alt', off: S.cash < bookCost(k) })}</div>`; }).join('')}</div></section>`,
   kleur: () => `<section class="page paint"><h1>${tl`Kleur van de winkel`}</h1><div class="walls">${Object.entries(WALLS).map(([k, w]) => btn('paint', `<i style="background:${w.c[0]}"></i>${w.n}<br>${S.wall === k ? tl('in gebruik') : S.walls.includes(k) ? tl('gekocht') : eur(w.cost)}`, { v: k, c: S.wall === k ? 'on' : '', off: !S.walls.includes(k) && S.cash < w.cost })).join('')}</div></section>`,
   lucht: () => airCard()
 };
@@ -260,10 +261,13 @@ function album() {
   const all = Object.keys(ITEMS), n = all.filter(i => S.album[i]).length;
   return `<section class="page"><h1>${tl`Album`} <small>${n}/${all.length}</small></h1><p>${tl`Elk echt stuk dat je koopt komt in je album. Bij ${HALFSET} stuks van een soort krijg je ${eur(HALFBONUS)}, een volle soort levert ${eur(SETBONUS)} op.`}</p></section>${Object.entries(CATS).map(([k, c], j) => { const ids = BYCAT[k], have = ids.filter(i => S.album[i]).length; return `<section class="page set s${j % 4}"><h2>${c.n} <small>${have}/${ids.length}</small></h2><div class="stickers">${ids.map(i => `<button type="button" id="al-${i}" data-a="look" data-v="${i}" class="${S.album[i] ? 'has' : ''}" style="--c:${RARE[rarity(i)].c}">${pic(i)}<span>${S.album[i] ? ITEMS[i].n : '???'}</span></button>`).join('')}</div></section>`; }).join('')}`;
 }
+/** De schuld van een winkel in een andere stad. */
+const loanHtml = k => { const l = S.loans[k], deel = [.1, .25].map(p => nice(l.total * p)); return `<div class="debt"><p>${tl`Schuld voor ${esc(storeName(k))}, ${STORES[k].city}`}</p><b>${eur(l.left)}</b><div class="prog"><i style="width:${100 - l.left / l.total * 100}%"></i></div><p>${tl`Je hebt ${days(l.due - S.day)}. Daarna haalt de bank het restant uit je kas, of neemt de winkel terug.`}</p><div class="row">${deel.map(n => btn('payloan', tl`Los ${eur(n)} af`, { v: `${k}:${n}`, c: 'alt', off: S.cash < n })).join('')}${btn('payloan', tl('Zoveel mogelijk'), { v: `${k}:999999`, c: 'main', off: S.cash < 1 })}</div></div>`; };
 function ledger() {
   const s = S.stat, left = DEADLINE - S.day + 1;
   return `<section class="page"><h1>${tl`Kasboek`}</h1>
     ${S.debt ? `<div class="debt"><p>${tl`Schuld bij meneer Krook`}</p><b>${eur(S.debt)}</b><div class="prog"><i style="width:${100 - S.debt / DEBT * 100}%"></i></div><p>${S.won ? '' : left > 1 ? tl`Nog ${left} dagen om alles af te lossen.` : tl('Vandaag is de laatste dag!')}</p><div class="row">${[100, 500].map(n => btn('pay', tl`Los ${eur(n)} af`, { v: n, c: 'alt', off: S.cash < n })).join('')}${btn('pay', tl('Zoveel mogelijk'), { v: 999999, c: 'main', off: S.cash < 1 })}</div></div>` : `<div class="debt"><p>${tl`Schuld bij meneer Krook`}</p><b>${tl`Afgelost`}</b><p>${tl`De winkel is helemaal van jou.`}</p></div>`}
+    ${Object.keys(S.loans).map(loanHtml).join('')}
     <dl>${[[tl('Huur vannacht'), eur(rent())], [tl('Gekocht'), s.bought], [tl('Verkocht'), s.sold], [tl('Totale winst op spullen'), eur(s.profit)], [tl('Beste deal'), s.best ? tl`${eur(s.best)} op ${D2(s.bestN)}` : tl('nog geen')]].map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>
     ${btn('naam', tl('Naam van je zaak'), { c: 'wide alt' })}${btn('talen', tl`Taal: ${LANGS[LANG]}`, { c: 'wide alt' })}${btn('help', tl('Speluitleg'), { c: 'wide alt' })}${btn('restart', tl('Nieuw spel beginnen'), { c: 'wide bad' })}</section>`;
 }
@@ -372,10 +376,10 @@ const ACT = {
   offer() { S.c.t === 'buy' ? price(amount) : amount > S.cash ? toast(tl('Zoveel geld heb je niet.')) : offer(amount); },
   accept() { offer(S.c.ask); }, take() { price(S.c.bid); }, stow() { reveal_ = null; $('modal').hidden = true; },
   dec(v) { setAmount(amount - +v); return 1; }, inc(v) { setAmount(amount + +v); return 1; },
-  view(v) { const k = Object.keys(LOOKS); look = k[(k.indexOf(look) + (v === 'next' ? 1 : k.length - 1)) % k.length]; sound('tap'); }, goto(v) { open = +v; tab = 'stock'; render(); const e = $('it-' + v); if (e) e.scrollIntoView({ block: 'center' }); return 1; },
+  view(v) { blader(v === 'next' ? 1 : -1); sound('tap'); }, goto(v) { open = +v; tab = 'stock'; render(); const e = $('it-' + v); if (e) e.scrollIntoView({ block: 'center' }); return 1; },
   open(v) { open = open === +v ? null : +v; },
   repair(v) { if (repair(byId(v))) { toast(tl`Opgeknapt, nu: ${CONDS[byId(v).cond].n}.`); sound('magic'); } },
-  mee() { S.c.mee = 1; look = 'parkeer'; sound('deur'); },
+  mee() { S.c.mee = 1; look = 'parkeer'; vel = 0; sound('deur'); },
   show(v) { show(byId(v), true); open = null; sound('drop'); }, hide(v) { show(byId(v), false); open = null; },
   tagup(v) { byId(v).tag += .1; }, tagdown(v) { byId(v).tag -= .1; }, paint(v) { paint(v); },
   auction(v) { const it = byId(v); auction(it); toast(tl`${D(it).n} gaat vannacht onder de hamer.`); },
@@ -383,6 +387,7 @@ const ACT = {
   deliver(v) { const p = S.order.pay; if (deliver(byId(v))) { toast(tl`De verzamelaar betaalt ${eur(p)}!`); sound('great'); confetti(innerWidth / 2, innerHeight / 2); } else toast(tl('Nep! De verzamelaar loopt boos weg.')); },
   upgrade(v) { if (upgrade(v)) { toast(tl`${UPS[v].n}: klaar voor gebruik.`); sound('deal'); } }, move() { if (move()) { toast(tl`Verhuisd! Welkom in: ${PANDEN[S.pand].n}.`); sound('great'); confetti(innerWidth / 2, innerHeight * .4, 60); } },
   book(v) { if (book(v)) { toast(tl('Weer iets geleerd.')); sound('magic'); } }, pay(v) { payDebt(+v); sound('deal'); },
+  payloan(v) { const [k, n] = v.split(':'), r = payLoan(k, +n); if (r === 'af') { toast(tl`${STORES[k].city} is nu helemaal van jou!`); sound('great'); confetti(innerWidth / 2, innerHeight * .4, 60); } else if (r) sound('deal'); },
   look(v) { const h = S.album[v]; modal(`<div class="rays${h ? '' : ' dark'}" style="--c:${RARE[rarity(v)].c}"><i></i>${pic(v, 'pop')}</div><div class="chips mid">${chip(RARE[rarity(v)].n, RARE[rarity(v)].c)}${chip(CATS[ITEMS[v].cat].n, '#fff')}</div><h1>${h ? ITEMS[v].n : tl('Nog niet ontdekt')}</h1><p>${h ? tl`${INFO[v]} Jouw beste exemplaar was ${eur(h)} waard.` : tl('Koop een echt exemplaar om dit plaatje vrij te spelen.')}</p><p class="where">${whereTo(v)}</p>${btn('close', tl('Terug'), { c: 'main wide' })}`, 'reveal'); return 1; },
   help() { modal(`<h1>${tl`Zo speel je`}</h1>${HELP}<p class="fine">♪ ${KLANKBRON}</p>${btn('close', tl('Terug naar de winkel'), { c: 'main wide' })}`); return 1; },
   restart() { modal(`<h1>${tl`Opnieuw beginnen?`}</h1><p>${tl`Je huidige winkel gaat verloren.`}</p><div class="row">${btn('close', tl('Doorspelen'), { c: 'main' })}${btn('fresh', tl('Nieuw spel'), { c: 'bad' })}</div>`); return 1; },
@@ -392,10 +397,10 @@ function setAmount(n) { const s = $('slide'); amount = Math.max(0, Math.min(+s.m
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || busy) return;
   // wie iets met de klant doet, kijkt vanzelf weer naar de toonbank
-  if (S.c && tab === 'shop' && look !== werkplek() && !['view', 'goto', 'hoi', 'team', 'cities', 'tab', 'mute', 'inc', 'dec'].includes(b.dataset.a)) { look = werkplek(); shop(); }
+  if (S.c && tab === 'shop' && look !== werkplek() && !['view', 'goto', 'hoi', 'team', 'cities', 'tab', 'mute', 'inc', 'dec'].includes(b.dataset.a)) { look = werkplek(); vel = 0; shop(); }
   const was = S.c && S.c.done, c = S.c, a = b.dataset.a; sound('tap');
   if (ACT[a](b.dataset.v)) return;
-  render(['open', 'repair', 'show', 'hide', 'tagup', 'tagdown', 'paint', 'auction', 'upgrade', 'book', 'museum', 'pay', 'mute', 'dump'].includes(a));
+  render(['open', 'repair', 'show', 'hide', 'tagup', 'tagdown', 'paint', 'auction', 'upgrade', 'book', 'museum', 'pay', 'payloan', 'mute', 'dump'].includes(a));
   if (S.c && S.c === c && S.c.done && !was) finish();
 });
 document.addEventListener('input', e => { if (e.target.id === 'naam') { $('naambord').textContent = upper(cleanName(e.target.value) || tl('Pandjeshuis')); fitName(); } if (e.target.id === 'slide') { amount = +e.target.value; $('amt').textContent = eur(amount); hint(); } });

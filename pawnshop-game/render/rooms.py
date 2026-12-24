@@ -4,6 +4,7 @@
 import sys, os, math, random, bpy, bmesh
 from mathutils import Vector
 OUT = sys.argv[1]; SPP = int(os.environ.get('SPP', 28)); RES = float(os.environ.get('RES', 1.5)); os.makedirs(OUT, exist_ok=True)
+FANCY = ('veilinghuis', 'parijs', 'kerst', 'warenhuis', 'paleis')
 PAINT = {'groen': '#3f8f82', 'wijn': '#8f3346', 'paars': '#5f5290', 'oker': '#c08a3c'}
 # muur, muurkleur, hout, vloer, vloerkleuren, plafond, plafondkleur, balken, lamp, lampkleur, lijst, extra
 S = {
@@ -11,6 +12,8 @@ S = {
  'winkelstraat':dict(wall='stripes', w=None, wood='#6a2c1f', floor='tiles', f=('#4b4048', '#574b54'), ceil='plaster', c='#e9dfcd', beams=None, lamp='spots', trim='#6a2c1f', warm=.6, props='plant'),
  'gracht':      dict(wall='panel', w=None, wood='#2b4a5e', floor='checker', f=('#e2ddd2', '#2a2f37'), ceil='plaster', c='#ece5d6', beams='#5a3d27', lamp='chandelier', trim='#2b4a5e', warm=.6, props='vase', metal='#c9972f'),
  'veilinghuis': dict(wall='panel', w=None, wood='#571c2b', floor='marble', f=('#e8dcc6', '#d8c9ae'), ceil='coffer', c='#f1e7d2', beams=None, lamp='chandelier', trim='#c9992f', warm=.7, props='bust', runner='#8f1a33', columns=1, metal='#d9a93b'),
+ 'warenhuis':   dict(wall='panel', w=None, wood='#3a2920', floor='marble', f=('#d9dcda', '#2c3a3c'), ceil='coffer', c='#e6ebe8', beams=None, lamp='globes', trim='#c79a45', warm=.45, props='vase', runner='#1f5f66', metal='#d0a552'),
+ 'paleis':      dict(wall='panel', w=None, wood='#1d4637', floor='herring', f=('#a06c38', '#855428'), ceil='coffer', c='#f6efdf', beams=None, lamp='chandelier', trim='#d9ae45', warm=.75, props='bust', runner='#3f2a6b', columns=1, metal='#e0b64d'),
  'haven':       dict(wall='metal', w='#7f97a2', wood='#8a4a2a', floor='concrete', f=('#85898a', '#777b7c'), ceil='metal', c='#7a868c', beams='#39444b', lamp='dome', lampc='#e0b020', trim='#39444b', warm=.35, props='crates', lines='#d9ae1c'),
  'parijs':      dict(wall='panel', w='#c3cedb', wood='#e9dfca', floor='herring', f=('#a8743f', '#8f6033'), ceil='plaster', c='#f6f0e4', beams=None, lamp='chandelier', trim='#c79a3a', warm=.6, props='flowers', metal='#d9ad45'),
  'tokio':       dict(wall='plaster', w='#2c2650', wood='#33285c', floor='gloss', f=('#1f1b38', '#26213f'), ceil='lattice', c='#1c1733', beams=None, lamp='lantern', lampc='#ff6a3d', trim='#3a2c5c', warm=.2, props='bamboo', neon=('#ff3d96', '#2fd0ea'), dark=1),
@@ -173,7 +176,7 @@ def props(s, x, y, z, k=1.):
     else: lathe(x, y, z, [(.1, 0), (4.4, 0), (5.6, 11), (5.2, 11), (4.1, 1)], surf('steel', '#8a9096')); tube([(x + 9, y, z), (x + 6, y - 40, z + .15)], .8, surf('wood', '#8a5a30')); box(x + 6, x + 12, y - 6, y, z - .06, z + .06, surf('cloth', '#b08a45'))
 
 def zaal(key, zf, w):
-    s = S[key]; zb = zf * K; nb = .5; wood = surf('wood', s['wood'], None, 'yz'); woodx = surf('wood', s['wood'], None, 'xz'); trim = surf('gold', s['trim']) if key in ('veilinghuis', 'parijs', 'kerst') else surf('wood', s['trim'], None, 'yz'); wc = warm(s['warm'])
+    s = S[key]; zb = zf * K; nb = .5; wood = surf('wood', s['wood'], None, 'yz'); woodx = surf('wood', s['wood'], None, 'xz'); trim = surf('gold', s['trim']) if key in FANCY else surf('wood', s['trim'], None, 'yz'); wc = warm(s['warm'])
     dark = s.get('dark'); mw, mb = wallmat(s, w, 'yz'), wallmat(s, w, 'xz')
     box(-W - 30, W + 30, FL, FL + 2, 0, zb + .3, surf(s['floor'], *s['f'], 'xy'), 0); fl = s.get('runner')
     if fl: box(-17, 17, FL - .35, FL, .2, zb, surf('cloth', '#c9992f'), .004); box(-15.4, 15.4, FL - .45, FL, .2, zb, surf('cloth', fl), .004)
@@ -185,9 +188,9 @@ def zaal(key, zf, w):
     # achterwand met deuropening
     for a in ((-W - 2, -25, CE, FL), (25, W + 2, CE, FL), (-25, 25, CE, -17)): box(*a, zb, zb + .2, mb, 0)
     for a in (-1, 1): box(a * 25, a * 28, -20, FL, zb - .06, zb + .22, woodx, .01); box(a * 28, a * W, FL - 7, FL, zb - .04, zb, woodx, .008)
-    box(-28, 28, -20, -17, zb - .06, zb + .22, woodx, .01); box(-W, W, CE, CE + 4, zb - .07, zb, trim if key in ('veilinghuis', 'parijs', 'kerst') else woodx, .012); wd = 21 if key == 'haven' else 50
+    box(-28, 28, -20, -17, zb - .06, zb + .22, woodx, .01); box(-W, W, CE, CE + 4, zb - .07, zb, trim if key in FANCY else woodx, .012); wd = 21 if key == 'haven' else 50
     # zijmuren met open wandkast: n vakken zoals in roomSvg
-    n = {2.9: 1, 3.4: 2, 4.0: 2, 4.8: 3}[zf]; r0, r1 = 190, W * 4 / (zf - .08); cel = [(r0 * (r1 / r0) ** (i / n), r0 * (r1 / r0) ** ((i + 1) / n)) for i in range(n)]; za, ze = W * 4 / cel[0][0] * K, W * 4 / cel[-1][1] * K
+    n = {2.9: 1, 3.4: 2, 4.0: 2, 4.8: 3, 5.8: 4}[zf]; r0, r1 = 190, W * 4 / (zf - .08); cel = [(r0 * (r1 / r0) ** (i / n), r0 * (r1 / r0) ** ((i + 1) / n)) for i in range(n)]; za, ze = W * 4 / cel[0][0] * K, W * 4 / cel[-1][1] * K
     for sd in (-1, 1):
         X = sd * W; box(X, X + sd * 3, CE, KT - 1.5, 0, zb + .1, mw, 0); box(X, X + sd * 3, KB, FL, 0, zb + .1, mw, 0); box(X, X + sd * 3, KT - 1.5, KB, 0, za + .04, mw, 0)
         box(X + sd * 12, X + sd * 13, KT - 2, KB + 2, za, zb + .1, surf('wood', s['wood'], None, 'yz', h=1), 0); box(X - sd * 1.2, X + sd * 13, KB - .2, KB + 2.2, za, zb, wood, .01); box(X - sd * 1.2, X + sd * 13, KT - 3, KT, za, zb, wood, .01); box(X - sd * .6, X + sd * 2, KB + 2, FL, za, zb, wood, .006)
@@ -207,10 +210,10 @@ def zaal(key, zf, w):
             rnd = random.Random(sd + 4)
             for i in range(120): z = rnd.uniform(1., zb); ball(X - sd * rnd.uniform(0, 3), CE + rnd.random() ** 2 * 30, z, rnd.uniform(1.5, 3), surf('leaf', rnd.choice(['#2f6b33', '#3f8040', '#255a2c'])), .5)
         # glazen toonbank: alleen kast, bodem en achterkant; het glas zelf tekent het spel
-        ce = (zf - .45) * K; box(sd * C, sd * (B + 1), DECK, FL, .2, ce, wood, .01); box(sd * (C - .6), sd * (C + 1), DECK - .8, DECK + 1.2, .2, ce, surf('gold', '#c9a050') if key in ('veilinghuis', 'parijs', 'kerst') else surf('steel', '#a9b0b8'), .004); box(sd * (C + 1.5), sd * (B - 1.5), DECK - .5, DECK, .2, ce - .06, surf('cloth', '#5f1830' if not dark else '#2a1c4a'), .004); box(sd * (C - .4), sd * C, 49.5, FL, .2, ce, surf('steel', '#2a2624'), 0)
+        ce = (zf - .45) * K; box(sd * C, sd * (B + 1), DECK, FL, .2, ce, wood, .01); box(sd * (C - .6), sd * (C + 1), DECK - .8, DECK + 1.2, .2, ce, surf('gold', '#c9a050') if key in FANCY else surf('steel', '#a9b0b8'), .004); box(sd * (C + 1.5), sd * (B - 1.5), DECK - .5, DECK, .2, ce - .06, surf('cloth', '#5f1830' if not dark else '#2a1c4a'), .004); box(sd * (C - .4), sd * C, 49.5, FL, .2, ce, surf('steel', '#2a2624'), 0)
         z = .5
         while z < ce - .3: box(sd * (C - .7), sd * C, DECK + 4, 47.5, z, min(z + .82, ce - .08), wood, .016); z += .9
-        ng = {2.9: 2, 3.4: 3, 4.0: 3, 4.8: 4}[zf]; g0, g1 = 188, C * 4 / (zf - .45); ms = surf('steel', '#b8bec6')
+        ng = {2.9: 2, 3.4: 3, 4.0: 3, 4.8: 4, 5.8: 5}[zf]; g0, g1 = 188, C * 4 / (zf - .45); ms = surf('steel', '#b8bec6')
         for i in range(ng + 1): z = C * 4 / (g0 * (g1 / g0) ** (i / ng)) * K; [box(q, q + sd * .55, TOP, DECK, z - .012, z + .012, ms, 0) for q in (sd * C, sd * (B - .5))]; box(sd * C, sd * B, TOP, TOP + .5, z - .012, z + .012, ms, 0)
         box(sd * B, sd * (B + .4), TOP, DECK, .2, ce, surf('glass', '#1a2226', a=.05), 0); box(sd * (B - .8), sd * B, TOP, TOP + .8, .2, ce, ms, 0); area(sd * 53, TOP + .5, ce / 2, .3, ce - .3, 7. * ce / 5, (1, .95, .86), (sd * 53, 60, ce / 2))
         props(s, sd * 33, FL, zb - .3)

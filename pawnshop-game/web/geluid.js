@@ -40,7 +40,7 @@ function sound(soort) {
 }
 
 /* ---------- de sfeer van een plek ---------- */
-const plek = () => S.at === 'thuis' ? 'pand' + S.pand : S.at;
+const plek = () => S.at === 'thuis' ? 'pand' + [0, 1, 2, 3, 1, 3][S.pand] : S.at;
 /** Een doorlopende opname met een eigen volume en demping. */
 function lus(naam, uit, v, hz = 20000) {
   const g = audio.createGain(), lp = audio.createBiquadFilter(), o = { naam, g, lp, weg: false }; g.gain.value = 0; lp.type = 'lowpass'; lp.frequency.value = hz; lp.Q.value = .3; lp.connect(g).connect(sBus);

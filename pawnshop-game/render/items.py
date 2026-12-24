@@ -10,7 +10,7 @@ METAL = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende',
 GOLDCAT = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende', 'muziek', 'kunst', 'opgraving'}
 LEATHER = {'horloge', 'sieraad', 'bagage', 'vlieg'}; CLOTH = {'shirt', 'sok', 'teddy', 'trouwjurk', 'pophandschoen', 'mascotte', 'zwemvest', 'jack', 'nekkussen', 'gordel', 'parachute', 'pet', 'bandje'}
 FLAT = {'affiche', 'contract', 'honkbal', 'postzegel', 'vkaart', 'graffiti', 'booster', 'lp', 'kaart', 'spuugzakje', 'labelvlucht', 'mozaiek', 'shirt', 'reisgids'}
-PEOPLE = {'kabouter', 'poes', 'teddy', 'mascotte'}
+PEOPLE = {'kabouter', 'poes', 'teddy', 'mascotte', 'e_buste'}
 STONE = {'runensteen', 'steenbijl', 'pijlpunt', 'meteoriet', 'maansteen', 'kleitablet', 'potscherf', 'romlamp', 'ammoniet', 'trilobiet', 'marmerhand', 'dinoschedel', 'tand', 'haaientand', 'kleipijp', 'canope', 'koningszwaard', 'j_fluit', 'r_dobbel'}
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 def rgb(h):

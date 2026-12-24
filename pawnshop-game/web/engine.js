@@ -20,14 +20,14 @@ const PANDEN = [
   { n: tl('Grachtenpand'), cost: 5000, show: 4, store: 8, cust: 2, rent: 50, cats: ['antiek', 'schilderij'], t: tl('Statig pand met rijkere klanten.') },
   { n: tl('Het oude veilinghuis'), cost: 14000, show: 8, store: 16, cust: 3, rent: 110, cats: ['kunst', 'sieraad', 'horloge'], t: tl('Het beroemdste adres van de stad.') }
 ];
-/** Winkels in andere steden. Ze verdienen elke nacht geld, en je kunt er zelf gaan staan. */
+/** Winkels in andere steden. Je staat er zelf, of je zet er een beheerder neer (zie staff.js). */
 const STORES = {
-  thuis: { n: tl('Thuis'), city: tl('Thuis'), cost: 0, inc: 60, cats: [], t: tl('Je eerste winkel. Van alles wat.') },
-  haven: { n: tl('Havenloods'), city: tl('Rotterdam'), cost: 3500, inc: 180, cats: ['spul', 'gereed', 'bagage'], hot: ['scheepsbel', 'lantaarn', 'harpoen', 'scheepsklok', 'kleipijp', 'k_walvis', 'piaster', 'melkbus'], t: tl('Verse lading uit containers.') },
-  parijs: { n: tl('Petit Trésor'), city: tl('Parijs'), cost: 9000, inc: 420, cats: ['kunst', 'schilderij', 'antiek'], hot: ['lelies', 'zelfkat', 'banaan', 'glasinlood', 'secretaire', 'affiche', 'accordeon', 'deco'], t: tl('Schilders, dromers en dure smaak.') },
-  tokio: { n: tl('Lucky Neko'), city: tl('Tokio'), cost: 14000, inc: 600, cats: ['elektro', 'kaart'], hot: ['katana', 'masker', 'arcade', 'robot', 'robothond', 'k_tijger', 'snoermunt', 'synth'], t: tl('Retro-gadgets en zeldzame kaarten.') },
-  cairo: { n: tl('Bazaar van de Farao'), city: tl('Caïro'), cost: 20000, inc: 850, cats: ['artefact', 'munt', 'wapen'], hot: ['goudmasker', 'canope', 'scarabee', 'kattenbeeld', 'sarcofaag', 'goudendolk', 'olielamp', 'romlamp'], t: tl('Echte artefacten en oude munten. En heel veel neppe.') },
-  newyork: { n: tl('Big Apple Pawn'), city: tl('New York'), cost: 30000, inc: 1250, cats: ['sieraad', 'horloge', 'muziek'], hot: ['graffiti', 'jukebox', 'saxofoon', 'pophandschoen', 'honkbal', 'arcade', 'diamantuur', 'sneakers'], t: tl('Grote deals, grote ego\'s.') }
+  thuis: { n: tl('Thuis'), city: tl('Thuis'), cost: 0, cats: [], t: tl('Je eerste winkel. Van alles wat.') },
+  haven: { n: tl('Havenloods'), city: tl('Rotterdam'), cost: 3500, cats: ['spul', 'gereed', 'bagage'], hot: ['scheepsbel', 'lantaarn', 'harpoen', 'scheepsklok', 'kleipijp', 'k_walvis', 'piaster', 'melkbus'], t: tl('Verse lading uit containers.') },
+  parijs: { n: tl('Petit Trésor'), city: tl('Parijs'), cost: 9000, cats: ['kunst', 'schilderij', 'antiek'], hot: ['lelies', 'zelfkat', 'banaan', 'glasinlood', 'secretaire', 'affiche', 'accordeon', 'deco'], t: tl('Schilders, dromers en dure smaak.') },
+  tokio: { n: tl('Lucky Neko'), city: tl('Tokio'), cost: 14000, cats: ['elektro', 'kaart'], hot: ['katana', 'masker', 'arcade', 'robot', 'robothond', 'k_tijger', 'snoermunt', 'synth'], t: tl('Retro-gadgets en zeldzame kaarten.') },
+  cairo: { n: tl('Bazaar van de Farao'), city: tl('Caïro'), cost: 20000, cats: ['artefact', 'munt', 'wapen'], hot: ['goudmasker', 'canope', 'scarabee', 'kattenbeeld', 'sarcofaag', 'goudendolk', 'olielamp', 'romlamp'], t: tl('Echte artefacten en oude munten. En heel veel neppe.') },
+  newyork: { n: tl('Big Apple Pawn'), city: tl('New York'), cost: 30000, cats: ['sieraad', 'horloge', 'muziek'], hot: ['graffiti', 'jukebox', 'saxofoon', 'pophandschoen', 'honkbal', 'arcade', 'diamantuur', 'sneakers'], t: tl('Grote deals, grote ego\'s.') }
 };
 const special = cat => STORES[S.at].cats.includes(cat);
 /** Wat hier het meest langskomt: in een andere stad sterk, thuis per pand een beetje. */
@@ -43,7 +43,7 @@ const gem = n => { S.gems += n; };
 function store(k) {
   if (S.c && !S.c.done) return; const s = STORES[k];
   if (!S.stores.includes(k)) { if (S.cash < s.cost) return; S.cash -= s.cost; S.today.out += s.cost; S.stores.push(k); gem(20); rep(5); }
-  S.at = k; S.c = null; return true;
+  goTo(k); S.c = null; return true;
 }
 /** Stijl kopen met diamanten, of omwisselen als je hem al hebt. */
 function style(kind, k) { const own = S.own[kind]; if (!own.includes(k)) { const c = STYLES[kind][k].gems; if (S.gems < c) return; S.gems -= c; own.push(k); } S.use[kind] = k; return true; }
@@ -56,7 +56,11 @@ function upgradeSave() {
   if (S.airNext == null) { S.airNext = 0; S.auc = null; }
   if (!S.halls) S.halls = {};
   if (!S.staff) S.staff = {};
+  if (!S.boss) { S.boss = {}; S.branch = {}; }
   if (S.gems == null) { S.gems = 40 + 2 * Object.keys(S.album).length; S.own = { th: ['klassiek'], cat: ['rood'], fx: ['confetti'] }; S.use = { th: 'klassiek', cat: 'rood', fx: 'confetti' }; S.stores = ['thuis']; S.at = 'thuis'; }
+  // vroeger was Sjors een hulp aan jouw toonbank; nu runt hij een van je andere winkels, of je krijgt zijn weekloon terug
+  if (S.staff.hulp) { const k = unmanned()[0]; if (k) S.boss[k] = { who: 'sjors', due: S.staff.hulp }; else S.cash += BOSSES.sjors.pay; delete S.staff.hulp; }
+  if (S.tip == null) S.tip = S.stores.length > 1 && !S.phase.startsWith('intro') ? 1 : 0;
 }
 const SHOWCAP = [4, 6, 9, 12], STORECAP = [6, 10, 15, 24];
 const WALLS = { groen: { n: tl('Zeegroen'), c: ['#2bb8a3', '#25a794'], cost: 0 }, wijn: { n: tl('Wijnrood'), c: ['#e0486a', '#d03c5e'], cost: 150 }, paars: { n: tl('Pruimpaars'), c: ['#8a6bff', '#7c5cf2'], cost: 150 }, oker: { n: tl('Okergeel'), c: ['#ffb03a', '#f5a026'], cost: 150 } };
@@ -268,7 +272,7 @@ function expert(it) {
 function acquire(price) {
   const c = S.c, it = c.it;
   S.cash -= price; S.today.out += price; it.paid = price; learn(D(it).cat);
-  if (c.t === 'pawn') { S.pawns.push({ it, loan: price, back: nice(price * (1 + interest())), due: S.day + c.days, name: c.p.name, risk: Math.min(.75, .15 + .5 * price / looks(it)) }); rep(1); }
+  if (c.t === 'pawn') { S.pawns.push({ it, loan: price, back: nice(price * (1 + interest())), due: S.day + c.days, name: c.p.name, at: S.at, risk: Math.min(.75, .15 + .5 * price / looks(it)) }); rep(1); }
   else { reveal(it); S.stock.push(it); S.stat.bought++; rep(1); }
   end('deal', c.t === 'pawn' ? tl`Dank je! Over ${c.days} dagen kom ik terug.` : say('yes'));
 }
@@ -340,12 +344,13 @@ function closeDay() {
     else if (l.it.fake) add(tl`Veiling: ${D(l.it).n} geweigerd, het is een vervalsing. Keuringskosten`, -25);
     else { const m = nice(worth(l.it) * rnd(.55, .95)); add(tl`Veiling: ${D(l.it).n} verkocht`, m); S.stat.sold++; S.stat.profit += m - l.it.paid; }
   }
-  for (const k of S.stores) if (k !== S.at) add(tl`Winkel ${STORES[k].city} verdiende`, nice(STORES[k].inc * rnd(.6, 1.4)));
-  gem(3); S.later = []; S.day++;
+  S.later = [];
+  for (const k of S.stores) if (k !== S.at) S.boss[k] ? bossDay(k, add) : add(tl`${STORES[k].city} was dicht: er is geen beheerder`);
+  gem(3); S.day++;
   S.pawns = S.pawns.filter(p => {
     if (p.due > S.day) return true;
     if (R() > p.risk) { add(tl`${p.name} loste de lening af: ${D(p.it).n}`, p.back); S.stat.profit += p.back - p.loan; }
-    else { p.it.paid = p.loan; reveal(p.it); S.stock.push(p.it); add(tl`${p.name} kwam niet terug. ${D(p.it).n} is nu van jou`); }
+    else { p.it.paid = p.loan; reveal(p.it); if (p.at && p.at !== S.at) { p.it.by = 1; branch(p.at).stock.push(p.it); } else S.stock.push(p.it); add(tl`${p.name} kwam niet terug. ${D(p.it).n} is nu van jou`); }
     return false;
   });
   if (showcase().length && S.day > 4 && R() < [.07, .03, .01][S.up.slot]) { if (hired('wacht') && R() < .8) { rep(2); add(tl`${staffName('wacht')} betrapte een inbreker. Alles staat er nog!`); } else { const it = pick(showcase()); S.stock = S.stock.filter(i => i !== it); add(tl`Inbraak! Gestolen uit de etalage: ${D(it).n}`); } }
@@ -354,6 +359,6 @@ function closeDay() {
   if (!S.order && S.day > 2 && R() < .5) { const id = pick(Object.keys(ITEMS).filter(i => ITEMS[i].base < 300 + S.day * 90 && ITEMS[i].base >= 60 && !RARECATS.includes(ITEMS[i].cat))); S.order = { id, pay: nice(ITEMS[id].base * rnd(1.6, 2.1)), due: S.day + 6 }; }
   S.ev = R() < .3 ? EVENTS[0] : pick(EVENTS.slice(1));
   S.left = custMax(); S.repairs = 0; S.today = { in: 0, out: 0 }; S.report = out;
-  S.phase = S.cash < -400 || (S.cash < 0 && !S.stock.length && !S.pawns.length) ? 'broke' : !S.won && S.debt > 0 && S.day > DEADLINE ? 'late' : 'news';
+  S.phase = S.cash < -400 || (S.cash < 0 && !S.stock.length && !S.pawns.length && !Object.values(S.branch).some(b => b.stock.length)) ? 'broke' : !S.won && S.debt > 0 && S.day > DEADLINE ? 'late' : 'news';
 }
 const D2 = n => LANG === 'de' ? n : n.charAt(0).toLocaleLowerCase(LANG) + n.slice(1), low = n => LANG === 'de' ? n : n.toLocaleLowerCase(LANG);

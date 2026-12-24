@@ -165,3 +165,6 @@ dl{margin:0 0 14px}dl div{display:flex;justify-content:space-between;gap:16px;pa
 .talen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.talen button{min-height:54px;font-size:18px}
 #top #t-day{flex:0 0 auto}#top #t-day .queue{width:0;min-width:100%}#top #t-rep{flex:1 1 0}
 @media(max-width:340px){#top #t-day b,#top #t-rep b{font-size:15px}#top:has(.lang) #t-day b,#top:has(.lang) #t-rep b{font-size:13px}}
+.bazen{background:#e9dfc9}.panden .row{margin-top:8px}.panden .warn{margin:6px 0 8px}.keus .panden,.keus .order{margin-bottom:12px}.keus .panden{text-align:left}.order>button{margin-left:auto;flex:none}.order>p{min-width:0}.cities .panden>div>div>button{margin:0 8px 8px 0}
+.keus .panden svg{width:92px}.keus .panden>div{gap:12px;padding-right:12px}.keus .order{padding:8px 12px}.keus .order button{padding-left:12px;padding-right:12px}dl dt{flex:1;min-width:0}dl dd{flex:none;margin-left:12px}
+@media(max-width:359px){.keus .panden svg{width:70px}.keus .order{flex-wrap:wrap}.keus .order>p{flex:1}.keus .order>button{flex:1 0 100%}}

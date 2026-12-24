@@ -23,7 +23,7 @@ function enterStreet(F, o = {}) {
   mobs.buiten.push(p); return p;
 }
 /** Je personeel hoort bij de winkel en blijft de hele dag: ze doen rondjes en lopen niet weg. */
-const staffHere = { zaal: ['hulp', 'expert', 'wacht'], buiten: ['promo'] };
+const staffHere = { zaal: ['expert', 'wacht'], buiten: ['promo'] };
 function staffPlan(k) {
   const zf = depthOf(), spot = (x, z, w) => ({ x, z, wait: w, face: Math.sign(x) });
   if (k === 'wacht') return Math.random() < .3 ? [{ x: -8, z: between(2.1, zf - .8), wait: 1.5 }, { x: -20, z: zf - .28, wait: between(6, 12) }] : [{ x: -20, z: zf - .28, wait: between(6, 12) }];

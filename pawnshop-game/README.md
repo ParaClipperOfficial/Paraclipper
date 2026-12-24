@@ -14,7 +14,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `echt.js` en `img/`: de gerenderde 3D-beelden en hoe ze aan de spullen hangen
   - `people.js` en `scene.js`: klanten, toonbank en titelscherm; `ui.js`: schermen, bediening en effecten
   - `mob.js`: laat klanten en voorbijgangers lopen, kijken en praten; de vijftig personages staan in `FOLK` in `people.js`
-  - `staff.js`: personeel, weekloon, aangifte en de regels van de winkelhulp
+  - `staff.js`: personeel in je eigen winkel, weekloon, aangifte, en de beheerders (`BOSSES`) die je andere winkels runnen. Elke winkel heeft een eigen voorraad: `S.stock` waar jij staat, `S.branch` voor de rest
   - `places.js`: per pand en per stad de mensen, hun kleding en wat ze zeggen
   - `themes.js`: thema's, katten, effecten en hun prijs in diamanten
 - `render/`: maakt alle beelden met Blender (`pip install bpy scipy pillow numpy`). Alleen nodig als er iets aan het uiterlijk verandert

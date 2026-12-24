@@ -1,3 +1,10 @@
+// Eerst de vertaling van alle spullen, soorten en bijzonderheden (zie taal.js en talen/).
+for (const k in SPUL) {
+  const [soort, id] = k.split(':'), v = SPUL[k];
+  if (soort === 'c') CATS[id].n = v; else if (soort === 't') TRAITS[id].n = v; else if (soort === 'r') RARE[id].n = v;
+  else { const [n, d] = v.split(' | '); ITEMS[id].n = n; INFO[id] = d; }
+}
+
 // De echte beelden: elk voorwerp is een 3D-render (zie render/). Per categorie een vel, zodat de app klein en vlot blijft.
 const SHEETCOLS = 5;
 for (const c in BYCAT) BYCAT[c].forEach((id, i) => {

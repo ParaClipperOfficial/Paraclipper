@@ -2,7 +2,7 @@
 const mobs = { zaal: [], buiten: [] };
 let mobDay = '', mobRaf = 0, mobT = 0, mobNext = 0, mobDoor = 0, mobLook = '';
 const FL = 52, depthOf = () => [2.9, 3.4, 4, 4.8][S.pand], between = (a, b) => a + Math.random() * (b - a), oneOf = a => a[Math.floor(Math.random() * a.length)];
-const CHAT = ['Mooi spul heb je hier!', 'Ik kijk even rond, hoor.', 'Is dat echt goud?', 'Mijn oma had er ook zo een.', 'Wat een leuke kat!', 'Zo, dat is geen koopje...', 'Hier had ik nou naar gezocht.', 'Mag ik dat even vasthouden?', 'Ik kom zo bij je.', 'Dat zou mooi staan op de kast.'], CHAT2 = ['Goedemorgen!', 'Leuke etalage!', 'Ik moet door, de bus komt zo.', 'Hé, die wil ik hebben!', 'Lekker weertje, hè?', 'Tot hoe laat ben je open?'];
+const CHAT = [tl('Mooi spul heb je hier!'), tl('Ik kijk even rond, hoor.'), tl('Is dat echt goud?'), tl('Mijn oma had er ook zo een.'), tl('Wat een leuke kat!'), tl('Zo, dat is geen koopje...'), tl('Hier had ik nou naar gezocht.'), tl('Mag ik dat even vasthouden?'), tl('Ik kom zo bij je.'), tl('Dat zou mooi staan op de kast.')], CHAT2 = [tl('Goedemorgen!'), tl('Leuke etalage!'), tl('Ik moet door, de bus komt zo.'), tl('Hé, die wil ik hebben!'), tl('Lekker weertje, hè?'), tl('Tot hoe laat ben je open?')];
 /** Wie nu niet al rondloopt of aan de toonbank staat. */
 function stranger() { const busyNames = [...mobs.zaal, ...mobs.buiten].map(p => p.F.name).concat(S.c ? who(S.c.p).name : ''); return oneOf(crowd().filter(f => !busyNames.includes(f.name))); }
 /** Rondje door de zaal: langs een paar vitrines, dingen bekijken, en weer naar buiten. */

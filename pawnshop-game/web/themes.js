@@ -1,26 +1,26 @@
 // Uiterlijk dat je in de Stijlwinkel koopt. Alles is versiering: niets hier maakt je sterker in het spel.
 const fish = (c, d) => pt('M0 10Q12 -4 28 8L38 0V20L28 12Q12 24 0 10Z', c) + ci(8, 8, 2.4, INK) + pt('M16 4Q22 10 16 16Z', d);
 const THEMES = {
-  klassiek: { n: 'Klassiek', d: 'Je vertrouwde pandjeshuis, met uitzicht op de stad.', gems: 0 },
-  west: { n: 'Wilde Westen', d: 'Stof, cactussen en een deal bij zonsondergang.', gems: 60, w: ['#d98a4a', '#c97838'], p: 'planks', sky: ['#ffb45e', '#ff7a5c'], view: 'west', top: ['#ffcf8a', '#8e4a24', '#6d3518'], lamp: '#c2264f', a: '#ffcf6b' },
-  jungle: { n: 'Junglehut', d: 'Tussen de lianen, naast een waterval.', gems: 80, w: ['#3fb56f', '#32a061'], p: 'leaves', sky: ['#a6f0ff', '#d9ffc4'], view: 'jungle', top: ['#e8b678', '#7a5a2a', '#5f441d'], lamp: '#ffd23f', a: '#b6f07a', fall: 'leaf' },
-  snoep: { n: 'Snoepwinkel', d: 'Alles is roze en ruikt naar suiker.', gems: 90, w: ['#ff9fd0', '#ffb8dd'], p: 'lines', sky: ['#bff0ff', '#ffe0f2'], view: 'snoep', top: ['#fff', '#7fdcc8', '#5cc9b2'], lamp: '#7b5cff', a: '#ffc4e2', fall: 'candy' },
-  zee: { n: 'Onderzee', d: 'Een winkel op de bodem van de oceaan. Vissen kijken mee.', gems: 120, w: ['#1f8fd0', '#1a7fbd'], p: 'waves', sky: ['#5ce0f0', '#1f7fc4'], view: 'zee', top: ['#ffe2a0', '#c98e4a', '#a87236'], lamp: '#ff7ab0', a: '#8fe9ff', fall: 'bubble' },
-  spook: { n: 'Spookhuis', d: 'Klanten komen graag. Of ze weer weggaan?', gems: 120, w: ['#6a4a9c', '#5d3f8c'], p: 'bricks', sky: ['#3a2670', '#c25a8a'], view: 'spook', top: ['#b7a3d9', '#3b2a5c', '#2b1c4a'], lamp: '#ff8a3d', a: '#ffb35c', fall: 'ghost' },
-  kerst: { n: 'Kerstwinkel', d: 'Verse sneeuw, lichtjes en warme chocomel.', gems: 140, w: ['#d9384a', '#c62f41'], p: 'stars', sky: ['#4b6bd0', '#c4d9ff'], view: 'kerst', top: ['#fff', '#1f8a5a', '#176e47'], lamp: '#ffd23f', a: '#ffd9a0', fall: 'snow', lights: 1 },
-  neon: { n: 'Neonstad', d: 'Het jaar 2099. Pandjeshuizen bestaan nog steeds.', gems: 180, w: ['#33207a', '#40298f'], p: 'grid', sky: ['#241260', '#ff3d9a'], view: 'neon', top: ['#3fe0ff', '#241260', '#3a1f86'], lamp: '#ff3d9a', a: '#7df0ff', fall: 'spark', lights: 1 },
-  ruimte: { n: 'Ruimtestation', d: 'Geen zwaartekracht, wel onderhandelen.', gems: 220, w: ['#8f9ac4', '#808cb8'], p: 'checks', sky: ['#120a33', '#3a2a86'], view: 'ruimte', top: ['#e6ecff', '#59649a', '#465080'], lamp: '#5cc8ff', a: '#c9c2ff', fall: 'spark' }
+  klassiek: { n: tl('Klassiek'), d: tl('Je vertrouwde pandjeshuis, met uitzicht op de stad.'), gems: 0 },
+  west: { n: tl('Wilde Westen'), d: tl('Stof, cactussen en een deal bij zonsondergang.'), gems: 60, w: ['#d98a4a', '#c97838'], p: 'planks', sky: ['#ffb45e', '#ff7a5c'], view: 'west', top: ['#ffcf8a', '#8e4a24', '#6d3518'], lamp: '#c2264f', a: '#ffcf6b' },
+  jungle: { n: tl('Junglehut'), d: tl('Tussen de lianen, naast een waterval.'), gems: 80, w: ['#3fb56f', '#32a061'], p: 'leaves', sky: ['#a6f0ff', '#d9ffc4'], view: 'jungle', top: ['#e8b678', '#7a5a2a', '#5f441d'], lamp: '#ffd23f', a: '#b6f07a', fall: 'leaf' },
+  snoep: { n: tl('Snoepwinkel'), d: tl('Alles is roze en ruikt naar suiker.'), gems: 90, w: ['#ff9fd0', '#ffb8dd'], p: 'lines', sky: ['#bff0ff', '#ffe0f2'], view: 'snoep', top: ['#fff', '#7fdcc8', '#5cc9b2'], lamp: '#7b5cff', a: '#ffc4e2', fall: 'candy' },
+  zee: { n: tl('Onderzee'), d: tl('Een winkel op de bodem van de oceaan. Vissen kijken mee.'), gems: 120, w: ['#1f8fd0', '#1a7fbd'], p: 'waves', sky: ['#5ce0f0', '#1f7fc4'], view: 'zee', top: ['#ffe2a0', '#c98e4a', '#a87236'], lamp: '#ff7ab0', a: '#8fe9ff', fall: 'bubble' },
+  spook: { n: tl('Spookhuis'), d: tl('Klanten komen graag. Of ze weer weggaan?'), gems: 120, w: ['#6a4a9c', '#5d3f8c'], p: 'bricks', sky: ['#3a2670', '#c25a8a'], view: 'spook', top: ['#b7a3d9', '#3b2a5c', '#2b1c4a'], lamp: '#ff8a3d', a: '#ffb35c', fall: 'ghost' },
+  kerst: { n: tl('Kerstwinkel'), d: tl('Verse sneeuw, lichtjes en warme chocomel.'), gems: 140, w: ['#d9384a', '#c62f41'], p: 'stars', sky: ['#4b6bd0', '#c4d9ff'], view: 'kerst', top: ['#fff', '#1f8a5a', '#176e47'], lamp: '#ffd23f', a: '#ffd9a0', fall: 'snow', lights: 1 },
+  neon: { n: tl('Neonstad'), d: tl('Het jaar 2099. Pandjeshuizen bestaan nog steeds.'), gems: 180, w: ['#33207a', '#40298f'], p: 'grid', sky: ['#241260', '#ff3d9a'], view: 'neon', top: ['#3fe0ff', '#241260', '#3a1f86'], lamp: '#ff3d9a', a: '#7df0ff', fall: 'spark', lights: 1 },
+  ruimte: { n: tl('Ruimtestation'), d: tl('Geen zwaartekracht, wel onderhandelen.'), gems: 220, w: ['#8f9ac4', '#808cb8'], p: 'checks', sky: ['#120a33', '#3a2a86'], view: 'ruimte', top: ['#e6ecff', '#59649a', '#465080'], lamp: '#5cc8ff', a: '#c9c2ff', fall: 'spark' }
 };
 const CATSKINS = {
-  rood: { n: 'Duit', d: 'Rood, rond en altijd bij de kassa.', gems: 0, c: ['#ff9a3d', '#fff3d6', '#d96a16'] }, zwart: { n: 'Schaduw', d: 'Brengt geluk, zegt hij zelf.', gems: 30, c: ['#4a3f66', '#cfc4e6', '#33294d'] },
-  sneeuw: { n: 'Sneeuwbal', d: 'Wit, pluizig en verwend.', gems: 40, c: ['#fff', '#ffd9e6', '#cfd6e6'], hat: 'bow' }, piraat: { n: 'Kapitein Klauw', d: 'Ruilt alleen voor vis.', gems: 70, c: ['#a8adc0', '#fff', '#7a8098'], hat: 'pirate' },
-  tijger: { n: 'Miniatuurtijger', d: 'Denkt dat hij heel groot is.', gems: 80, c: ['#ffc23d', '#fff', INK], hat: 'cool' }, koning: { n: 'Koning Kater', d: 'De winkel is eigenlijk van hem.', gems: 120, c: ['#8a6bff', '#fff3d6', '#573bd0'], hat: 'crown' },
-  robot: { n: 'Robokat 3000', d: 'Spint op zonne-energie.', gems: 150, c: ['#b9d6e6', '#7dffd6', '#6d94aa'], hat: 'antenna' }
+  rood: { n: tl('Duit'), d: tl('Rood, rond en altijd bij de kassa.'), gems: 0, c: ['#ff9a3d', '#fff3d6', '#d96a16'] }, zwart: { n: tl('Schaduw'), d: tl('Brengt geluk, zegt hij zelf.'), gems: 30, c: ['#4a3f66', '#cfc4e6', '#33294d'] },
+  sneeuw: { n: tl('Sneeuwbal'), d: tl('Wit, pluizig en verwend.'), gems: 40, c: ['#fff', '#ffd9e6', '#cfd6e6'], hat: 'bow' }, piraat: { n: tl('Kapitein Klauw'), d: tl('Ruilt alleen voor vis.'), gems: 70, c: ['#a8adc0', '#fff', '#7a8098'], hat: 'pirate' },
+  tijger: { n: tl('Miniatuurtijger'), d: tl('Denkt dat hij heel groot is.'), gems: 80, c: ['#ffc23d', '#fff', INK], hat: 'cool' }, koning: { n: tl('Koning Kater'), d: tl('De winkel is eigenlijk van hem.'), gems: 120, c: ['#8a6bff', '#fff3d6', '#573bd0'], hat: 'crown' },
+  robot: { n: tl('Robokat 3000'), d: tl('Spint op zonne-energie.'), gems: 150, c: ['#b9d6e6', '#7dffd6', '#6d94aa'], hat: 'antenna' }
 };
 const EFFECTS = {
-  confetti: { n: 'Confetti', d: 'Het klassieke feestje.', gems: 0, s: '' }, hart: { n: 'Hartjes', d: 'Zaken doen met liefde.', gems: 30, s: pt('M12 21Q0 12 3 6Q8 0 12 7Q16 0 21 6Q24 12 12 21Z', '#ff4f7a') },
-  ster: { n: 'Sterrenregen', d: 'Voor wie wil schitteren.', gems: 40, s: pt('M12 1L15 9L23 9L17 14L19 22L12 17L5 22L7 14L1 9L9 9Z', '#ffd23f') }, geld: { n: 'Geldregen', d: 'Het regent briefjes!', gems: 60, s: re(1, 6, 22, 13, '#5ee6a0', 2) + ci(12, 12.5, 4, '#fff') },
-  vis: { n: 'Visjes', d: 'De kat keurt dit goed.', gems: 60, s: `<g transform="scale(.6) translate(0 8)">${fish('#5cc8ff', '#fff')}</g>` }, diamant: { n: 'Diamanten', d: 'Subtiel is anders.', gems: 90, s: pt('M6 4H18L23 10L12 22L1 10Z', '#7de8ff') + pt('M12 22L8 10H16Z', '#fff') }
+  confetti: { n: tl('Confetti'), d: tl('Het klassieke feestje.'), gems: 0, s: '' }, hart: { n: tl('Hartjes'), d: tl('Zaken doen met liefde.'), gems: 30, s: pt('M12 21Q0 12 3 6Q8 0 12 7Q16 0 21 6Q24 12 12 21Z', '#ff4f7a') },
+  ster: { n: tl('Sterrenregen'), d: tl('Voor wie wil schitteren.'), gems: 40, s: pt('M12 1L15 9L23 9L17 14L19 22L12 17L5 22L7 14L1 9L9 9Z', '#ffd23f') }, geld: { n: tl('Geldregen'), d: tl('Het regent briefjes!'), gems: 60, s: re(1, 6, 22, 13, '#5ee6a0', 2) + ci(12, 12.5, 4, '#fff') },
+  vis: { n: tl('Visjes'), d: tl('De kat keurt dit goed.'), gems: 60, s: `<g transform="scale(.6) translate(0 8)">${fish('#5cc8ff', '#fff')}</g>` }, diamant: { n: tl('Diamanten'), d: tl('Subtiel is anders.'), gems: 90, s: pt('M6 4H18L23 10L12 22L1 10Z', '#7de8ff') + pt('M12 22L8 10H16Z', '#fff') }
 };
 const STYLES = { th: THEMES, cat: CATSKINS, fx: EFFECTS };
 /** Pakketten voor echt geld. Pas te koop als de app via Google Play loopt; zie README. */

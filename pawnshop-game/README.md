@@ -1,9 +1,11 @@
 # De Lommerd
 
-Nederlandstalige pandjeshuisgame voor Android en browser. Koop, beleen, ruil en verkoop spullen waarvan je de
+Pandjeshuisgame voor Android en browser, in acht talen. De speler geeft zijn eigen zaak een naam. Koop, beleen, ruil en verkoop spullen waarvan je de
 prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op tijd af.
 
 - `web/`: de game zelf (gewone HTML, CSS en JavaScript; open `index.html`)
+  - `taal.js`: naam van de game (`GAME`), de taalkeuze, de vertaalfunctie `tl` en de naam die de speler zijn zaak geeft
+  - `talen/`: de vertalingen Engels, Duits, Frans, Spaans, Portugees, Italiaans en Turks; de Nederlandse tekst is de sleutel
   - `engine.js`: spelregels, prijzen en balans
   - `items.js`: alle spullen met tekening, basisprijs en kans op vervalsing
   - `views.js`: de aanzichten zaal, vitrine, muur, opslag en voorgevel
@@ -30,3 +32,13 @@ De Stijlwinkel toont de pakketten uit `PACKS` in `web/themes.js` als "binnenkort
 een Google Play-ontwikkelaarsaccount met betaalprofiel, een app met eigen releasesleutel, de producten `gems_100`,
 `gems_300` en `gems_700` in Play Console, en de Google Play Billing Library in de Android-schil. Controleer elke
 aankoop voordat er diamanten worden bijgeschreven.
+
+## Naam van de game wijzigen
+
+Pas `GAME` aan in `web/taal.js`, `app_name` in `android/res/values/values.xml` en `<title>` in `web/index.html`.
+
+## Taal toevoegen
+
+Zet de code en naam in `LANGS` in `web/taal.js` en maak `web/talen/<code>.js` naar het voorbeeld van `en.js`.
+Zet nieuwe tekst in de code altijd in `tl('...')` of tl`` `...${waarde}` ``; ontbreekt de vertaling, dan verschijnt het Nederlands.
+`web/fonts/lilita-tr.woff2` bevat de Turkse letters die in Lilita One ontbreken (afgeleid van Lilita One, SIL Open Font License).

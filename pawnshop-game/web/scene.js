@@ -14,7 +14,7 @@ const FALL = { snow: () => ci(0, 0, 4, '#fff'), leaf: () => pt('M-8 6Q-8 -8 8 -8
 function shopSvg(id = '') {
   const d = decor(), th = using('th'), T = THEMES[th], far = !id && away(), prog = 1 - S.left / custMax(), k = SKY[Math.max(0, Math.min(3, Math.floor(prog * 3.99)))], sky = far ? PLACES[S.at].night ? ['#241a4d', '#8a3f86'] : k : T.sky || k, view = far ? S.at : T.view, rain = !view && !id && S.day % 4 === 3;
   const skin = id ? th === 'klassiek' ? HOMES[S.pand].n : th : skinOf(), paint = id ? th === 'klassiek' ? '-' + S.wall : '' : paintOf();
-  return `<svg class="scene" viewBox="12 4 376 322" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${id ? 'Voorbeeld: ' + T.n : S.c ? S.c.p.name + ' staat aan de toonbank' : 'Je winkel'}">
+  return `<svg class="scene" viewBox="12 4 376 322" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${id ? tl('Voorbeeld: ') + T.n : S.c ? S.c.p.name + tl(' staat aan de toonbank') : tl('Je winkel')}">
   <defs>${soft + plaqueDef}<linearGradient id="sky${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><clipPath id="win${id}"><rect x="118" y="10" width="164" height="270"/></clipPath></defs>
   ${DARK}<g clip-path="url(#win${id})"><rect x="118" y="10" width="164" height="270" fill="url(#sky${id})"/>${scenery(view, k)}${rain ? `<g class="rain">${Array.from({ length: 26 }, (_, i) => ln(`M${118 + (i * 37) % 170} ${-60 + (i * 53) % 330}l-3 16`, '#e6f7ff77', 1)).join('')}</g>` : ''}${pt('M130 200L190 14H214L130 276Z', '#ffffff14') + pt('M214 276L276 90V150L236 276Z', '#ffffff0f')}</g>
   ${shot(`balie-${skin}${paint}`)}<g${id ? '' : ' id="shelves"'}>${id ? '' : shelfSvg()}</g>
@@ -23,11 +23,11 @@ function shopSvg(id = '') {
   ${id ? '' : '<g transform="translate(200 300) scale(.88) translate(-200 -300)"><g id="who"></g></g>'}${shot('toog-' + skin)}${id || catAt() === 'balie' ? `<g transform="translate(330 202)">${cat()}</g>` : ''}${id ? '' : '<g id="thing"></g>'}</svg>`;
 }
 function titleSvg() {
-  return `<svg class="scene" viewBox="0 0 400 640" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Pandjeshuis De Lommerd bij avondrood">
+  return `<svg class="scene" viewBox="0 0 400 640" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${tl`Je pandjeshuis bij avondrood`}">
   <defs>${soft + goldDef}<linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1d1a3f"/><stop offset=".4" stop-color="#6a3f6e"/><stop offset=".72" stop-color="#e08a5c"/></linearGradient><linearGradient id="nacht" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0c081400"/><stop offset="1" stop-color="#0c0814d0"/></linearGradient></defs>
   <rect x="-600" y="-400" width="1600" height="1300" fill="url(#tsky)"/>${[-430, 0, 400].map(x => `<image href="img/uit-stad2.webp" x="${x}" y="226" width="440" height="330" preserveAspectRatio="none"/>`).join('')}<rect x="-600" y="548" width="1600" height="300" fill="#3a3436"/>
   <image href="img/titel-gracht.webp" x="-130" y="52" width="660" height="720" preserveAspectRatio="none"/>
   ${[['viool', 48, 446, 62], ['vaas', 114, 450, 58], ['kroon', 178, 452, 56], ['masker', 52, 368, 54], ['zakhorloge', 118, 370, 52], ['camera', 180, 366, 58]].map((a, i) => `<g class="ware" style="animation-delay:${.3 + i * .12}s">${shade(a[1] + a[3] / 2, a[2] + a[3] - 1, a[3] * .5, 4)}<svg x="${a[1]}" y="${a[2]}" width="${a[3]}" height="${a[3]}" viewBox="-6 -6 112 112">${ITEMS[a[0]].art}</svg></g>`).join('')}
   ${pt('M60 354H96L50 512H40V432Z', '#ffffff1c') + pt('M150 354H166L120 512H104Z', '#ffffff14')}
-  <text x="200" y="318" text-anchor="middle" font-size="27" textLength="236" lengthAdjust="spacingAndGlyphs" fill="url(#bladgoud)" style="font-family:Lilita,sans-serif">DE LOMMERD</text><rect x="-600" y="540" width="1600" height="360" fill="url(#nacht)"/></svg>`;
+  <text x="200" y="318" text-anchor="middle" font-size="27" textLength="${nameWidth(236)}" lengthAdjust="spacingAndGlyphs" fill="url(#bladgoud)" style="font-family:Lilita,sans-serif" stroke="#2c1a0c" stroke-width="3" stroke-linejoin="round" paint-order="stroke" id="gevelnaam">${esc(upper(myShop()))}</text><rect x="-600" y="540" width="1600" height="360" fill="url(#nacht)"/></svg>`;
 }

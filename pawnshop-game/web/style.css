@@ -1,5 +1,8 @@
 @font-face{font-family:Lilita;src:url(fonts/lilita.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Nunito;src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+@font-face{font-family:Lilita;src:url(fonts/lilita-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0141-0142,U+0160-0161,U+0178,U+017D-017E}
+@font-face{font-family:Lilita;src:url(fonts/lilita-tr.woff2) format("woff2");font-display:swap;unicode-range:U+011E-011F,U+0130,U+015E-015F}
+@font-face{font-family:Nunito;src:url(fonts/nunito-ext.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20BA}
 :root{color-scheme:light;--ink:#211812;--sun:#e8d9b8;--hot:#a3322a;--mint:#5fa98c;--sky:#a9c0cc;--pink:#dcb9a8;--cream:#f6eedd;--line:1px solid #5a432c66;--goud:#c9a050}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -112,7 +115,7 @@ dl{margin:0 0 14px}dl div{display:flex;justify-content:space-between;gap:16px;pa
 .fall{opacity:.85}
 @media(prefers-reduced-motion:no-preference){.fall{animation:fall 9s linear infinite}.rise{animation-name:rise}.twinkle{animation:twinkle 1.6s ease-in-out infinite alternate}}
 @keyframes fall{0%{transform:translate(0,-60px);opacity:0}15%,80%{opacity:.85}100%{transform:translate(26px,150px);opacity:0}}@keyframes rise{0%{transform:translate(0,90px);opacity:0}20%,75%{opacity:.85}100%{transform:translate(-14px,-120px);opacity:0}}@keyframes twinkle{from{opacity:.35}}
-@media(max-width:380px){#top{gap:6px;padding-inline:8px}#top .gems{padding:6px}#top .money{padding-inline:9px}#top b{font-size:18px}#top .money b{font-size:21px}#t-rep span{font-size:0}#t-rep span:after{content:"rep.";font-size:13px}}
+@media(max-width:380px){#top{gap:6px;padding-inline:8px}#top .gems{padding:6px}#top .money{padding-inline:9px}#top b{font-size:18px}#top .money b{font-size:21px}#t-rep span{font-size:0}#t-rep span:after{content:attr(data-kort);font-size:13px}}
 .panden>div{align-items:stretch}.panden svg{height:auto;min-height:128px}.panden>div>div{align-self:center}
 /* Vliegveldveiling, kaarten en pakjes */
 .air{background:#7b8ce0}.up .page.air:first-child{background:#7b8ce0}.homes{background:var(--sky)}.airpic{position:relative;height:190px;border:var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px}.binder{background:#b59cff}
@@ -149,3 +152,16 @@ dl{margin:0 0 14px}dl div{display:flex;justify-content:space-between;gap:16px;pa
 @keyframes glow{to{background:#cfe6d6;transform:translateY(-3px)}}
 #top b{white-space:nowrap}#top .money.lang b{font-size:18px}#top .money.lang{padding-inline:8px}
 @media(max-width:380px){#top:has(.lang) b{font-size:14px}#top .money.lang b{font-size:16px}#top:has(.lang) .queue i{width:4px}}
+/* naam van je zaak, naam van de game en taalkeuze */
+#home:not([hidden])+#modal{z-index:7}
+.logo{position:absolute;left:0;right:0;top:max(74px,calc(env(safe-area-inset-top) + 64px));text-align:center;font:400 clamp(38px,12vw,58px)/1 Lilita,sans-serif;color:#ffe9b8;text-shadow:0 2px 0 #7a4a1c,0 5px 16px #0009;pointer-events:none}
+.taalknop{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;background:#fff8e8;min-height:44px;padding:8px 16px}
+.naamvenster .sheet{text-align:center}
+.gevelbord{background:linear-gradient(#3d2716,#24150b);border:3px solid var(--goud);border-radius:12px;padding:16px 10px;margin:4px 0 14px;overflow:hidden;box-shadow:inset 0 2px 10px #000a}
+#naambord{display:block;font:400 clamp(17px,6.4vw,28px)/1.1 Lilita,sans-serif;color:#f3cf7c;white-space:nowrap;text-shadow:0 2px 0 #0008}
+#naam{width:100%;min-height:54px;border:2px solid #5a432c88;border-radius:14px;padding:8px 14px;font:800 20px/1.2 Nunito,sans-serif;color:var(--ink);background:#fff;text-align:center}
+#naam:focus{outline:3px solid var(--mint);outline-offset:1px}#naam.mis{animation:mis .35s;border-color:#c2264f}
+@keyframes mis{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.talen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.talen button{min-height:54px;font-size:18px}
+#top #t-day{flex:0 0 auto}#top #t-day .queue{width:0;min-width:100%}#top #t-rep{flex:1 1 0}
+@media(max-width:340px){#top #t-day b,#top #t-rep b{font-size:15px}#top:has(.lang) #t-day b,#top:has(.lang) #t-rep b{font-size:13px}}

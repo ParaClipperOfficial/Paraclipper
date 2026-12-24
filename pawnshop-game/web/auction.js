@@ -1,17 +1,17 @@
 // De luchthaven: vier veilingzalen waar je live biedt tegen drie rivalen. Komt vrij als de schuld is afgelost.
-const RIVALS = [{ name: 'Baron Bas', seed: 311 }, { name: 'Mevrouw Vogel', seed: 9042 }, { name: 'Kees Schroot', seed: 77123 }, { name: 'Tante Truus', seed: 5120 }, { name: 'Dokter Goud', seed: 8803 }, { name: 'Lady Pearl', seed: 60017 }];
+const RIVALS = [{ name: tl('Baron Bas'), seed: 311 }, { name: tl('Mevrouw Vogel'), seed: 9042 }, { name: tl('Kees Schroot'), seed: 77123 }, { name: tl('Tante Truus'), seed: 5120 }, { name: tl('Dokter Goud'), seed: 8803 }, { name: tl('Lady Pearl'), seed: 60017 }];
 /** wait = dagen tot de zaal weer open is, riv = wie er meebieden. */
 const HALLS = {
-  bagage: { n: 'Verloren bagage', t: 'Rugzakken, koffers en alles wat reizigers vergaten. Goedkoop en onvoorspelbaar.', fee: 75, wait: 2, riv: [3, 2, 1], face: 90210, pod: ['#2f9ad6', '#ffd23f'] },
-  hangar: { n: 'Vliegtuighangar', t: 'Van pilotenpet tot complete cockpit.', fee: 250, wait: 2, riv: [0, 1, 2], face: 4242, pod: ['#a5582b', '#ffd23f'] },
-  douane: { n: 'Douanedepot', t: 'In beslag genomen luxe: horloges, goud, kunst en wapens. Pas op, er zit nep tussen.', fee: 400, wait: 3, riv: [2, 4, 0], face: 1377, pod: ['#3f8f63', '#fff3d6'] },
-  top: { n: 'Topstukkenzaal', t: 'Wereldberoemde vondsten. Neem veel geld mee.', fee: 1500, wait: 5, riv: [5, 4, 0], face: 27182, pod: ['#8f1639', '#ffd23f'] }
+  bagage: { n: tl('Verloren bagage'), t: tl('Rugzakken, koffers en alles wat reizigers vergaten. Goedkoop en onvoorspelbaar.'), fee: 75, wait: 2, riv: [3, 2, 1], face: 90210, pod: ['#2f9ad6', '#ffd23f'] },
+  hangar: { n: tl('Vliegtuighangar'), t: tl('Van pilotenpet tot complete cockpit.'), fee: 250, wait: 2, riv: [0, 1, 2], face: 4242, pod: ['#a5582b', '#ffd23f'] },
+  douane: { n: tl('Douanedepot'), t: tl('In beslag genomen luxe: horloges, goud, kunst en wapens. Pas op, er zit nep tussen.'), fee: 400, wait: 3, riv: [2, 4, 0], face: 1377, pod: ['#3f8f63', '#fff3d6'] },
+  top: { n: tl('Topstukkenzaal'), t: tl('Wereldberoemde vondsten. Neem veel geld mee.'), fee: 1500, wait: 5, riv: [5, 4, 0], face: 27182, pod: ['#8f1639', '#ffd23f'] }
 };
 const airOpen = () => S.debt <= 0;
 const airReady = h => airOpen() && !S.auc && S.day >= S.airNext && S.day >= (S.halls[h] || 0);
 const lotValue = l => l.items.reduce((a, i) => a + worth(i), 0);
 const hallNow = () => S.auc.hall || 'hangar', rival = i => RIVALS[HALLS[hallNow()].riv[i]];
-const BAGS = { rugzak: { n: 'Verloren rugzak', c: [2, 2], t: 'Er zitten 2 dingen in.' }, koffer: { n: 'Verloren koffer', c: [2, 3], t: 'Nooit opgehaald van de bagageband. Er zitten 2 of 3 dingen in.' }, kist: { n: 'Vergeten vrachtkist', c: [4, 5], t: 'Stond jaren in een loods. Er zitten 4 of 5 dingen in.' } };
+const BAGS = { rugzak: { n: tl('Verloren rugzak'), c: [2, 2], t: tl('Er zitten 2 dingen in.') }, koffer: { n: tl('Verloren koffer'), c: [2, 3], t: tl('Nooit opgehaald van de bagageband. Er zitten 2 of 3 dingen in.') }, kist: { n: tl('Vergeten vrachtkist'), c: [4, 5], t: tl('Stond jaren in een loods. Er zitten 4 of 5 dingen in.') } };
 /** Wat er in een tas zit: vaak iets gewoons, soms iets dat niemand had verwacht. */
 function bagItem(kind) {
   const r = R(), from = f => pick(Object.keys(ITEMS).filter(i => !ITEMS[i].card && f(ITEMS[i])));
@@ -82,32 +82,32 @@ function hallSvg(h, id = '') {
   ${shade(236, 326, 86, 9)}<image href="img/podium-${h}.webp" x="162" y="198" width="148" height="141"/>
   <image class="gavel"${live ? ' id="gavel"' : ''} href="img/hamer.webp" x="268" y="158" width="38" height="52"/>${live ? '<g id="lot"></g>' : ''}</svg>`;
 }
-const CALLS = ['Wie biedt meer?', 'Eenmaal...', 'Andermaal...'];
+const CALLS = [tl('Wie biedt meer?'), tl('Eenmaal...'), tl('Andermaal...')];
 function hangar() {
   const a = S.auc, l = a.lots[a.i], bag = BAGS[l.kind], it = l.items[0], g = bag ? null : guess(it);
-  return `<section class="stage" id="hstage">${hallSvg(hallNow())}<div class="bubble"><b>Veilingmeester</b><span id="call"></span></div><div id="stamp"></div></section><section class="panel hangar">
-    <div class="title"><h2>${bag ? bag.n : D(it).n}</h2>${bag ? chip('Inhoud onbekend', '#d8cfe6') : chips(it)}<span class="lotnr">kavel ${a.i + 1} van ${a.lots.length}</span></div>
+  return `<section class="stage" id="hstage">${hallSvg(hallNow())}<div class="bubble"><b>${tl`Veilingmeester`}</b><span id="call"></span></div><div id="stamp"></div></section><section class="panel hangar">
+    <div class="title"><h2>${bag ? bag.n : D(it).n}</h2>${bag ? chip(tl('Inhoud onbekend'), '#d8cfe6') : chips(it)}<span class="lotnr">${tl`kavel ${a.i + 1} van ${a.lots.length}`}</span></div>
     <p class="info">${bag ? bag.t : INFO[it.id]}</p>
-    <div class="bidders">${[0, 1, 2].map(rival).map((r, i) => `<div id="r-${i}">${bust(r, 1)}<b>${r.name.split(' ').pop()}</b><span></span></div>`).join('')}<div id="r-ik">${pic(S.use.cat ? 'zakhorloge' : 'ring')}<b>Jij</b><span></span></div></div>
-    <div class="cards"><div class="ask"><span>Hoogste bod</span><b id="hbid"></b></div><div class="est"><span>Jij schat</span><b class="small">${g ? `${eur(g[0])} – ${eur(g[1])}` : 'geen idee'}</b></div></div>
-    <p class="warn" id="hwarn"></p><div id="live" class="row">${btn('airbid', '', { c: 'main' })}${btn('airpass', 'Laat maar gaan', { c: 'alt' })}</div><div id="after" hidden>${btn('airnext', a.i + 1 < a.lots.length ? 'Volgende kavel' : 'Terug naar de winkel', { c: 'main wide' })}</div></section>`;
+    <div class="bidders">${[0, 1, 2].map(rival).map((r, i) => `<div id="r-${i}">${bust(r, 1)}<b>${r.name.split(' ').pop()}</b><span></span></div>`).join('')}<div id="r-ik">${pic(S.use.cat ? 'zakhorloge' : 'ring')}<b>${tl`Jij`}</b><span></span></div></div>
+    <div class="cards"><div class="ask"><span>${tl`Hoogste bod`}</span><b id="hbid"></b></div><div class="est"><span>${tl`Jij schat`}</span><b class="small">${g ? `${eur(g[0])} – ${eur(g[1])}` : tl('geen idee')}</b></div></div>
+    <p class="warn" id="hwarn"></p><div id="live" class="row">${btn('airbid', '', { c: 'main' })}${btn('airpass', tl('Laat maar gaan'), { c: 'alt' })}</div><div id="after" hidden>${btn('airnext', a.i + 1 < a.lots.length ? tl('Volgende kavel') : tl('Terug naar de winkel'), { c: 'main wide' })}</div></section>`;
 }
 /** Werkt alleen teksten bij, zodat een tik op een knop nooit verloren gaat. */
 function paintAuction() {
   const a = S.auc; if (!a || !$('hbid')) return; const n = nextBid(), mine = a.who === 'ik', l = a.lots[a.i];
   if (!$('lot').innerHTML) $('lot').innerHTML = `<g class="drop"><svg x="70" y="186" width="112" height="112" viewBox="-6 -6 112 112">${lotArt(l)}</svg></g>`;
-  $('hbid').textContent = a.bid ? eur(a.bid) : 'nog geen';
+  $('hbid').textContent = a.bid ? eur(a.bid) : tl('nog geen');
   a.riv.forEach((r, i) => { const e = $('r-' + i); e.className = a.who === i ? 'lead' : a.riv[i].max < n && !a.done ? 'out' : ''; e.lastElementChild.textContent = a.who === i ? eur(a.bid) : a.riv[i].last ? eur(a.riv[i].last) : ''; });
   $('r-ik').className = mine ? 'lead' : ''; $('r-ik').lastElementChild.textContent = mine ? eur(a.bid) : '';
-  $('call').textContent = a.done === 'won' ? `Verkocht aan jou voor ${eur(a.bid)}!` : a.done === 'lost' ? `Verkocht aan ${rival(a.who).name} voor ${eur(a.bid)}!` : a.done ? 'Geen biedingen. Volgende!' : a.calls ? CALLS[a.calls] : a.who === null ? `Wie opent met ${eur(a.start)}?` : mine ? `${eur(a.bid)} van de pandjesbaas!` : `${eur(a.bid)} van ${rival(a.who).name}!`;
-  const b = $('b-airbid'), off = mine || S.cash < n || !airRoom(); b.disabled = off; b.textContent = mine ? 'Jij staat bovenaan' : `Bied ${eur(n)}`;
-  $('b-airpass').disabled = mine; $('hwarn').textContent = a.done || mine ? '' : !airRoom() ? 'Je opslagkamer is vol. Maak eerst ruimte.' : S.cash < n ? 'Je hebt niet genoeg geld voor dit bod.' : '';
+  $('call').textContent = a.done === 'won' ? tl`Verkocht aan jou voor ${eur(a.bid)}!` : a.done === 'lost' ? tl`Verkocht aan ${rival(a.who).name} voor ${eur(a.bid)}!` : a.done ? tl('Geen biedingen. Volgende!') : a.calls ? CALLS[a.calls] : a.who === null ? tl`Wie opent met ${eur(a.start)}?` : mine ? tl`${eur(a.bid)} van de pandjesbaas!` : tl`${eur(a.bid)} van ${rival(a.who).name}!`;
+  const b = $('b-airbid'), off = mine || S.cash < n || !airRoom(); b.disabled = off; b.textContent = mine ? tl('Jij staat bovenaan') : tl`Bied ${eur(n)}`;
+  $('b-airpass').disabled = mine; $('hwarn').textContent = a.done || mine ? '' : !airRoom() ? tl('Je opslagkamer is vol. Maak eerst ruimte.') : S.cash < n ? tl('Je hebt niet genoeg geld voor dit bod.') : '';
   $('live').hidden = !!a.done; $('after').hidden = !a.done;
 }
 function settled() {
   const a = S.auc; if (!a || !a.done) return; const g = $('gavel'); if (g) g.classList.add('hit'); sound(a.done === 'won' ? 'deal' : 'drop'); buzz(40);
-  stamp(a.done === 'won' ? 'GEWONNEN' : a.done === 'lost' ? 'WEG!' : 'NIET VERKOCHT', a.done === 'won'); bar(); save();
-  if (a.done === 'won') { const l = a.lots[a.i]; setTimeout(() => { if (S.auc !== a) return; if (BAGS[l.kind]) loot = { t: `In de ${l.kind} zat...`, ids: l.items.map(i => i.uid), paid: a.bid }; else reveal_ = l.items[0].uid; phase(); }, calm ? 0 : 900); }
+  stamp(a.done === 'won' ? tl('GEWONNEN') : a.done === 'lost' ? tl('WEG!') : tl('NIET VERKOCHT'), a.done === 'won'); bar(); save();
+  if (a.done === 'won') { const l = a.lots[a.i]; setTimeout(() => { if (S.auc !== a) return; if (BAGS[l.kind]) loot = { t: tl('Dit zat erin:'), ids: l.items.map(i => i.uid), paid: a.bid }; else reveal_ = l.items[0].uid; phase(); }, calm ? 0 : 900); }
 }
 function runAuction() {
   clearInterval(aucTimer); if (!S.auc || tab !== 'hangar') return; paintAuction();
@@ -115,6 +115,6 @@ function runAuction() {
 }
 function lootHtml() {
   const its = loot.ids.map(id => S.stock.find(i => i.uid === id)).filter(Boolean), sum = its.reduce((a, i) => a + worth(i), 0), win = sum - loot.paid;
-  return `<h1>${loot.t}</h1><div class="loot">${its.map((it, i) => `<div class="flip" style="--i:${i};--c:${RARE[rarity(it.id)].c}"><span class="${it.trait === 'holo' ? 'holo' : ''}">${pic(it.id)}</span><b>${D(it).n}</b><small>${it.fake ? 'vervalsing' : it.trait ? TRAITS[it.trait].n.toLowerCase() : RARE[rarity(it.id)].n.toLowerCase()}${it.fresh ? ', nieuw!' : ''}</small><strong>${eur(worth(it))}</strong></div>`).join('')}</div><div class="cards"><div class="ask"><span>Betaald</span><b>${eur(loot.paid)}</b></div><div class="est"><span>Samen waard</span><b>${eur(sum)}</b></div></div><p class="verdict on ${win >= 0 ? 'good' : 'badt'}">${win >= 0 ? `${eur(win)} winst` : `${eur(-win)} verlies`}</p>${btn('unloot', 'Naar de opslag', { c: 'main wide' })}`;
+  return `<h1>${loot.t}</h1><div class="loot">${its.map((it, i) => `<div class="flip" style="--i:${i};--c:${RARE[rarity(it.id)].c}"><span class="${it.trait === 'holo' ? 'holo' : ''}">${pic(it.id)}</span><b>${D(it).n}</b><small>${it.fake ? tl('vervalsing') : it.trait ? low(TRAITS[it.trait].n) : low(RARE[rarity(it.id)].n)}${it.fresh ? tl(', nieuw!') : ''}</small><strong>${eur(worth(it))}</strong></div>`).join('')}</div><div class="cards"><div class="ask"><span>${tl`Betaald`}</span><b>${eur(loot.paid)}</b></div><div class="est"><span>${tl`Samen waard`}</span><b>${eur(sum)}</b></div></div><p class="verdict on ${win >= 0 ? 'good' : 'badt'}">${win >= 0 ? tl`${eur(win)} winst` : tl`${eur(-win)} verlies`}</p>${btn('unloot', tl('Naar de opslag'), { c: 'main wide' })}`;
 }
-const airCard = () => `<section class="page air" id="air"><h1>De luchthaven</h1><p>Op een vliegveld blijft van alles achter. In vier zalen bied je live tegen drie rivalen. Je kunt één zaal per dag bezoeken.</p>${airOpen() ? '' : '<p><b>Nog op slot.</b> Los eerst je hele schuld af, dan krijg je een uitnodiging.</p>'}<div class="panden halls">${Object.entries(HALLS).map(([h, H]) => { const back = Math.max(S.airNext, S.halls[h] || 0), here = S.auc && hallNow() === h; return `<div><span class="hallpic">${hallSvg(h, '-' + h)}</span><div><b>${H.n}</b><p>${H.t}</p>${!airOpen() ? '<span class="maxed">Op slot</span>' : here ? btn('air', 'Terug naar de veiling', { v: h, c: 'main' }) : S.auc ? '<span class="maxed">Je bent nu in een andere zaal</span>' : airReady(h) ? btn('air', `Entree ${eur(H.fee)}`, { v: h, c: 'main', off: S.cash < H.fee }) : `<span class="maxed">Weer open op dag ${back}</span>`}</div></div>`; }).join('')}</div></section>`;
+const airCard = () => `<section class="page air" id="air"><h1>${tl`De luchthaven`}</h1><p>${tl`Op een vliegveld blijft van alles achter. In vier zalen bied je live tegen drie rivalen. Je kunt één zaal per dag bezoeken.`}</p>${airOpen() ? '' : `<p><b>${tl`Nog op slot.`}</b> ${tl`Los eerst je hele schuld af, dan krijg je een uitnodiging.`}</p>`}<div class="panden halls">${Object.entries(HALLS).map(([h, H]) => { const back = Math.max(S.airNext, S.halls[h] || 0), here = S.auc && hallNow() === h; return `<div><span class="hallpic">${hallSvg(h, '-' + h)}</span><div><b>${H.n}</b><p>${H.t}</p>${!airOpen() ? `<span class="maxed">${tl`Op slot`}</span>` : here ? btn('air', tl('Terug naar de veiling'), { v: h, c: 'main' }) : S.auc ? `<span class="maxed">${tl`Je bent nu in een andere zaal`}</span>` : airReady(h) ? btn('air', tl`Entree ${eur(H.fee)}`, { v: h, c: 'main', off: S.cash < H.fee }) : `<span class="maxed">${tl`Weer open op dag ${back}`}</span>`}</div></div>`; }).join('')}</div></section>`;

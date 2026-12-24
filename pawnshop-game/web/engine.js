@@ -1,33 +1,33 @@
 // Spelregels. Alles staat in S (gewone JSON), zodat opslaan en laden vanzelf werkt.
 const DEBT = 7500, DEADLINE = 30, SAVE_VERSION = 1;
-const CONDS = [{ n: 'versleten', m: .5 }, { n: 'gebruikt', m: .75 }, { n: 'goed', m: 1 }, { n: 'topstaat', m: 1.25 }];
+const CONDS = [{ n: tl('versleten'), m: .5 }, { n: tl('gebruikt'), m: .75 }, { n: tl('goed'), m: 1 }, { n: tl('topstaat'), m: 1.25 }];
 const UPS = {
-  vitrine: { n: 'Grotere etalage', d: ['Een paar planken', '2 extra plekken', '5 extra plekken', '8 extra plekken'], cost: [300, 800, 1800] },
-  opslag: { n: 'Grotere opslagkamer', d: ['Een klein hok', '4 extra plekken', '9 extra plekken', '18 extra plekken'], cost: [200, 550, 1200] },
-  loep: { n: 'Betere loep', d: ['Een krasserig vergrootglas', 'Schattingen nauwkeuriger, meer vervalsingen gezien', 'Juweliersloep: nog scherper', 'Microscoop: bijna niets ontgaat je'], cost: [250, 700, 1600] },
-  bank: { n: 'Werkplaats', d: ['1 reparatie per dag', '2 reparaties per dag, 20% goedkoper', '3 reparaties per dag, 40% goedkoper'], cost: [350, 950] },
-  kluis: { n: 'Kluisruimte', d: ['25% rente op leningen', '35% rente op leningen', '45% rente op leningen'], cost: [450, 1300] },
-  thee: { n: 'Theehoek', d: ['Klanten staan te wachten', 'Klanten hebben 1 extra geduld', 'Klanten hebben 2 extra geduld'], cost: [400, 1100] },
-  zaal: { n: 'Museumzaal', d: ['Museumstuk: kopers betalen 2% meer', 'Museumstuk: kopers betalen 3% meer', 'Museumstuk: kopers betalen 5% meer'], cost: [900, 2400] },
-  slot: { n: 'Slot en alarm', d: ['Een roestig hangslot', 'Minder kans op inbraak', 'Inbrekers lopen liever door'], cost: [300, 900] },
-  bord: { n: 'Uithangbord', d: ['Een verbleekt bordje', '1 extra klant per dag', '2 extra klanten per dag', '3 extra klanten per dag, rijkere kopers'], cost: [400, 1000, 2200] }
+  vitrine: { n: tl('Grotere etalage'), d: [tl('Een paar planken'), tl('2 extra plekken'), tl('5 extra plekken'), tl('8 extra plekken')], cost: [300, 800, 1800] },
+  opslag: { n: tl('Grotere opslagkamer'), d: [tl('Een klein hok'), tl('4 extra plekken'), tl('9 extra plekken'), tl('18 extra plekken')], cost: [200, 550, 1200] },
+  loep: { n: tl('Betere loep'), d: [tl('Een krasserig vergrootglas'), tl('Schattingen nauwkeuriger, meer vervalsingen gezien'), tl('Juweliersloep: nog scherper'), tl('Microscoop: bijna niets ontgaat je')], cost: [250, 700, 1600] },
+  bank: { n: tl('Werkplaats'), d: [tl('1 reparatie per dag'), tl('2 reparaties per dag, 20% goedkoper'), tl('3 reparaties per dag, 40% goedkoper')], cost: [350, 950] },
+  kluis: { n: tl('Kluisruimte'), d: [tl('25% rente op leningen'), tl('35% rente op leningen'), tl('45% rente op leningen')], cost: [450, 1300] },
+  thee: { n: tl('Theehoek'), d: [tl('Klanten staan te wachten'), tl('Klanten hebben 1 extra geduld'), tl('Klanten hebben 2 extra geduld')], cost: [400, 1100] },
+  zaal: { n: tl('Museumzaal'), d: [tl('Museumstuk: kopers betalen 2% meer'), tl('Museumstuk: kopers betalen 3% meer'), tl('Museumstuk: kopers betalen 5% meer')], cost: [900, 2400] },
+  slot: { n: tl('Slot en alarm'), d: [tl('Een roestig hangslot'), tl('Minder kans op inbraak'), tl('Inbrekers lopen liever door')], cost: [300, 900] },
+  bord: { n: tl('Uithangbord'), d: [tl('Een verbleekt bordje'), tl('1 extra klant per dag'), tl('2 extra klanten per dag'), tl('3 extra klanten per dag, rijkere kopers')], cost: [400, 1000, 2200] }
 };
 const ROOMS = ['vitrine', 'opslag', 'bank', 'kluis', 'thee', 'zaal'];
 /** Panden: elk pand geeft ruimte en klanten, en laat je de ruimtes verder uitbouwen. */
 const PANDEN = [
-  { n: 'Winkeltje in de steeg', cost: 0, show: 0, store: 0, cust: 0, rent: 0, cats: ['spul', 'gereed'], t: 'Klein, tochtig, maar van jou.' },
-  { n: 'Zaak in de winkelstraat', cost: 1500, show: 2, store: 3, cust: 1, rent: 20, cats: ['elektro', 'muziek'], t: 'Meer etalage, meer loop.' },
-  { n: 'Grachtenpand', cost: 5000, show: 4, store: 8, cust: 2, rent: 50, cats: ['antiek', 'schilderij'], t: 'Statig pand met rijkere klanten.' },
-  { n: 'Veilinghuis De Lommerd', cost: 14000, show: 8, store: 16, cust: 3, rent: 110, cats: ['kunst', 'sieraad', 'horloge'], t: 'Het beroemdste adres van de stad.' }
+  { n: tl('Winkeltje in de steeg'), cost: 0, show: 0, store: 0, cust: 0, rent: 0, cats: ['spul', 'gereed'], t: tl('Klein, tochtig, maar van jou.') },
+  { n: tl('Zaak in de winkelstraat'), cost: 1500, show: 2, store: 3, cust: 1, rent: 20, cats: ['elektro', 'muziek'], t: tl('Meer etalage, meer loop.') },
+  { n: tl('Grachtenpand'), cost: 5000, show: 4, store: 8, cust: 2, rent: 50, cats: ['antiek', 'schilderij'], t: tl('Statig pand met rijkere klanten.') },
+  { n: tl('Het oude veilinghuis'), cost: 14000, show: 8, store: 16, cust: 3, rent: 110, cats: ['kunst', 'sieraad', 'horloge'], t: tl('Het beroemdste adres van de stad.') }
 ];
 /** Winkels in andere steden. Ze verdienen elke nacht geld, en je kunt er zelf gaan staan. */
 const STORES = {
-  thuis: { n: 'De Lommerd', city: 'Thuis', cost: 0, inc: 60, cats: [], t: 'Je eerste winkel. Van alles wat.' },
-  haven: { n: 'Havenloods', city: 'Rotterdam', cost: 3500, inc: 180, cats: ['spul', 'gereed', 'bagage'], hot: ['scheepsbel', 'lantaarn', 'harpoen', 'scheepsklok', 'kleipijp', 'k_walvis', 'piaster', 'melkbus'], t: 'Verse lading uit containers.' },
-  parijs: { n: 'Petit Trésor', city: 'Parijs', cost: 9000, inc: 420, cats: ['kunst', 'schilderij', 'antiek'], hot: ['lelies', 'zelfkat', 'banaan', 'glasinlood', 'secretaire', 'affiche', 'accordeon', 'deco'], t: 'Schilders, dromers en dure smaak.' },
-  tokio: { n: 'Lucky Neko', city: 'Tokio', cost: 14000, inc: 600, cats: ['elektro', 'kaart'], hot: ['katana', 'masker', 'arcade', 'robot', 'robothond', 'k_tijger', 'snoermunt', 'synth'], t: 'Retro-gadgets en zeldzame kaarten.' },
-  cairo: { n: 'Bazaar van de Farao', city: 'Caïro', cost: 20000, inc: 850, cats: ['artefact', 'munt', 'wapen'], hot: ['goudmasker', 'canope', 'scarabee', 'kattenbeeld', 'sarcofaag', 'goudendolk', 'olielamp', 'romlamp'], t: 'Echte artefacten en oude munten. En heel veel neppe.' },
-  newyork: { n: 'Big Apple Pawn', city: 'New York', cost: 30000, inc: 1250, cats: ['sieraad', 'horloge', 'muziek'], hot: ['graffiti', 'jukebox', 'saxofoon', 'pophandschoen', 'honkbal', 'arcade', 'diamantuur', 'sneakers'], t: 'Grote deals, grote ego\'s.' }
+  thuis: { n: tl('Thuis'), city: tl('Thuis'), cost: 0, inc: 60, cats: [], t: tl('Je eerste winkel. Van alles wat.') },
+  haven: { n: tl('Havenloods'), city: tl('Rotterdam'), cost: 3500, inc: 180, cats: ['spul', 'gereed', 'bagage'], hot: ['scheepsbel', 'lantaarn', 'harpoen', 'scheepsklok', 'kleipijp', 'k_walvis', 'piaster', 'melkbus'], t: tl('Verse lading uit containers.') },
+  parijs: { n: tl('Petit Trésor'), city: tl('Parijs'), cost: 9000, inc: 420, cats: ['kunst', 'schilderij', 'antiek'], hot: ['lelies', 'zelfkat', 'banaan', 'glasinlood', 'secretaire', 'affiche', 'accordeon', 'deco'], t: tl('Schilders, dromers en dure smaak.') },
+  tokio: { n: tl('Lucky Neko'), city: tl('Tokio'), cost: 14000, inc: 600, cats: ['elektro', 'kaart'], hot: ['katana', 'masker', 'arcade', 'robot', 'robothond', 'k_tijger', 'snoermunt', 'synth'], t: tl('Retro-gadgets en zeldzame kaarten.') },
+  cairo: { n: tl('Bazaar van de Farao'), city: tl('Caïro'), cost: 20000, inc: 850, cats: ['artefact', 'munt', 'wapen'], hot: ['goudmasker', 'canope', 'scarabee', 'kattenbeeld', 'sarcofaag', 'goudendolk', 'olielamp', 'romlamp'], t: tl('Echte artefacten en oude munten. En heel veel neppe.') },
+  newyork: { n: tl('Big Apple Pawn'), city: tl('New York'), cost: 30000, inc: 1250, cats: ['sieraad', 'horloge', 'muziek'], hot: ['graffiti', 'jukebox', 'saxofoon', 'pophandschoen', 'honkbal', 'arcade', 'diamantuur', 'sneakers'], t: tl('Grote deals, grote ego\'s.') }
 };
 const special = cat => STORES[S.at].cats.includes(cat);
 /** Wat hier het meest langskomt: in een andere stad sterk, thuis per pand een beetje. */
@@ -52,43 +52,44 @@ const dumpPrice = it => nice(worth(it) * .5);
 function dump(it) { const p = dumpPrice(it); S.cash += p; S.today.in += p; S.stat.sold++; S.stat.profit += p - it.paid; S.stock = S.stock.filter(i => i !== it); return p; }
 /** Nieuwe velden voor spellen die met een oudere versie zijn begonnen. */
 function upgradeSave() {
+  S.ev = EVENTS.find(e => e.c === S.ev.c && e.m === S.ev.m && e.cop === S.ev.cop) || S.ev; // het nieuws in de taal van nu
   if (S.airNext == null) { S.airNext = 0; S.auc = null; }
   if (!S.halls) S.halls = {};
   if (!S.staff) S.staff = {};
   if (S.gems == null) { S.gems = 40 + 2 * Object.keys(S.album).length; S.own = { th: ['klassiek'], cat: ['rood'], fx: ['confetti'] }; S.use = { th: 'klassiek', cat: 'rood', fx: 'confetti' }; S.stores = ['thuis']; S.at = 'thuis'; }
 }
 const SHOWCAP = [4, 6, 9, 12], STORECAP = [6, 10, 15, 24];
-const WALLS = { groen: { n: 'Zeegroen', c: ['#2bb8a3', '#25a794'], cost: 0 }, wijn: { n: 'Wijnrood', c: ['#e0486a', '#d03c5e'], cost: 150 }, paars: { n: 'Pruimpaars', c: ['#8a6bff', '#7c5cf2'], cost: 150 }, oker: { n: 'Okergeel', c: ['#ffb03a', '#f5a026'], cost: 150 } };
+const WALLS = { groen: { n: tl('Zeegroen'), c: ['#2bb8a3', '#25a794'], cost: 0 }, wijn: { n: tl('Wijnrood'), c: ['#e0486a', '#d03c5e'], cost: 150 }, paars: { n: tl('Pruimpaars'), c: ['#8a6bff', '#7c5cf2'], cost: 150 }, oker: { n: tl('Okergeel'), c: ['#ffb03a', '#f5a026'], cost: 150 } };
 const EVENTS = [
-  { h: 'Rustige dag in de stad', t: 'Geen bijzonder nieuws. De prijzen zijn normaal.' },
-  { h: 'Goudprijs schiet omhoog', t: 'Sieraden zijn vandaag 40% meer waard.', c: 'sieraad', m: 1.4 },
-  { h: 'Nepgoud overspoelt de markt', t: 'Sieraden zijn vandaag 30% minder waard.', c: 'sieraad', m: .7 },
-  { h: 'Retro is weer helemaal in', t: 'Elektronica is vandaag 45% meer waard.', c: 'elektro', m: 1.45 },
-  { h: 'Muziekfestival in het park', t: 'Muziekspullen zijn vandaag 40% meer waard.', c: 'muziek', m: 1.4 },
-  { h: 'Conservatorium houdt uitverkoop', t: 'Muziekspullen zijn vandaag 30% minder waard.', c: 'muziek', m: .7 },
-  { h: 'Kunstbeurs geopend', t: 'Kunst is vandaag 35% meer waard.', c: 'kunst', m: 1.35 },
-  { h: 'Museum opent nieuwe vleugel', t: 'Artefacten zijn vandaag 35% meer waard.', c: 'artefact', m: 1.35 },
-  { h: 'Tv-programma over antiek breekt records', t: 'Antiek is vandaag 40% meer waard.', c: 'antiek', m: 1.4 },
-  { h: 'Rommelmarkt trekt duizenden mensen', t: 'Dagelijkse spullen zijn vandaag 40% meer waard.', c: 'spul', m: 1.4 },
-  { h: 'Kaartenbeurs in de Jaarbeurs', t: 'Verzamelkaarten zijn vandaag 50% meer waard.', c: 'kaart', m: 1.5 },
-  { h: 'Verloren meesterwerk teruggevonden', t: 'Schilderijen zijn vandaag 35% meer waard.', c: 'schilderij', m: 1.35 },
-  { h: 'Vervalser opgepakt in Antwerpen', t: 'Schilderijen zijn vandaag 30% minder waard.', c: 'schilderij', m: .7 },
-  { h: 'Vliegshow trekt honderdduizend bezoekers', t: 'Luchtvaartspullen zijn vandaag 40% meer waard.', c: 'vlieg', m: 1.4 },
-  { h: 'Goudprijs schiet omhoog', t: 'Munten en goud zijn vandaag 40% meer waard.', c: 'munt', m: 1.4 },
-  { h: 'Rapper draagt drie horloges tegelijk', t: 'Horloges zijn vandaag 45% meer waard.', c: 'horloge', m: 1.45 },
-  { h: 'Klusweekend voor de deur', t: 'Gereedschap is vandaag 50% meer waard.', c: 'gereed', m: 1.5 },
-  { h: 'Ridderfilm breekt alle records', t: 'Historische wapens zijn vandaag 40% meer waard.', c: 'wapen', m: 1.4 },
-  { h: 'Politie waarschuwt voor helers', t: 'Vandaag is de kans op controle groter. Pas op met gestolen waar.', cop: .3 }
+  { h: tl('Rustige dag in de stad'), t: tl('Geen bijzonder nieuws. De prijzen zijn normaal.') },
+  { h: tl('Goudprijs schiet omhoog'), t: tl('Sieraden zijn vandaag 40% meer waard.'), c: 'sieraad', m: 1.4 },
+  { h: tl('Nepgoud overspoelt de markt'), t: tl('Sieraden zijn vandaag 30% minder waard.'), c: 'sieraad', m: .7 },
+  { h: tl('Retro is weer helemaal in'), t: tl('Elektronica is vandaag 45% meer waard.'), c: 'elektro', m: 1.45 },
+  { h: tl('Muziekfestival in het park'), t: tl('Muziekspullen zijn vandaag 40% meer waard.'), c: 'muziek', m: 1.4 },
+  { h: tl('Conservatorium houdt uitverkoop'), t: tl('Muziekspullen zijn vandaag 30% minder waard.'), c: 'muziek', m: .7 },
+  { h: tl('Kunstbeurs geopend'), t: tl('Kunst is vandaag 35% meer waard.'), c: 'kunst', m: 1.35 },
+  { h: tl('Museum opent nieuwe vleugel'), t: tl('Artefacten zijn vandaag 35% meer waard.'), c: 'artefact', m: 1.35 },
+  { h: tl('Tv-programma over antiek breekt records'), t: tl('Antiek is vandaag 40% meer waard.'), c: 'antiek', m: 1.4 },
+  { h: tl('Rommelmarkt trekt duizenden mensen'), t: tl('Dagelijkse spullen zijn vandaag 40% meer waard.'), c: 'spul', m: 1.4 },
+  { h: tl('Kaartenbeurs in de Jaarbeurs'), t: tl('Verzamelkaarten zijn vandaag 50% meer waard.'), c: 'kaart', m: 1.5 },
+  { h: tl('Verloren meesterwerk teruggevonden'), t: tl('Schilderijen zijn vandaag 35% meer waard.'), c: 'schilderij', m: 1.35 },
+  { h: tl('Vervalser opgepakt in Antwerpen'), t: tl('Schilderijen zijn vandaag 30% minder waard.'), c: 'schilderij', m: .7 },
+  { h: tl('Vliegshow trekt honderdduizend bezoekers'), t: tl('Luchtvaartspullen zijn vandaag 40% meer waard.'), c: 'vlieg', m: 1.4 },
+  { h: tl('Goudprijs schiet omhoog'), t: tl('Munten en goud zijn vandaag 40% meer waard.'), c: 'munt', m: 1.4 },
+  { h: tl('Rapper draagt drie horloges tegelijk'), t: tl('Horloges zijn vandaag 45% meer waard.'), c: 'horloge', m: 1.45 },
+  { h: tl('Klusweekend voor de deur'), t: tl('Gereedschap is vandaag 50% meer waard.'), c: 'gereed', m: 1.5 },
+  { h: tl('Ridderfilm breekt alle records'), t: tl('Historische wapens zijn vandaag 40% meer waard.'), c: 'wapen', m: 1.4 },
+  { h: tl('Politie waarschuwt voor helers'), t: tl('Vandaag is de kans op controle groter. Pas op met gestolen waar.'), cop: .3 }
 ];
 const TYPES = {
-  haast: { n: 'heeft haast', pat: 3, seller: .82, buyer: 1.08 }, sluw: { n: 'sluwe onderhandelaar', pat: 5, seller: 1.05, buyer: .86 },
-  naief: { n: 'weet niet veel van spullen', pat: 5, seller: .72, buyer: 1.05 }, trots: { n: 'trots en snel beledigd', pat: 3, seller: 1.1, buyer: 1.05 },
-  aardig: { n: 'vriendelijk', pat: 6, seller: .95, buyer: 1 }, kenner: { n: 'kenner', pat: 4, seller: 1.1, buyer: 1.1 }
+  haast: { n: tl('heeft haast'), pat: 3, seller: .82, buyer: 1.08 }, sluw: { n: tl('sluwe onderhandelaar'), pat: 5, seller: 1.05, buyer: .86 },
+  naief: { n: tl('weet niet veel van spullen'), pat: 5, seller: .72, buyer: 1.05 }, trots: { n: tl('trots en snel beledigd'), pat: 3, seller: 1.1, buyer: 1.05 },
+  aardig: { n: tl('vriendelijk'), pat: 6, seller: .95, buyer: 1 }, kenner: { n: tl('kenner'), pat: 4, seller: 1.1, buyer: 1.1 }
 };
 let S;
 const R = Math.random, rnd = (a, b) => a + R() * (b - a), ri = (a, b) => Math.floor(rnd(a, b + 1)), pick = a => a[Math.floor(R() * a.length)];
 const nice = n => { const s = n < 100 ? 5 : n < 1000 ? 10 : 50; return Math.max(5, Math.round(n / s) * s); };
-const eur = n => (n < 0 ? '−' : '') + '€' + Math.abs(Math.round(n)).toLocaleString('nl-NL');
+const eur = n => (n < 0 ? '−' : '') + '€' + Math.abs(Math.round(n)).toLocaleString(LANG, { useGrouping: 'always' });
 const D = it => ITEMS[it.id];
 const showcase = () => S.stock.filter(i => i.shown), storage = () => S.stock.filter(i => !i.shown);
 /** Losse kaarten passen in de map en nemen geen ruimte in. */
@@ -168,19 +169,19 @@ function person() {
 }
 const MUSEUMMAX = 7;
 const LINES = {
-  sell: ['Goedendag. Wat krijg ik hiervoor?', 'Ik ben aan het opruimen. Interesse?', 'Deze stond nog op zolder. Wat denk je?', 'Mijn schoonmoeder wil hem niet meer zien. Kopen?', 'Zeg eens eerlijk, wat is dit waard?', 'Ik verhuis morgen. Dit moet weg.', 'Mijn ex heeft hem laten liggen. Pech.', 'Pas op, hij is ouder dan jij.', 'Online kreeg ik alleen rare berichten.'],
-  pawn: ['Ik zit even krap. Kan ik dit belenen?', 'Ik heb snel geld nodig, maar ik wil hem wel terug.', 'Mag dit een paar dagen in je kluis staan?'],
-  buy: ['Die daar vind ik mooi. Wat moet hij kosten?', 'Ik zoek een cadeau. Dit lijkt me wat!', 'Hé, precies wat ik zocht. Maak er een mooie prijs van.', 'Ik loop hier al drie keer langs. Nu wil ik hem.', 'Wow, die moet ik hebben!', 'Mijn partner vermoordt me, maar... hoeveel?'],
-  tag: ['Ik betaal gewoon wat er op het kaartje staat.', 'Mooi stuk, en een eerlijke prijs. Doen!'],
-  box: ['Kist van een veiling. Op slot, sleutel kwijt. Durf je?', 'Geen idee wat erin zit. Koop je hem zo?'],
-  swap: ['Zullen we ruilen? Die van jou vind ik mooier.', 'Ik heb geen geld, maar wel dit. Ruilen?'],
-  low: ['Dat meen je niet!', 'Daar kom ik mijn bed niet voor uit.', 'Is dit een grap?', 'Ha! En nu serieus.', 'Mijn hond biedt meer.'],
-  counter: ['Hmm. Dan doe ik er iets vanaf.', 'Kom op, een beetje meer.', 'We komen in de buurt.', 'Pff. Goed, een beetje lager dan.', 'Je bent een harde, zeg.'],
-  raise: ['Hmm. Ik kan iets meer bieden.', 'Dat is me te veel. Dit dan?', 'We komen in de buurt.'],
-  high: ['Zoveel? Echt niet!', 'Voor dat geld koop ik een nieuwe.', 'Je maakt me aan het lachen.'],
-  yes: ['Afgesproken!', 'Verkocht!', 'Daar doe ik het voor.', 'Top, hand erop!', 'Zaken doen is een feest.'], gone: ['Laat maar. Ik ga ergens anders heen.', 'Zo kom ik niet verder. Dag!', 'Jammer. Tot nooit.'],
-  honest: ['Gekregen van mijn oma. Ze was er zuinig op.', 'Tien jaar geleden gekocht, bonnetje ben ik kwijt.', 'Uit een erfenis. De papieren heb ik thuis.', 'Gewonnen met kaarten, eerlijk waar.'],
-  shady: ['Eh... van een vriend. Moet jij dat weten?', 'Gevonden. Gewoon... gevonden.', 'Doe nou maar niet zo moeilijk. Kopen of niet?']
+  sell: [tl('Goedendag. Wat krijg ik hiervoor?'), tl('Ik ben aan het opruimen. Interesse?'), tl('Deze stond nog op zolder. Wat denk je?'), tl('Mijn schoonmoeder wil hem niet meer zien. Kopen?'), tl('Zeg eens eerlijk, wat is dit waard?'), tl('Ik verhuis morgen. Dit moet weg.'), tl('Mijn ex heeft hem laten liggen. Pech.'), tl('Pas op, hij is ouder dan jij.'), tl('Online kreeg ik alleen rare berichten.')],
+  pawn: [tl('Ik zit even krap. Kan ik dit belenen?'), tl('Ik heb snel geld nodig, maar ik wil hem wel terug.'), tl('Mag dit een paar dagen in je kluis staan?')],
+  buy: [tl('Die daar vind ik mooi. Wat moet hij kosten?'), tl('Ik zoek een cadeau. Dit lijkt me wat!'), tl('Hé, precies wat ik zocht. Maak er een mooie prijs van.'), tl('Ik loop hier al drie keer langs. Nu wil ik hem.'), tl('Wow, die moet ik hebben!'), tl('Mijn partner vermoordt me, maar... hoeveel?')],
+  tag: [tl('Ik betaal gewoon wat er op het kaartje staat.'), tl('Mooi stuk, en een eerlijke prijs. Doen!')],
+  box: [tl('Kist van een veiling. Op slot, sleutel kwijt. Durf je?'), tl('Geen idee wat erin zit. Koop je hem zo?')],
+  swap: [tl('Zullen we ruilen? Die van jou vind ik mooier.'), tl('Ik heb geen geld, maar wel dit. Ruilen?')],
+  low: [tl('Dat meen je niet!'), tl('Daar kom ik mijn bed niet voor uit.'), tl('Is dit een grap?'), tl('Ha! En nu serieus.'), tl('Mijn hond biedt meer.')],
+  counter: [tl('Hmm. Dan doe ik er iets vanaf.'), tl('Kom op, een beetje meer.'), tl('We komen in de buurt.'), tl('Pff. Goed, een beetje lager dan.'), tl('Je bent een harde, zeg.')],
+  raise: [tl('Hmm. Ik kan iets meer bieden.'), tl('Dat is me te veel. Dit dan?'), tl('We komen in de buurt.')],
+  high: [tl('Zoveel? Echt niet!'), tl('Voor dat geld koop ik een nieuwe.'), tl('Je maakt me aan het lachen.')],
+  yes: [tl('Afgesproken!'), tl('Verkocht!'), tl('Daar doe ik het voor.'), tl('Top, hand erop!'), tl('Zaken doen is een feest.')], gone: [tl('Laat maar. Ik ga ergens anders heen.'), tl('Zo kom ik niet verder. Dag!'), tl('Jammer. Tot nooit.')],
+  honest: [tl('Gekregen van mijn oma. Ze was er zuinig op.'), tl('Tien jaar geleden gekocht, bonnetje ben ik kwijt.'), tl('Uit een erfenis. De papieren heb ik thuis.'), tl('Gewonnen met kaarten, eerlijk waar.')],
+  shady: [tl('Eh... van een vriend. Moet jij dat weten?'), tl('Gevonden. Gewoon... gevonden.'), tl('Doe nou maar niet zo moeilijk. Kopen of niet?')]
 };
 const say = k => pick(LINES[k]);
 function nextCustomer() {
@@ -192,12 +193,12 @@ function newCustomer() {
   const p = person(), T = TYPES[p.type], base = { p, pat: T.pat + S.up.thee, patMax: T.pat + S.up.thee, mood: 1, done: null };
   if (!S.first && R() < (S.ev.cop || .035)) {
     const hit = S.stock.filter(i => i.stolen);
-    S.c = { ...base, t: 'cop', p: { name: 'Agent Visser', type: 'kenner', seed: 77, cop: 1 }, done: 'info', hit: hit.map(i => D(i).n) };
+    S.c = { ...base, t: 'cop', p: { name: tl('Agent Visser'), type: tl('kenner'), seed: 77, cop: 1 }, done: 'info', hit: hit.map(i => D(i).n) };
     if (hit.length) {
       const fine = 75 * hit.length;
       S.stock = S.stock.filter(i => !i.stolen); S.cash -= fine; S.today.out += fine; rep(-6);
-      S.c.say = `Dit is gestolen: ${S.c.hit.join(', ')}. Ik neem het mee, en dat is ${eur(fine)} boete.`;
-    } else { rep(2); S.c.say = 'Even controleren... Alles netjes hier. Fijne dag nog!'; }
+      S.c.say = tl`Dit is gestolen: ${S.c.hit.join(', ')}. Ik neem het mee, en dat is ${eur(fine)} boete.`;
+    } else { rep(2); S.c.say = tl('Even controleren... Alles netjes hier. Fijne dag nog!'); }
     return;
   }
   const sellable = showcase(), pb = S.first || !sellable.length ? 0 : Math.min(.7, .32 + .08 * sellable.length);
@@ -235,14 +236,14 @@ function inspect() {
   const c = S.c, it = cItem(); if (it.insp) return;
   it.insp = true;
   const d = D(it);
-  if (it.fake && R() < .35 + .13 * level(d.cat) + .13 * S.up.loep) { it.knownFake = true; c.note = 'De details kloppen niet. Dit is een vervalsing!'; }
-  else c.note = d.fake ? 'Je ziet niets verdachts, maar helemaal zeker weet je het niet.' : 'Eerlijk spul, hier maakt niemand een kopie van.';
+  if (it.fake && R() < .35 + .13 * level(d.cat) + .13 * S.up.loep) { it.knownFake = true; c.note = tl('De details kloppen niet. Dit is een vervalsing!'); }
+  else c.note = d.fake ? tl('Je ziet niets verdachts, maar helemaal zeker weet je het niet.') : tl('Eerlijk spul, hier maakt niemand een kopie van.');
   tire(1);
 }
 /** Schudden aan een gesloten kist verraadt alleen de soort. */
 function shake() {
   const c = S.c; if (c.shook) return; c.shook = true;
-  c.note = ({ spul: 'Het rammelt gewoontjes.', elektro: 'Je hoort losse draadjes.', muziek: 'Er klinkt een zachte toon!', sieraad: 'Iets kleins tikt tegen het hout.', antiek: 'Het ruikt naar oud hout en stof.', kunst: 'Er schuift iets in vloeipapier.', artefact: 'Zand loopt uit een kier. Spannend...', kaart: 'Er ritselt papier.', schilderij: 'Je voelt een zware lijst schuiven.', gereed: 'Iets zwaars van metaal schuift heen en weer.', horloge: 'Tik. Tik. Tik.', munt: 'Rinkel de kinkel!', wapen: 'Lang, zwaar en van ijzer.', legende: 'Je krijgt kippenvel en weet niet waarom.' })[D(c.it).cat];
+  c.note = ({ spul: tl('Het rammelt gewoontjes.'), elektro: tl('Je hoort losse draadjes.'), muziek: tl('Er klinkt een zachte toon!'), sieraad: tl('Iets kleins tikt tegen het hout.'), antiek: tl('Het ruikt naar oud hout en stof.'), kunst: tl('Er schuift iets in vloeipapier.'), artefact: tl('Zand loopt uit een kier. Spannend...'), kaart: tl('Er ritselt papier.'), schilderij: tl('Je voelt een zware lijst schuiven.'), gereed: tl('Iets zwaars van metaal schuift heen en weer.'), horloge: tl('Tik. Tik. Tik.'), munt: tl('Rinkel de kinkel!'), wapen: tl('Lang, zwaar en van ijzer.'), legende: tl('Je krijgt kippenvel en weet niet waarom.') })[D(c.it).cat];
   tire(1);
 }
 function swap() {
@@ -253,7 +254,7 @@ function askOrigin() {
   const c = S.c; if (c.asked) return;
   c.asked = true; const shady = c.it.stolen ? R() < .8 : R() < .1;
   c.say = say(shady ? 'shady' : 'honest'); c.shady = shady;
-  c.note = shady ? 'Dat klinkt niet zuiver. Misschien is het gestolen.' : 'Klinkt als een eerlijk verhaal.';
+  c.note = shady ? tl('Dat klinkt niet zuiver. Misschien is het gestolen.') : tl('Klinkt als een eerlijk verhaal.');
   const line = c.say; tire(1); if (!c.done) c.say = line;
 }
 const expertCost = it => ({ spul: 15, elektro: 25, muziek: 40, sieraad: 45, antiek: 40, kunst: 60, artefact: 90, kaart: 20, schilderij: 80, vlieg: 100, gereed: 15, horloge: 70, munt: 50, wapen: 60, bagage: 15, legende: 400 })[D(it).cat];
@@ -262,14 +263,14 @@ function expert(it) {
   const cost = expertFee(it); if (it.exp || S.cash < cost) return;
   S.cash -= cost; S.today.out += cost; it.exp = it.insp = true; if (it.fake) it.knownFake = true;
   learn(D(it).cat);
-  return it.fake ? 'De expert schudt het hoofd: dit is nep.' : 'De expert knikt: dit is echt.';
+  return it.fake ? tl('De expert schudt het hoofd: dit is nep.') : tl('De expert knikt: dit is echt.');
 }
 function acquire(price) {
   const c = S.c, it = c.it;
   S.cash -= price; S.today.out += price; it.paid = price; learn(D(it).cat);
   if (c.t === 'pawn') { S.pawns.push({ it, loan: price, back: nice(price * (1 + interest())), due: S.day + c.days, name: c.p.name, risk: Math.min(.75, .15 + .5 * price / looks(it)) }); rep(1); }
   else { reveal(it); S.stock.push(it); S.stat.bought++; rep(1); }
-  end('deal', c.t === 'pawn' ? `Dank je! Over ${c.days} dagen kom ik terug.` : say('yes'));
+  end('deal', c.t === 'pawn' ? tl`Dank je! Over ${c.days} dagen kom ik terug.` : say('yes'));
 }
 const interest = () => [.25, .35, .45][S.up.kluis];
 const canTake = () => !S.c.it || S.c.t === 'pawn' || D(S.c.it).card || bulky() < storeCap();
@@ -292,21 +293,21 @@ function sellTo(price, honest) {
 /** Vraagprijs van de speler aan een koper. */
 function price(n) {
   const c = S.c; if (c.done) return;
-  if (c.spots && !c.honest) { rep(-4); cItem().knownFake = true; return end('gone', 'Wacht eens. Dit is een vervalsing! Ik vertel het aan iedereen.'); }
+  if (c.spots && !c.honest) { rep(-4); cItem().knownFake = true; return end('gone', tl('Wacht eens. Dit is een vervalsing! Ik vertel het aan iedereen.')); }
   if (n <= c.max) return sellTo(Math.max(n, c.bid), c.honest);
   if (n > c.max * 1.6) { c.say = say('high'); tire(2); }
   else { c.bid = Math.min(c.max, nice(c.bid + (c.max - c.bid) * rnd(.35, .65))); c.say = say('raise'); tire(1); }
   c.last = n;
 }
 function confess() {
-  const c = S.c; c.honest = true; rep(3); c.max = nice(c.max * .16); c.bid = nice(c.max * .7); c.say = 'Een kopie? Fijn dat je eerlijk bent. Voor een klein prijsje wil ik hem wel.'; c.last = null;
+  const c = S.c; c.honest = true; rep(3); c.max = nice(c.max * .16); c.bid = nice(c.max * .7); c.say = tl('Een kopie? Fijn dat je eerlijk bent. Voor een klein prijsje wil ik hem wel.'); c.last = null;
 }
 function police() {
   const c = S.c;
-  if (c.it.stolen) { const r = nice(60 + c.it.v * .05); S.cash += r; S.today.in += r; rep(6); c.note = `De politie bedankt je met ${eur(r)} tipgeld.`; end('gone', 'Wat?! Ik ben hier weg!'); }
-  else { rep(-6); c.note = 'Vals alarm. Het verhaal klopte, en de klant is woedend.'; end('gone', 'Schandalig! Hier kom ik nooit meer.'); }
+  if (c.it.stolen) { const r = nice(60 + c.it.v * .05); S.cash += r; S.today.in += r; rep(6); c.note = tl`De politie bedankt je met ${eur(r)} tipgeld.`; end('gone', tl('Wat?! Ik ben hier weg!')); }
+  else { rep(-6); c.note = tl('Vals alarm. Het verhaal klopte, en de klant is woedend.'); end('gone', tl('Schandalig! Hier kom ik nooit meer.')); }
 }
-const refuse = () => { S.c.done = 'gone'; S.c.mood = 1; S.c.say = 'Jammer. Dan niet. Fijne dag!'; };
+const refuse = () => { S.c.done = 'gone'; S.c.mood = 1; S.c.say = tl('Jammer. Dan niet. Fijne dag!'); };
 const repairCost = it => Math.round(CATS[D(it).cat].repair * (1 - .2 * S.up.bank) * (hired('klus') ? .5 : 1));
 const repairsLeft = () => S.up.bank + 1 + (hired('klus') ? 3 : 0) - S.repairs;
 function repair(it) { const k = repairCost(it); if (it.cond > 2 || S.cash < k || repairsLeft() < 1) return; S.cash -= k; S.today.out += k; it.paid += k; it.cond++; S.repairs++; learn(D(it).cat); return true; }
@@ -332,27 +333,27 @@ const rent = () => Math.min(120, 20 + S.day * 2) + PANDEN[S.pand].rent;
 function closeDay() {
   const out = [], add = (t, m = 0) => { out.push({ t, m }); S.cash += m; };
   S.c = null; S.auc = null;
-  add('Omzet vandaag', 0); out[0].m = S.today.in; out.push({ t: 'Uitgaven vandaag', m: -S.today.out });
-  add('Huur en stroom', -rent());
+  add(tl('Omzet vandaag'), 0); out[0].m = S.today.in; out.push({ t: tl('Uitgaven vandaag'), m: -S.today.out });
+  add(tl('Huur en stroom'), -rent());
   for (const l of S.later) {
-    if (l.k === 'refund') { add(`${l.name} ontdekte dat de verkochte ${D2(l.n)} nep was en kreeg het geld terug`, -l.price); rep(-8); S.stat.profit -= l.price; }
-    else if (l.it.fake) add(`Veiling: ${D(l.it).n} geweigerd, het is een vervalsing. Keuringskosten`, -25);
-    else { const m = nice(worth(l.it) * rnd(.55, .95)); add(`Veiling: ${D(l.it).n} verkocht`, m); S.stat.sold++; S.stat.profit += m - l.it.paid; }
+    if (l.k === 'refund') { add(tl`${l.name} ontdekte dat de verkochte ${D2(l.n)} nep was en kreeg het geld terug`, -l.price); rep(-8); S.stat.profit -= l.price; }
+    else if (l.it.fake) add(tl`Veiling: ${D(l.it).n} geweigerd, het is een vervalsing. Keuringskosten`, -25);
+    else { const m = nice(worth(l.it) * rnd(.55, .95)); add(tl`Veiling: ${D(l.it).n} verkocht`, m); S.stat.sold++; S.stat.profit += m - l.it.paid; }
   }
-  for (const k of S.stores) if (k !== S.at) add(`Winkel ${STORES[k].city} verdiende`, nice(STORES[k].inc * rnd(.6, 1.4)));
+  for (const k of S.stores) if (k !== S.at) add(tl`Winkel ${STORES[k].city} verdiende`, nice(STORES[k].inc * rnd(.6, 1.4)));
   gem(3); S.later = []; S.day++;
   S.pawns = S.pawns.filter(p => {
     if (p.due > S.day) return true;
-    if (R() > p.risk) { add(`${p.name} loste de lening af: ${D(p.it).n}`, p.back); S.stat.profit += p.back - p.loan; }
-    else { p.it.paid = p.loan; reveal(p.it); S.stock.push(p.it); add(`${p.name} kwam niet terug. ${D(p.it).n} is nu van jou`); }
+    if (R() > p.risk) { add(tl`${p.name} loste de lening af: ${D(p.it).n}`, p.back); S.stat.profit += p.back - p.loan; }
+    else { p.it.paid = p.loan; reveal(p.it); S.stock.push(p.it); add(tl`${p.name} kwam niet terug. ${D(p.it).n} is nu van jou`); }
     return false;
   });
-  if (showcase().length && S.day > 4 && R() < [.07, .03, .01][S.up.slot]) { if (hired('wacht') && R() < .8) { rep(2); add(`${staffName('wacht')} betrapte een inbreker. Alles staat er nog!`); } else { const it = pick(showcase()); S.stock = S.stock.filter(i => i !== it); add(`Inbraak! Gestolen uit de etalage: ${D(it).n}`); } }
+  if (showcase().length && S.day > 4 && R() < [.07, .03, .01][S.up.slot]) { if (hired('wacht') && R() < .8) { rep(2); add(tl`${staffName('wacht')} betrapte een inbreker. Alles staat er nog!`); } else { const it = pick(showcase()); S.stock = S.stock.filter(i => i !== it); add(tl`Inbraak! Gestolen uit de etalage: ${D(it).n}`); } }
   payroll(add);
-  if (S.order && S.order.due < S.day) { out.push({ t: `De bestelling voor ${ITEMS[S.order.id].n} is verlopen`, m: 0 }); S.order = null; }
+  if (S.order && S.order.due < S.day) { out.push({ t: tl`De bestelling voor ${ITEMS[S.order.id].n} is verlopen`, m: 0 }); S.order = null; }
   if (!S.order && S.day > 2 && R() < .5) { const id = pick(Object.keys(ITEMS).filter(i => ITEMS[i].base < 300 + S.day * 90 && ITEMS[i].base >= 60 && !RARECATS.includes(ITEMS[i].cat))); S.order = { id, pay: nice(ITEMS[id].base * rnd(1.6, 2.1)), due: S.day + 6 }; }
   S.ev = R() < .3 ? EVENTS[0] : pick(EVENTS.slice(1));
   S.left = custMax(); S.repairs = 0; S.today = { in: 0, out: 0 }; S.report = out;
   S.phase = S.cash < -400 || (S.cash < 0 && !S.stock.length && !S.pawns.length) ? 'broke' : !S.won && S.debt > 0 && S.day > DEADLINE ? 'late' : 'news';
 }
-const D2 = n => n.charAt(0).toLowerCase() + n.slice(1);
+const D2 = n => LANG === 'de' ? n : n.charAt(0).toLocaleLowerCase(LANG) + n.slice(1), low = n => LANG === 'de' ? n : n.toLocaleLowerCase(LANG);

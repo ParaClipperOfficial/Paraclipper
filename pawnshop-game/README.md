@@ -56,8 +56,8 @@ Alle geluiden zijn echte opnames, bijgesneden en gemengd met `render/geluid.py`.
 | Vogels, haven, stad, café, golven, beek, krekels, wind, trein | kvgarlic, Falcet, gezortenplotz, stephan, Luftrum, gluckose, Lisa Redfern, felix.blume, SDLx (via Blanket, bewerkt door Porrumentzio) | CC0, publiek domein of CC BY |
 | Menigte | OpenRCT2 OpenSoundEffects, Ted John | CC BY 4.0 |
 | Scheepsbel (ook de basis van de winkelbel), plein | Unknown Horizons | CC BY-SA 3.0 |
-| Auto, motor, kerkklok, haan, paard, voetstappen, deur | Scratch 1.4 | CC BY-SA 3.0 |
-| Eenden, tikkende klok, hond, verkeer | LinCity-NG | CC BY-SA 2.0 |
+| Auto, kerkklok, haan, paard, voetstappen, deur | Scratch 1.4 | CC BY-SA 3.0 |
+| Eenden, hond | LinCity-NG | CC BY-SA 2.0 |
 | Meeuwen, scheepshoorn, veilinghamer | Simutrans pak64 | Artistic License |
 | Kassa | kiddpark | CC BY 3.0 |
 | Munten | Flare | CC BY-SA 3.0 |

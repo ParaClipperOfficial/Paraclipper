@@ -18,13 +18,13 @@ async function klank(naam, uit = 'los') {
 }
 /** Alle korte geluiden vast klaarzetten, zodat ze straks precies op tijd komen. */
 let losKlaar = false;
-function losse() { if (losKlaar) return; losKlaar = true; bestand('los').then(() => { for (const k in KLANK) if (k !== 'bel' && !PLEKKEN.includes(k)) klank(k).catch(() => {}); return klank('bel'); }).catch(() => { losKlaar = false; }); }
+function losse() { if (losKlaar) return; losKlaar = true; bestand('los').then(() => { for (const k in KLANK) if (k !== 'bel' && !PLEKKEN.includes(k) && !VOORVAL.has(k)) klank(k).catch(() => {}); return klank('bel'); }).catch(() => { losKlaar = false; }); }
 const PLEKKEN = ['pand0', 'pand1', 'pand2', 'pand3', 'haven', 'parijs', 'tokio', 'cairo', 'newyork', 'hal'];
 /** Speelt een kort geluid. Is het nog niet geladen, dan mag het hooguit een tel later: te laat is erger dan niet. */
-function speel(naam, { v = 1, toon = 1, over = 0, kant = 0, nog = 0 } = {}) {
+function speel(naam, { v = 1, toon = 1, over = 0, kant = 0, nog = 0, hz = 0 } = {}) {
   if (muted || slaapt) return; soundCtx(); losse(); if (home) return; const k = klaar[naam], vraag = performance.now();
   if (!k) { if (!nog) klank(naam).then(() => performance.now() - vraag < 450 && speel(naam, { v, toon, over, kant, nog: 1 })).catch(() => {}); return; }
-  const s = audio.createBufferSource(), g = audio.createGain(), t = audio.currentTime + over; s.buffer = k.buf; s.playbackRate.value = toon; g.gain.value = v; s.connect(g);
+  const s = audio.createBufferSource(), g = audio.createGain(), t = audio.currentTime + over; s.buffer = k.buf; s.playbackRate.value = toon; g.gain.value = v; hz ? s.connect(Object.assign(audio.createBiquadFilter(), { type: 'lowpass' })).connect(g) : s.connect(g);
   if (kant && audio.createStereoPanner) { const p = audio.createStereoPanner(); p.pan.value = kant; g.connect(p).connect(audio.destination); } else g.connect(audio.destination);
   s.start(t); return s;
 }
@@ -50,19 +50,45 @@ function lus(naam, uit, v, hz = 20000) {
 function zacht(o, v, hz, tc = .3) { const t = audio.currentTime; o.v = v; if (o.s) { o.g.gain.cancelScheduledValues(t); o.g.gain.setTargetAtTime(v, t, tc); } if (hz) { o.lp.frequency.cancelScheduledValues(t); o.lp.frequency.setTargetAtTime(hz, t, tc / 2); } }
 function uitLus(o) { if (!o) return; o.weg = true; const t = audio.currentTime; o.g.gain.cancelScheduledValues(t); o.g.gain.setTargetAtTime(0, t, .25); if (o.s) o.s.stop(t + 1.5); setTimeout(() => o.g.disconnect(), 1800); if (PLEKKEN.includes(o.naam)) for (const k of PLEKKEN) if (klaar[k] && (!straat || k !== straat.naam)) delete klaar[k]; }
 const BUITENHZ = 20000, MUURHZ = 620;
+/* Wat er af en toe langskomt: [opname, hoe vaak, sterkte]. Nooit twee keer hetzelfde achter elkaar, en steeds met een andere pauze. */
+const V = (v, n = 1) => [0, 1, 2, 3, 4].map(i => ['vogel' + i, n / 5, v]);
+const LANGS_ = {
+  pand0: [...V(.5, 2), ['auto', 2, .4], ['hond', 1, .5]], pand1: [['auto', 4, .5], ...V(.3)], pand2: [['eenden', 1.5, .5], ...V(.45, 1.5), ['toren', .6, .5], ['auto', 1, .35]], pand3: [['auto', 3, .45], ['toren', .8, .55], ...V(.35)],
+  haven: [['meeuw', 3, .5], ['hoorn', 1, .5], ['auto', 1, .3]], parijs: [['auto', 2.5, .4], ...V(.35, 1.5), ['toren', .6, .45]], tokio: [['trein', 1, .5], ['auto', 3, .4]], cairo: [['haan', .7, .5], ['paard', 1.2, .5], ['claxon1', 1, .4], ['hond', .8, .4]], newyork: [['auto', 4, .5], ['claxon1', 1, .45], ['claxon2', .8, .45]]
+};
+const VOORVAL = new Set(['auto', 'hond', 'eenden', 'toren', 'meeuw', 'hoorn', 'trein', 'haan', 'paard', 'claxon1', 'claxon2', ...V(1).map(a => a[0])]);
+let voorvalT = 0, vorig = '';
+/** Buiten komt er iets voorbij; binnen hoor je heel zacht dat er iemand rondloopt of iets terugzet. */
+function voorval(waar) {
+  clearTimeout(voorvalT); if (waar === 'hal' || waar === 'kantoor') return;
+  const buiten = waar === 'buiten', wacht = buiten ? 7000 + Math.random() * 14000 : 12000 + Math.random() * 18000;
+  voorvalT = setTimeout(async () => {
+    if (muted || home || slaapt) return;
+    try {
+      if (buiten) {
+        const L = LANGS_[plek()].filter(a => a[0].replace(/\d/, '') !== vorig); let r = Math.random() * L.reduce((s, a) => s + a[1], 0); const [n, , v] = L.find(a => (r -= a[1]) <= 0) || L[0];
+        await klank(n, 'voorval'); if (sNu === plek() + waar) { vorig = n.replace(/\d/, ''); speel(n, { v: v * (.7 + Math.random() * .3), toon: .95 + Math.random() * .1, kant: n === 'auto' ? 0 : Math.random() * 1.2 - .6 }); }
+      } else if (isOpen()) {
+        if (Math.random() < .65) for (let i = 0, k = Math.random() - .5, n = 3 + Math.floor(Math.random() * 3); i < n; i++) speel('stap' + (i * 3 + 1) % 4, { v: .09, over: i * .56 + Math.random() * .04, kant: k + i * .08, hz: 1 });
+        else speel(Math.random() < .6 ? 'neer' : 'dicht', { v: .1, toon: 1.1, kant: Math.random() - .5, hz: 1 });
+      }
+    } catch (e) { /* geen geluid beschikbaar */ }
+    if (sNu) voorval(waar);
+  }, wacht);
+}
 /** Zet het juiste geluid aan bij wat je nu ziet. Wordt na elke tekenronde aangeroepen. */
 function sfeer() {
   try {
-    if (muted || home || slaapt) { const s = straat; straat = null; uitLus(s); for (const k in binnen) uitLus(binnen[k]); binnen = {}; sNu = null; return; }
+    if (muted || home || slaapt) { const s = straat; straat = null; uitLus(s); for (const k in binnen) uitLus(binnen[k]); binnen = {}; sNu = null; clearTimeout(voorvalT); return; }
     soundCtx(); losse(); if (!sBus) { sBus = audio.createGain(); sBus.gain.value = .9; sBus.connect(audio.destination); }
     const hal = tab === 'hangar', naam = hal ? 'hal' : plek(), waar = hal ? 'hal' : tab !== 'shop' ? 'kantoor' : look === 'buiten' || look === 'parkeer' ? 'buiten' : look === 'zaal' && isOpen() ? 'druk' : 'binnen', nu = naam + waar;
-    if (nu === sNu) return; sNu = nu;
+    if (nu === sNu) return; sNu = nu; voorval(waar);
     if (!straat || straat.naam !== naam) { const s = straat; straat = lus(naam, naam, 0); uitLus(s); }
-    const open = waar === 'buiten' || waar === 'hal'; straat.open = open; zacht(straat, open ? 1 : waar === 'kantoor' ? .3 : .55, open ? BUITENHZ : MUURHZ);
-    // binnen: de klok aan de wand, en zacht gepraat als er mensen rondlopen
-    const wil = open ? {} : { klokje: waar === 'kantoor' ? .1 : .3, ...(waar === 'druk' ? { geroezemoes: .3 } : {}) };
+    const open = waar === 'buiten' || waar === 'hal'; straat.open = open; zacht(straat, open ? 1 : waar === 'kantoor' ? .2 : .4, open ? BUITENHZ : MUURHZ);
+    // binnen: zacht gepraat van mensen die rondkijken, verder rust
+    const wil = open || waar === 'kantoor' || !isOpen() ? {} : { geroezemoes: waar === 'druk' ? .2 : .1 };
     for (const k in binnen) if (!(k in wil)) { uitLus(binnen[k]); delete binnen[k]; }
-    for (const k in wil) if (binnen[k]) zacht(binnen[k], wil[k]); else binnen[k] = lus(k, 'los', wil[k], 5000);
+    for (const k in wil) if (binnen[k]) zacht(binnen[k], wil[k]); else binnen[k] = lus(k, 'los', wil[k], 3200);
   } catch (e) { /* geen geluid beschikbaar */ }
 }
 /** De bel boven de deur, met de deur zelf erbij. stil = een klant die alleen rondkijkt. In de haven hangt een scheepsbel. */

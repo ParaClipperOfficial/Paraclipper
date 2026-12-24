@@ -95,7 +95,7 @@ function hangar() {
     ${bag && l.open ? `<div class="inhoud">${l.items.map(i => `<div>${pic(i.id)}<b>${D(i).n}</b><span>${CONDS[i.cond].n}</span></div>`).join('')}</div>` : `<p class="info">${bag ? bag.t : INFO[it.id]}</p>`}
     <div class="bidders">${[0, 1, 2].map(rival).map((r, i) => `<div id="r-${i}">${bust(r, 1)}<b>${r.name.split(' ').pop()}</b><span></span></div>`).join('')}<div id="r-ik">${pic(S.use.cat ? 'zakhorloge' : 'ring')}<b>${tl`Jij`}</b><span></span></div></div>
     <div class="cards"><div class="ask"><span>${tl`Hoogste bod`}</span><b id="hbid"></b></div><div class="est"><span>${tl`Jij schat`}</span><b class="small">${g ? `${eur(g[0])} – ${eur(g[1])}` : tl('geen idee')}</b></div></div>
-    <p class="warn" id="hwarn"></p><div id="live" class="row">${btn('airbid', '', { c: 'main' })}${btn('airpass', tl('Laat maar gaan'), { c: 'alt' })}</div>${bag && !l.open ? btn('airpeep', icon('peep') + `<span>${tl`Kijk erin voor ${eur(BAGPEEP[l.kind])}`}</span>`, { c: 'wide kijk', off: S.cash < BAGPEEP[l.kind] }) : ''}<div id="after" hidden>${btn('airnext', a.i + 1 < a.lots.length ? tl('Volgende kavel') : tl('Terug naar de winkel'), { c: 'main wide' })}</div></section>`;
+    <div id="tijd" aria-hidden="true"></div><p class="warn" id="hwarn"></p><div id="live" class="row">${btn('airbid', '', { c: 'main' })}${btn('airpass', tl('Laat maar gaan'), { c: 'alt' })}</div>${bag && !l.open ? btn('airpeep', icon('peep') + `<span>${tl`Kijk erin voor ${eur(BAGPEEP[l.kind])}`}</span>`, { c: 'wide kijk', off: S.cash < BAGPEEP[l.kind] }) : ''}<div id="after" hidden>${btn('airnext', a.i + 1 < a.lots.length ? tl('Volgende kavel') : tl('Terug naar de winkel'), { c: 'main wide' })}</div></section>`;
 }
 /** Werkt alleen teksten bij, zodat een tik op een knop nooit verloren gaat. */
 function paintAuction() {
@@ -107,16 +107,23 @@ function paintAuction() {
   $('call').textContent = a.done === 'won' ? tl`Verkocht aan jou voor ${eur(a.bid)}!` : a.done === 'lost' ? tl`Verkocht aan ${rival(a.who).name} voor ${eur(a.bid)}!` : a.done ? tl('Geen biedingen. Volgende!') : a.calls ? CALLS[a.calls] : a.who === null ? tl`Wie opent met ${eur(a.start)}?` : mine ? tl`${eur(a.bid)} van de pandjesbaas!` : tl`${eur(a.bid)} van ${rival(a.who).name}!`;
   const b = $('b-airbid'), off = mine || S.cash < n || !airRoom(); b.disabled = off; b.textContent = mine ? tl('Jij staat bovenaan') : tl`Bied ${eur(n)}`;
   $('b-airpass').disabled = mine; $('hwarn').textContent = a.done || mine ? '' : !airRoom() ? tl('Je opslagkamer is vol. Maak eerst ruimte.') : S.cash < n ? tl('Je hebt niet genoeg geld voor dit bod.') : '';
-  $('live').hidden = !!a.done; if ($('b-airpeep')) $('b-airpeep').hidden = !!a.done; $('after').hidden = !a.done;
+  $('live').hidden = $('tijd').hidden = !!a.done; if ($('b-airpeep')) $('b-airpeep').hidden = !!a.done; $('after').hidden = !a.done;
 }
 function settled() {
   const a = S.auc; if (!a || !a.done) return; const g = $('gavel'); if (g) g.classList.add('hit'); sound(a.done === 'won' ? 'deal' : 'drop'); buzz(40);
   stamp(a.done === 'won' ? tl('GEWONNEN') : a.done === 'lost' ? tl('WEG!') : tl('NIET VERKOCHT'), a.done === 'won'); bar(); save();
   if (a.done === 'won') { const l = a.lots[a.i]; setTimeout(() => { if (S.auc !== a) return; if (BAGS[l.kind]) loot = { t: tl('Dit zat erin:'), ids: l.items.map(i => i.uid), paid: a.bid }; else reveal_ = l.items[0].uid; phase(); }, calm ? 0 : 900); }
 }
+/** Hoe lang het stil blijft voor de veilingmeester verdergaat. Ruim genoeg om te kijken, te rekenen en te bieden. */
+const bedenktijd = () => { const a = S.auc; return a.calls ? 4000 : a.who === null ? 7000 : a.who === 'ik' ? rnd(2600, 3800) : rnd(3400, 4800); };
 function runAuction() {
-  clearInterval(aucTimer); if (!S.auc || tab !== 'hangar') return; paintAuction();
-  aucTimer = setInterval(() => { if (tab !== 'hangar' || !S.auc || S.auc.done) return clearInterval(aucTimer); if (document.hidden || !$('modal').hidden) return; const e = airTick(); paintAuction(); if (e === 'raise') sound('count'); else if (e === 'call') sound('tap'); if (S.auc.done) { if (S.auc.done !== 'none') sound('hamer'); settled(); } else save(); }, 850);
+  clearTimeout(aucTimer); if (!S.auc || tab !== 'hangar') return; paintAuction(); if (S.auc.done) return;
+  const ms = bedenktijd(), k = $('tijd'); if (k) k.innerHTML = `<i style="animation-duration:${Math.round(ms)}ms"></i>`;
+  aucTimer = setTimeout(() => {
+    if (tab !== 'hangar' || !S.auc || S.auc.done) return; if (document.hidden || !$('modal').hidden) return runAuction();
+    const e = airTick(); if (e === 'raise') sound('count'); else if (e === 'call') sound('tap');
+    if (S.auc.done) { paintAuction(); if (S.auc.done !== 'none') sound('hamer'); settled(); } else { save(); runAuction(); }
+  }, ms);
 }
 function lootHtml() {
   const its = loot.ids.map(id => S.stock.find(i => i.uid === id)).filter(Boolean), sum = its.reduce((a, i) => a + worth(i), 0), win = sum - loot.paid;

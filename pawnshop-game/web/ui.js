@@ -138,7 +138,7 @@ function shop() {
     if (c && look === werkplek()) {
       $('who').innerHTML = `<g class="enter"><g class="breathe" id="face"></g></g>`;
       const it = c.t === 'cop' ? null : c.it || c.sold || S.stock.find(i => i.uid === c.uid);
-      if (it && look === 'balie' && !buitenKlant(c)) $('thing').innerHTML = `<g class="drop">${el(86, 276, 50, 6, '#1c123055')}<svg x="24" y="152" width="124" height="124" viewBox="-6 -6 112 112" class="item">${art(it)}</svg></g>`;
+      if (it && look === 'balie' && !buitenKlant(c)) $('thing').innerHTML = `<g class="drop">${el(66, 283, 42, 5, '#1c123055')}<svg x="14" y="180" width="104" height="104" viewBox="-6 -6 112 112" class="item">${art(it)}</svg></g>`;
       $('bub').innerHTML = `<div class="bubble" aria-live="polite"><b>${c.p.name}</b><small>${c.p.cop ? 'controle' : MOODTXT[c.p.type]}</small><span id="say"></span></div>${c.done ? '' : '<div class="pat" id="pat"></div>'}`;
       if (it && !c.done && look === 'balie' && !buitenKlant(c)) setTimeout(() => sound('drop'), 420);
     }
@@ -152,6 +152,7 @@ function shop() {
       const first = !f.dataset.m; f.dataset.m = sig; f.innerHTML = c.mee ? shade(0, 0, 14, 3) + human(who(c.p), 'v', c.mood === 2 ? POSE.zwaai : POSE.v) : face(c.p, c.mood); f.setAttribute('class', 'breathe' + (first ? '' : c.mood === 0 ? ' angry' : c.mood === 2 ? ' happy' : ' nod'));
       const p = $('pat'); if (p) { p.innerHTML = c.done ? '' : `<span>${tl`geduld`}</span>${Array.from({ length: Math.max(c.patMax || 0, c.pat) }, (_, i) => `<i class="${i < c.pat ? 'f' : ''}"></i>`).join('')}`; p.setAttribute('aria-label', tl`Geduld ${c.pat}`); p.className = 'pat' + (c.pat <= 1 ? ' low' : ''); }
     }
+    if ($('ikbalie')) $('ikbalie').classList.toggle('blij', c.done === 'deal');
     if (c.done === 'deal' && (c.t === 'buy' || c.t === 'pawn' || cur(c.it))) $('thing').setAttribute('class', c.t === 'buy' ? 'sold' : c.mee ? '' : 'mine');
     speak();
   }
@@ -264,15 +265,15 @@ const fxPic = k => k === 'confetti' ? `<svg viewBox="0 0 60 60" aria-hidden="tru
 const thumb = (kd, k) => kd === 'th' ? withLook({ th: k }, () => shopSvg('-t-' + k)) : kd === 'cat' ? catPic(k) : fxPic(k);
 const priceTag = (kd, k) => S.use[kd] === k ? tl('in gebruik') : S.own[kd].includes(k) ? tl('van jou') : `${GEM}${STYLES[kd][k].gems}`;
 function styleShop() {
-  return `<section class="page"><h1>${tl`Stijlwinkel`}</h1><p>${tl`Je hebt`} <b>${S.gems}</b> ${tl`${GEM} diamanten.`} ${kind === 'cat' ? tl('Elke kat helpt op zijn eigen manier. Er werkt één kat tegelijk: die in je winkel zit.') : tl('Dit is puur voor de sier.')}</p>
-    <div class="seg">${[['th', tl("Thema's")], ['cat', tl('Katten')], ['fx', tl('Effecten')]].map(([k, n]) => btn('kind', n, { v: k, c: kind === k ? 'cur' : '' })).join('')}</div>
-    <div class="wares ${kind}">${Object.entries(STYLES[kind]).map(([k, s]) => `<button type="button" id="st-${k}" data-a="peek" data-v="${k}" class="${S.use[kind] === k ? 'on' : ''}"><span class="thumb">${thumb(kind, k)}</span><b>${s.n}</b>${s.b ? `<small class="nut">${s.b}</small>` : ''}<span class="cost">${priceTag(kind, k)}</span></button>`).join('')}</div></section>
-    <section class="page earn"><h1>${tl`Diamanten verdienen`}</h1><dl>${[[tl('Album: 10 stuks van een soort'), GEMS.half], [tl('Album: soort compleet'), GEMS.soort], [tl('Nieuwe winkel in een andere stad'), GEMS.winkel], [tl('Schuld van een winkel afgelost'), GEMS.lening], [tl('Schuld bij meneer Krook afgelost'), GEMS.schuld]].map(r => `<div><dt>${r[0]}</dt><dd>+${r[1]} ${GEM}</dd></div>`).join('')}</dl></section>
+  return `<section class="page"><h1>${tl`Stijlwinkel`}</h1><p>${tl`Je hebt`} <b>${S.gems}</b> ${tl`${GEM} diamanten.`} ${kind === 'cat' ? tl('Elke kat helpt op zijn eigen manier. Er werkt één kat tegelijk: die in je winkel zit.') : kind === 'ik' ? tl('Dit poppetje staat achter je kassa.') : tl('Dit is puur voor de sier.')}</p>
+    <div class="seg">${[['th', tl("Thema's")], ['cat', tl('Katten')], ['ik', tl('Poppetje')], ['fx', tl('Effecten')]].map(([k, n]) => btn('kind', n, { v: k, c: kind === k ? 'cur' : '' })).join('')}</div>
+    ${kind === 'th' && S.use.th !== 'klassiek' ? `<div class="terug"><p>${tl`Je gebruikt nu het thema ${THEMES[S.use.th].n}. Daardoor ziet elk pand er hetzelfde uit.`}</p>${btn('gewoon', tl('Terug naar de gewone winkel'), { c: 'main wide' })}</div>` : ''}${kind === 'ik' ? ikKiezer() + '</section>' : `<div class="wares ${kind}">${Object.entries(STYLES[kind]).map(([k, s]) => `<button type="button" id="st-${k}" data-a="peek" data-v="${k}" class="${S.use[kind] === k ? 'on' : ''}"><span class="thumb">${thumb(kind, k)}</span><b>${s.n}</b>${s.b ? `<small class="nut">${s.b}</small>` : ''}<span class="cost">${priceTag(kind, k)}</span></button>`).join('')}</div></section>`}
+    <section class="page earn"><h1>${tl`Diamanten verdienen`}</h1><p>${tl`Inloggen: vandaag is dag ${inlogKan() ? inlogDag() : S.inlog.n} van ${INLOGDAGEN}. Morgen krijg je ${inlogPrijs(S.inlog.n >= INLOGDAGEN ? 1 : S.inlog.n + 1 + (inlogKan() ? 1 : 0))} diamanten.`}</p><dl>${[[tl('Elke dag inloggen: elke dag eentje meer'), `1-${INLOGDAGEN - 1}`], [tl`Inlogdag ${INLOGDAGEN}`, INLOGTOP], [tl('Album: 10 stuks van een soort'), GEMS.half], [tl('Album: soort compleet'), GEMS.soort], [tl('Nieuwe winkel in een andere stad'), GEMS.winkel], [tl('Schuld van een winkel afgelost'), GEMS.lening], [tl('Schuld bij meneer Krook afgelost'), GEMS.schuld]].map(r => `<div><dt>${r[0]}</dt><dd>+${r[1]} ${GEM}</dd></div>`).join('')}</dl></section>
     <section class="page packs"><h1>${tl`Diamanten kopen`}</h1><p>${tl`Kopen met echt geld kan nog niet. Dat gaat pas open als de game in Google Play staat.`}</p><div class="packrow">${PACKS.map(p => `<div>${GEM}<b>${p.g}</b><span>${p.eur}</span><small>${tl`binnenkort`}</small></div>`).join('')}</div></section>`;
 }
 function peek(k) {
   const s = STYLES[kind][k], own = S.own[kind].includes(k), use = S.use[kind] === k, short = !own && S.gems < s.gems;
-  modal(`<div class="big ${kind}">${kind === 'th' ? withLook({ th: k }, () => shopSvg('-big')) : kind === 'cat' ? catPic(k) : fxPic(k)}</div><h1>${s.n}</h1><p>${s.d}</p>${s.b ? `<p class="nut">${s.b}</p>` : ''}${short ? `<p class="badt">${tl`Je mist nog ${s.gems - S.gems} diamanten.`}</p>` : ''}${use ? '' : btn('wear', own ? tl('Gebruik dit') : tl`Koop voor ${GEM} ${s.gems}`, { v: k, c: 'main wide', off: short })}${btn('close', tl('Terug'), { c: 'alt wide' })}`, 'reveal');
+  modal(`<div class="big ${kind}">${kind === 'th' ? withLook({ th: k }, () => shopSvg('-big')) : kind === 'cat' ? catPic(k) : fxPic(k)}</div><h1>${s.n}</h1><p>${s.d}</p>${s.b ? `<p class="nut">${s.b}</p>` : ''}${short ? `<p class="badt">${tl`Je mist nog ${s.gems - S.gems} diamanten.`}</p>` : ''}${use ? '' : btn('wear', own ? tl('Gebruik dit') : tl`Koop voor ${GEM} ${s.gems}`, { v: k, c: 'main wide', off: short })}${use && kind === 'th' && k !== 'klassiek' ? btn('gewoon', tl('Terug naar de gewone winkel'), { c: 'main wide' }) : ''}${btn('close', tl('Terug'), { c: 'alt wide' })}`, 'reveal');
   if (kind === 'fx') setTimeout(() => confetti(innerWidth / 2, innerHeight * .4, 30, k), 200);
 }
 /** Welke soorten in het album opengeklapt zijn; blijft bewaard in het spel. */
@@ -306,7 +307,9 @@ function phase() {
   let h = '', cls = '';
   const it = reveal_ && S.stock.find(i => i.uid === reveal_);
   if (home) h = '';
+  else if (!S.ik.klaar && ['intro', 'open', 'news'].includes(S.phase)) { h = ikVenster(); cls = 'ikmaker'; }
   else if (S.phase === 'intro') h = `<h1>${tl`Jouw winkel, zijn schuld`}</h1><p>${tl`Je oom laat je zijn pandjeshuis na, plus een schuld van`} <b>${eur(DEBT)}</b> ${tl`bij meneer Krook. Je hebt`} <b>${tl`${DEADLINE} dagen`}</b>.</p>${HELP}${btn('begin', tl('Open de winkel'), { c: 'main wide' })}`;
+  else if (inlogKan() && ['open', 'news'].includes(S.phase) && !loot && !it) { h = inlogHtml(); cls = 'inlogbonus'; }
   else if (S.phase === 'news') { cls = 'news'; h = `<p class="paper"><b>${tl`De Stadskrant`}</b><span>${tl`dag ${S.day}`}</span></p><h1>${S.ev.h}</h1><p>${S.ev.t}</p>${S.order ? orderHtml(S.order) : ''}<h2>${tl`Gisteren in je kas`}</h2><dl>${S.report.map((r, i) => `<div><dt>${r.t}</dt><dd class="${r.m < 0 ? 'badt' : ''}">${r.m || i < 2 ? eur(r.m) : ''}</dd></div>`).join('')}<div class="sum"><dt>${tl`In kas`}</dt><dd>${eur(S.cash)}</dd></div></dl>${btn('begin', tl('Open de winkel'), { c: 'main wide' })}`; }
   else if (S.phase === 'won') h = `<div class="rays" style="--c:#ffd23f"><i></i>${pic('diadeem', 'pop')}</div><h1>${tl`Schuldenvrij!`}</h1><p>${tl`Meneer Krook telt het geld, knikt en vertrekt. Op dag ${S.day} is de zaak helemaal van jou. Er ligt meteen een uitnodiging op de mat:`} <b>${tl`de luchthaven`}</b>${tl`, met vier veilingzalen. Je vindt hem bij Uitbreiden.`}</p>${btn('begin', tl('Speel verder'), { c: 'main wide' })}`;
   else if (S.phase === 'broke') h = over(tl('Failliet'), tl('De kas is leeg en de rekeningen stapelen zich op. De winkel gaat dicht.'));
@@ -315,7 +318,8 @@ function phase() {
   else if (loot) { h = lootHtml(); cls = 'lootbox'; }
   else if (it) { h = revealHtml(it); cls = 'reveal'; }
   if (h === modalKey && !$('modal').hidden === !!h) return;
-  modal(h, cls);
+  const rol = document.querySelector('#modal .sheet'), y = cls === 'ikmaker' && $('modal').className === cls && rol ? [rol.scrollTop, document.activeElement.id] : null;
+  modal(h, cls); if (y) { const n = document.querySelector('#modal .sheet'); n.scrollTop = y[0]; if (y[1] && $(y[1])) $(y[1]).focus({ preventScroll: true }); }
   if (S.phase === 'won' && h) { confetti(innerWidth / 2, innerHeight * .35, 60); sound('great'); }
   if (cls === 'lootbox') { sound('great'); setTimeout(() => confetti(innerWidth / 2, innerHeight * .35, 30), calm ? 0 : 900); }
   if (cls === 'reveal') setTimeout(() => { const e = $('count'); if (!e) return; const w = worth(it); tween(e, 0, w, 900, () => { const v = $('verdict'); if (!v) return; v.classList.add('on'); if (w > it.paid) { sound('great'); confetti(innerWidth / 2, innerHeight * .3, w > it.paid * 1.8 ? 60 : 26); buzz(40); } else sound('gone'); }); }, calm ? 0 : 450);
@@ -365,8 +369,11 @@ function finish() {
 }
 const ACT = {
   soort(v) { const o = openSoort(); S.soorten = o.includes(v) ? o.filter(k => k !== v) : [...o, v]; sound('tap'); render(true); return 1; }, soorten(v) { S.soorten = v ? Object.keys(CATS) : []; sound('tap'); render(true); return 1; },
-  kind(v) { kind = v; }, peek(v) { peek(v); return 1; }, wear(v) { const had = S.own[kind].includes(v); if (style(kind, v)) { modal(''); toast(tl`${STYLES[kind][v].n} staat klaar!`); sound(had ? 'magic' : 'great'); if (!had) confetti(innerWidth / 2, innerHeight * .4, 40); if (kind === 'th') tab = 'shop'; } },
-  store(v) { const had = S.stores.includes(v), van = S.at; if (store(v)) { tab = 'shop'; const M = bossOf(van); toast(M ? tl`${M.F.name} past nu op ${storeName(van)}.` : had ? tl`Welkom terug in: ${STORES[v].city}.` : tl`${STORES[v].n} is van jou!`); sound(had ? 'bell' : 'great'); if (!had) confetti(innerWidth / 2, innerHeight * .4, 60); } },
+  kind(v) { kind = v; ikPas = null; }, peek(v) { peek(v); return 1; }, wear(v) { const had = S.own[kind].includes(v); if (style(kind, v)) { modal(''); toast(tl`${STYLES[kind][v].n} staat klaar!`); sound(had ? 'magic' : 'great'); if (!had) confetti(innerWidth / 2, innerHeight * .4, 40); if (kind === 'th') tab = 'shop'; } },
+  store(v) { const had = S.stores.includes(v), van = S.at; if (!store(v)) return; tab = 'shop'; const op = reis(van, v); render(); op.then(() => { const M = bossOf(van); toast(M ? tl`${M.F.name} past nu op ${storeName(van)}.` : had ? tl`Welkom terug in: ${STORES[v].city}.` : tl`${STORES[v].n} is van jou!`); sound(had ? 'bell' : 'great'); if (!had) confetti(innerWidth / 2, innerHeight * .4, 60); }); return 1; },
+  gewoon() { S.use.th = 'klassiek'; modal(''); tab = 'shop'; sound('magic'); toast(tl('Je winkel ziet er weer gewoon uit.')); },
+  ik(v) { ikKies(v); sound('tap'); render(true); return 1; }, ikblad(v) { ikBlad = v; render(true); const r = document.querySelector('#modal .sheet'); if (r) r.scrollTop = 0; return 1; }, ikklaar() { if (ikBewaar()) { sound('great'); toast(tl('Je poppetje staat achter de kassa.')); if (kind === 'ik' && tab === 'style') tab = 'shop'; look = 'balie'; } }, ikkoop() { if (ikKoop()) { sound('great'); confetti(innerWidth / 2, innerHeight * .4, 40); toast(tl('Je poppetje staat achter de kassa.')); } render(true); return 1; },
+  inlog() { const p = inlogPak(); if (p) { sound('great'); confetti(innerWidth / 2, innerHeight * .35, 40); toast(tl`Diamanten erbij: ${p}`); } },
   blad(v) { blad = v; open = null; }, group(v) { group = v; }, leaf(v) { leaf[group] = v; }, cities() { return openLeaf('plek', 'winkels'); }, team() { return openLeaf('team', 'personeel'); },
   tip() { S.tip = 0; return openLeaf('team', 'beheerders'); },
   bosspick(v) { modal(`<h1>${tl`Wie runt ${esc(storeName(v))}?`}</h1><p>${tl`De eerste week betaal je meteen.`}</p><div class="panden">${bossCards(v) || `<p>${tl`Alle beheerders hebben al een winkel.`}</p>`}</div>${btn('close', tl('Terug'), { c: 'alt wide' })}`, 'keus'); return 1; },
@@ -413,7 +420,7 @@ const ACT = {
   look(v) { const h = S.album[v]; modal(`<div class="rays${h ? '' : ' dark'}" style="--c:${RARE[rarity(v)].c}"><i></i>${pic(v, 'pop')}</div><div class="chips mid">${chip(RARE[rarity(v)].n, RARE[rarity(v)].c)}${chip(CATS[ITEMS[v].cat].n, '#fff')}</div><h1>${h ? ITEMS[v].n : tl('Nog niet ontdekt')}</h1><p>${h ? tl`${INFO[v]} Jouw beste exemplaar was ${eur(h)} waard.` : tl('Koop een echt exemplaar om dit plaatje vrij te spelen.')}</p><p class="where">${whereTo(v)}</p>${btn('close', tl('Terug'), { c: 'main wide' })}`, 'reveal'); return 1; },
   help() { modal(`<h1>${tl`Zo speel je`}</h1>${HELP}<p class="fine">♪ ${KLANKBRON}</p>${btn('close', tl('Terug naar de winkel'), { c: 'main wide' })}`); return 1; },
   restart() { modal(`<h1>${tl`Opnieuw beginnen?`}</h1><p>${tl`Je huidige winkel gaat verloren.`}</p><div class="row">${btn('close', tl('Doorspelen'), { c: 'main' })}${btn('fresh', tl('Nieuw spel'), { c: 'bad' })}</div>`); return 1; },
-  close() { modal(''); return 1; }, fresh() { newGame(); tab = 'shop'; amountFor = ''; reveal_ = null; loot = null; $('main').innerHTML = ''; }
+  close() { modal(''); return 1; }, fresh() { newGame(); ikPas = null; ikBlad = 'lijf'; tab = 'shop'; amountFor = ''; reveal_ = null; loot = null; $('main').innerHTML = ''; }
 };
 function setAmount(n) { const s = $('slide'); amount = Math.max(0, Math.min(+s.max, n)); s.value = amount; $('amt').textContent = eur(amount); hint(); }
 document.addEventListener('click', e => {

@@ -97,6 +97,9 @@ function upgradeSave() {
   if (!S.staff) S.staff = {};
   if (!S.boss) { S.boss = {}; S.branch = {}; }
   if (S.gems == null) { S.gems = 0; S.own = { th: ['klassiek'], cat: ['rood'], fx: ['confetti'] }; S.use = { th: 'klassiek', cat: 'rood', fx: 'confetti' }; S.stores = ['thuis']; S.at = 'thuis'; }
+  if (!S.inlog) S.inlog = { n: 0, d: '' };
+  if (!S.own.ik) S.own.ik = [];
+  if (!S.ik) S.ik = ikNieuw();
   // vroeger was Sjors een hulp aan jouw toonbank; nu runt hij een van je andere winkels, of je krijgt zijn weekloon terug
   if (S.staff.hulp) { const k = unmanned()[0]; if (k) S.boss[k] = { who: 'sjors', due: S.staff.hulp }; else S.cash += BOSSES.sjors.pay; delete S.staff.hulp; }
   if (!S.loans) { S.loans = {}; for (const k in VROEGER) S.up[k] = VROEGER[k][S.up[k]] ?? S.up[k]; }
@@ -190,9 +193,11 @@ function guess(it) {
   return [nice(mid * (1 - e)), nice(mid * (1 + e))];
 }
 function newGame() {
+  // je diamanten, gekochte stijl, poppetje en inlogdagen zijn van jou en niet van de winkel: die gaan mee naar een nieuw spel
+  const mijn = S && S.own ? { gems: S.gems, own: S.own, use: S.use, inlog: S.inlog, ik: S.ik && { ...S.ik, klaar: 0 }, stores: ['thuis'], at: 'thuis' } : {};
   S = { v: SAVE_VERSION, day: 1, cash: 750, debt: DEBT, rep: 50, stock: [], pawns: [], know: { spul: 2 }, up: { vitrine: 0, toonbank: 0, opslag: 0, kluis: 0, thee: 0, zaal: 0, loep: 0, bank: 0, slot: 0, bord: 0, parkeer: 0 }, loans: {},
     ev: EVENTS[0], left: 5, c: null, phase: 'intro', order: null, museum: [], album: {}, setDone: null, pand: 0, wall: 'groen', walls: ['groen'], later: [], repairs: 0, uid: 1, report: [], won: false, first: true,
-    today: { in: 0, out: 0 }, stat: { bought: 0, sold: 0, profit: 0, best: 0, bestN: '' } };
+    today: { in: 0, out: 0 }, stat: { bought: 0, sold: 0, profit: 0, best: 0, bestN: '' }, ...mijn };
   upgradeSave();
 }
 function makeItem(id) {

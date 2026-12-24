@@ -22,13 +22,10 @@ function enterStreet(F, o = {}) {
   if (out && !o.plan) Object.assign(p, { x: 312, y: 286.500, a: 0, plan: [{ x: 312, y: 294, show: 1 }, end] });
   mobs.buiten.push(p); return p;
 }
-/** Over de parkeerplaats: langs een paar auto's, even bewonderen, en weer verder. */
-const PAD = [280, 242, 209];
+/** De parkeerplaats is afgesloten met een hek: wie langskomt, blijft op de stoep. */
 const STOEP = () => between(295, 309);
 function enterLot(F) {
-  const [l, r] = streetSpan(), links = Math.random() < .5, voorbij = Math.random() < .4, vol = voorbij ? [] : vakken().filter(v => lot().some(i => i.plek === v.i)), plan = [];
-  for (let n = 0, w = [...vol]; n < 1 + Math.floor(Math.random() * 3) && w.length; n++) { const v = w.splice(Math.floor(Math.random() * w.length), 1)[0]; plan.push({ x: v.x + between(-.5, .5) * 80 * v.k, y: PAD[v.r], wait: between(2.5, 5.5), back: 1, auto: 1 }); }
-  const y = plan.length ? plan[0].y : voorbij ? STOEP() : oneOf(PAD), p = { F, ph: 0, amp: 0, sp: between(.8, 1.05), a: 1, y, x: links ? Math.max(l, -70) : r, plan: [...plan, { x: links ? r : Math.max(l, -70), y: plan.length ? plan.at(-1).y : y, end: 1 }] };
+  const [l, r] = streetSpan(), links = Math.random() < .5, y = STOEP(), p = { F, ph: 0, amp: 0, sp: between(.8, 1.05), a: 1, y, x: links ? Math.max(l, -70) : r, plan: [{ x: links ? r : Math.max(l, -70), y, end: 1 }] };
   mobs.parkeer.push(p); return p;
 }
 /** Je personeel hoort bij de winkel en blijft de hele dag: ze doen rondjes en lopen niet weg. */
@@ -57,7 +54,7 @@ function mobStart(look) {
   mobNext = .5;
   if (look === 'zaal' && isOpen() && guests('zaal') < 2) for (let i = guests('zaal'); i < crowdSize() - 1; i++) { const p = enterHall(stranger()), q = p.plan[1]; p.plan.shift(); Object.assign(p, { x: q.x * .6, z: q.z }); }
   if (look === 'buiten' && !guests('buiten')) { const p = enterStreet(stranger()); if (p.a) p.x = between(60, 330); }
-  if (look === 'parkeer' && !guests('parkeer')) { const p = enterLot(stranger()), q = p.plan[0]; if (q.wait) { p.plan.shift(); Object.assign(p, { x: q.x, y: q.y }); p.plan.unshift(q); } }
+  if (look === 'parkeer' && !guests('parkeer')) { const p = enterLot(stranger()); p.x = between(60, 330); }
   if (calm) { for (let i = 0; i < 12; i++) mobStep(.25); mobDraw(); return; }
   mobT = performance.now(); mobRaf = requestAnimationFrame(mobTick);
 }
@@ -69,7 +66,7 @@ function mobTick(now) {
 function mobStep(dt) {
   const hall = mobLook === 'zaal', list = mobs[mobLook];
   mobNext -= dt;
-  if (mobNext <= 0) { mobNext = between(1.4, 4); if (hall ? isOpen() && guests('zaal') < crowdSize() : mobLook === 'parkeer' ? guests('parkeer') < Math.min(4, 1 + lot().length) : guests('buiten') < 2 + Math.min(2, S.pand)) hall ? enterHall(stranger()) : mobLook === 'parkeer' ? enterLot(stranger()) : enterStreet(stranger()); }
+  if (mobNext <= 0) { mobNext = between(1.4, 4); if (hall ? isOpen() && guests('zaal') < crowdSize() : mobLook === 'parkeer' ? guests('parkeer') < 3 : guests('buiten') < 2 + Math.min(2, S.pand)) hall ? enterHall(stranger()) : mobLook === 'parkeer' ? enterLot(stranger()) : enterStreet(stranger()); }
   for (const p of list) {
     if (p.staff && !p.plan.length) p.plan = staffPlan(p.staff);
     const t = p.plan[0]; if (!t) { p.gone = !p.main; p.amp = Math.max(0, p.amp - dt * 5); continue; }

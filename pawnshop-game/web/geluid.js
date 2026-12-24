@@ -54,7 +54,9 @@ function zacht(o, v, hz, tc = .3) { const t = audio.currentTime; o.v = v; if (o.
 function uitLus(o) { if (!o) return; o.weg = true; const t = audio.currentTime; o.g.gain.cancelScheduledValues(t); o.g.gain.setTargetAtTime(0, t, .25); if (o.s) o.s.stop(t + 1.5); setTimeout(() => o.g.disconnect(), 1800); if (PLEKKEN.includes(o.naam)) for (const k of PLEKKEN) if (klaar[k] && (!straat || k !== straat.naam)) delete klaar[k]; }
 const BUITENHZ = 20000, MUURHZ = 620;
 /** De opnames van de straat zijn zacht; buiten staan ze harder, de stilste plekken het meest. */
-const STRAAT = { pand0: 3.4, pand2: 3.4, pand3: 2.8 };
+const STRAAT = { pand0: 3.4, pand2: 3.4, pand3: 2.8, haven: .8 };
+/* De zee ruist door alles heen; binnen hoor je hem nog maar net. */
+const BINNEN = { haven: .13 };
 /* Niet elke opname is even hard: zo klinkt alles wat langskomt ongeveer gelijk. */
 const HARDER = { auto: 1.3, vogel: 1.5, hond: 1.7, eenden: 1.3, toren: 1.8, meeuw: 1.2, hoorn: 1, trein: 2.6, haan: 1.8, paard: 2.8, claxon: 2, ting: 2, scheepsbel: 1, deur: 1, kassa: 1 };
 /* Wat er af en toe langskomt: [opname, hoe vaak, sterkte]. Nooit twee keer hetzelfde achter elkaar, en steeds met een andere pauze. */
@@ -98,7 +100,7 @@ function sfeer() {
     const naam = hal ? 'hal' : grond(), waar = hal ? 'hal' : tab !== 'shop' ? 'kantoor' : buiten ? 'buiten' : look === 'zaal' ? 'druk' : 'binnen', nu = (hal ? 'hal' : plek()) + waar;
     if (nu === sNu) return; sNu = nu; voorval(waar, 1);
     if (!straat || straat.naam !== naam) { const s = straat; straat = lus(naam, naam, 0); uitLus(s); }
-    const open = waar === 'buiten' || waar === 'hal'; straat.open = open; zacht(straat, hal ? 1 : open ? (plek() === 'ruimte' ? 1 : STRAAT[naam] || 2.4) : waar === 'kantoor' ? .2 : .4, open ? BUITENHZ : MUURHZ);
+    const open = waar === 'buiten' || waar === 'hal'; straat.open = open; zacht(straat, hal ? 1 : open ? (plek() === 'ruimte' ? 1 : STRAAT[naam] || 2.4) : (BINNEN[naam] || .4) * (waar === 'kantoor' ? .5 : 1), open ? BUITENHZ : MUURHZ);
     // binnen: zacht gepraat van mensen die rondkijken, verder rust
     const wil = open || waar === 'kantoor' ? {} : { geroezemoes: waar === 'druk' ? .2 : .1 };
     for (const k in binnen) if (!(k in wil)) { uitLus(binnen[k]); delete binnen[k]; }

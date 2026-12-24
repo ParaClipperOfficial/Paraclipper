@@ -14,6 +14,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `echt.js` en `img/`: de gerenderde 3D-beelden en hoe ze aan de spullen hangen
   - `people.js` en `scene.js`: klanten, toonbank en titelscherm; `ui.js`: schermen, bediening en effecten
   - `ui.js`, `MENU` en `LEAF`: de groepen en bladen onder Uitbreiden; `LOOKS` in `views.js` bepaalt de volgorde van de aanzichten
+  - `geluid.js`: sfeergeluid per winkel (`PLEK`), de deurbellen (`DEURBEL`) en alle losse geluiden, ter plekke gemaakt zonder geluidsbestanden
   - `mob.js`: laat klanten en voorbijgangers lopen, kijken en praten; de vijftig personages staan in `FOLK` in `people.js`
   - `staff.js`: personeel in je eigen winkel, weekloon, aangifte, en de beheerders (`BOSSES`) die je andere winkels runnen. Elke winkel heeft een eigen voorraad: `S.stock` waar jij staat, `S.branch` voor de rest
   - `places.js`: per pand en per stad de mensen, hun kleding en wat ze zeggen

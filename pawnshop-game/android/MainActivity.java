@@ -24,6 +24,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        web.evaluateJavascript("stilte(true)", null);
         web.onPause();
         super.onPause();
     }
@@ -32,6 +33,7 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        web.evaluateJavascript("window.stilte && stilte(false)", null);
     }
 
     @Override

@@ -77,7 +77,8 @@ function mobStep(dt) {
     } else { p.plan.shift(); if (t.end) p.gone = 1; }
   }
   mobs[mobLook] = list.filter(p => { if (p.gone && p.el) p.el.remove(); return !p.gone; });
-  const zf = depthOf(), want = mobs[mobLook].some(p => p.staff ? false : hall ? Math.abs(p.z - zf) < .5 : Math.abs(p.x - 312) < 13 && p.y < 293.500) ? 1 : 0;
+  const zf = depthOf(), inDoor = mobs[mobLook].filter(p => p.staff ? false : hall ? Math.abs(p.z - zf) < .5 : Math.abs(p.x - 312) < 13 && p.y < 293.500), want = inDoor.length ? 1 : 0;
+  if (!calm) for (const p of inDoor) if (!p.rang) { p.rang = 1; deurbel(!p.main); }
   mobDoor += Math.max(-dt * 2.6, Math.min(dt * 3.4, want - mobDoor));
 }
 const r1 = n => n.toFixed(2);

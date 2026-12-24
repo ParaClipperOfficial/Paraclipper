@@ -256,7 +256,7 @@ function shake() {
 /** Een slotenmaker maakt de kist open. Dat kost geld, maar dan weet je wat je koopt. De klant blijft bij zijn prijs. */
 const peepCost = () => nice(Math.max(15, S.c.ask * .15));
 function peep() {
-  const c = S.c, k = peepCost(); if (!c.box || c.done || S.cash < k) return;
+  const c = S.c; if (!c || !c.box || c.done) return; const k = peepCost(); if (S.cash < k) return;
   S.cash -= k; S.today.out += k; c.box = false; c.last = null;
   c.note = `${tl`Erin zit: ${D(c.it).n}.`} ${loupe(c.it)}`; return true;
 }

@@ -1,7 +1,7 @@
 // Schermen en bediening. Elke knop heeft data-a (actie) en eventueel data-v (waarde).
 const $ = id => document.getElementById(id), KEY = 'lommerd-save';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let tab = 'shop', open = null, muted = false, amount = 0, amountFor = '', audio, toastT, home = true, busy = false, shown = null, typeT, typed = '', reveal_ = null, seen = null, page = '';
+let tab = 'shop', open = null, muted = (() => { try { return localStorage.getItem('lommerd-stil') === '1'; } catch (e) { return false; } })(), amount = 0, amountFor = '', audio, toastT, home = true, busy = false, shown = null, typeT, typed = '', reveal_ = null, seen = null, page = '';
 const wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
 const btn = (a, label, o = {}) => `<button type="button" id="b-${a}${o.v != null ? '-' + o.v : ''}" data-a="${a}"${o.v != null ? ` data-v="${o.v}"` : ''} class="${o.c || ''}"${o.off ? ' disabled' : ''}>${label}</button>`;
 const pic = (id, c = '') => `<svg viewBox="-6 -6 112 112" class="${c}" aria-hidden="true">${ITEMS[id].art}</svg>`;
@@ -27,8 +27,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 function sound(kind) {
   if (muted) return;
   try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === 'suspended') audio.resume();
+    soundCtx();
     const N = { deal: [[660, 0], [880, .08], [1320, .16], [1760, .24]], gone: [[260, 0], [190, .12]], bell: [[1568, 0], [1245, .14]], tap: [[520, 0]], drop: [[180, 0], [120, .05]], great: [[523, 0], [659, .09], [784, .18], [1047, .27], [1319, .36], [1568, .45]], count: [[900, 0]], magic: [[1200, 0], [1500, .1], [1900, .2]] }[kind];
     for (const [f, d] of N) {
       const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d;
@@ -334,7 +333,7 @@ function render(keep) {
   if (tab === 'hangar') runAuction();
   if (tab === 'shop') readyViews();
   if (S.setDone) { const q = S.setDone; if (q.cat) toast(tl`${CATS[q.cat].n}: ${q.half ? tl`${HALFSET} stuks` : tl('compleet')}! Bonus: ${eur(q.b)} en ${q.g} diamanten.`); S.setDone = null; }
-  save(); if (window.claude && claude.hot && claude.hot.snapshot) claude.hot.snapshot(() => ({ S, tab, muted, home }));
+  sfeer(); save(); if (window.claude && claude.hot && claude.hot.snapshot) claude.hot.snapshot(() => ({ S, tab, muted, home }));
 }
 /* ---------- acties ---------- */
 const byId = v => S.stock.find(i => i.uid === +v);
@@ -365,14 +364,14 @@ const ACT = {
   dump(v) { const n = D(byId(v)).n; toast(tl`${n} verkocht aan de opkoper voor ${eur(dump(byId(v)))}.`); sound('deal'); open = null; },
   port() { if (S.auc) { tab = 'hangar'; return; } return openLeaf('lucht'); }, airpeep() { if (airPeep()) sound('magic'); }, air(v) { if (!S.auc && !enterAir(v)) return; tab = 'hangar'; sound('bell'); }, airbid() { if (airBid()) { sound('magic'); clearInterval(aucTimer); runAuction(); bar(); save(); } return 1; }, airpass() { airPass(); clearInterval(aucTimer); paintAuction(); settled(); return 1; }, airnext() { airNext(); if (!S.auc) tab = 'shop'; },
   unpack(v) { const it = byId(v), paid = it.paid; loot = { t: tl('Uit het pakje...'), ids: openPack(it).map(i => i.uid), paid }; open = null; }, unloot() { loot = null; },
-  play() { if (!shopNamed()) { askName(); return 1; } home = false; sound('bell'); }, naam() { askName(); return 1; }, naamok() { setName(); return 1; }, talen() { langMenu(); return 1; }, taal(v) { save(); setLang(v); return 1; }, mute() { muted = !muted; }, tab(v) { tab = v; open = null; },
+  play() { if (!shopNamed()) { askName(); return 1; } home = false; sound('bell'); }, naam() { askName(); return 1; }, naamok() { setName(); return 1; }, talen() { langMenu(); return 1; }, taal(v) { save(); setLang(v); return 1; }, mute() { muted = !muted; try { localStorage.setItem('lommerd-stil', muted ? '1' : ''); } catch (e) { /* mag ontbreken */ } }, tab(v) { tab = v; open = null; },
   next() {
-    const go = () => { nextCustomer(); if (S.c) sound('bell'); render(); };
+    const go = () => { nextCustomer(); if (S.c) deurbel(); render(); };
     if (S.c) mobLeave(S.c.p);
     if (S.c && $('who')) { slow(380, () => { $('who').classList.add('leave'); $('thing').classList.add('leave'); $('bub').innerHTML = ''; $('stamp').innerHTML = ''; }, go); return 1; } if (busy) return 1;
     // de deur gaat open, de klant loopt naar binnen en komt naar de toonbank
-    if (S.left && !S.c && !calm && $('mob')) { let ms = 0; nextCustomer(); ms = mobArrive(S.c.p); $('stage').classList.add('open'); sound('bell'); save(); $('b-next').disabled = true; slow(ms, () => { }, () => { render(true); }); return 1; }
-    nextCustomer(); if (S.c) sound('bell'); 
+    if (S.left && !S.c && !calm && $('mob')) { let ms = 0; nextCustomer(); ms = mobArrive(S.c.p); $('stage').classList.add('open'); save(); $('b-next').disabled = true; slow(ms, () => { }, () => { render(true); }); return 1; }
+    nextCustomer(); if (S.c) deurbel();
   },
   hoi(v) { mobTalk(v); return 1; }, begin() { S.phase = 'open'; },
   inspect() { slow(950, () => { $('stage').insertAdjacentHTML('beforeend', `<svg class="loupe" viewBox="0 0 100 100">${layer('<circle cx="42" cy="42" r="28" fill="#bff0ff66" stroke="#ffd23f" stroke-width="7"/>' + ln('M64 64L88 88', '#c2264f', 12), 6).replace(`fill="${INK}"`, 'fill="none"')}${ln('M28 36Q32 26 42 24', '#fff', 5)}</svg>`); sound('magic'); }, () => { const l = document.querySelector('.loupe'); if (l) l.remove(); inspect(); finish(); render(); }); return 1; },

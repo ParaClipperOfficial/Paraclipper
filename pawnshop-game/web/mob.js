@@ -24,10 +24,11 @@ function enterStreet(F, o = {}) {
 }
 /** Over de parkeerplaats: langs een paar auto's, even bewonderen, en weer verder. */
 const PAD = [280, 242, 209];
+const STOEP = () => between(295, 309);
 function enterLot(F) {
-  const [l, r] = streetSpan(), links = Math.random() < .5, vol = vakken().filter(v => lot().some(i => i.plek === v.i)), plan = [];
+  const [l, r] = streetSpan(), links = Math.random() < .5, voorbij = Math.random() < .4, vol = voorbij ? [] : vakken().filter(v => lot().some(i => i.plek === v.i)), plan = [];
   for (let n = 0, w = [...vol]; n < 1 + Math.floor(Math.random() * 3) && w.length; n++) { const v = w.splice(Math.floor(Math.random() * w.length), 1)[0]; plan.push({ x: v.x + between(-.5, .5) * 80 * v.k, y: PAD[v.r], wait: between(2.5, 5.5), back: 1, auto: 1 }); }
-  const y = plan.length ? plan[0].y : oneOf(PAD), p = { F, ph: 0, amp: 0, sp: between(.8, 1.05), a: 1, y, x: links ? Math.max(l, -70) : r, plan: [...plan, { x: links ? r : Math.max(l, -70), y: plan.length ? plan.at(-1).y : y, end: 1 }] };
+  const y = plan.length ? plan[0].y : voorbij ? STOEP() : oneOf(PAD), p = { F, ph: 0, amp: 0, sp: between(.8, 1.05), a: 1, y, x: links ? Math.max(l, -70) : r, plan: [...plan, { x: links ? r : Math.max(l, -70), y: plan.length ? plan.at(-1).y : y, end: 1 }] };
   mobs.parkeer.push(p); return p;
 }
 /** Je personeel hoort bij de winkel en blijft de hele dag: ze doen rondjes en lopen niet weg. */

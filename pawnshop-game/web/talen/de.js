@@ -805,7 +805,9 @@ TEKST = {
  "Schuld van een winkel afgelost": "Schulden eines Ladens abbezahlt",
  "Schuld bij meneer Krook afgelost": "Schulden bei Herrn Krook abbezahlt",
  "Je mist nog {0} diamanten.": "Dir fehlen noch {0} Diamanten.",
- "Dit is klein spul. Het hoort achter de toonbank.": "Das ist Kleinkram. Er gehört hinter die Theke."
+ "Dit is klein spul. Het hoort achter de toonbank.": "Das ist Kleinkram. Er gehört hinter die Theke.",
+ "Alles inklappen": "Alles einklappen",
+ "Alles openklappen": "Alles ausklappen"
 };
 SPUL = {
  "c:spul": "Alltägliches",

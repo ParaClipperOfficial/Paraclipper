@@ -150,7 +150,7 @@ const lotMaat = it => 122 * Math.min(1.12, Math.max(.52, (cmOf(it) / 460) ** .6)
 /** De auto staat met zijn wielen op de grond: onder in het plaatje zit nog wat lucht. */
 const parkeerItem = (it, x, y, s, extra = '') => shade(x, y - s * .02, s * .47, s * .07) + tapItem(it, x - s / 2, y - s * .9, s, extra);
 function parkeerSvg() {
-  const d = decor(), c = S.c && S.c.mee ? S.c : null, its = opPlek('parkeer'), vs = vakken(), bezig = c && (c.it || c.sold || S.stock.find(i => i.uid === c.uid)), skin = away() ? S.at : HOMES[S.pand].n;
+  const d = decor(), c = S.c && S.c.mee ? S.c : null, its = opPlek('parkeer'), vs = vakken(), bezig = c && (c.it || c.sold || S.stock.find(i => i.uid === c.uid)), skin = skinOf();
   const lijn = (x1, y1, x2, y2, w) => pt(`M${x1 - w * .7} ${y1}L${x1 + w * .7} ${y1}L${x2 + w} ${y2}L${x2 - w} ${y2}Z`, '#f4f0e4aa');
   const streep = RIJEN.map((R, r) => { const q = vs.filter(v => v.r === r), hoog = 34 * R.k, b = R.y + 5 * R.k, a = b - hoog, k2 = (a - 60) / (b - 60); return q.length ? Array.from({ length: q.length + 1 }, (_, i) => { const x = q[0].x + (i - .5) * 122 * R.k; return lijn(200 + (x - 200) * k2, a, x, b, 1.3 * R.k); }).join('') : ''; }).join('');
   const rij = r => vs.filter(v => v.r === r).map(v => { const it = its.find(i => i.plek === v.i && i !== bezig), s = 116 * v.k; return leeg('parkeer', v.i, v.x - s / 2, v.y - s * .5, s, s * .54) + (it ? (m => parkeerItem(it, v.x, v.y, m, priceCard(it, v.x, v.y - m * (v.r ? .43 : .3), Math.max(36, 48 * v.k))))(lotMaat(it) * v.k) : ''); }).join('');

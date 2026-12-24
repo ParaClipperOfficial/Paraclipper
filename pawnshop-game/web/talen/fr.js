@@ -805,7 +805,9 @@ TEKST = {
  "Schuld van een winkel afgelost": "Dette d'une boutique remboursée",
  "Schuld bij meneer Krook afgelost": "Dette envers M. Krook remboursée",
  "Je mist nog {0} diamanten.": "Il te manque encore {0} diamants.",
- "Dit is klein spul. Het hoort achter de toonbank.": "C'est un petit objet. Sa place est derrière le comptoir."
+ "Dit is klein spul. Het hoort achter de toonbank.": "C'est un petit objet. Sa place est derrière le comptoir.",
+ "Alles inklappen": "Tout replier",
+ "Alles openklappen": "Tout déplier"
 };
 SPUL = {
  "c:spul": "Quotidien",

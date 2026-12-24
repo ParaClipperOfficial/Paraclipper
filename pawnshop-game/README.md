@@ -24,7 +24,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `versleep.js`, `groepVan`: waar iets staat. Tot 20 cm achter de toonbank, groter in de vitrine, de grootste dingen buiten
 - `render/`: maakt alle beelden met Blender (`pip install bpy scipy pillow numpy`). Alleen nodig als er iets aan het uiterlijk verandert
   - `masks.js` + `items.py`: van tekening naar 3D-voorwerp (goud, staal, hout, stof)
-  - `rooms.py`, `views3d.py`, `alles.sh`: de winkels, van binnen en van buiten; `uitzichten.py`: wat je door het raam ziet
+  - `rooms.py`, `views3d.py`, `alles.sh`: de winkels, van binnen en van buiten; `plein.py`: bomen, bankjes en spullen op elke parkeerplaats; `uitzichten.py`: wat je door het raam ziet
   - `mensen.py`: klanten met gezicht, haar, kleding en loophoudingen; `klein.py`: katten, veilingmeubels
   - `pak.py`: verkleint alles naar webp in `web/img`
 - `android/`: Android-schil. `./build.sh` maakt `android/build/lommerd.apk`

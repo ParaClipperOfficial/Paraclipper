@@ -63,12 +63,12 @@ function voorval(waar) {
   clearTimeout(voorvalT); if (waar === 'hal' || waar === 'kantoor') return;
   const buiten = waar === 'buiten', wacht = buiten ? 7000 + Math.random() * 14000 : 12000 + Math.random() * 18000;
   voorvalT = setTimeout(async () => {
-    if (muted || home || slaapt) return;
+    if (muted || home || slaapt || !sNu) return;
     try {
       if (buiten) {
         const L = LANGS_[plek()].filter(a => a[0].replace(/\d/, '') !== vorig); let r = Math.random() * L.reduce((s, a) => s + a[1], 0); const [n, , v] = L.find(a => (r -= a[1]) <= 0) || L[0];
         await klank(n, 'voorval'); if (sNu === plek() + waar) { vorig = n.replace(/\d/, ''); speel(n, { v: v * (.7 + Math.random() * .3), toon: .95 + Math.random() * .1, kant: n === 'auto' ? 0 : Math.random() * 1.2 - .6 }); }
-      } else if (isOpen()) {
+      } else {
         if (Math.random() < .65) for (let i = 0, k = Math.random() - .5, n = 3 + Math.floor(Math.random() * 3); i < n; i++) speel('stap' + (i * 3 + 1) % 4, { v: .09, over: i * .56 + Math.random() * .04, kant: k + i * .08, hz: 1 });
         else speel(Math.random() < .6 ? 'neer' : 'dicht', { v: .1, toon: 1.1, kant: Math.random() - .5, hz: 1 });
       }
@@ -79,14 +79,16 @@ function voorval(waar) {
 /** Zet het juiste geluid aan bij wat je nu ziet. Wordt na elke tekenronde aangeroepen. */
 function sfeer() {
   try {
-    if (muted || home || slaapt) { const s = straat; straat = null; uitLus(s); for (const k in binnen) uitLus(binnen[k]); binnen = {}; sNu = null; clearTimeout(voorvalT); return; }
+    const hal = tab === 'hangar';
+    // een gesloten winkel is stil: pas met de eerste klant van de dag komt de straat tot leven
+    if (muted || home || slaapt || !hal && !isOpen()) { const s = straat; straat = null; uitLus(s); for (const k in binnen) uitLus(binnen[k]); binnen = {}; sNu = null; clearTimeout(voorvalT); return; }
     soundCtx(); losse(); if (!sBus) { sBus = audio.createGain(); sBus.gain.value = .9; sBus.connect(audio.destination); }
-    const hal = tab === 'hangar', naam = hal ? 'hal' : plek(), waar = hal ? 'hal' : tab !== 'shop' ? 'kantoor' : look === 'buiten' || look === 'parkeer' ? 'buiten' : look === 'zaal' && isOpen() ? 'druk' : 'binnen', nu = naam + waar;
+    const naam = hal ? 'hal' : plek(), waar = hal ? 'hal' : tab !== 'shop' ? 'kantoor' : look === 'buiten' || look === 'parkeer' ? 'buiten' : look === 'zaal' ? 'druk' : 'binnen', nu = naam + waar;
     if (nu === sNu) return; sNu = nu; voorval(waar);
     if (!straat || straat.naam !== naam) { const s = straat; straat = lus(naam, naam, 0); uitLus(s); }
     const open = waar === 'buiten' || waar === 'hal'; straat.open = open; zacht(straat, open ? 1 : waar === 'kantoor' ? .2 : .4, open ? BUITENHZ : MUURHZ);
     // binnen: zacht gepraat van mensen die rondkijken, verder rust
-    const wil = open || waar === 'kantoor' || !isOpen() ? {} : { geroezemoes: waar === 'druk' ? .2 : .1 };
+    const wil = open || waar === 'kantoor' ? {} : { geroezemoes: waar === 'druk' ? .2 : .1 };
     for (const k in binnen) if (!(k in wil)) { uitLus(binnen[k]); delete binnen[k]; }
     for (const k in wil) if (binnen[k]) zacht(binnen[k], wil[k]); else binnen[k] = lus(k, 'los', wil[k], 3200);
   } catch (e) { /* geen geluid beschikbaar */ }

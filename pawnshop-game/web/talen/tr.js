@@ -805,7 +805,9 @@ TEKST = {
  "Schuld van een winkel afgelost": "Bir dükkânın borcu ödendi",
  "Schuld bij meneer Krook afgelost": "Bay Krook'a olan borç ödendi",
  "Je mist nog {0} diamanten.": "{0} elmasın eksik.",
- "Dit is klein spul. Het hoort achter de toonbank.": "Bu küçük bir eşya. Yeri tezgâhın arkası."
+ "Dit is klein spul. Het hoort achter de toonbank.": "Bu küçük bir eşya. Yeri tezgâhın arkası.",
+ "Alles inklappen": "Tümünü daralt",
+ "Alles openklappen": "Tümünü genişlet"
 };
 SPUL = {
  "c:spul": "Günlük eşya",

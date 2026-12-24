@@ -55,11 +55,12 @@ function roomSvg() {
   const d = decor(), { T, wood } = d, zf = zaalDiep(), f = n => +n.toFixed(1), W = 74, C = 42, B = 64, TOP = 10, DECK = 36, KT = -27, KB = 6, CE = -62, near = .6, ce = zf - .45;
   const Q = (x, y, z) => [f(200 + x * 4 / z), f(138 + y * 4 / z)], quad = (a, c) => pt('M' + a.map(p => p.join(' ')).join('L') + 'Z', c);
   const side = (x, y1, y2, z1, z2, c) => quad([Q(x, y1, z1), Q(x, y1, z2), Q(x, y2, z2), Q(x, y2, z1)], c), flat = (y, x1, x2, z1, z2, c) => quad([Q(x1, y, z1), Q(x2, y, z1), Q(x2, y, z2), Q(x1, y, z2)], c), front = (x1, x2, y1, y2, z, c) => quad([Q(x1, y1, z), Q(x2, y1, z), Q(x2, y2, z), Q(x1, y2, z)], c);
-  /* Alles staat hier op precies dezelfde plek als in de vitrine, aan de muur en achter de toonbank van dichtbij.
-     Vitrine en toonbank: de linkerhelft van een vel staat links, de rechterhelft rechts, en elk volgend vel staat verder naar achter.
+  /* Alles staat hier op precies dezelfde plek als in de vitrine en aan de muur van dichtbij.
+     Wat achter de toonbank ligt, zie je alleen bij de toonbank en dus niet hier.
+     Vitrine: de linkerhelft van een vel staat links, de rechterhelft rechts, en elk volgend vel staat verder naar achter.
      Muur: elk vel is een hele wand, om en om links en rechts. Vakken lopen van voor (a) naar achter (b), in pixels vanaf het midden. */
   const cells = (from, to, n) => Array.from({ length: n }, (_, i) => { const r = (to / from) ** (1 / n), a = from * r ** i, b = a * r; return { a, b, c: (a + b) / 2 }; });
-  const glass = cells(188, C * 4 / ce, [2, 3, 3, 4, 5][maat()]), eind = W * 4 / (zf - .08), put = { muur: [], kast: [], glas: [] }, kast = [], leegte = [], vrij = [];
+  const glass = cells(188, C * 4 / ce, [2, 3, 3, 4, 5][maat()]), eind = W * 4 / (zf - .08), put = { muur: [], kast: [] }, kast = [], leegte = [], vrij = [];
   const op = g => { const a = []; for (const it of opPlek(g)) a[it.plek] = it; return a; };
   const vak = (g, i, p) => vrij.push(`<path class="plek" data-plek="${g}:${i}" d="M${p.map(q => q.map(f).join(' ')).join('L')}Z"/>`), schuin = (s, o, y0, y1) => [[200 + s * o.a, 138 + y0 * o.a / W], [200 + s * o.b, 138 + y0 * o.b / W], [200 + s * o.b, 138 + y1 * o.b / W], [200 + s * o.a, 138 + y1 * o.a / W]];
   { // wandkasten: voor elke plek een vak, met dezelfde planken en kolommen als de vitrine
@@ -70,17 +71,6 @@ function roomSvg() {
       if (!it) continue; const X = o.c, H = (h - 1.6) / W, y = base - .9, k = Math.min((a.a - a.b) * .98, H * X / (1 + H / 2) * 1.05) * relOf(it) ** .6;
       put.kast.push({ it, x: 200 + s * X, y: 138 + y / W * (y > 0 ? X - k / 2 : X) + k * .06, k });
     }
-  }
-  { // toonbank: de onderste plank ligt vooraan, wat aan de buitenkant staat ligt tegen de muur
-    const its = op('balie'), alle = zetels('balie'), n = Math.ceil(alle / VEL.balie), rang = [1, 2, 0, 3], in_ = [...Array(Math.ceil(Math.min(alle, VEL.balie) / 4)).keys()].sort((a, b) => rang[b] - rang[a]), diep = cells(186, 53 * 4 / ce + 2, n * in_.length);
-    for (let i = 0; i < alle; i++) {
-      const v = Math.floor(i / VEL.balie), p = i % VEL.balie, s = p % 2 ? 1 : -1, buiten = p % 4 > 1, o = diep[v * in_.length + in_.indexOf(p >> 2)], x = buiten ? 58.5 : 47.5, it = its[i], g = X => [200 + s * X, 138 + DECK * X / 53], m = x / 53, rnd = (o.a - o.b) * .06;
-      const mat = d => [[o.a - rnd, d], [o.b + rnd, d], [o.b + rnd, -d], [o.a - rnd, -d]].map(([X, q]) => [200 + s * X * (m + q / 53), 138 + DECK * X / 53]);
-      leegte.push(quad(mat(4.9).map(q => q.map(f)), '#00000048') + quad(mat(4.4).map(q => q.map(f)), '#ffffff30')); vak('balie', i, mat(4.9)); if (!it) continue;
-      const X = o.c, k = Math.min(12.5 * X / 53, (o.a - o.b) * 1.1) * relOf(it, 12.3) ** .6;
-      put.glas.push({ it, x: g(X * m)[0], y: 138 + (DECK - .6) * X / 53 + k * .05, k });
-    }
-    put.glas.sort((a, b) => a.y - b.y);
   }
   { // muur: schilderijen, instrumenten en wapens
     const its = op('muur'), per = perVel('muur'), rows = per / 3, n = Math.ceil(vellen('muur') / 2), diep = cells(174, W * 4 / zf + 2, n * 3), h = 29 / rows;
@@ -105,7 +95,7 @@ function roomSvg() {
     DARK + `<svg x="${win[0]}" y="${win[1]}" width="${win[2]}" height="${win[3]}" viewBox="${win.join(' ')}">${outsideView(d, win)}<g id="mobout"></g>` + [['leafL', win[0], 1], ['leafR', 200, 0]].map(([id, x, l]) => `<g id="${id}" data-w="${f(win[2] / 2)}">${re(x, win[1], f(win[2] / 2), win[3], '#dff4ff24')}${pt(`M${x + 2} ${win[1] + win[3] * .7}L${f(x + win[2] * .3)} ${win[1]}H${f(x + win[2] * .42)}L${x + 2} ${win[1] + win[3] * .95}Z`, '#ffffff1f')}<rect x="${f(x + .7)}" y="${win[1]}" width="${f(win[2] / 2 - 1.4)}" height="${win[3]}" fill="none" stroke="#4a4038" stroke-width="1.700"/>${re(f(l ? 200 - 4.500 : 200 + 3.200), f(win[1] + win[3] * .5), 1.200, 9, '#d8b264', .6)}</g>`).join('') + '</svg>' +
     shot(`zaal-${skinOf()}-${zf.toFixed(1)}${paintOf()}`) + openSign(f(Q(-49, -8, zf)[0]), Q(-49, -8, zf)[1], f(19 * 4 / zf)) +
     re(f(sx - 1), f(sy + 1), f(tx - sx + 2), f(ty - sy + 1), '#00000055', 1.500) + re(sx, sy, f(tx - sx), f(ty - sy), 'url(#bord)', 1) + `<rect x="${f(sx + 1)}" y="${f(sy + 1)}" width="${f(tx - sx - 2)}" height="${f(ty - sy - 2)}" rx=".6" fill="none" stroke="#c9a050" stroke-width=".6"/>` + signText(200, f(ty - (ty - sy) * .24), f((tx - sx) * .84), f((ty - sy) * .7), name) +
-    kast.join('') + leegte.join('') + vrij.join('') + put.muur.map(hang).join('') + row('kast') + row('glas') + [-1, 1].map(reflect).join('') + (catAt() !== 'zaal' ? '' : `<g transform="translate(${f(200 + eind - 25)} ${f(138 + (eind - 17) * .2 - 28)}) scale(.41)">${cat()}</g>`) + `<rect class="sDicht" x="-1200" y="-900" width="2800" height="1800" fill="#0c081480" pointer-events="none"/><g id="mob"></g>` +
+    kast.join('') + leegte.join('') + vrij.join('') + put.muur.map(hang).join('') + row('kast') + [-1, 1].map(reflect).join('') + (catAt() !== 'zaal' ? '' : `<g transform="translate(${f(200 + eind - 25)} ${f(138 + (eind - 17) * .2 - 28)}) scale(.41)">${cat()}</g>`) + `<rect class="sDicht" x="-1200" y="-900" width="2800" height="1800" fill="#0c081480" pointer-events="none"/><g id="mob"></g>` +
     (T.fall && !d.far ? Array.from({ length: 9 }, (_, i) => `<g transform="translate(${-10 + i * 50} 0)"><g class="fall ${T.fall === 'bubble' || T.fall === 'ghost' ? 'rise' : ''}" style="animation-delay:-${i * 1.7 % 9}s;animation-duration:${8 + i % 4}s"><g transform="translate(0 ${(i * 67) % 230}) scale(.6)">${FALL[T.fall]()}</g></g></g>`).join('') : '')).replace('class="scene"', 'class="scene room"');
 }
 

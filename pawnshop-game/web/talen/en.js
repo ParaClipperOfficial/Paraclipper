@@ -807,7 +807,9 @@ TEKST = {
  "Je mist nog {0} diamanten.": "You are {0} diamonds short.",
  "Dit is klein spul. Het hoort achter de toonbank.": "This is a small item. It belongs behind the counter.",
  "Alles inklappen": "Collapse all",
- "Alles openklappen": "Expand all"
+ "Alles openklappen": "Expand all",
+ "Rechtermuur": "Right wall",
+ "Linkermuur": "Left wall"
 };
 SPUL = {
  "c:spul": "Everyday",

@@ -807,7 +807,9 @@ TEKST = {
  "Je mist nog {0} diamanten.": "{0} elmasın eksik.",
  "Dit is klein spul. Het hoort achter de toonbank.": "Bu küçük bir eşya. Yeri tezgâhın arkası.",
  "Alles inklappen": "Tümünü daralt",
- "Alles openklappen": "Tümünü genişlet"
+ "Alles openklappen": "Tümünü genişlet",
+ "Rechtermuur": "Sağ duvar",
+ "Linkermuur": "Sol duvar"
 };
 SPUL = {
  "c:spul": "Günlük eşya",

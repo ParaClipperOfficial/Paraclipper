@@ -3,10 +3,12 @@
 /** In welke groep plekken hoort iets? Aan de muur, klein spul achter de toonbank, groter in de vitrine, en de grootste dingen buiten. */
 const groepVan = it => isBig(it) ? 'parkeer' : ({ muur: 'muur', glas: 'balie', kast: 'vitrine' })[spotOf(it)];
 const inGroep = g => showcase().filter(i => groepVan(i) === g);
+/** De muur heeft altijd evenveel plek links als rechts: twee wanden van 3, 6 of 9, of twee keer zoveel. */
+const muurRuim = n => { const m = Math.max(n + (canShow({ id: 'affiche' }) ? 1 : 0), Math.floor(showCap() / 6) * 3, 6), p = m > 18 ? 18 : 6; return Math.ceil(m / p) * p; };
 /** Geeft alles in een groep een eigen plek en onthoudt die. */
 function zetels(g) {
   const its = inGroep(g), n = its.length, los = [];
-  const ruim = Math.max(n, g === 'parkeer' ? lotCap() : g === 'balie' ? balieCap() : g === 'vitrine' ? showCap() : Math.max(3, Math.ceil((n + (canShow({ id: 'affiche' }) ? 1 : 0)) / 3) * 3, Math.floor(showCap() / 6) * 3));
+  const ruim = Math.max(n, g === 'parkeer' ? lotCap() : g === 'balie' ? balieCap() : g === 'vitrine' ? showCap() : muurRuim(n));
   const vol = Array(ruim).fill(0);
   for (const i of its) i.plek != null && i.plek < ruim && !vol[i.plek] ? vol[i.plek] = 1 : los.push(i);
   for (const i of bySize(los)) { i.plek = vol.indexOf(0); vol[i.plek] = 1; }

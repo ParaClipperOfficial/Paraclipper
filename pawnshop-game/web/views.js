@@ -5,7 +5,12 @@ const LOOKS = { buiten: tl('Buiten'), parkeer: tl('Parkeerplaats'), zaal: tl('Wi
 /* Grote winkels hebben meer dan één vitrine, muur, opslagrek of rij auto's: dan blader je per vel verder. */
 const VEL = { balie: 16, vitrine: 12, muur: 9, parkeer: 9, magazijn: 12 };
 let vel = 0;
-const vellen = l => l === 'magazijn' ? Math.max(1, Math.ceil(bulky() / VEL.magazijn)) : l === 'balie' && S.c || l === 'parkeer' && S.c && S.c.mee ? 1 : VEL[l] ? Math.max(1, Math.ceil(zetels(l) / VEL[l])) : 1;
+const vellen = l => l === 'magazijn' ? Math.max(1, Math.ceil(bulky() / VEL.magazijn)) : l === 'balie' && S.c || l === 'parkeer' && S.c && S.c.mee ? 1 : VEL[l] ? Math.max(1, Math.ceil(zetels(l) / perVel(l))) : 1;
+/** Een muurvel is één wand van de winkelzaal: het eerste de linker, het tweede de rechter, en dan weer verder naar achter. */
+const perVel = l => l === 'muur' ? Math.min(VEL.muur, zetels('muur') / 2) : VEL[l];
+const velNaam = l => { const n = vellen(l); return l !== 'muur' ? LOOKS[l] + (n > 1 ? ` ${vel + 1}/${n}` : '') : (vel % 2 ? tl('Rechtermuur') : tl('Linkermuur')) + (n > 2 ? ` ${(vel >> 1) + 1}/${n >> 1}` : ''); };
+/** Zo staan de plekken in de vitrine: kolommen en planken per vel. De winkelzaal gebruikt dezelfde indeling. */
+const vitrineVorm = () => { const alle = zetels('vitrine'), veel = Math.min(VEL.vitrine, alle), cols = veel > 4 ? 4 : 2; return { alle, cols, rows: Math.ceil(veel / cols) }; };
 /** Eén stap verder of terug: eerst door de vellen, dan naar het volgende aanzicht. */
 function blader(d) {
   const k = Object.keys(LOOKS); vel += d; if (vel >= 0 && vel < vellen(look)) return;
@@ -46,38 +51,42 @@ function roomSvg() {
   const d = decor(), { T, wood } = d, zf = zaalDiep(), f = n => +n.toFixed(1), W = 74, C = 42, B = 64, TOP = 10, DECK = 36, KT = -27, KB = 6, CE = -62, near = .6, ce = zf - .45;
   const Q = (x, y, z) => [f(200 + x * 4 / z), f(138 + y * 4 / z)], quad = (a, c) => pt('M' + a.map(p => p.join(' ')).join('L') + 'Z', c);
   const side = (x, y1, y2, z1, z2, c) => quad([Q(x, y1, z1), Q(x, y1, z2), Q(x, y2, z2), Q(x, y2, z1)], c), flat = (y, x1, x2, z1, z2, c) => quad([Q(x1, y, z1), Q(x2, y, z1), Q(x2, y, z2), Q(x1, y, z2)], c), front = (x1, x2, y1, y2, z, c) => quad([Q(x1, y1, z), Q(x2, y1, z), Q(x2, y2, z), Q(x1, y2, z)], c);
-  /* Vakken: elke wand is verdeeld in n vakken, van voor (a) naar achter (b), in pixels vanaf het midden.
-     Een ding krijgt de grootste maat die helemaal binnen de schuine randen van zijn vak past. */
+  /* Alles staat hier op precies dezelfde plek als in de vitrine, aan de muur en achter de toonbank van dichtbij.
+     Vitrine en toonbank: de linkerhelft van een vel staat links, de rechterhelft rechts, en elk volgend vel staat verder naar achter.
+     Muur: elk vel is een hele wand, om en om links en rechts. Vakken lopen van voor (a) naar achter (b), in pixels vanaf het midden. */
   const cells = (from, to, n) => Array.from({ length: n }, (_, i) => { const r = (to / from) ** (1 / n), a = from * r ** i, b = a * r; return { a, b, c: (a + b) / 2 }; });
-  const glass = cells(188, C * 4 / ce, [2, 3, 3, 4, 5][maat()]), closet = cells(190, W * 4 / (zf - .08), [1, 2, 2, 3, 4][maat()]);
-  const put = { muur: [], kast: [], glas: [] }, shelves = [], its = { muur: [], kast: [], glas: [] }; for (const it of [...opPlek('muur'), ...opPlek('vitrine'), ...opPlek('balie')]) its[spotOf(it)].push(it);
-  const kleinst = () => its.kast.reduce((a, b) => cmOf(b) < cmOf(a) ? b : a);
-  const bays = closet.flatMap(o => [{ ...o, s: -1, its: [], n: 0 }, { ...o, s: 1, its: [], n: 0 }]);
-  while (its.kast.length > bays.length * 4 && cmOf(kleinst()) < 62) { const q = kleinst(); its.kast.splice(its.kast.indexOf(q), 1); its.glas.unshift(q); }
-  // wandetalages: het grootste krijgt een eigen kast, de rest verdeelt zich over de planken
-  for (const it of its.kast) { const b = bays.reduce((p, q) => q.n < p.n ? q : p); b.its.push(it); b.n += cmOf(it) >= 90 ? 3 : 1; }
-  for (const b of bays) {
-    b.its = bySize(b.its);
-    const two = b.its.length > 2, low = two ? Math.ceil(b.its.length / 2) : b.its.length, mid = KT + (KB - KT) * (two && cmOf(b.its[0]) >= 90 ? .4 : .5);
-    if (two) shelves.push([b, mid]);
-    [[b.its.slice(0, low), two ? mid + 1 : KT + 2, KB - 2.500], [b.its.slice(low), KT + 2, mid]].forEach(([row, up, base]) => {
-      const sum = row.reduce((a, i) => a + unitOf(i), 0), span = (b.a - b.b) * .93; let cur = b.a - (b.a - b.b) * .035;
-      for (const it of row) { const seg = span * unitOf(it) / sum, X = cur - seg / 2, h = (base - up) / W, k = Math.min(unitOf(it) * X / W, seg * .97, h * X / (1 + h / 2) * .96); put.kast.push({ it, x: 200 + b.s * X, y: 138 + base / W * (base > 0 ? X - k / 2 : X), k }); cur -= seg; }
-    });
+  const glass = cells(188, C * 4 / ce, [2, 3, 3, 4, 5][maat()]), eind = W * 4 / (zf - .08), put = { muur: [], kast: [], glas: [] }, shelves = [], vrij = [];
+  const op = g => { const a = []; for (const it of opPlek(g)) a[it.plek] = it; return a; }, vol = (a, per) => Math.max(1, Math.ceil(a.length / per));
+  const vak = (g, i, p) => vrij.push(`<path class="plek" data-plek="${g}:${i}" d="M${p.map(q => q.map(f).join(' ')).join('L')}Z"/>`), schuin = (s, o, y0, y1) => [[200 + s * o.a, 138 + y0 * o.a / W], [200 + s * o.b, 138 + y0 * o.b / W], [200 + s * o.b, 138 + y1 * o.b / W], [200 + s * o.a, 138 + y1 * o.a / W]];
+  { // wandkasten: dezelfde planken en kolommen als de vitrine
+    const its = op('vitrine'), { alle, cols, rows } = vitrineVorm(), half = cols / 2, n = vol(its, VEL.vitrine), diep = cells(190, eind, n * half), h = (KB - KT - 1) / rows;
+    for (let i = 0; i < Math.min(alle, n * VEL.vitrine); i++) {
+      const v = Math.floor(i / VEL.vitrine), p = i % VEL.vitrine, r = Math.floor(p / cols), c = p % cols, s = c < half ? -1 : 1, o = diep[v * half + (s < 0 ? c : cols - 1 - c)], base = KT + 1 + (r + 1) * h - .8, it = its[i]; vak('vitrine', i, schuin(s, o, base - h + 1.5, base));
+      if (r < rows - 1) shelves.push([{ ...o, s }, base]);
+      if (!it) continue;
+      // staat er niets boven, dan mag iets groots de ruimte tot de volgende volle plank gebruiken
+      let hoog = h; for (let q = i - cols; q >= v * VEL.vitrine && !its[q]; q -= cols) hoog += h;
+      const X = o.c, ruim = (hoog - .7) / W, k = Math.min(unitOf(it) * X / W * 1.7, (o.a - o.b) * 1.05, ruim * X / (1 + ruim / 2) * .97); if (k * 1.02 > h * X / W) shelves.push([{ ...o, s, weg: 1 }, base - h]);
+      put.kast.push({ it, x: 200 + s * X, y: 138 + base / W * (base > 0 ? X - k / 2 : X), k });
+    }
   }
-  // toonbankvitrines: kleine dingen op ware grootte, de allerkleinste twee rijen dik
-  const lanes = [[], []]; { const tiny = its.glas.filter(isTiny), rest = its.glas.filter(i => !isTiny(i)).reverse(), g = []; for (let i = 0; i < tiny.length; i += 2) g.push(tiny.slice(i, i + 2)); rest.forEach(i => g.push([i])); g.forEach((a, i) => lanes[i % 2].push(a)); }
-  lanes.forEach((lane, n) => {
-    const s = n ? 1 : -1, end = 53 * 4 / ce + 2; let out, f = 1;
-    for (; f > .15; f *= .94) { let cur = 185; out = []; for (const g of lane) { const x0 = isTiny(g[0]) ? 47.500 : 53, u = Math.min(21, Math.max(...g.map(unitOf))) * f, X = cur / (1 + u / 2 / x0); g.forEach((it, i) => { const x = isTiny(it) ? i ? 59 : 47.500 : 53, k = Math.min(21, unitOf(it)) * f * X / x; out.push({ it, x: 200 + s * X, y: 138 + (DECK - .6) * X / x, k }); }); cur = X * (1 - u / 2 / x0) - u * .3 * X / x0; } if (cur >= end) break; }
-    put.glas.push(...out.reverse());
-  });
-  // muur: schilderijen, instrumenten en wapens
-  const halls = [its.muur.filter((_, i) => i % 2 === 0), its.muur.filter((_, i) => i % 2)];
-  for (let r = 1; r < 5; r++) {
-    const h = 29 / r, out = []; let ok = true;
-    halls.forEach((list, n) => { const cur = Array(r).fill(190); list.forEach((it, i) => { const c = i % r, a = h * .94 / 2 / W, X1 = cur[c], X2 = X1 * (1 - a) / (1 + a); if (X2 < W * 4 / zf + 2) ok = false; out.push({ s: n ? 1 : -1, it, a: [W * 4 / X1, W * 4 / X2], y0: -59 + c * h + h * .04, y1: -59 + (c + 1) * h - h * .06 }); cur[c] = X2 - X2 * .05; }); });
-    put.muur = out; if (ok) break;
+  { // toonbank: de onderste plank ligt vooraan, wat aan de buitenkant staat ligt tegen de muur
+    const its = op('balie'), alle = zetels('balie'), n = vol(its, VEL.balie), rang = [1, 2, 0, 3], in_ = [...Array(Math.ceil(Math.min(alle, VEL.balie) / 4)).keys()].sort((a, b) => rang[b] - rang[a]), diep = cells(186, 53 * 4 / ce + 2, n * in_.length);
+    for (let i = 0; i < Math.min(alle, n * VEL.balie); i++) {
+      const v = Math.floor(i / VEL.balie), p = i % VEL.balie, s = p % 2 ? 1 : -1, buiten = p % 4 > 1, o = diep[v * in_.length + in_.indexOf(p >> 2)], x = buiten ? 58.5 : 47.5, it = its[i], g = X => [200 + s * X, 138 + DECK * X / 53], m = x / 53;
+      vak('balie', i, [[o.a, 5], [o.b, 5], [o.b, -5], [o.a, -5]].map(([X, d]) => [200 + s * X * (m + d / 53), 138 + DECK * X / 53])); if (!it) continue;
+      const buur = its[i + (buiten ? -2 : 2)], X = o.c, k = Math.min(21, unitOf(it) * 1.5, buur ? 12.5 : 19) * X / 53, kk = Math.min(k, (o.a - o.b) * 1.15);
+      put.glas.push({ it, x: g(X * m)[0], y: 138 + (DECK - .6) * X / 53, k: kk });
+    }
+    put.glas.sort((a, b) => a.y - b.y);
+  }
+  { // muur: schilderijen, instrumenten en wapens
+    const its = op('muur'), per = perVel('muur'), rows = per / 3, n = Math.ceil(vol(its, per) / 2), diep = cells(174, W * 4 / zf + 2, n * 3), h = 29 / rows;
+    for (let i = 0; i < Math.min(zetels('muur'), n * 2 * per); i++) {
+      const v = Math.floor(i / per), p = i % per, s = v % 2 ? 1 : -1, c = p % 3, o = diep[(v >> 1) * 3 + (s < 0 ? c : 2 - c)], y = -59 + (Math.floor(p / 3) + .5) * h, it = its[i]; vak('muur', i, schuin(s, o, y - h * .47, y + h * .47));
+      if (!it) continue; const a = Math.min(h * .92 / 2 / W, (o.a - o.b) / (o.a + o.b) * .95), X = 2 * o.a * o.b / (o.a + o.b);
+      put.muur.push({ s, it, a: [W * 4 / X * (1 - a), W * 4 / X * (1 + a)], y0: y - a * W, y1: y + a * W });
+    }
   }
   const row = k => put[k].map(o => shade(f(o.x), f(o.y - 1), f(o.k * .5), f(o.k * .09)) + tapItem(o.it, f(o.x - o.k / 2), f(o.y - o.k), f(o.k))).join('');
   /** Hangt een werk plat tegen de zijmuur, meebuigend met het perspectief. */
@@ -88,20 +97,20 @@ function roomSvg() {
     return tap([ww / 100, (mb - mt) / 100, 0, h / 100, a[0], mt - h / 2], sh0);
   };
   const reflect = s => pt('M' + [Q(s * C, TOP, near), Q(s * C, TOP, ce), Q(s * C, DECK, ce), Q(s * C, DECK, near)].map(p => p.join(' ')).join('L') + 'Z', 'url(#glas)') + glass.filter((_, i) => i % 2 === 0).map(c => { const z1 = C * 4 / c.a, z2 = C * 4 / c.b, m = z1 + (z2 - z1) * .45, q = z1 + (z2 - z1) * .75; return pt('M' + [Q(s * C, TOP, m), Q(s * C, TOP, q), Q(s * C, DECK, z1 + (q - m)), Q(s * C, DECK, z1)].map(p => p.join(' ')).join('L') + 'Z', '#ffffff17'); }).join('');
-  const planks = shelves.map(([b, y]) => side(b.s * W, y, y + 1.300, W * 4 / b.a + .06, W * 4 / b.b - .06, wood[0]) + side(b.s * W, y, y + .4, W * 4 / b.a + .06, W * 4 / b.b - .06, '#ffffff55')).join('');
+  const planks = shelves.filter(([b, y]) => !b.weg && !shelves.some(([q, z]) => q.weg && q.s === b.s && q.a === b.a && Math.abs(z - y) < .01)).map(([b, y]) => side(b.s * W, y, y + 1.300, W * 4 / b.a + .06, W * 4 / b.b - .06, wood[0]) + side(b.s * W, y, y + .4, W * 4 / b.a + .06, W * 4 / b.b - .06, '#ffffff55')).join('');
   const name = shopName(), sw = Math.max(16, Math.min(48, name.length * 3.200)), [dx, dy] = Q(-25, -17, zf), [ex, ey] = Q(25, FL, zf), win = [dx, dy, f(ex - dx), f(ey - dy)], [sx, sy] = Q(-sw, -36, zf), [tx, ty] = Q(sw, -21, zf);
   return viewBoxed(tl('Je winkelzaal'), grad('vsky', d.sky[0], d.sky[1]) + grad('lijst', '#6b4a2c', '#3d2816') + grad('glas', '#dff2ff26', '#dff2ff05'),
     DARK + `<svg x="${win[0]}" y="${win[1]}" width="${win[2]}" height="${win[3]}" viewBox="${win.join(' ')}">${outsideView(d, win)}<g id="mobout"></g>` + [['leafL', win[0], 1], ['leafR', 200, 0]].map(([id, x, l]) => `<g id="${id}" data-w="${f(win[2] / 2)}">${re(x, win[1], f(win[2] / 2), win[3], '#dff4ff24')}${pt(`M${x + 2} ${win[1] + win[3] * .7}L${f(x + win[2] * .3)} ${win[1]}H${f(x + win[2] * .42)}L${x + 2} ${win[1] + win[3] * .95}Z`, '#ffffff1f')}<rect x="${f(x + .7)}" y="${win[1]}" width="${f(win[2] / 2 - 1.4)}" height="${win[3]}" fill="none" stroke="#4a4038" stroke-width="1.700"/>${re(f(l ? 200 - 4.500 : 200 + 3.200), f(win[1] + win[3] * .5), 1.200, 9, '#d8b264', .6)}</g>`).join('') + '</svg>' +
     shot(`zaal-${skinOf()}-${zf.toFixed(1)}${paintOf()}`) + openSign(f(Q(-49, -8, zf)[0]), Q(-49, -8, zf)[1], f(19 * 4 / zf)) +
     re(f(sx - 1), f(sy + 1), f(tx - sx + 2), f(ty - sy + 1), '#00000055', 1.500) + re(sx, sy, f(tx - sx), f(ty - sy), 'url(#bord)', 1) + `<rect x="${f(sx + 1)}" y="${f(sy + 1)}" width="${f(tx - sx - 2)}" height="${f(ty - sy - 2)}" rx=".6" fill="none" stroke="#c9a050" stroke-width=".6"/>` + signText(200, f(ty - (ty - sy) * .24), f((tx - sx) * .84), f((ty - sy) * .7), name) +
-    put.muur.map(hang).join('') + planks + row('kast') + row('glas') + [-1, 1].map(reflect).join('') + (catAt() !== 'zaal' ? '' : `<g transform="translate(${f(200 + closet.at(-1).b - 25)} ${f(138 + (closet.at(-1).b - 17) * .2 - 28)}) scale(.41)">${cat()}</g>`) + `<rect class="sDicht" x="-1200" y="-900" width="2800" height="1800" fill="#0c081480" pointer-events="none"/><g id="mob"></g>` +
+    vrij.join('') + put.muur.map(hang).join('') + planks + row('kast') + row('glas') + [-1, 1].map(reflect).join('') + (catAt() !== 'zaal' ? '' : `<g transform="translate(${f(200 + eind - 25)} ${f(138 + (eind - 17) * .2 - 28)}) scale(.41)">${cat()}</g>`) + `<rect class="sDicht" x="-1200" y="-900" width="2800" height="1800" fill="#0c081480" pointer-events="none"/><g id="mob"></g>` +
     (T.fall && !d.far ? Array.from({ length: 9 }, (_, i) => `<g transform="translate(${-10 + i * 50} 0)"><g class="fall ${T.fall === 'bubble' || T.fall === 'ghost' ? 'rise' : ''}" style="animation-delay:-${i * 1.7 % 9}s;animation-duration:${8 + i % 4}s"><g transform="translate(0 ${(i * 67) % 230}) scale(.6)">${FALL[T.fall]()}</g></g></g>`).join('') : '')).replace('class="scene"', 'class="scene room"');
 }
 
 /* ---------- de vitrine van dichtbij ---------- */
 const leeg = (g, i, x, y, w, h) => `<rect class="plek" data-plek="${g}:${i}" x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/>`;
 function vitrineSvg() {
-  const its = opPlek('vitrine'), alle = zetels('vitrine'), v0 = vel * VEL.vitrine, cap = Math.min(VEL.vitrine, alle - v0), veel = alle > VEL.vitrine ? VEL.vitrine : alle, cols = veel > 6 ? 4 : veel > 4 ? 3 : 2, rows = Math.ceil(veel / cols), cw = 332 / cols, rh = 222 / rows, s = Math.min(cw - 10, rh - 30, 96);
+  const its = opPlek('vitrine'), { alle, cols, rows } = vitrineVorm(), v0 = vel * VEL.vitrine, cap = Math.min(VEL.vitrine, alle - v0), cw = 332 / cols, rh = 222 / rows, s = Math.min(cw - 10, rh - 30, 96);
   let body = '';
   for (let r = 0; r < rows; r++) {
     const y = 40 + (r + 1) * rh;
@@ -122,7 +131,9 @@ function magazijnSvg() {
 
 /* ---------- de voorgevel ---------- */
 function buitenSvg() {
-  const d = decor(), name = shopName(), its = [...opPlek('vitrine'), ...opPlek('balie')].slice(0, 6);
+  const d = decor(), name = shopName(), { cols } = vitrineVorm(), eerst = [...opPlek('vitrine'), ...opPlek('balie')].slice(0, 6), vit = i => groepVan(i) === 'vitrine', kol = i => vit(i) ? i.plek % VEL.vitrine % cols / cols : [.4, .6, .1, .9][i.plek % 4];
+  // het raam heeft twee planken: wat in de vitrine hoger ligt staat hier boven, van links naar rechts in dezelfde volgorde
+  const boven = eerst.length > 3 ? eerst.slice(0, eerst.length - 3) : [], links = a => a.sort((p, q) => kol(p) - kol(q)), its = [...links(eerst.slice(boven.length)), ...links(boven)];
   return viewBoxed(tl('Je winkel van buiten'), grad('vsky', d.sky[0], d.sky[1]) + grad('straat', '#00000000', '#00000066'),
     `<rect x="-1500" y="-1200" width="3400" height="1800" fill="url(#vsky)"/>` + [-406, 366].map(x => `<svg x="${x}" y="-150" width="440" height="446" viewBox="-20 -10 440 306" preserveAspectRatio="xMidYMax slice">${scenery(d.view, d.k)}</svg>`).join('') + re(-1500, 288, 3400, 900, '#4a474c') + shot('gevel-' + skinOf()) +
     its.map((it, i) => (k => shade(77 + i % 3 * 66, i < 3 ? 250 : 166, k * .5, 4) + tapItem(it, 77 + i % 3 * 66 - k / 2, (i < 3 ? 252 : 167) - k, k))(Math.min(i < 3 ? 66 : 60, 62 * relOf(it, 26)))).join('') + (its.length ? '' : re(74, 196, 138, 28, '#000000a0', 5) + `<text x="143" y="215" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">${tl`Lege etalage`}</text>`) +
@@ -134,7 +145,7 @@ function buitenSvg() {
 /** Drie panelen onder de drie lampen; alles hangt recht binnen de lijsten van zijn paneel. */
 const PANEEL = { x: [81, 200, 319], w: 96, y0: 27, y1: 246 };
 function muurSvg() {
-  const all = opPlek('muur'), alle = zetels('muur'), v0 = vel * VEL.muur, n = Math.min(VEL.muur, alle - v0), rows = alle > VEL.muur ? 3 : alle / 3, cw = PANEEL.w, rh = (PANEEL.y1 - PANEEL.y0) / rows, kaart = 19, s = Math.min(cw - 4, rh - kaart - 6);
+  const all = opPlek('muur'), n = perVel('muur'), v0 = vel * n, rows = n / 3, cw = PANEEL.w, rh = (PANEEL.y1 - PANEEL.y0) / rows, kaart = 19, s = Math.min(cw - 4, rh - kaart - 6);
   return viewBoxed(tl('De muur van je winkel'), '', DARK + shot(`muur-${skinOf()}${paintOf()}`) +
     Array.from({ length: n }, (_, i) => {
       const k = Math.floor(i / 3), x = PANEEL.x[i % 3], y = PANEEL.y0 + k * rh + (rh - s - kaart) / 2, it = all.find(q => q.plek === v0 + i);
@@ -160,4 +171,4 @@ function parkeerSvg() {
     (its.length ? '' : re(62, 226, 276, 28, '#000000a0', 5) + `<text x="200" y="245" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${tl`Hier staan je auto's en andere grote dingen`}</text>`));
 }
 const VIEW = { muur: muurSvg, parkeer: parkeerSvg, zaal: roomSvg, vitrine: vitrineSvg, magazijn: magazijnSvg, buiten: buitenSvg };
-const viewNav = look => { const ks = Object.keys(LOOKS); return `<div class="views${look === werkplek() && S.c ? ' slim' : ''}">${btn('view', '‹', { v: 'prev' })}<span><b>${LOOKS[look]}${vellen(look) > 1 ? ` ${vel + 1}/${vellen(look)}` : ''}</b><i>${ks.map(k => `<u class="${k === look ? 'on' : ''}"></u>`).join('')}</i></span>${btn('view', '›', { v: 'next' })}</div>`; };
+const viewNav = look => { const ks = Object.keys(LOOKS); return `<div class="views${look === werkplek() && S.c ? ' slim' : ''}">${btn('view', '‹', { v: 'prev' })}<span><b>${velNaam(look)}</b><i>${ks.map(k => `<u class="${k === look ? 'on' : ''}"></u>`).join('')}</i></span>${btn('view', '›', { v: 'next' })}</div>`; };

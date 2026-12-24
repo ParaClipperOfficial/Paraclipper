@@ -3,7 +3,7 @@
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 def norm(a): return a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-9)
-BF = FQ[fb]
+BF = FQ[fb]; HAARVELD = SCALP.copy()  # speler.py zet SCALP uit voor wenkbrauwen en baard
 class Lijf:
     def __init__(s, v):
         s.v = v; s.t = BVHTree.FromPolygons(v.tolist(), [list(dict.fromkeys(f)) for f in BF.tolist()]); s.lo, s.hi = bounds(v); s.c = (s.lo + s.hi) / 2; s.top = s.hi[1]
@@ -43,7 +43,7 @@ STIJL['lang-m'] = {**STIJL['lang'], 'L': ([6.5, 7.3, 8.1], [1.45, 1.95, 2.7])}
 STIJL['vlechten-m'] = {**STIJL['vlechten'], 'L': ([6.5, 7.3, 8.1], [1.0, 1.35, 2.0]), 'plk': 120}
 def kapsel(v, naam, g, rng, m, hoed=False):
     K = Lijf(v); key = naam + '-v' if naam == 'krul' and g == 'v' else naam + '-m' if naam in ('vlechten', 'lang') and g == 'm' else naam; S = STIJL[key]; N = S['n']
-    mask = SCALP & (fy < 7.86) if hoed else SCALP; p, nr, r = roots(v, mask, int(N * 1.15), rng)
+    mask = HAARVELD & (fy < 7.86) if hoed else HAARVELD; p, nr, r = roots(v, mask, int(N * 1.15), rng)
     # een zachte haargrens: aan de rand groeien steeds minder haren
     rand = r[:, 1] - np.interp(r[:, 2], [-.4, .22, .3, .62, .8, 1.02, 1.2], [6.45, 6.62, 7.2, 7.3, 7.62, 7.82, 7.96]) + rng.normal(size=len(r)) * .035; keep = np.flatnonzero(rng.random(len(r)) < sm(rand, -.02, .13) * .9 + .1)[:N]; p, nr, r = p[keep], nr[keep], r[keep]; n = len(p); k = 26; t = np.linspace(0, 1, k)
     rad = .000135; ez = (K.hi - K.lo)[2] / 2; hoog = np.array([K.c[0], K.top, K.zc])

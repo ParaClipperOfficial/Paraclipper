@@ -1,5 +1,6 @@
 # De aankleding van de parkeerplaats: elk pand, elke stad en elk thema heeft eigen bomen, zitplekken en spullen.
 import math, random
+import meer
 def kleed(key, s, back, X, q, Z, g):
     """Zet spullen neer. X(sx, z) = plek op het scherm naar tekeneenheden, q(sy) = diepte van een punt op de grond."""
     box, tube, lathe, ball, area, surf, warm = (g[k] for k in 'box tube lathe ball area surf warm'.split()); u = g['U']; r = random.Random(7); Y = 330
@@ -44,7 +45,8 @@ def kleed(key, s, back, X, q, Z, g):
     bakken = lambda c, bl=None, m='wood', L=((52, 112), (212, 272), (374, 434)): [bak(X(a, back), X(b, back), M, c, bl, m) for a, b in L]
     paaltjes = lambda c, kap=None: [paal(X(x, q(172)), q(172), 1., c, kap) for x in (24, 118, 206, 280, 368)]
     P = lambda x, d=.5: (X(x, back - d), back - d)
-    if key == 'steeg':  # armoedig: vuilnisbakken, kisten, één dun boompje
+    if key in meer.NIEUW: meer.plein(key, dict(locals()), g)
+    elif key == 'steeg':  # armoedig: vuilnisbakken, kisten, één dun boompje
         for x in (56, 74): ton(*P(x), .95, '#5f6a6e'); lathe(P(x)[0], Y - 66, P(x)[1], [(31, 0), (28, 8), (6, 14), (.1, 16)], surf('steel', '#7d878b'))
         boom(*P(200), .85, ('#5d7040', '#6b7a45', '#4c5f36'), 58, 60, n=170); bank(*B[0], 1.05, '#6f5a44'); kist(*P(262, .5), .9); kist(*P(288, .5), .85, 0, '#83603a'); kist(*P(273, .5), .75, 51); kist(*P(366), 1.); lathe(*P(108)[:1], Y, P(108)[1], [(20, 0), (32, 10), (32, 22), (18, 30), (.1, 30)], surf('cloth', '#23262b')); boom(*V[1], .5, ('#5d7040', '#6b7a45', '#4c5f36'), 58, 60, n=170); ton(*V[0], .55, '#5f6a6e')
     elif key == 'winkelstraat': [boom(*p, k) for p, k in zip(A, (1.3, 1.2, 1.35))]; [bank(*p) for p in B]; bakken('#5a4630', ('#d8574a', '#e8b23c')); paaltjes('#c9a02c'); [boom(*p, .62) for p in V]

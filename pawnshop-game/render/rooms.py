@@ -4,7 +4,8 @@
 import sys, os, math, random, bpy, bmesh
 from mathutils import Vector
 OUT = sys.argv[1]; SPP = int(os.environ.get('SPP', 28)); RES = float(os.environ.get('RES', 1.5)); os.makedirs(OUT, exist_ok=True)
-FANCY = ('veilinghuis', 'parijs', 'kerst', 'warenhuis', 'paleis')
+import meer
+FANCY = ('veilinghuis', 'parijs', 'kerst', 'warenhuis', 'paleis') + meer.RIJK2
 PAINT = {'groen': '#3f8f82', 'wijn': '#8f3346', 'paars': '#5f5290', 'oker': '#c08a3c'}
 # muur, muurkleur, hout, vloer, vloerkleuren, plafond, plafondkleur, balken, lamp, lampkleur, lijst, extra
 S = {
@@ -28,6 +29,7 @@ S = {
  'neon':        dict(wall='gloss', w='#241a52', wood='#1f1548', floor='gloss', f=('#171033', '#1e1540'), ceil='plaster', c='#140e2c', beams=None, lamp='tubes', trim='#2c2068', warm=-.3, props='bamboo', neon=('#ff2f92', '#33d8ff'), dark=1),
  'ruimte':      dict(wall='hull', w='#98a1b8', wood='#4c5674', floor='tiles', f=('#5c647c', '#6b748c'), ceil='hull', c='#7f88a2', beams=None, lamp='tubes', trim='#c8d0e4', warm=-.4, props='crates'),
 }
+S.update(meer.NIEUW)
 lin = lambda c: c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
 def col(h, k=1.):
     h = h.lstrip('#'); h = ''.join(x * 2 for x in h) if len(h) == 3 else h; return tuple(min(1, lin(int(h[i:i + 2], 16) / 255) * k) for i in (0, 2, 4)) + (1,)
@@ -158,6 +160,7 @@ def lampset(s, x, y, z, k=1.):
     area(x, y + h * k, z, .3, .3, 26 * k, wc, (x, 60, z))
 def props(s, x, y, z, k=1.):
     p = s['props']; green = surf('leaf', '#2f6b38')
+    if meer.rekwisiet(p, x, y, z, k, globals()): return
     if p == 'plant' or p == 'tree':
         lathe(x, y, z, [(.1, 0), (4, 0), (5.4, 9), (5.9, 9), (5.9, 11), (4.8, 11), (4.8, 9)], surf('plaster', '#b0603a')); rnd = random.Random(int(x))
         if p == 'tree':
@@ -233,6 +236,7 @@ def zaal(key, zf, w):
     if key == 'tokio': t = tube([(-W, CE + 6, zb - .1), (W, CE + 6, zb - .1)], .5, surf('glow', s['neon'][0], e=10.))
     if key == 'haven': rg = surf('enamel', '#e8e4da'); [lathe(-52, -38, zb - .12, [(1, 0), (1, .1)], rg)]; tube([(52 + 9 * math.cos(i * math.pi / 12), -40 + 9 * math.sin(i * math.pi / 12), zb - .1) for i in range(25)], 2.4, rg); [tube([(52 + 9 * math.cos(i * math.pi / 12 + q), -40 + 9 * math.sin(i * math.pi / 12 + q), zb - .1) for i in range(4)], 2.6, surf('enamel', '#c23a28')) for q in (.4, 1.97, 3.54, 5.1)]
     if key in ('gracht', 'parijs'): [(box(a - 11, a + 11, -52, -14, zb - .06, zb, trim if key == 'parijs' else woodx, .02), box(a - 9, a + 9, -50, -16, zb - .075, zb - .05, surf('mirror', '#dfe6ea', m=1), 0)) for a in (-51, 51)]
+    if key in meer.NIEUW: meer.zaalextra(key, zb, wc, globals())
     # vullicht: zonder dit is de winkel te somber om de spullen te zien
     area(0, CE + 4, zb * .45, 3.4, zb * .7, (5. if dark else 12.) * zb, wc, (0, 60, zb * .45)); area(0, 20, .05, 3., 2., 14 if dark else 34, (1, .96, .92), (0, -30, zb)); area(0, 10, zb + .8, 1.4, 1.8, 10 if dark else 26, (.86, .93, 1), (0, 20, 2))
     world((.5, .5, .55), .14 if dark else .3); camera(4 * K / U, -130, -210, 530, 330, 200, 138); render(f'zaal-{key}-{zf}' + (f'-{WN}' if WN else ''), .75)

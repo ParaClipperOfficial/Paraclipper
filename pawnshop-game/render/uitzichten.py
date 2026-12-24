@@ -1,7 +1,7 @@
 # Het uitzicht achter het raam, per stad en per thema, met doorzichtige lucht. Gebruik: python3 uitzichten.py <uitmap> [namen]
 import sys, math, random
 A = sys.argv[:]; sys.argv = [A[0], A[1]]
-import rooms as R, bpy, bmesh
+import rooms as R, bpy, bmesh, meer
 from rooms import *
 def go(name):
     R.reset(); R.BATCH = {}; R.U = u = .05; F, Z = 500, 25.; rnd = random.Random(name); H = 214; day = (1, .93, .8); G = lambda c, r=.8: surf('plaster', c)
@@ -83,6 +83,7 @@ def go(name):
         [pine(x, 274, z, h, snow=True) for x, z, h in ((150, 22, 110), (236, 25, 90), (10, 23, 120), (350, 23, 130), (190, 34, 90))]; [ball(150 + math.sin(t * 2.4) * (26 - t * 1.1), 256 - t * 4, 21.4, 1.5, surf('glow', rnd.choice(['#ff5a4a', '#ffd060', '#7ad0ff']), e=5.)) for t in range(20)]; sun(1.2, (.8, .86, 1)); world((.45, .55, .85), .6)
     elif name == 'ruimte':
         [ball(rnd.uniform(-1500, 1900), rnd.uniform(-1100, 1200), 100, rnd.uniform(1, 3), surf('glow', '#ffffff', e=4.)) for _ in range(220)]; ball(240, 120, 40, 60, surf('concrete', '#c08a5a')); R.flush(); rg = lathe(0, 0, 0, [(82, 0), (120, .5), (120, 0)], surf('plaster', '#d9c39a'), 64); rg.location = (240 * u, 40, -120 * u); rg.rotation_euler = (.35, .3, 0); ball(140, 220, 30, 22, surf('concrete', '#5a86b0')); ball(-150, 60, 60, 90, surf('concrete', '#6a5a9a')); ball(560, 240, 60, 110, surf('concrete', '#4a7a80')); sun(4.5, (1, .96, .9), -1600, -500, -4); world((.02, .02, .05), .3)
+    else: exp = meer.uitzicht(name, dict(locals()), globals())
     camera(F, -20, -6, 420, 296, 200, 205, (200 * u, 0, -205 * u)); render('uit-' + name, exp, 14)
 _s = R.surf
 def surf(k, c, *a, **q):

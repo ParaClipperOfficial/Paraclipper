@@ -220,7 +220,7 @@ function newCustomer() {
     const id = Object.keys(ITEMS).filter(i => i !== give.id && !RARECATS.includes(ITEMS[i].cat)).sort((a, b) => Math.abs(ITEMS[a].base - goal) - Math.abs(ITEMS[b].base - goal))[ri(0, 2)];
     S.c = { ...base, t: 'swap', it: makeItem(id), give: give.uid, say: say('swap') };
   } else if (!S.first && R() < .1) {
-    const it = makeItem(randomId()), min = nice((90 + S.day * 9) * rnd(.7, 1.3));
+    const it = makeItem(randomId()), min = nice((90 + S.day * 4.5) * rnd(.7, 1.3));
     S.c = { ...base, t: 'sell', box: true, it, min, ask: nice(min * rnd(1.2, 1.7)), say: say('box') };
   } else {
     const it = makeItem(S.first ? 'gettoblaster' : randomId());
@@ -235,13 +235,16 @@ function newCustomer() {
 const cItem = () => S.c.it || S.stock.find(i => i.uid === S.c.uid);
 function tire(n) { const c = S.c; c.pat -= n; c.mood = n > 1 ? 0 : c.pat <= 2 ? 0 : 1; if (c.pat <= 0) { c.done = 'gone'; c.mood = 0; c.say = say('gone'); } }
 function end(kind, line) { S.c.done = kind; S.c.mood = kind === 'deal' ? 2 : 0; S.c.say = line; }
+/** Goed kijken: staat zichtbaar, scherpere schatting, en soms val je over een vervalsing. */
+function loupe(it) {
+  const d = D(it); it.insp = true;
+  if (it.fake && R() < .35 + .13 * level(d.cat) + .13 * S.up.loep) { it.knownFake = true; return tl('De details kloppen niet. Dit is een vervalsing!'); }
+  return d.fake ? tl('Je ziet niets verdachts, maar helemaal zeker weet je het niet.') : tl('Eerlijk spul, hier maakt niemand een kopie van.');
+}
 /** Loep: laat staat zien, verkleint de marge en ontmaskert soms een vervalsing. */
 function inspect() {
   const c = S.c, it = cItem(); if (it.insp) return;
-  it.insp = true;
-  const d = D(it);
-  if (it.fake && R() < .35 + .13 * level(d.cat) + .13 * S.up.loep) { it.knownFake = true; c.note = tl('De details kloppen niet. Dit is een vervalsing!'); }
-  else c.note = d.fake ? tl('Je ziet niets verdachts, maar helemaal zeker weet je het niet.') : tl('Eerlijk spul, hier maakt niemand een kopie van.');
+  c.note = loupe(it);
   tire(1);
 }
 /** Schudden aan een gesloten kist verraadt alleen de soort. */
@@ -249,6 +252,13 @@ function shake() {
   const c = S.c; if (c.shook) return; c.shook = true;
   c.note = ({ spul: tl('Het rammelt gewoontjes.'), elektro: tl('Je hoort losse draadjes.'), muziek: tl('Er klinkt een zachte toon!'), sieraad: tl('Iets kleins tikt tegen het hout.'), antiek: tl('Het ruikt naar oud hout en stof.'), kunst: tl('Er schuift iets in vloeipapier.'), artefact: tl('Zand loopt uit een kier. Spannend...'), kaart: tl('Er ritselt papier.'), schilderij: tl('Je voelt een zware lijst schuiven.'), gereed: tl('Iets zwaars van metaal schuift heen en weer.'), horloge: tl('Tik. Tik. Tik.'), munt: tl('Rinkel de kinkel!'), wapen: tl('Lang, zwaar en van ijzer.'), legende: tl('Je krijgt kippenvel en weet niet waarom.') })[D(c.it).cat];
   tire(1);
+}
+/** Een slotenmaker maakt de kist open. Dat kost geld, maar dan weet je wat je koopt. De klant blijft bij zijn prijs. */
+const peepCost = () => nice(Math.max(15, S.c.ask * .15));
+function peep() {
+  const c = S.c, k = peepCost(); if (!c.box || c.done || S.cash < k) return;
+  S.cash -= k; S.today.out += k; c.box = false; c.last = null;
+  c.note = `${tl`Erin zit: ${D(c.it).n}.`} ${loupe(c.it)}`; return true;
 }
 function swap() {
   const c = S.c; if (c.done) return; const g = S.stock.find(i => i.uid === c.give);

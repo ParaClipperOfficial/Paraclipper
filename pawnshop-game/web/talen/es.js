@@ -20,7 +20,6 @@ TEKST = {
  "Zet je aankoop in de etalage, dan komen er kopers op af.": "Pon tu compra en el escaparate y vendrán compradores.",
  "Een koper! Vraag wat meer dan het bod, maar let op het geduld.": "¡Un comprador! Pide algo más que la oferta, pero vigila su paciencia.",
  "Kijk goed of je er met ruilen op vooruitgaat.": "Mira bien si el cambio te conviene.",
- "Een gok! Schud eraan voor een hint.": "¡Una apuesta! Sacúdela para tener una pista.",
  "Je weet nog niet wat het waard is. Pak eerst je loep.": "Aún no sabes cuánto vale. Usa primero la lupa.",
  "Sleep de balk en bied minder dan de vraagprijs.": "Mueve la barra y ofrece menos de lo que piden.",
  "betaald": "pagado",
@@ -742,7 +741,17 @@ TEKST = {
  "Waar gaat dit heen?": "¿Adónde va esto?",
  "Een beheerder zet het daar meteen in de verkoop.": "Un encargado lo pone allí a la venta enseguida.",
  "{0} gaat naar {1}.": "{0} va a {1}.",
- "Daar is de opslagkamer vol.": "El almacén de allí está lleno."
+ "Daar is de opslagkamer vol.": "El almacén de allí está lleno.",
+ "Erin zit: {0}.": "Dentro hay: {0}.",
+ "Een gok! Schud eraan voor een hint, of betaal om hem te openen.": "¡Una apuesta! Agítala para tener una pista, o paga para abrirla.",
+ "Open voor {0}": "Abrir: {0}",
+ "Locaties": "Lugares",
+ "Team": "Equipo",
+ "Verbeteren": "Mejoras",
+ "Kleur": "Color",
+ "Luchthaven": "Aeropuerto",
+ "Kijk erin voor {0}": "Mirar dentro por {0}",
+ "Geopend": "Abierto"
 };
 SPUL = {
  "c:spul": "Cotidiano",

@@ -5,7 +5,7 @@ let tab = 'shop', open = null, muted = false, amount = 0, amountFor = '', audio,
 const wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
 const btn = (a, label, o = {}) => `<button type="button" id="b-${a}${o.v != null ? '-' + o.v : ''}" data-a="${a}"${o.v != null ? ` data-v="${o.v}"` : ''} class="${o.c || ''}"${o.off ? ' disabled' : ''}>${label}</button>`;
 const pic = (id, c = '') => `<svg viewBox="-6 -6 112 112" class="${c}" aria-hidden="true">${ITEMS[id].art}</svg>`;
-const BOX = (() => { const s = re(12, 40, 76, 48, '#c9743f', 4) + `<g class="lid">${pt('M10 44Q12 16 50 16Q88 16 90 44Z', '#e08a48') + re(20, 18, 10, 26, '#ffd23f') + re(70, 18, 10, 26, '#ffd23f')}</g>` + re(62, 44, 26, 44, '#a5582b', 4) + re(20, 44, 10, 44, '#ffd23f') + re(70, 44, 10, 44, '#ffd23f') + re(41, 38, 18, 20, '#fff3d6', 4) + ci(50, 46, 3.4, INK) + re(48.4, 47, 3.2, 7, INK); return outline(s) + s; })();
+const BOX = bagArt.kist;
 const hidden = it => S.c && S.c.box && !it.known;
 const art = it => hidden(it) ? BOX : D(it).art;
 const range = it => { const g = guess(it); return g ? it.known ? eur(g[0]) : `${eur(g[0])} – ${eur(g[1])}` : tl('geen idee'); };
@@ -17,6 +17,7 @@ const GEM = `<svg class="gem" viewBox="-3 0 30 25" aria-hidden="true">${layer(pt
 const ICON = {
   shop: 'M3 10L5 4H19L21 10M4 10V20H20V10M3 10H21M9 20V14H15V20', stock: 'M4 4H20V20H4ZM4 12H20M9 8H15M9 16H15', up: 'M12 20V5M5 12L12 5L19 12', album: 'M4 4H11V11H4ZM13 4H20V11H13ZM4 13H11V20H4ZM13 13H20V20H13Z', book: 'M5 3H19V21H5ZM9 8H15M9 12H15M9 16H12',
   on: 'M4 9V15H8L13 19V5L8 9ZM16 9Q18 12 16 15M19 6Q23 12 19 18', off: 'M4 9V15H8L13 19V5L8 9ZM17 9L22 15M22 9L17 15',
+  peep: 'M2 12Q12 1 22 12Q12 23 2 12ZM12 9A3 3 0 1 0 12 15A3 3 0 1 0 12 9', team: 'M9 4A4 4 0 1 0 9 12A4 4 0 1 0 9 4M2 21Q2 15 9 15Q16 15 16 21M16 5A3.5 3.5 0 0 1 16 12M19 15Q22 16.500 22 21', tools: 'M14 6A4.500 4.500 0 0 0 8.500 11.500L3 17L7 21L12.500 15.500A4.500 4.500 0 0 0 18 10L15 13L11 9Z', plane: 'M2 13L22 4L16 20L11 14ZM11 14L22 4',
   inspect: 'M10 4A6 6 0 1 0 10 16A6 6 0 1 0 10 4M14.5 14.5L21 21', origin: 'M4 5H20V16H12L7 20V16H4ZM8 9H16M8 12H13', expert: 'M12 3L15 9L21 10L16.5 14L18 21L12 17.5L6 21L7.500 14L3 10L9 9Z', fake: 'M5 21V4H19L15 8.500L19 13H5', police: 'M12 3L20 6V12Q20 18 12 21Q4 18 4 12V6Z', refuse: 'M6 6L18 18M18 6L6 18', shake: 'M7 5H17V19H7ZM3 9V15M21 9V15', confess: 'M5 13L10 18L20 6'
 };
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
@@ -95,7 +96,7 @@ function coach(c) {
   const it = cItem();
   if (c.t === 'buy') return [tl('Een koper! Vraag wat meer dan het bod, maar let op het geduld.'), 'b-offer'];
   if (c.t === 'swap') return [tl('Kijk goed of je er met ruilen op vooruitgaat.'), 'b-inspect'];
-  if (c.box) return [tl('Een gok! Schud eraan voor een hint.'), 'b-shake'];
+  if (c.box) return [tl('Een gok! Schud eraan voor een hint, of betaal om hem te openen.'), 'b-shake'];
   if (!it.insp) return [tl('Je weet nog niet wat het waard is. Pak eerst je loep.'), 'b-inspect'];
   return [tl('Sleep de balk en bied minder dan de vraagprijs.'), 'b-offer'];
 }
@@ -134,15 +135,15 @@ function panel() {
     ${coachHtml(c) || `<p class="info">${c.note || (box ? tl('Niemand weet wat erin zit. Het kan een schat zijn, of een lavalamp.') : INFO[it.id])}</p>`}
     <div class="cards"><div class="ask"><span>${deal[0]}</span><b class="${c.t === 'swap' ? 'small' : ''}">${deal[1]}</b></div><div class="est"><span>${it.known ? tl('Echte waarde') : tl('Jij schat')}</span><b class="${box || !guess(it) || !it.known ? 'small' : ''}">${box ? tl('geen idee') : range(it)}</b></div></div>
     ${c.t === 'pawn' ? `<p class="fine">${tl`Komt ${c.p.name} terug, dan krijg je ${Math.round(interest() * 100)}% extra. Zo niet, dan is het van jou.`}</p>` : ''}
-    <div class="tools">${c.box ? tool('shake', tl('Schudden'), { off: c.shook }) : c.t !== 'buy' ? tool('inspect', tl('Loep'), { off: it.insp }) + (c.t === 'sell' ? tool('origin', tl('Herkomst'), { off: c.asked }) : '') + tool('expert', tl`Expert ${hired('expert') ? tl('gratis') : eur(expertCost(it))}`, { off: it.exp || S.cash < expertFee(it) }) : it.knownFake && !c.honest ? tool('confess', tl('Zeg: het is nep')) : ''}${it.knownFake && c.t !== 'buy' ? tool('fake', tl('Aangifte'), { c: 'bad' }) : c.shady ? tool('police', tl('Politie'), { c: 'bad' }) : ''}${tool('refuse', tl('Weigeren'))}</div>
+    <div class="tools">${c.box ? tool('peep', tl`Open voor ${eur(peepCost())}`, { off: S.cash < peepCost() }) + tool('shake', tl('Schudden'), { off: c.shook }) : c.t !== 'buy' ? tool('inspect', tl('Loep'), { off: it.insp }) + (c.t === 'sell' ? tool('origin', tl('Herkomst'), { off: c.asked }) : '') + tool('expert', tl`Expert ${hired('expert') ? tl('gratis') : eur(expertCost(it))}`, { off: it.exp || S.cash < expertFee(it) }) : it.knownFake && !c.honest ? tool('confess', tl('Zeg: het is nep')) : ''}${it.knownFake && c.t !== 'buy' ? tool('fake', tl('Aangifte'), { c: 'bad' }) : c.shady ? tool('police', tl('Politie'), { c: 'bad' }) : ''}${tool('refuse', tl('Weigeren'))}</div>
     ${c.t === 'swap' ? btn('swap', tl('Ruilen!'), { c: 'main wide' }) : haggle(c, it)}`;
 }
 const cur = it => S.stock.find(i => i.uid === it.uid);
 /** Bouwt de winkel alleen opnieuw als er een andere klant is, zodat animaties doorlopen. */
-let look = 'zaal', lookFor = '';
+let look = 'buiten', lookFor = '';
 function shop() {
-  const c = S.c, visit = [S.day, S.left, c ? c.p.seed + c.t : '-'].join(); if (visit !== lookFor) { lookFor = visit; look = c ? 'balie' : 'zaal'; }
-  const key = [zaak, look, look === 'balie' ? '' : S.stock.map(i => i.uid + (i.shown ? tagPrice(i) : '')).join() + S.pawns.length, S.day, S.left, c ? c.p.seed + c.t : '-', S.pand, S.wall, S.use.th, S.use.cat, S.at].join(), m = $('main'); let st = $('stage'), fresh = !st || st.dataset.key !== key;
+  const c = S.c, visit = [S.day, S.left, c ? c.p.seed + c.t : '-'].join(); if (visit !== lookFor) { lookFor = visit; look = c ? 'balie' : isOpen() ? 'zaal' : 'buiten'; }
+  const key = [zaak, look, look === 'balie' ? '' : S.stock.map(i => i.uid + (i.shown ? tagPrice(i) : '')).join() + S.pawns.length, S.day, S.left, c ? c.p.seed + c.t + (c.box ? 'dicht' : '') : '-', S.pand, S.wall, S.use.th, S.use.cat, S.at].join(), m = $('main'); let st = $('stage'), fresh = !st || st.dataset.key !== key;
   if (fresh) {
     m.innerHTML = `<section class="stage${isOpen() ? ' open' : ''}" id="stage" data-key="${key}">${look === 'balie' ? shopSvg() : VIEW[look]()}<div id="bub"></div><div id="stamp"></div><div id="praat" hidden></div>${viewNav(look)}</section><section class="panel" id="panel"></section>`; st = $('stage');
     if (c && look === 'balie') {
@@ -219,15 +220,31 @@ function peekIn(k) {
   modal(`<h1>${esc(storeName(k))}</h1><p>${L.length ? tl`Hier ligt voor ${eur(L.reduce((a, i) => a + worth(i), 0))} aan spullen.` : tl('Hier ligt niets meer.')}</p>${L.map(i => `<div class="order">${pic(i.id)}<p><b>${D(i).n}</b><br>${tl`Betaald ${eur(i.paid)}, waard ${eur(worth(i))}`}</p>${btn('haal', tl('Haal op'), { v: `${k}:${i.uid}`, off: !D(i).card && bulky() >= storeCap() })}</div>`).join('')}${L.length && bulky() >= storeCap() ? `<p class="fine">${tl`Jouw eigen opslagkamer is vol.`}</p>` : ''}${btn('close', tl('Terug'), { c: 'main wide' })}`, 'keus');
 }
 const pickStore = (t, p, l, a, who) => modal(`<h1>${t}</h1><p>${p}</p>${l.map(k => btn(a, `${esc(storeName(k))}${k === 'thuis' ? '' : `, ${STORES[k].city}`}`, { v: `${who}:${k}`, c: 'main wide' })).join('')}${btn('close', tl('Terug'), { c: 'alt wide' })}`, 'keus');
+/** Uitbreiden is verdeeld in groepen, elk met eigen bladen, zodat elk scherm kort blijft. */
+const MENU = {
+  plek: { n: tl('Locaties'), i: 'shop', b: { panden: tl('Panden'), winkels: tl('Winkels') } },
+  team: { n: tl('Team'), i: 'team', b: { personeel: tl('Personeel'), beheerders: tl('Beheerders') } },
+  beter: { n: tl('Verbeteren'), i: 'tools', b: { ruimtes: tl('Ruimtes'), gereedschap: tl('Gereedschap'), kennis: tl('Kennis'), kleur: tl('Kleur') } },
+  lucht: { n: tl('Luchthaven'), i: 'plane', b: { lucht: '' } }
+};
+let group = 'plek'; const leaf = { plek: 'panden', team: 'personeel', beter: 'ruimtes', lucht: 'lucht' };
+const openLeaf = (g, b) => { tab = 'up'; group = g; if (b) leaf[g] = b; modal(''); render(); return 1; };
+const LEAF = {
+  panden: () => `<section class="page homes"><h1>${tl`Panden`}</h1><p>${tl`Groter pand, meer plek, meer klanten. En hogere huur.`}</p>${fameHtml()}
+    <div class="panden">${PANDEN.map((p, i) => `<div class="${i === S.pand ? 'on' : i > S.pand + 1 ? 'far' : ''}">${facade(i)}<div><b>${p.n}</b><p>${i ? tl`+${p.show} etalage, +${p.store} opslag, +${p.cust} ${p.cust === 1 ? tl('klant') : tl('klanten')}, ${eur(p.rent)} extra huur` : p.t}<br><b class="spot">${tl`Vooral ${catList(p.cats)}`}</b></p>${i === S.pand ? `<span class="maxed">${tl`Hier zit je nu`}</span>` : i < S.pand ? `<span>${tl`Verlaten`}</span>` : i === S.pand + 1 ? btn('move', tl`Koop voor ${eur(p.cost)}`, { c: 'main', off: S.cash < p.cost }) : `<span>${eur(p.cost)}</span>`}</div></div>`).join('')}</div></section>`,
+  winkels: () => `<section class="page cities" id="cities"><h1>${tl`Winkels`} <small>${S.stores.length}/${Object.keys(STORES).length}</small></h1><p>${tl`Koop winkels in andere steden. Ze trekken zeldzamere spullen aan, en met een beheerder draaien ze door als jij er niet bent. Sta je er zelf, dan komen er vooral spullen van hun specialiteit langs, en kopers betalen er 15% meer voor.`}</p><div class="panden">${Object.entries(STORES).map(([k, s]) => { const own = S.stores.includes(k), here = S.at === k, wait = S.c && !S.c.done; return `<div class="${here ? 'on' : ''}">${cityPic(k)}<div><b>${k === 'thuis' ? esc(myShop()) : s.n}</b><p>${s.city}. ${s.t}${s.cats.length ? ` <b class="spot">${tl`Vooral ${catList(s.cats)}`}</b>` : ''}</p>${here ? `<span class="maxed">${tl`Hier sta je nu`}</span>` : (own ? branchHtml(k) : '') + btn('store', own ? tl('Ga hierheen') : tl`Koop voor ${eur(s.cost)}`, { v: k, c: own ? 'alt' : 'main', off: wait || !own && S.cash < s.cost })}</div></div>`; }).join('')}</div>${S.c && !S.c.done ? `<p class="fine">${tl`Help eerst je klant, dan kun je reizen.`}</p>` : ''}</section>`,
+  personeel: () => `<section class="page team" id="team"><h1>${tl`Personeel`} <small>${Object.keys(S.staff).length}/4</small></h1><p>${tl`Zij werken in de winkel waar jij staat. Je betaalt per week, de eerste week meteen. Kun je het loon niet betalen, dan vertrekt iemand.`}</p><div class="panden">${Object.entries(STAFF).map(([k, s]) => personCard(s.F, s.n, s.t, hired(k), hired(k) ? `<span class="maxed">${tl`In dienst.`} ${wage(s.pay, S.staff[k])}</span>${btn('fire', tl('Ontslaan'), { v: k })}` : btn('hire', tl`Huur in: ${eur(s.pay)} per week`, { v: k, c: 'main', off: S.cash < s.pay }))).join('')}</div></section>`,
+  beheerders: () => bossPage(),
+  ruimtes: () => `<section class="page rooms"><h1>${tl`Ruimtes`}</h1><div class="list">${ROOMS.map(upRow).join('')}</div></section>`,
+  gereedschap: () => `<section class="page rooms"><h1>${tl`Gereedschap`}</h1><div class="list">${['loep', 'slot', 'bord'].map(upRow).join('')}</div></section>`,
+  kennis: () => `<section class="page paint"><h1>${tl`Kennis`}</h1><p>${tl`Hoe meer je weet, hoe scherper je schat en hoe sneller je nep herkent. Je leert van elke deal, of uit een vakboek.`}</p>
+    <div class="list">${Object.entries(CATS).map(([k, c]) => { const l = level(k); return `<div><p><b>${c.n}</b> ${dots(l, 3)}<br>${[tl('Je weet er niets van'), tl('Je kent de basis'), tl('Je bent ervaren'), tl('Je bent een expert')][l]}</p>${l > 2 ? `<span class="maxed">${tl`compleet`}</span>` : btn('book', eur(bookCost(k)), { v: k, c: 'alt', off: S.cash < bookCost(k) })}</div>`; }).join('')}</div></section>`,
+  kleur: () => `<section class="page paint"><h1>${tl`Kleur van de winkel`}</h1><div class="walls">${Object.entries(WALLS).map(([k, w]) => btn('paint', `<i style="background:${w.c[0]}"></i>${w.n}<br>${S.wall === k ? tl('in gebruik') : S.walls.includes(k) ? tl('gekocht') : eur(w.cost)}`, { v: k, c: S.wall === k ? 'on' : '', off: !S.walls.includes(k) && S.cash < w.cost })).join('')}</div></section>`,
+  lucht: () => airCard()
+};
 function ups() {
-  const team = `<section class="page team" id="team"><h1>${tl`Personeel`} <small>${Object.keys(S.staff).length}/4</small></h1><p>${tl`Zij werken in de winkel waar jij staat. Je betaalt per week, de eerste week meteen. Kun je het loon niet betalen, dan vertrekt iemand.`}</p><div class="panden">${Object.entries(STAFF).map(([k, s]) => personCard(s.F, s.n, s.t, hired(k), hired(k) ? `<span class="maxed">${tl`In dienst.`} ${wage(s.pay, S.staff[k])}</span>${btn('fire', tl('Ontslaan'), { v: k })}` : btn('hire', tl`Huur in: ${eur(s.pay)} per week`, { v: k, c: 'main', off: S.cash < s.pay }))).join('')}</div></section>`;
-  return `${airOpen() ? airCard() : ''}<section class="page homes"><h1>${tl`Panden`}</h1><p>${tl`Groter pand, meer plek, meer klanten. En hogere huur.`}</p>${fameHtml()}
-    <div class="panden">${PANDEN.map((p, i) => `<div class="${i === S.pand ? 'on' : i > S.pand + 1 ? 'far' : ''}">${facade(i)}<div><b>${p.n}</b><p>${i ? tl`+${p.show} etalage, +${p.store} opslag, +${p.cust} ${p.cust === 1 ? tl('klant') : tl('klanten')}, ${eur(p.rent)} extra huur` : p.t}<br><b class="spot">${tl`Vooral ${catList(p.cats)}`}</b></p>${i === S.pand ? `<span class="maxed">${tl`Hier zit je nu`}</span>` : i < S.pand ? `<span>${tl`Verlaten`}</span>` : i === S.pand + 1 ? btn('move', tl`Koop voor ${eur(p.cost)}`, { c: 'main', off: S.cash < p.cost }) : `<span>${eur(p.cost)}</span>`}</div></div>`).join('')}</div></section>
-    ${team}${bossPage()}<section class="page cities" id="cities"><h1>${tl`Winkels`} <small>${S.stores.length}/${Object.keys(STORES).length}</small></h1><p>${tl`Koop winkels in andere steden. Ze trekken zeldzamere spullen aan, en met een beheerder draaien ze door als jij er niet bent. Sta je er zelf, dan komen er vooral spullen van hun specialiteit langs, en kopers betalen er 15% meer voor.`}</p><div class="panden">${Object.entries(STORES).map(([k, s]) => { const own = S.stores.includes(k), here = S.at === k, wait = S.c && !S.c.done; return `<div class="${here ? 'on' : ''}">${cityPic(k)}<div><b>${k === 'thuis' ? esc(myShop()) : s.n}</b><p>${s.city}. ${s.t}${s.cats.length ? ` <b class="spot">${tl`Vooral ${catList(s.cats)}`}</b>` : ''}</p>${here ? `<span class="maxed">${tl`Hier sta je nu`}</span>` : (own ? branchHtml(k) : '') + btn('store', own ? tl('Ga hierheen') : tl`Koop voor ${eur(s.cost)}`, { v: k, c: own ? 'alt' : 'main', off: wait || !own && S.cash < s.cost })}</div></div>`; }).join('')}</div>${S.c && !S.c.done ? `<p class="fine">${tl`Help eerst je klant, dan kun je reizen.`}</p>` : ''}</section>
-    ${airOpen() ? '' : airCard()}<section class="page rooms"><h1>${tl`Ruimtes`}</h1><div class="list">${ROOMS.map(upRow).join('')}</div><h1>${tl`Gereedschap`}</h1><div class="list">${['loep', 'slot', 'bord'].map(upRow).join('')}</div></section>
-    <section class="page paint"><h1>${tl`Kleur van de winkel`}</h1><div class="walls">${Object.entries(WALLS).map(([k, w]) => btn('paint', `<i style="background:${w.c[0]}"></i>${w.n}<br>${S.wall === k ? tl('in gebruik') : S.walls.includes(k) ? tl('gekocht') : eur(w.cost)}`, { v: k, c: S.wall === k ? 'on' : '', off: !S.walls.includes(k) && S.cash < w.cost })).join('')}</div>
-    <h1>${tl`Kennis`}</h1><p>${tl`Hoe meer je weet, hoe scherper je schat en hoe sneller je nep herkent. Je leert van elke deal, of uit een vakboek.`}</p>
-    <div class="list">${Object.entries(CATS).map(([k, c]) => { const l = level(k); return `<div><p><b>${c.n}</b> ${dots(l, 3)}<br>${[tl('Je weet er niets van'), tl('Je kent de basis'), tl('Je bent ervaren'), tl('Je bent een expert')][l]}</p>${l > 2 ? `<span class="maxed">${tl`compleet`}</span>` : btn('book', eur(bookCost(k)), { v: k, c: 'alt', off: S.cash < bookCost(k) })}</div>`; }).join('')}</div></section>`;
+  const m = MENU[group], now = leaf[group], bs = Object.entries(m.b), leeg = k => k === 'beheerders' && unmanned().length ? `<em>${unmanned().length}</em>` : '';
+  return `<div class="menu"><div class="groepen">${Object.entries(MENU).map(([k, g]) => btn('group', icon(g.i) + `<span>${g.n}</span>${k === 'team' ? leeg('beheerders') : ''}`, { v: k, c: k === group ? 'cur' : '' })).join('')}</div>${bs.length > 1 ? `<div class="bladen">${bs.map(([k, n]) => btn('leaf', n + leeg(k), { v: k, c: k === now ? 'cur' : '' })).join('')}</div>` : ''}</div>${LEAF[now]()}`;
 }
 const gevelPic = (n, sky) => `<svg viewBox="24 -96 352 392" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="lucht-${n}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect x="-200" y="-300" width="800" height="700" fill="url(#lucht-${n})"/>${shot('gevel-' + n)}</svg>`;
 const cityPic = k => k === 'thuis' ? gevelPic(HOMES[S.pand].n, SKY[0]) : gevelPic(k, PLACES[k].night ? ['#241a4d', '#8a3f86'] : k === 'cairo' || k === 'newyork' ? SKY[1] : SKY[0]);
@@ -334,8 +351,8 @@ function finish() {
 const ACT = {
   kind(v) { kind = v; }, peek(v) { peek(v); return 1; }, wear(v) { const had = S.own[kind].includes(v); if (style(kind, v)) { modal(''); toast(tl`${STYLES[kind][v].n} staat klaar!`); sound(had ? 'magic' : 'great'); if (!had) confetti(innerWidth / 2, innerHeight * .4, 40); if (kind === 'th') tab = 'shop'; } },
   store(v) { const had = S.stores.includes(v), van = S.at; if (store(v)) { tab = 'shop'; const M = bossOf(van); toast(M ? tl`${M.F.name} past nu op ${storeName(van)}.` : had ? tl`Welkom terug in: ${STORES[v].city}.` : tl`${STORES[v].n} is van jou!`); sound(had ? 'bell' : 'great'); if (!had) confetti(innerWidth / 2, innerHeight * .4, 60); } },
-  cities() { tab = 'up'; render(); $('cities').scrollIntoView(); return 1; }, team() { tab = 'up'; render(); $('team').scrollIntoView(); return 1; },
-  tip() { S.tip = 0; tab = 'up'; render(); $('bazen').scrollIntoView(); return 1; },
+  group(v) { group = v; }, leaf(v) { leaf[group] = v; }, cities() { return openLeaf('plek', 'winkels'); }, team() { return openLeaf('team', 'personeel'); },
+  tip() { S.tip = 0; return openLeaf('team', 'beheerders'); },
   bosspick(v) { modal(`<h1>${tl`Wie runt ${esc(storeName(v))}?`}</h1><p>${tl`De eerste week betaal je meteen.`}</p><div class="panden">${bossCards(v) || `<p>${tl`Alle beheerders hebben al een winkel.`}</p>`}</div>${btn('close', tl('Terug'), { c: 'alt wide' })}`, 'keus'); return 1; },
   bosshire(v) { const l = unmanned(), [w, k = l.length === 1 ? l[0] : ''] = v.split(':'), M = BOSSES[w]; if (!k) { pickStore(tl`Waar gaat ${M.F.name} werken?`, tl`De eerste week betaal je meteen.`, l, 'bosshire', w); return 1; } if (hireBoss(w, k)) { modal(''); toast(tl`${M.F.name} runt nu ${storeName(k)}.`); sound('great'); } },
   bossto(v) { const l = unmanned(), [w, k = l.length === 1 ? l[0] : ''] = v.split(':'), M = BOSSES[w]; if (!k) { pickStore(tl`Waar gaat ${M.F.name} werken?`, tl`Het loon loopt gewoon door.`, l, 'bossto', w); return 1; } if (moveBoss(w, k)) { modal(''); toast(tl`${M.F.name} runt nu ${storeName(k)}.`); sound('bell'); } },
@@ -346,7 +363,7 @@ const ACT = {
   fire(v) { modal(`<h1>${tl`${staffName(v)} ontslaan?`}</h1><p>${tl`Het weekloon dat je al betaald hebt, krijg je niet terug.`}</p><div class="row">${btn('close', tl('Toch niet'), { c: 'main' })}${btn('fired', tl('Ontslaan'), { v, c: 'bad' })}</div>`); return 1; }, fired(v) { fire(v); modal(''); toast(tl`${staffName(v)} pakt de jas en vertrekt.`); },
   fake() { reportFake(); }, report(v) { const n = D(byId(v)).n; reportFake(byId(v)); open = null; toast(tl`Aangifte gedaan van: ${n}. Reputatie +3.`); sound('magic'); },
   dump(v) { const n = D(byId(v)).n; toast(tl`${n} verkocht aan de opkoper voor ${eur(dump(byId(v)))}.`); sound('deal'); open = null; },
-  port() { if (S.auc) { tab = 'hangar'; return; } tab = 'up'; render(); $('air').scrollIntoView(); return 1; }, air(v) { if (!S.auc && !enterAir(v)) return; tab = 'hangar'; sound('bell'); }, airbid() { if (airBid()) { sound('magic'); clearInterval(aucTimer); runAuction(); bar(); save(); } return 1; }, airpass() { airPass(); clearInterval(aucTimer); paintAuction(); settled(); return 1; }, airnext() { airNext(); if (!S.auc) tab = 'shop'; },
+  port() { if (S.auc) { tab = 'hangar'; return; } return openLeaf('lucht'); }, airpeep() { if (airPeep()) sound('magic'); }, air(v) { if (!S.auc && !enterAir(v)) return; tab = 'hangar'; sound('bell'); }, airbid() { if (airBid()) { sound('magic'); clearInterval(aucTimer); runAuction(); bar(); save(); } return 1; }, airpass() { airPass(); clearInterval(aucTimer); paintAuction(); settled(); return 1; }, airnext() { airNext(); if (!S.auc) tab = 'shop'; },
   unpack(v) { const it = byId(v), paid = it.paid; loot = { t: tl('Uit het pakje...'), ids: openPack(it).map(i => i.uid), paid }; open = null; }, unloot() { loot = null; },
   play() { if (!shopNamed()) { askName(); return 1; } home = false; sound('bell'); }, naam() { askName(); return 1; }, naamok() { setName(); return 1; }, talen() { langMenu(); return 1; }, taal(v) { save(); setLang(v); return 1; }, mute() { muted = !muted; }, tab(v) { tab = v; open = null; },
   next() {
@@ -360,6 +377,7 @@ const ACT = {
   hoi(v) { mobTalk(v); return 1; }, begin() { S.phase = 'open'; },
   inspect() { slow(950, () => { $('stage').insertAdjacentHTML('beforeend', `<svg class="loupe" viewBox="0 0 100 100">${layer('<circle cx="42" cy="42" r="28" fill="#bff0ff66" stroke="#ffd23f" stroke-width="7"/>' + ln('M64 64L88 88', '#c2264f', 12), 6).replace(`fill="${INK}"`, 'fill="none"')}${ln('M28 36Q32 26 42 24', '#fff', 5)}</svg>`); sound('magic'); }, () => { const l = document.querySelector('.loupe'); if (l) l.remove(); inspect(); finish(); render(); }); return 1; },
   shake() { slow(600, () => { const t = $('thing'); t.classList.add('shaking'); sound('drop'); buzz([30, 30, 30]); }, () => { $('thing') && $('thing').classList.remove('shaking'); shake(); finish(); render(); }); return 1; },
+  peep() { slow(700, () => { const t = $('thing'); t.classList.add('shaking'); sound('drop'); buzz(25); }, () => { if (peep()) sound('magic'); render(true); }); return 1; },
   swap, origin: askOrigin, police, refuse, confess, expert() { S.c.note = expert(cItem()); sound('magic'); },
   offer() { S.c.t === 'buy' ? price(amount) : amount > S.cash ? toast(tl('Zoveel geld heb je niet.')) : offer(amount); },
   accept() { offer(S.c.ask); }, take() { price(S.c.bid); }, stow() { reveal_ = null; $('modal').hidden = true; },

@@ -20,7 +20,6 @@ TEKST = {
  "Zet je aankoop in de etalage, dan komen er kopers op af.": "Aldığını vitrine koy, alıcılar gelsin.",
  "Een koper! Vraag wat meer dan het bod, maar let op het geduld.": "Bir alıcı! Tekliften biraz fazlasını iste ama sabrına dikkat et.",
  "Kijk goed of je er met ruilen op vooruitgaat.": "Takas sana yarıyor mu, iyi bak.",
- "Een gok! Schud eraan voor een hint.": "Kumar bu! İpucu için sandığı salla.",
  "Je weet nog niet wat het waard is. Pak eerst je loep.": "Değerini henüz bilmiyorsun. Önce büyüteci kullan.",
  "Sleep de balk en bied minder dan de vraagprijs.": "Çubuğu kaydır ve istenen fiyattan az teklif et.",
  "betaald": "ödenen",
@@ -742,7 +741,17 @@ TEKST = {
  "Waar gaat dit heen?": "Bu nereye gitsin?",
  "Een beheerder zet het daar meteen in de verkoop.": "Yönetici onu orada hemen satışa çıkarır.",
  "{0} gaat naar {1}.": "{0} şuraya gidiyor: {1}.",
- "Daar is de opslagkamer vol.": "Oradaki depo dolu."
+ "Daar is de opslagkamer vol.": "Oradaki depo dolu.",
+ "Erin zit: {0}.": "İçinden çıkan: {0}.",
+ "Een gok! Schud eraan voor een hint, of betaal om hem te openen.": "Bir kumar! İpucu için salla ya da açmak için öde.",
+ "Open voor {0}": "Aç: {0}",
+ "Locaties": "Yerler",
+ "Team": "Ekip",
+ "Verbeteren": "Geliştir",
+ "Kleur": "Renk",
+ "Luchthaven": "Havalimanı",
+ "Kijk erin voor {0}": "{0} karşılığı içine bak",
+ "Geopend": "Açıldı"
 };
 SPUL = {
  "c:spul": "Günlük eşya",

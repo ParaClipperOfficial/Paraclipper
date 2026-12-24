@@ -1,5 +1,5 @@
 // Aanzichten van de winkel: zaal, vitrine, opslag en voorgevel. De toonbank zelf staat in scene.js.
-const LOOKS = { zaal: tl('Winkelzaal'), balie: tl('Toonbank'), vitrine: tl('Vitrine'), muur: tl('Aan de muur'), magazijn: tl('Opslag'), buiten: tl('Buiten') };
+const LOOKS = { buiten: tl('Buiten'), zaal: tl('Winkelzaal'), vitrine: tl('Vitrine'), muur: tl('Aan de muur'), balie: tl('Toonbank'), magazijn: tl('Opslag') };
 const shopName = () => upper(myShop());
 /** Lucht, uitzicht en houtkleur van de plek of het gekozen thema. */
 function decor() {

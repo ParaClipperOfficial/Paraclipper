@@ -54,6 +54,11 @@ function airTick() {
   return a.done;
 }
 function airBid() { const a = S.auc, n = nextBid(); if (a.done || a.who === 'ik' || S.cash < n || !airRoom()) return; a.bid = n; a.who = 'ik'; a.calls = 0; return true; }
+/** Tegen betaling eerst in een dichte tas kijken. Echt of nep zie je zo niet. */
+const BAGPEEP = { rugzak: 45, koffer: 80, kist: 250 };
+function airPeep() { const a = S.auc, l = a.lots[a.i], k = BAGPEEP[l.kind]; if (!k || l.open || a.done || S.cash < k) return; S.cash -= k; S.today.out += k; l.open = 1; for (const it of l.items) it.insp = true; return true; }
+/** Jouw schatting van alles wat er in de open tas zit. */
+const bagGuess = l => l.items.map(guess).reduce((a, g) => [a[0] + g[0], a[1] + g[1]], [0, 0]).map(nice);
 function airPass() { let n = 0; while (S.auc.who !== 'ik' && !S.auc.done && n++ < 400) airTick(); }
 function airNext() { const a = S.auc; if (!a.done) return; if (++a.i >= a.lots.length) { S.auc = null; return; } newLot(a.lots[a.i]); }
 /** Boosterpakje: drie kaarten, de laatste met de beste kans op iets zeldzaams. */
@@ -84,13 +89,13 @@ function hallSvg(h, id = '') {
 }
 const CALLS = [tl('Wie biedt meer?'), tl('Eenmaal...'), tl('Andermaal...')];
 function hangar() {
-  const a = S.auc, l = a.lots[a.i], bag = BAGS[l.kind], it = l.items[0], g = bag ? null : guess(it);
+  const a = S.auc, l = a.lots[a.i], bag = BAGS[l.kind], it = l.items[0], g = bag ? l.open ? bagGuess(l) : null : guess(it);
   return `<section class="stage" id="hstage">${hallSvg(hallNow())}<div class="bubble"><b>${tl`Veilingmeester`}</b><span id="call"></span></div><div id="stamp"></div></section><section class="panel hangar">
-    <div class="title"><h2>${bag ? bag.n : D(it).n}</h2>${bag ? chip(tl('Inhoud onbekend'), '#d8cfe6') : chips(it)}<span class="lotnr">${tl`kavel ${a.i + 1} van ${a.lots.length}`}</span></div>
-    <p class="info">${bag ? bag.t : INFO[it.id]}</p>
+    <div class="title"><h2>${bag ? bag.n : D(it).n}</h2>${bag ? chip(l.open ? tl('Geopend') : tl('Inhoud onbekend'), '#d8cfe6') : chips(it)}<span class="lotnr">${tl`kavel ${a.i + 1} van ${a.lots.length}`}</span></div>
+    ${bag && l.open ? `<div class="inhoud">${l.items.map(i => `<div>${pic(i.id)}<b>${D(i).n}</b><span>${CONDS[i.cond].n}</span></div>`).join('')}</div>` : `<p class="info">${bag ? bag.t : INFO[it.id]}</p>`}
     <div class="bidders">${[0, 1, 2].map(rival).map((r, i) => `<div id="r-${i}">${bust(r, 1)}<b>${r.name.split(' ').pop()}</b><span></span></div>`).join('')}<div id="r-ik">${pic(S.use.cat ? 'zakhorloge' : 'ring')}<b>${tl`Jij`}</b><span></span></div></div>
     <div class="cards"><div class="ask"><span>${tl`Hoogste bod`}</span><b id="hbid"></b></div><div class="est"><span>${tl`Jij schat`}</span><b class="small">${g ? `${eur(g[0])} – ${eur(g[1])}` : tl('geen idee')}</b></div></div>
-    <p class="warn" id="hwarn"></p><div id="live" class="row">${btn('airbid', '', { c: 'main' })}${btn('airpass', tl('Laat maar gaan'), { c: 'alt' })}</div><div id="after" hidden>${btn('airnext', a.i + 1 < a.lots.length ? tl('Volgende kavel') : tl('Terug naar de winkel'), { c: 'main wide' })}</div></section>`;
+    <p class="warn" id="hwarn"></p><div id="live" class="row">${btn('airbid', '', { c: 'main' })}${btn('airpass', tl('Laat maar gaan'), { c: 'alt' })}</div>${bag && !l.open ? btn('airpeep', icon('peep') + `<span>${tl`Kijk erin voor ${eur(BAGPEEP[l.kind])}`}</span>`, { c: 'wide kijk', off: S.cash < BAGPEEP[l.kind] }) : ''}<div id="after" hidden>${btn('airnext', a.i + 1 < a.lots.length ? tl('Volgende kavel') : tl('Terug naar de winkel'), { c: 'main wide' })}</div></section>`;
 }
 /** Werkt alleen teksten bij, zodat een tik op een knop nooit verloren gaat. */
 function paintAuction() {
@@ -102,7 +107,7 @@ function paintAuction() {
   $('call').textContent = a.done === 'won' ? tl`Verkocht aan jou voor ${eur(a.bid)}!` : a.done === 'lost' ? tl`Verkocht aan ${rival(a.who).name} voor ${eur(a.bid)}!` : a.done ? tl('Geen biedingen. Volgende!') : a.calls ? CALLS[a.calls] : a.who === null ? tl`Wie opent met ${eur(a.start)}?` : mine ? tl`${eur(a.bid)} van de pandjesbaas!` : tl`${eur(a.bid)} van ${rival(a.who).name}!`;
   const b = $('b-airbid'), off = mine || S.cash < n || !airRoom(); b.disabled = off; b.textContent = mine ? tl('Jij staat bovenaan') : tl`Bied ${eur(n)}`;
   $('b-airpass').disabled = mine; $('hwarn').textContent = a.done || mine ? '' : !airRoom() ? tl('Je opslagkamer is vol. Maak eerst ruimte.') : S.cash < n ? tl('Je hebt niet genoeg geld voor dit bod.') : '';
-  $('live').hidden = !!a.done; $('after').hidden = !a.done;
+  $('live').hidden = !!a.done; if ($('b-airpeep')) $('b-airpeep').hidden = !!a.done; $('after').hidden = !a.done;
 }
 function settled() {
   const a = S.auc; if (!a || !a.done) return; const g = $('gavel'); if (g) g.classList.add('hit'); sound(a.done === 'won' ? 'deal' : 'drop'); buzz(40);

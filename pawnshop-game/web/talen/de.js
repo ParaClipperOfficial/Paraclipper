@@ -20,7 +20,6 @@ TEKST = {
  "Zet je aankoop in de etalage, dan komen er kopers op af.": "Stell deinen Kauf ins Schaufenster, dann kommen Käufer.",
  "Een koper! Vraag wat meer dan het bod, maar let op het geduld.": "Ein Käufer! Verlang etwas mehr als das Gebot, aber achte auf die Geduld.",
  "Kijk goed of je er met ruilen op vooruitgaat.": "Schau genau hin, ob der Tausch sich für dich lohnt.",
- "Een gok! Schud eraan voor een hint.": "Ein Glücksspiel! Schüttle die Kiste für einen Hinweis.",
  "Je weet nog niet wat het waard is. Pak eerst je loep.": "Du weißt noch nicht, was es wert ist. Nimm zuerst deine Lupe.",
  "Sleep de balk en bied minder dan de vraagprijs.": "Zieh den Regler und biete weniger als den Preis.",
  "betaald": "bezahlt",
@@ -742,7 +741,17 @@ TEKST = {
  "Waar gaat dit heen?": "Wohin soll das?",
  "Een beheerder zet het daar meteen in de verkoop.": "Ein Verwalter bietet es dort sofort zum Verkauf an.",
  "{0} gaat naar {1}.": "{0} geht an: {1}.",
- "Daar is de opslagkamer vol.": "Das Lager dort ist voll."
+ "Daar is de opslagkamer vol.": "Das Lager dort ist voll.",
+ "Erin zit: {0}.": "Darin ist: {0}.",
+ "Een gok! Schud eraan voor een hint, of betaal om hem te openen.": "Ein Glücksspiel! Schüttle sie für einen Hinweis oder zahle, um sie zu öffnen.",
+ "Open voor {0}": "Öffnen: {0}",
+ "Locaties": "Standorte",
+ "Team": "Team",
+ "Verbeteren": "Ausbau",
+ "Kleur": "Farbe",
+ "Luchthaven": "Flughafen",
+ "Kijk erin voor {0}": "Hineinschauen für {0}",
+ "Geopend": "Geöffnet"
 };
 SPUL = {
  "c:spul": "Alltägliches",

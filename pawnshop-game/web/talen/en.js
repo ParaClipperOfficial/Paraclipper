@@ -20,7 +20,6 @@ TEKST = {
  "Zet je aankoop in de etalage, dan komen er kopers op af.": "Put your purchase on display and buyers will come for it.",
  "Een koper! Vraag wat meer dan het bod, maar let op het geduld.": "A buyer! Ask a bit more than the bid, but watch their patience.",
  "Kijk goed of je er met ruilen op vooruitgaat.": "Check carefully whether the swap leaves you better off.",
- "Een gok! Schud eraan voor een hint.": "A gamble! Shake it for a hint.",
  "Je weet nog niet wat het waard is. Pak eerst je loep.": "You don't know what it's worth yet. Grab your loupe first.",
  "Sleep de balk en bied minder dan de vraagprijs.": "Drag the slider and offer less than the asking price.",
  "betaald": "paid",
@@ -742,7 +741,17 @@ TEKST = {
  "Waar gaat dit heen?": "Where should this go?",
  "Een beheerder zet het daar meteen in de verkoop.": "A manager puts it up for sale there right away.",
  "{0} gaat naar {1}.": "{0} is going to {1}.",
- "Daar is de opslagkamer vol.": "The storage room there is full."
+ "Daar is de opslagkamer vol.": "The storage room there is full.",
+ "Erin zit: {0}.": "Inside: {0}.",
+ "Een gok! Schud eraan voor een hint, of betaal om hem te openen.": "A gamble! Shake it for a hint, or pay to open it.",
+ "Open voor {0}": "Open for {0}",
+ "Locaties": "Locations",
+ "Team": "Team",
+ "Verbeteren": "Upgrades",
+ "Kleur": "Colour",
+ "Luchthaven": "Airport",
+ "Kijk erin voor {0}": "Look inside for {0}",
+ "Geopend": "Opened"
 };
 SPUL = {
  "c:spul": "Everyday",

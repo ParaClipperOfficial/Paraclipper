@@ -67,7 +67,7 @@ function mobStep(dt) {
     if (p.say) { p.say -= dt; if (p.say <= 0) p.say = 0; else { p.amp = Math.max(0, p.amp - dt * 5); p.view = 'v'; continue; } }
     if (far > step) {
       p.x += dx * step / far; if (hall) p.z += dy * step / far; else p.y += dy * step / far;
-      p.ph += dt * p.sp * 6.2; p.amp = Math.min(1, p.amp + dt * 5); p.peer = 0;
+      p.ph += dt * p.sp * 4.6; p.amp = Math.min(1, p.amp + dt * 5); p.peer = 0;
       const across = hall ? Math.abs(dx) / 24 > Math.abs(dy) / .5 : Math.abs(dx) > 3;
       p.view = across ? 'z' : dy > 0 === hall ? 'a' : 'v'; if (across) p.dir = Math.sign(dx) || 1;
       if (t.fade) p.a = Math.min(p.a, Math.max(0, 1 - (p.fa = (p.fa || 0) + dt * 2.4))); if (t.show) p.a = Math.min(1, p.a + dt * 3);
@@ -85,21 +85,12 @@ function mobDraw() {
   const hall = mobLook === 'zaal', zf = depthOf(), box = document.getElementById('mob'), outer = document.getElementById('mobout'), order = [];
   for (const p of mobs[mobLook]) {
     if (!p.el || !p.el.isConnected) { p.el = document.createElementNS('http://www.w3.org/2000/svg', 'g'); p.el.setAttribute('class', 'mens'); p.el.dataset.a = 'hoi'; p.el.dataset.v = p.F.name; p.drawn = ''; box.append(p.el); }
-    const v = p.view || 'v'; if (p.drawn !== v) { p.drawn = v; p.el.innerHTML = '<ellipse rx="12" ry="2.600" fill="#1c123044"/>' + human(p.F, v); p.q = {}; for (const c of ['up', 'hd', 'l1', 'l2', 'l1k', 'l2k', 'a1', 'a2', 'a1k', 'a2k']) p.q[c] = p.el.querySelector('.' + c); }
+    const v = p.view || 'v'; if (!p.drawn) { p.drawn = 1; p.fr = -1; p.el.innerHTML = '<ellipse rx="13" ry="2.800" fill="url(#schaduw)"/>' + human(p.F, v); p.q = p.el.querySelector('.lijf'); }
     const k = hall ? 4 / p.z : 1, sc = hall ? k * p.F.cm / 300 : 1.42 * p.F.cm / 175, X = hall ? 200 + p.x * k : p.x, Y = hall ? 138 + FL * k : p.y, flip = v === 'z' && p.dir < 0 ? -1 : 1;
     p.el.setAttribute('transform', `translate(${r1(X)} ${r1(Y)}) scale(${r1(sc * flip)} ${r1(sc)})`); if (!hall) p.el.setAttribute('opacity', r1(p.a));
-    const wide = p.F.robe ? .55 : 1, s = Math.sin(p.ph) * p.amp * wide, c = Math.cos(p.ph) * p.amp * wide, set = (n, t) => p.q[n] && p.q[n].setAttribute('transform', t), rot = (n, a) => set(n, `rotate(${r1(a)})`), up = Math.max(0, s), dn = Math.max(0, -s);
-    if (v === 'z') {
-      rot('l1', -25 * s); rot('l2', 25 * s); rot('l1k', 4 * p.amp + 34 * Math.max(0, c)); rot('l2k', 4 * p.amp + 34 * Math.max(0, -c));
-      // bij een vitrine: voorover kijken en af en toe een hand aan de kin
-      const peer = p.peer ? Math.min(1, p.peer * 2) : 0, chin = p.peer > 1.1 && p.F.cm % 3 ? Math.min(1, (p.peer - 1.1) * 3) : 0;
-      rot('a1', 22 * s - 38 * chin); rot('a2', -22 * s); rot('a1k', -14 * p.amp - 98 * chin); rot('a2k', -14 * p.amp);
-      set('hd', `rotate(${r1(peer * (10 + 3 * Math.sin(p.peer * 1.7)))} 0 -85)`); set('up', `translate(0 ${r1(-1.4 * Math.abs(c))})`);
-    } else {
-      set('l1', `translate(0 ${r1(-2.4 * up)})`); set('l2', `translate(0 ${r1(-2.4 * dn)})`); set('l1k', `scale(1 ${r1(1 - .2 * up)})`); set('l2k', `scale(1 ${r1(1 - .2 * dn)})`);
-      const wave = p.say ? 1 : 0; set('a1', wave ? 'rotate(-140)' : `scale(1 ${r1(1 - .11 * dn)})`); rot('a1k', wave ? -28 + 22 * Math.sin(p.say * 11) : 0); set('a2', `scale(1 ${r1(1 - .11 * up)})`);
-      set('hd', p.peer ? `translate(${r1(Math.sin(p.peer * 1.6) * .8)} 0)` : ''); set('up', `translate(0 ${r1(-1.2 * Math.abs(c))}) rotate(${r1(1.1 * s)})`);
-    }
+    // welke houding: een stap uit de loop, of stilstaan, kijken, hand aan de kin, zwaaien
+    const t = ((p.ph / 6.283) % 1 + 1) % 1, step = p.amp > .4, still = v === 'z' ? p.peer > 1.1 && p.F.cm % 3 ? POSE.kin : p.peer > .25 ? POSE.kijk : POSE.z : p.say ? POSE.zwaai + (Math.floor(p.say * 5) & 1) : v === 'v' && p.peer % 3 > 1.6 ? POSE.om : POSE[v];
+    const fr = step ? v === 'z' ? Math.floor(t * 12) : (v === 'v' ? 12 : 20) + Math.floor(t * 8) : still; if (fr !== p.fr) { p.fr = fr; p.q.setAttribute('viewBox', poseBox(fr)); }
     if (outer) { const to = p.z > zf ? outer : box; if (p.el.parentNode !== to) to.append(p.el); }
     order.push([hall ? -p.z : p.y, p.el]);
   }

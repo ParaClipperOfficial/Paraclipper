@@ -6,6 +6,7 @@ const STAFF = {
   klus: { n: 'Restaurateur', pay: 160, F: folk('Gijs|m|2|1|muts|grijs|tuinbroek|#5a7a9a|#d9b98a|174|1.15|snor'), t: 'Knapt 3 spullen extra op per dag, voor de halve prijs.', say: ['Even schuren en hij is als nieuw.', 'Wie heeft mijn schroevendraaier?'] },
   promo: { n: 'Reclamemaker', pay: 200, F: folk('Kiki|v|0|0|golf|blond|sport|#e0568a|#3b3350|171|.94|koptel'), t: 'Deelt flyers uit op straat. 2 extra klanten per dag, en elke dag 1 reputatie erbij.', say: ['Kom binnen bij De Lommerd!', 'Mooie spullen, eerlijke prijzen!', 'Flyertje?'] }
 };
+Object.values(STAFF).forEach((s, i) => s.F.nr = 51 + i);
 const hired = k => !!(S.staff && S.staff[k]), staffName = k => STAFF[k].F.name;
 /** Hoeveel klanten er per dag langskomen. */
 const custMax = () => 5 + S.up.bord + PANDEN[S.pand].cust + staffCust('hulp') + staffCust('promo');

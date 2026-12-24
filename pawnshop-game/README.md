@@ -8,14 +8,21 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `items.js`: alle spullen met tekening, basisprijs en kans op vervalsing
   - `views.js`: de aanzichten zaal, vitrine, muur, opslag en voorgevel
   - `items2.js`: verzamelkaarten, schilderijen en luchtvaart; `items3.js`: gereedschap, horloges, munten, wapens, topstukken en verloren bagage; `auction.js`: de luchthaven met vier veilingzalen
-  - `people.js` en `scene.js`: tekenen klanten, winkel en titelscherm; `ui.js`: schermen, bediening en effecten
+  - `items4.js`: vult elke categorie aan tot minstens 20 stuks, plus zeldzaamheid, faam en specialiteiten per plek
+  - `echt.js` en `img/`: de gerenderde 3D-beelden en hoe ze aan de spullen hangen
+  - `people.js` en `scene.js`: klanten, toonbank en titelscherm; `ui.js`: schermen, bediening en effecten
   - `mob.js`: laat klanten en voorbijgangers lopen, kijken en praten; de vijftig personages staan in `FOLK` in `people.js`
   - `staff.js`: personeel, weekloon, aangifte en de regels van de winkelhulp
-  - `places.js`: per pand en per stad het gebouw, de gevel, de straat, de mensen en hun kleding
+  - `places.js`: per pand en per stad de mensen, hun kleding en wat ze zeggen
   - `themes.js`: thema's, katten, effecten en hun prijs in diamanten
+- `render/`: maakt alle beelden met Blender (`pip install bpy scipy pillow numpy`). Alleen nodig als er iets aan het uiterlijk verandert
+  - `masks.js` + `items.py`: van tekening naar 3D-voorwerp (goud, staal, hout, stof)
+  - `rooms.py`, `views3d.py`, `alles.sh`: de winkels, van binnen en van buiten; `uitzichten.py`: wat je door het raam ziet
+  - `mensen.py`: klanten met gezicht, haar, kleding en loophoudingen; `klein.py`: katten, veilingmeubels
+  - `pak.py`: verkleint alles naar webp in `web/img`
 - `android/`: Android-schil. `./build.sh` maakt `android/build/lommerd.apk`
 
-Lettertypen: Lilita One en Nunito, SIL Open Font License 1.1.
+De lichamen van de klanten zijn gebaseerd op MakeHuman/MPFB2 (CC0). Lettertypen: Lilita One en Nunito, SIL Open Font License 1.1.
 
 ## Echt geld (nog niet actief)
 

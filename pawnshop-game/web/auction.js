@@ -64,25 +64,23 @@ function openPack(it) {
 }
 /* ---------- beeld ---------- */
 let loot = null, aucTimer = null;
-const lotArt = l => BAGS[l.kind] ? outline(bagArt[l.kind]) + bagArt[l.kind] : D(l.items[0]).art;
+const lotArt = l => BAGS[l.kind] ? bagArt[l.kind] : D(l.items[0]).art;
 const bust = (p, mood) => `<svg viewBox="96 36 208 190" aria-hidden="true">${face({ F: FOLK.find(f => f.name === (DOUBLES[p.name] || p.name)) || FOLK[(p.seed || 0) % 50] }, mood)}</svg>`;
-const mini = (k, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${outline(bagArt[k]) + bagArt[k]}</g>`, prop = (i, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${ITEMS[i].art}</g>`;
-const wall = (a, b) => `<rect x="-600" y="-500" width="1600" height="900" fill="${a}"/>${Array.from({ length: 24 }, (_, i) => re(-590 + i * 68, -500, 30, 900, b)).join('')}`;
+const prop = (i, x, y, s) => `${shade(x + s / 2, y + s * .97, s * .5, s * .07)}<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="-6 -6 112 112">${bagArt[i] || ITEMS[i].art}</svg>`;
+/** Achter elke zaal: een gerenderde ruimte, wat er buiten te zien is en de spullen die er staan. */
 const HALLBACK = {
-  hangar: id => wall('#4b5a9c', '#43518f') + layer(pt('M-90 270V110Q200 -90 490 110V270Z', `url(#hsky${id})`), 12) + ci(330, 130, 24, '#fff3d6') + `<g class="cloud">${el(60, 120, 34, 8, '#ffffff99')}</g>` + re(-90, 226, 580, 44, '#8f9ac4') + ln('M-60 250H20M60 250H140M260 250H340M380 250H460', '#fff', 5) +
-    `<g class="cloud slow">${layer(pt('M268 60L288 58L302 44H312L306 60L330 64L332 70L304 72L296 88H288L290 72L270 70Z', '#fff'), 4)}</g>` + layer(pt('M-140 232V136Q-10 122 70 138Q112 150 116 180Q112 206 70 214Q-20 226 -140 226Z', '#fff') + pt('M-140 190H115Q110 206 70 214Q-20 226 -140 226Z', '#ff5a4f') + pt('M66 148Q92 154 98 170H64Z', '#5cc8ff'), 8) + [-30, -6, 18, 42].map(x => layer(re(x, 156, 12, 16, '#5cc8ff', 5), 4)).join('') + layer(re(20, 214, 8, 32, '#59617a') + ci(24, 250, 11, '#3b3550'), 5) + layer(pt('M-90 200L-20 200L40 262H10Z', '#cfd6e6'), 6),
-  bagage: () => wall('#2ec4a6', '#28b397') + layer(re(-10, 40, 190, 58, '#1c1230', 6), 4) + [0, 1, 2].map(i => re(2, 50 + i * 15, 66, 8, '#ffe27a', 2) + re(78, 50 + i * 15, 40, 8, '#fff', 2) + re(128, 50 + i * 15, 42, 8, ['#5ee6a0', '#ff5a4f', '#ffb03a'][i], 2)).join('') + layer(re(300, 30, 200, 90, '#8fe3ff', 6) + pt('M326 84L360 80L378 62H390L382 82L420 88L380 94L366 108H356L360 94L326 92Z', '#fff'), 6) +
-    layer(re(-600, 216, 1600, 24, '#59617a') + re(-600, 236, 1600, 60, '#3b3550'), 6) + Array.from({ length: 22 }, (_, i) => ln(`M${-220 + i * 36} 218l10 18`, '#98a3bd', 3)).join('') + `<g class="cloud slow">${mini('koffer', -46, 146, .78) + mini('rugzak', 40, 146, .76)}</g>` + mini('koffer', 318, 146, .78) + mini('rugzak', 396, 150, .72),
-  douane: () => wall('#e8a03f', '#de9634') + [96, 170].map(y => layer(re(-160, y, 330, 9, '#7a88a4') + re(286, y, 330, 9, '#7a88a4'), 5)).join('') + prop('vaas', -30, 32, .62) + prop('goudbaar', 40, 36, .6) + prop('klok', 108, 32, .6) + prop('zwaard', -30, 106, .62) + prop('gitaar', 38, 106, .62) + prop('masker', 306, 32, .62) + prop('koptelefoon', 370, 32, .6) + mini('koffer', 310, 108, .62) + prop('camera', 374, 110, .58) +
-    layer(`<g transform="rotate(-6 60 230)">${re(-120, 218, 260, 15, '#fff', 4) + [-110, -60, -10, 40, 90].map(x => re(x, 218, 25, 15, '#ff5a4f')).join('')}</g>`, 5) + layer(re(-24, 214, 18, 60, '#59617a', 3), 5),
-  top: () => wall('#5a1a4a', '#631f52') + layer(pt('M-300 -100H100Q90 120 -20 280H-300Z', '#c2264f') + pt('M700 -100H310Q320 120 420 280H700Z', '#c2264f'), 8) + ln('M20 -60Q30 90 -40 270M62 -60Q60 80 -10 250M380 -60Q370 90 440 270M340 -60Q344 80 410 250', '#8f1639', 6) + layer(pt('M-300 -40H700V24Q640 50 580 24Q520 50 460 24Q400 50 340 24Q280 50 220 24Q160 50 100 24Q40 50 -20 24Q-80 50 -140 24V-40Z', '#ffd23f'), 7) + ln('M206 24V44', INK, 4) + layer(pt('M160 48H252Q246 74 206 76Q166 74 160 48Z', '#ffe99a'), 5) + [168, 187, 206, 225, 244].map(x => layer(ci(x, 44, 5, '#fff'), 3)).join('') + [[176, 78], [206, 86], [236, 78]].map(a => `<g class="twinkle">${layer(ci(a[0], a[1], 4, '#7de8ff'), 3)}</g>`).join('') + re(-600, 240, 1600, 60, '#3a1033')
+  hangar: ['zaal-haven-4.8', 'haven', [['propeller', 26, 222, 74], ['koffer', 318, 232, 60]]],
+  bagage: ['opslag-haven', '', [['rugzak', 14, 240, 58], ['koffer', 306, 236, 64], ['rugzak', 350, 242, 50]]],
+  douane: ['opslag-steeg', '', [['vaas', 14, 236, 60], ['kist', 312, 232, 66]]],
+  top: ['zaal-veilinghuis-4.8-wijn', 'stad2', [['vaas', 24, 236, 62], ['kroon', 322, 240, 54]]]
 };
 function hallSvg(h, id = '') {
-  const H = HALLS[h], [p, q] = H.pod, live = !id;
-  return `<svg class="scene" viewBox="12 4 376 322" preserveAspectRatio="xMidYMax ${live ? 'meet' : 'slice'}" role="img" aria-label="${H.n}"><defs><linearGradient id="hsky${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff9a7a"/><stop offset="1" stop-color="#ffe0a0"/></linearGradient></defs>
-  ${HALLBACK[h](id)}<g transform="translate(116 76) scale(.6)"><g${live ? ' id="who"' : ''}><g class="breathe"${live ? ' id="face"' : ''}>${face({ F: FOLK[H.face % 50] }, 1)}</g></g></g>
-  ${layer(pt('M176 216H296L288 330H184Z', p) + re(168, 206, 136, 16, q, 4), 8)}${layer(ci(236, 266, 20, '#ffd23f'), 5)}${pt('M222 268L250 258L246 266L252 272L244 272L238 282L234 272Z', '#ff5a4f')}
-  <g class="gavel"${live ? ' id="gavel"' : ''}>${layer(re(286, 176, 12, 34, '#8e4a24', 3) + re(270, 164, 44, 20, '#c9743f', 5), 5)}</g>${re(-600, 296, 1600, 100, '#2b1c4a')}${live ? '<g id="lot"></g>' : ''}</svg>`;
+  const H = HALLS[h], live = !id, [bg, uit, its] = HALLBACK[h];
+  return `<svg class="scene" viewBox="12 4 376 322" preserveAspectRatio="xMidYMax ${live ? 'meet' : 'slice'}" role="img" aria-label="${H.n}"><defs>${soft}</defs>${DARK}
+  ${uit ? `<image href="img/uit-${uit}.webp" x="120" y="60" width="160" height="110" preserveAspectRatio="none"/>` : ''}${shot(bg)}${its.map(a => prop(...a)).join('')}
+  <g transform="translate(116 60) scale(.6)"><g${live ? ' id="who"' : ''}><g class="breathe"${live ? ' id="face"' : ''}>${face({ F: FOLK[H.face % 50] }, 1)}</g></g></g>
+  ${shade(236, 326, 86, 9)}<image href="img/podium-${h}.webp" x="162" y="198" width="148" height="141"/>
+  <image class="gavel"${live ? ' id="gavel"' : ''} href="img/hamer.webp" x="268" y="158" width="38" height="52"/>${live ? '<g id="lot"></g>' : ''}</svg>`;
 }
 const CALLS = ['Wie biedt meer?', 'Eenmaal...', 'Andermaal...'];
 function hangar() {

@@ -12,7 +12,7 @@ const range = it => { const g = guess(it); return g ? it.known ? eur(g[0]) : `${
 const state = it => it.insp ? CONDS[it.cond].n : 'staat onbekend';
 const days = n => n === 1 ? 'nog 1 dag' : `nog ${n} dagen`;
 const chip = (t, c, x = '') => `<span class="chip ${x}" style="--c:${c}">${t}</span>`;
-const chips = it => chip(RARE[rarity(it.id)].n, RARE[rarity(it.id)].c) + chip(CATS[D(it).cat].n, '#fff') + (it.insp ? chip(CONDS[it.cond].n, '#c6f5dd') + (it.trait ? chip(TRAITS[it.trait].n, TRAITS[it.trait].m > 1 ? '#ffb84d' : '#d8cfe6') : '') : chip('staat onbekend', '#d8cfe6')) + (it.knownFake ? chip('Vervalsing', '#ff5a4f', 'fake') : it.exp || it.known ? chip('Echt', '#5ee6b0') : '');
+const chips = it => chip(RARE[rarity(it.id)].n, RARE[rarity(it.id)].c) + chip(CATS[D(it).cat].n, '#fff') + (it.insp ? chip(CONDS[it.cond].n, '#d5e2cd') + (it.trait ? chip(TRAITS[it.trait].n, TRAITS[it.trait].m > 1 ? '#e6c07a' : '#e0d8cb') : '') : chip('staat onbekend', '#e0d8cb')) + (it.knownFake ? chip('Vervalsing', '#d9786c', 'fake') : it.exp || it.known ? chip('Echt', '#a9cfae') : '');
 const GEM = `<svg class="gem" viewBox="-3 0 30 25" aria-hidden="true">${layer(pt('M6 3H18L23.500 10L12 23L.5 10Z', '#5cd6ff') + pt('M12 23L7.500 10H16.500Z', '#d9f8ff') + pt('M6 3L7.500 10H.5ZM18 3L16.500 10H23.500Z', '#2ba8e0'), 3)}</svg>`;
 const ICON = {
   shop: 'M3 10L5 4H19L21 10M4 10V20H20V10M3 10H21M9 20V14H15V20', stock: 'M4 4H20V20H4ZM4 12H20M9 8H15M9 16H15', up: 'M12 20V5M5 12L12 5L19 12', album: 'M4 4H11V11H4ZM13 4H20V11H13ZM4 13H11V20H4ZM13 13H20V20H13Z', book: 'M5 3H19V21H5ZM9 8H15M9 12H15M9 16H12',
@@ -128,10 +128,10 @@ function panel() {
     const good = c.done === 'deal', here = good && c.it && c.t !== 'pawn' && cur(it), t = c.t === 'cop' ? (c.hit.length ? 'Gestolen waar in beslag genomen' : 'Alles in orde. Reputatie omhoog!') : c.done === 'gone' ? 'Geen deal' : c.t === 'buy' ? (c.win >= 0 ? `${eur(c.win)} winst!` : `${eur(-c.win)} verlies`) : c.t === 'pawn' ? `${eur(it.paid)} uitgeleend` : c.t === 'swap' ? (c.diff >= 0 ? `Goed geruild: ${eur(c.diff)} erbij` : `Slecht geruild: ${eur(-c.diff)} eraf`) : `${D(it).n} is van jou`;
     return `<div class="done"><h2>${t}</h2>${here ? `<p>Betaald ${eur(it.paid)}, waard ${eur(worth(it))}. ${cur(it).shown ? 'Staat in je etalage.' : 'Ligt in je opslagkamer.'}</p>` : c.t === 'pawn' && good ? `<p>${D(it).n} ligt ${c.days} dagen in je kluis.</p>` : ''}${c.note ? `<p>${c.note}</p>` : ''}${c.by ? `<p class="fine">Geholpen door ${staffName('hulp')}.</p>` : ''}</div>${coachHtml(c)}${here && !cur(it).shown ? btn('show', canShow(cur(it)) ? 'Zet in de etalage' : 'Etalage is vol', { v: it.uid, c: 'alt wide', off: !canShow(cur(it)) }) : ''}${next}${autoBtn()}`;
   }
-  if (c.adv) return `<div class="title"><h2>${hidden(it) ? 'Gesloten kist' : D(it).n}</h2>${hidden(it) ? chip('Inhoud onbekend', '#d8cfe6') : chips(it)}</div>${advHtml(c)}`;
+  if (c.adv) return `<div class="title"><h2>${hidden(it) ? 'Gesloten kist' : D(it).n}</h2>${hidden(it) ? chip('Inhoud onbekend', '#e0d8cb') : chips(it)}</div>${advHtml(c)}`;
   const g = c.give && S.stock.find(i => i.uid === c.give), box = hidden(it);
   const deal = c.t === 'swap' ? ['Wil jouw', `${D(g).n}, ${eur(worth(g))}`] : c.t === 'buy' ? [`${c.p.name} biedt`, eur(c.bid)] : c.t === 'pawn' ? [`Wil ${c.days} dagen lenen`, eur(c.ask)] : [`${c.p.name} vraagt`, eur(c.ask)];
-  return `<div class="title"><h2>${box ? 'Gesloten kist' : D(it).n}</h2>${box ? chip('Inhoud onbekend', '#d8cfe6') : chips(it)}</div>
+  return `<div class="title"><h2>${box ? 'Gesloten kist' : D(it).n}</h2>${box ? chip('Inhoud onbekend', '#e0d8cb') : chips(it)}</div>
     ${coachHtml(c) || `<p class="info">${c.note || (box ? 'Niemand weet wat erin zit. Het kan een schat zijn, of een lavalamp.' : INFO[it.id])}</p>`}
     <div class="cards"><div class="ask"><span>${deal[0]}</span><b class="${c.t === 'swap' ? 'small' : ''}">${deal[1]}</b></div><div class="est"><span>${it.known ? 'Echte waarde' : 'Jij schat'}</span><b class="${box || !guess(it) || !it.known ? 'small' : ''}">${box ? 'geen idee' : range(it)}</b></div></div>
     ${c.t === 'pawn' ? `<p class="fine">Komt ${c.p.name} terug, dan krijg je ${Math.round(interest() * 100)}% extra. Zo niet, dan is het van jou.</p>` : ''}
@@ -152,7 +152,6 @@ function shop() {
     m.innerHTML = `<section class="stage${isOpen() ? ' open' : ''}" id="stage" data-key="${key}">${look === 'balie' ? shopSvg() : VIEW[look]()}<div id="bub"></div><div id="stamp"></div><div id="praat" hidden></div>${viewNav(look)}</section><section class="panel" id="panel"></section>`; st = $('stage');
     if (c && look === 'balie') {
       $('who').innerHTML = `<g class="enter"><g class="breathe" id="face"></g></g>`;
-      if (!c.p.cop) $('hands').innerHTML = `<g class="enter2">${layer([150, 250].map(x => re(x - 15, 254, 30, 20, handColor(c.p), 10)).join(''), 6)}</g>`;
       const it = c.t === 'cop' ? null : c.it || c.sold || S.stock.find(i => i.uid === c.uid);
       if (it) $('thing').innerHTML = `<g class="drop">${el(86, 276, 50, 6, '#1c123055')}<svg x="24" y="152" width="124" height="124" viewBox="-6 -6 112 112" class="item">${art(it)}</svg></g>`;
       $('bub').innerHTML = `<div class="bubble" aria-live="polite"><b>${c.p.name}</b><small>${c.p.cop ? 'controle' : MOODTXT[c.p.type]}</small><span id="say"></span></div>${c.done ? '' : '<div class="pat" id="pat"></div>'}`;
@@ -200,13 +199,7 @@ function stock() {
 }
 const dots = (n, m) => `<span class="dots" role="img" aria-label="Niveau ${n} van ${m}">${Array.from({ length: m }, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('')}</span>`;
 const upRow = k => { const u = UPS[k], l = S.up[k], c = u.cost[l]; return `<div><p><b>${u.n}</b> ${dots(l, u.cost.length)}<br>${c == null ? u.d[l] : u.d[l + 1]}${c != null && locked(k) ? `. Eerst verhuizen naar: ${D2(PANDEN[S.pand + 1].n)}` : ''}</p>${c == null ? '<span class="maxed">compleet</span>' : btn('upgrade', eur(c), { v: k, c: 'alt', off: S.cash < c || locked(k) })}</div>`; };
-function facade(i) {
-  const w = [44, 62, 66, 90][i], h = [46, 56, 80, 78][i], x = 50 - w / 2, y = 92 - h, c = ['#d99a6c', '#ff5a4f', '#7b5cff', '#fff3d6'][i], n = [1, 2, 3, 4][i], floors = [1, 1, 2, 2][i];
-  const win = Array.from({ length: floors }, (_, f) => Array.from({ length: n }, (_, k) => layer(re(x + 6 + k * ((w - 10) / n), y + 6 + f * 19, (w - 10) / n - 4, 12, '#ffe27a'), 3)).join('')).join('');
-  const roof = [pt(`M${x - 5} ${y}L50 ${y - 18}L${x + w + 5} ${y}Z`, '#8e4a24'), re(x - 4, y - 8, w + 8, 9, '#2ec4a6', 2), pt(`M${x} ${y}V${y - 5}H${x + 14}V${y - 13}H${x + w - 14}V${y - 5}H${x + w}V${y}Z`, '#fff3d6'), pt(`M${x - 4} ${y}L50 ${y - 13}L${x + w + 4} ${y}Z`, '#ffd23f')][i];
-  const cols = i === 3 ? [0, 1, 2, 3].map(k => layer(re(x + 4 + k * 26, y + 42, 5, h - 42, '#ffd23f'), 3)).join('') : '';
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">${re(-60, -100, 220, 300, ['#8fe3ff', '#ffc46b', '#ff8fa8', '#8f7bff'][i])}${ci(82, 18, 8, '#fff3d6')}${layer(re(x, y, w, h, c) + roof, 5)}${win}${layer(re(x + 4, 68, w - 8, 6, ['#ff5a4f', '#fff3d6', '#ffd23f', '#c2264f'][i], 2) + re(43, 76, 14, 18, '#3b3550', 2), 3)}${ci(54, 85, 1.4, '#ffd23f')}${cols}${re(-60, 92, 220, 108, INK)}</svg>`;
-}
+const facade = i => gevelPic(HOMES[i].n, SKY[[0, 0, 1, 2][i]]);
 const catList = c => c.map(k => CATS[k].n.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' en $1');
 const pct = n => n < 1 ? n.toFixed(1).replace('.', ',') : Math.round(n);
 /** Hoe vaak iets zeldzaams langskomt, nu en na de volgende stap. */
@@ -223,7 +216,8 @@ function ups() {
     <h1>Kennis</h1><p>Hoe meer je weet, hoe scherper je schat en hoe sneller je nep herkent. Je leert van elke deal, of uit een vakboek.</p>
     <div class="list">${Object.entries(CATS).map(([k, c]) => { const l = level(k); return `<div><p><b>${c.n}</b> ${dots(l, 3)}<br>${['Je weet er niets van', 'Je kent de basis', 'Je bent ervaren', 'Je bent een expert'][l]}</p>${l > 2 ? '<span class="maxed">compleet</span>' : btn('book', eur(bookCost(k)), { v: k, c: 'alt', off: S.cash < bookCost(k) })}</div>`; }).join('')}</div></section>`;
 }
-function cityPic(k) { return `<svg viewBox="122 14 156 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${re(100, 0, 200, 290, { thuis: '#8fe3ff', haven: '#bfeaff', parijs: '#ffc4d6', tokio: '#ffe0b8', cairo: '#ffdf8f', newyork: '#ff9a7a' }[k])}${k === 'thuis' ? `<g transform="translate(60 40)">${skyline('#4fb0c8')}</g>` : `<g transform="translate(0 ${{ haven: -45, parijs: -40, tokio: -60, cairo: -75, newyork: 0 }[k]})">${VIEWS[k]()}</g>`}</svg>`; }
+const gevelPic = (n, sky) => `<svg viewBox="24 -96 352 392" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="lucht-${n}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect x="-200" y="-300" width="800" height="700" fill="url(#lucht-${n})"/>${shot('gevel-' + n)}</svg>`;
+const cityPic = k => k === 'thuis' ? gevelPic(HOMES[S.pand].n, SKY[0]) : gevelPic(k, PLACES[k].night ? ['#241a4d', '#8a3f86'] : k === 'cairo' || k === 'newyork' ? SKY[1] : SKY[0]);
 /* Stijlwinkel: kleine voorbeelden staan stil, het grote voorbeeld beweegt. */
 let kind = 'th';
 const withLook = (o, f) => { preview = o; try { return f(); } finally { preview = null; } };

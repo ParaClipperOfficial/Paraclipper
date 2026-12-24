@@ -147,3 +147,5 @@ dl{margin:0 0 14px}dl div{display:flex;justify-content:space-between;gap:16px;pa
 .cards .est{background:#dfe8dc}.cards .ask{background:#f0dccd}.steps li,.steps li:nth-child(2),.steps li:nth-child(3){background:#f6eedd}.museum{background:#2b2018}.museum div{background:#43342a}.museum .has{background:#e8d9b8}.bubble,#praat{background:#fffaf0;color:#211812}.bubble small{color:#6a5640}#praat{border:1px solid #5a432c88}
 .thumb,.big{background:#4d5a63}.fx .thumb,.big.fx{background:#4a4052}#modal{background:#140d09e6}#home{background:#1d1a3f}.art,.flip span,.stickers .has{background:radial-gradient(circle at 50% 35%,#fffc,#fff0 72%),var(--c)}.art svg,.stickers svg,.flip svg,.order>svg{filter:drop-shadow(0 4px 4px #0005)}
 @keyframes glow{to{background:#cfe6d6;transform:translateY(-3px)}}
+#top b{white-space:nowrap}#top .money.lang b{font-size:18px}#top .money.lang{padding-inline:8px}
+@media(max-width:380px){#top:has(.lang) b{font-size:14px}#top .money.lang b{font-size:16px}#top:has(.lang) .queue i{width:4px}}

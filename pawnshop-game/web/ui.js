@@ -80,7 +80,7 @@ function bar() {
   if (!$('cash')) $('top').innerHTML = `<div class="money"><b id="cash"></b><span>in kas</span></div><div id="t-day"></div><div id="t-rep"></div>${btn('tab', '', { v: 'style', c: 'gems' })}${btn('mute', '', { c: 'ic' })}`;
   const total = custMax();
   if (shown === null) $('cash').textContent = eur(S.cash); else if (shown !== S.cash) { tween($('cash'), shown, S.cash, 700); $('cash').parentNode.classList.remove('bump'); void $('cash').offsetWidth; $('cash').parentNode.classList.add('bump'); }
-  shown = S.cash; $('cash').classList.toggle('neg', S.cash < 0);
+  shown = S.cash; $('cash').classList.toggle('neg', S.cash < 0); $('cash').parentNode.classList.toggle('lang', Math.abs(S.cash) >= 1e5);
   $('t-day').innerHTML = `<b>Dag ${S.day}</b><span class="queue" role="img" aria-label="Nog ${S.left} klanten">${Array.from({ length: Math.max(total, S.left) }, (_, i) => `<i class="${i < S.left ? 'f' : ''}"></i>`).join('')}</span>`;
   $('t-rep').innerHTML = `<b>${S.rep}</b><span>reputatie</span>`;
   $('b-tab-style').innerHTML = `${GEM}<b>${S.gems}</b>`; $('b-tab-style').setAttribute('aria-label', `Stijlwinkel, ${S.gems} diamanten`); $('b-tab-style').classList.toggle('cur', tab === 'style');
@@ -289,6 +289,7 @@ function render(keep) {
   if (!keep) m.scrollTop = 0; else { m.classList.add('still'); m.scrollTop = y; }
   title(); phase(); if (f && S.phase === 'open' && $(f) && $('modal').hidden) $(f).focus({ preventScroll: true });
   if (tab === 'hangar') runAuction();
+  if (tab === 'shop') readyViews();
   if (S.setDone) { const q = S.setDone; if (q.cat) toast(`${CATS[q.cat].n}: ${q.half ? `${HALFSET} stuks` : 'compleet'}! Bonus: ${eur(q.b)} en ${q.g} diamanten.`); S.setDone = null; }
   save(); if (window.claude && claude.hot && claude.hot.snapshot) claude.hot.snapshot(() => ({ S, tab, muted, home }));
 }
@@ -322,7 +323,7 @@ const ACT = {
   next() {
     const go = () => { nextCustomer(); if (S.c) sound('bell'); render(); autoHulp(); };
     if (S.c) mobLeave(S.c.p);
-    if (S.c && $('who')) { slow(380, () => { $('who').classList.add('leave'); $('hands').classList.add('leave'); $('thing').classList.add('leave'); $('bub').innerHTML = ''; $('stamp').innerHTML = ''; }, go); return 1; } if (busy) return 1;
+    if (S.c && $('who')) { slow(380, () => { $('who').classList.add('leave'); $('thing').classList.add('leave'); $('bub').innerHTML = ''; $('stamp').innerHTML = ''; }, go); return 1; } if (busy) return 1;
     // de deur gaat open, de klant loopt naar binnen en komt naar de toonbank
     if (S.left && !S.c && !calm && $('mob')) { let ms = 0; nextCustomer(); ms = mobArrive(S.c.p); $('stage').classList.add('open'); sound('bell'); save(); $('b-next').disabled = true; slow(ms, () => { }, () => { render(true); autoHulp(); }); return 1; }
     nextCustomer(); if (S.c) sound('bell'); setTimeout(autoHulp);

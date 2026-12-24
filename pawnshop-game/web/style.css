@@ -137,7 +137,7 @@ dl{margin:0 0 14px}dl div{display:flex;justify-content:space-between;gap:16px;pa
 @media(prefers-reduced-motion:no-preference){.spin{animation:spin 1.6s linear infinite}.stroll{animation:stroll 7s ease-in-out infinite alternate}.walker.front{animation:front 19s linear infinite}.walker.front.b{animation-duration:27s;animation-direction:reverse;animation-delay:-9s}}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes stroll{0%,30%{transform:none}70%,100%{transform:translateX(9px)}}@keyframes front{from{transform:translateX(-120px)}to{transform:translateX(520px)}}
 @media(max-height:720px){.views button{min-height:40px;width:40px}.views span{min-width:80px;padding:3px 8px 5px}}
-.views.slim{bottom:3px;left:5px}.views.slim span{display:none}.views.slim button{min-height:38px;width:42px;font-size:24px}
+.views:not(.slim){position:static;flex:none;justify-content:space-between;gap:8px;padding:5px 8px;background:linear-gradient(#33261b,#211812)}.views:not(.slim) span{background:none;flex:1;padding:0}.views:not(.slim) button{width:64px;min-height:42px}.stage.ruim{flex-basis:250px}.nut{display:block;font-weight:800;color:#1f6b45;font-size:14px;line-height:1.25;margin:2px 8px 4px}.views.slim{bottom:3px;left:5px}.views.slim span{display:none}.views.slim button{min-height:38px;width:42px;font-size:24px}
 .stage .sOpen{display:none}.stage.open .sOpen{display:inline}.stage.open .sDicht{display:none}.mens{cursor:pointer}
 #praat{position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:160px;padding:6px 10px;border:3px solid var(--ink,#1c1230);border-radius:12px;background:#fff;color:#1c1230;font-weight:800;font-size:13px;line-height:1.25;text-align:center;pointer-events:none;z-index:2}#praat[hidden]{display:none}
 .team{background:var(--mint)}.adv{display:flex;gap:12px;align-items:center;background:var(--cream);border:var(--line);border-radius:16px;padding:10px 14px;margin:10px 0 12px;line-height:1.35;text-align:left}.adv svg{width:74px;height:70px;flex:none}.adv p{margin:0}
@@ -173,12 +173,12 @@ dl{margin:0 0 14px}dl div{display:flex;justify-content:space-between;gap:16px;pa
 #main{background:#ddd0b4}
 
 /* vasthouden, optillen en neerzetten */
-.stage,.stage *{-webkit-touch-callout:none}#greep,#til{position:fixed;z-index:60;pointer-events:none;display:none}
+.stage,.stage *{-webkit-touch-callout:none}.stage .cat,.stage .fall,.stage .dust,.stage .twinkle{pointer-events:none}#greep,#til{position:fixed;z-index:60;pointer-events:none;display:none}
 #greep.aan{display:block;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:conic-gradient(#ffd98a var(--vol),#0006 0);-webkit-mask:radial-gradient(#0000 34px,#000 35px 45px,#0000 46px);mask:radial-gradient(#0000 34px,#000 35px 45px,#0000 46px);animation:vol 1.75s .25s linear both}
 @property --vol{syntax:"<percentage>";inherits:false;initial-value:0%}@keyframes vol{from{--vol:0%;opacity:0}8%{opacity:1}to{--vol:100%;opacity:1}}
 #til.aan{display:block;width:104px;height:104px;margin:-96px 0 0 -52px;filter:drop-shadow(0 16px 10px #0008)}#til svg{width:100%;height:100%}
 .opgetild{opacity:.25}.plek{fill:transparent;stroke:transparent;stroke-width:2}
-body[data-sleep=muur] [data-plek^=muur].plek,body[data-sleep=vitrine] [data-plek^=vitrine].plek,body[data-sleep=parkeer] [data-plek^=parkeer].plek,body:not([data-sleep=parkeer])[data-sleep] [data-plek^=opslag].plek{fill:#ffe9a01f;stroke:#ffd98acc;stroke-dasharray:5 4}
+body[data-sleep=muur] [data-plek^=muur].plek,body[data-sleep=vitrine] [data-plek^=vitrine].plek,body[data-sleep=balie] [data-plek^=balie].plek,body[data-sleep=parkeer] [data-plek^=parkeer].plek,body:not([data-sleep=parkeer])[data-sleep] [data-plek^=opslag].plek{fill:#ffe9a01f;stroke:#ffd98acc;stroke-dasharray:5 4}
 body[data-sleep] .plek.hier{fill:#ffe9a066!important;stroke-dasharray:none!important}body[data-sleep] .tap.hier{filter:drop-shadow(0 0 5px #ffe9a0) drop-shadow(0 0 3px #ffe9a0)}
 body[data-sleep] .stage{touch-action:none}body[data-sleep] .mens{pointer-events:none}
 .tools.los{margin-top:12px}

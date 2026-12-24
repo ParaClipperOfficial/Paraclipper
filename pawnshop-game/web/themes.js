@@ -1,4 +1,4 @@
-// Uiterlijk dat je in de Stijlwinkel koopt. Alles is versiering: niets hier maakt je sterker in het spel.
+// De Stijlwinkel. Thema's en effecten zijn versiering; de kat die in je winkel zit geeft een klein voordeel (b), zie kat() in engine.js.
 const fish = (c, d) => pt('M0 10Q12 -4 28 8L38 0V20L28 12Q12 24 0 10Z', c) + ci(8, 8, 2.4, INK) + pt('M16 4Q22 10 16 16Z', d);
 const THEMES = {
   klassiek: { n: tl('Klassiek'), d: tl('Je vertrouwde pandjeshuis, met uitzicht op de stad.'), gems: 0 },
@@ -12,10 +12,10 @@ const THEMES = {
   ruimte: { n: tl('Ruimtestation'), d: tl('Geen zwaartekracht, wel onderhandelen.'), gems: 220, w: ['#8f9ac4', '#808cb8'], p: 'checks', sky: ['#120a33', '#3a2a86'], view: 'ruimte', top: ['#e6ecff', '#59649a', '#465080'], lamp: '#5cc8ff', a: '#c9c2ff', fall: 'spark' }
 };
 const CATSKINS = {
-  rood: { n: tl('Duit'), d: tl('Rood, rond en altijd bij de kassa.'), gems: 0, c: ['#ff9a3d', '#fff3d6', '#d96a16'] }, zwart: { n: tl('Schaduw'), d: tl('Brengt geluk, zegt hij zelf.'), gems: 30, c: ['#4a3f66', '#cfc4e6', '#33294d'] },
-  sneeuw: { n: tl('Sneeuwbal'), d: tl('Wit, pluizig en verwend.'), gems: 40, c: ['#fff', '#ffd9e6', '#cfd6e6'], hat: 'bow' }, piraat: { n: tl('Kapitein Klauw'), d: tl('Ruilt alleen voor vis.'), gems: 70, c: ['#a8adc0', '#fff', '#7a8098'], hat: 'pirate' },
-  tijger: { n: tl('Miniatuurtijger'), d: tl('Denkt dat hij heel groot is.'), gems: 80, c: ['#ffc23d', '#fff', INK], hat: 'cool' }, koning: { n: tl('Koning Kater'), d: tl('De winkel is eigenlijk van hem.'), gems: 120, c: ['#8a6bff', '#fff3d6', '#573bd0'], hat: 'crown' },
-  robot: { n: tl('Robokat 3000'), d: tl('Spint op zonne-energie.'), gems: 150, c: ['#b9d6e6', '#7dffd6', '#6d94aa'], hat: 'antenna' }
+  rood: { n: tl('Duit'), d: tl('Rood, rond en altijd bij de kassa.'), b: tl('Klanten hebben 1 extra geduld'), gems: 0, c: ['#ff9a3d', '#fff3d6', '#d96a16'] }, zwart: { n: tl('Schaduw'), d: tl('Brengt geluk, zegt hij zelf.'), b: tl('Halveert de kans op inbraak'), gems: 30, c: ['#4a3f66', '#cfc4e6', '#33294d'] },
+  sneeuw: { n: tl('Sneeuwbal'), d: tl('Wit, pluizig en verwend.'), b: tl('10% meer rente op leningen'), gems: 40, c: ['#fff', '#ffd9e6', '#cfd6e6'], hat: 'bow' }, piraat: { n: tl('Kapitein Klauw'), d: tl('Ruilt alleen voor vis.'), b: tl('Verkopers vragen 6% minder'), gems: 70, c: ['#a8adc0', '#fff', '#7a8098'], hat: 'pirate' },
+  tijger: { n: tl('Miniatuurtijger'), d: tl('Denkt dat hij heel groot is.'), b: tl`${2} extra klanten per dag`, gems: 80, c: ['#ffc23d', '#fff', INK], hat: 'cool' }, koning: { n: tl('Koning Kater'), d: tl('De winkel is eigenlijk van hem.'), b: tl('Panden, winkels en verbeteringen zijn 10% goedkoper'), gems: 120, c: ['#8a6bff', '#fff3d6', '#573bd0'], hat: 'crown' },
+  robot: { n: tl('Robokat 3000'), d: tl('Spint op zonne-energie.'), b: tl('Kopers betalen 8% meer'), gems: 150, c: ['#b9d6e6', '#7dffd6', '#6d94aa'], hat: 'antenna' }
 };
 const EFFECTS = {
   confetti: { n: tl('Confetti'), d: tl('Het klassieke feestje.'), gems: 0, s: '' }, hart: { n: tl('Hartjes'), d: tl('Zaken doen met liefde.'), gems: 30, s: pt('M12 21Q0 12 3 6Q8 0 12 7Q16 0 21 6Q24 12 12 21Z', '#ff4f7a') },

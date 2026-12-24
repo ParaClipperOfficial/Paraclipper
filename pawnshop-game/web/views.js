@@ -3,9 +3,9 @@
 const werkplek = () => S.c && S.c.mee ? 'parkeer' : 'balie';
 const LOOKS = { buiten: tl('Buiten'), parkeer: tl('Parkeerplaats'), zaal: tl('Winkelzaal'), vitrine: tl('Vitrine'), muur: tl('Aan de muur'), balie: tl('Toonbank'), magazijn: tl('Opslag') };
 /* Grote winkels hebben meer dan één vitrine, muur, opslagrek of rij auto's: dan blader je per vel verder. */
-const VEL = { vitrine: 12, muur: 9, parkeer: 9, magazijn: 12 };
+const VEL = { balie: 16, vitrine: 12, muur: 9, parkeer: 9, magazijn: 12 };
 let vel = 0;
-const vellen = l => l === 'magazijn' ? Math.max(1, Math.ceil(bulky() / VEL.magazijn)) : l === 'parkeer' && S.c && S.c.mee ? 1 : VEL[l] ? Math.max(1, Math.ceil(zetels(l) / VEL[l])) : 1;
+const vellen = l => l === 'magazijn' ? Math.max(1, Math.ceil(bulky() / VEL.magazijn)) : l === 'balie' && S.c || l === 'parkeer' && S.c && S.c.mee ? 1 : VEL[l] ? Math.max(1, Math.ceil(zetels(l) / VEL[l])) : 1;
 /** Eén stap verder of terug: eerst door de vellen, dan naar het volgende aanzicht. */
 function blader(d) {
   const k = Object.keys(LOOKS); vel += d; if (vel >= 0 && vel < vellen(look)) return;
@@ -29,7 +29,7 @@ const plaqueDef = '<linearGradient id="bord" x1="0" y1="0" x2="0" y2="1"><stop s
 const grad = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
 const outsideView = (d, box) => `<svg x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" viewBox="122 50 156 200" preserveAspectRatio="xMidYMax slice"><rect x="0" y="-100" width="400" height="500" fill="url(#vsky)"/>${scenery(d.view, d.k)}</svg>`;
 const tapItem = (it, x, y, s, extra = '') => `<g class="tap" role="button" tabindex="0" aria-label="${D(it).n}, ${eur(it.shown ? tagPrice(it) : worth(it))}" data-a="goto" data-v="${it.uid}" data-plek="${it.shown ? groepVan(it) + ':' + it.plek : 'opslag:0'}">${re(x, y, s, s, 'transparent')}<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="-6 -6 112 112">${D(it).art}</svg>${extra}</g>`;
-const priceCard = (it, x, y, w = 44) => { const h = w * .32; return shade(x, y + h, w * .56, h * .3) + re(x - w / 2, y, w, h, 'url(#kaartje)', 1.6) + `<text x="${x}" y="${y + h * .78}" text-anchor="middle" font-size="${(w * .26).toFixed(1)}" font-weight="800" fill="#2a2018">${eur(tagPrice(it))}</text>`; };
+const priceCard = (it, x, y, w = 44) => { const h = w * .32; return shade(x, y + h, w * .56, h * .3) + re(x - w / 2, y, w, h, 'url(#kaartje)', 1.6) + `<text x="${x}" y="${y + h * .78}" text-anchor="middle" font-size="${Math.min(w * .26, w * 1.55 / eur(tagPrice(it)).length).toFixed(1)}" font-weight="800" fill="#2a2018">${eur(tagPrice(it))}</text>`; };
 const viewBoxed = (label, defs, body) => `<svg class="scene" viewBox="12 4 376 322" preserveAspectRatio="xMidYMax meet" role="group" aria-label="${label}"><defs>${soft + goldDef + plaqueDef + defs}</defs>${body}</svg>`;
 
 /* ---------- waar hoort iets in de winkel? ---------- */
@@ -50,7 +50,7 @@ function roomSvg() {
      Een ding krijgt de grootste maat die helemaal binnen de schuine randen van zijn vak past. */
   const cells = (from, to, n) => Array.from({ length: n }, (_, i) => { const r = (to / from) ** (1 / n), a = from * r ** i, b = a * r; return { a, b, c: (a + b) / 2 }; });
   const glass = cells(188, C * 4 / ce, [2, 3, 3, 4, 5][maat()]), closet = cells(190, W * 4 / (zf - .08), [1, 2, 2, 3, 4][maat()]);
-  const put = { muur: [], kast: [], glas: [] }, shelves = [], its = { muur: [], kast: [], glas: [] }; for (const it of [...opPlek('muur'), ...opPlek('vitrine')]) its[spotOf(it)].push(it);
+  const put = { muur: [], kast: [], glas: [] }, shelves = [], its = { muur: [], kast: [], glas: [] }; for (const it of [...opPlek('muur'), ...opPlek('vitrine'), ...opPlek('balie')]) its[spotOf(it)].push(it);
   const kleinst = () => its.kast.reduce((a, b) => cmOf(b) < cmOf(a) ? b : a);
   const bays = closet.flatMap(o => [{ ...o, s: -1, its: [], n: 0 }, { ...o, s: 1, its: [], n: 0 }]);
   while (its.kast.length > bays.length * 4 && cmOf(kleinst()) < 62) { const q = kleinst(); its.kast.splice(its.kast.indexOf(q), 1); its.glas.unshift(q); }
@@ -106,7 +106,7 @@ function vitrineSvg() {
   for (let r = 0; r < rows; r++) {
     const y = 40 + (r + 1) * rh;
     body += re(34, y - 1, 332, 9, '#00000030') + re(34, y - 6, 332, 6, '#dff4f638') + re(34, y, 332, 2, '#e9fffbcc', 1);
-    for (let c = 0; c < cols && r * cols + c < cap; c++) { const p = v0 + r * cols + c, g = its.filter(i => i.plek === p), x = 34 + cw * (c + .5), nauw = g.length > 1; body += leeg('vitrine', p, x - cw / 2 + 4, y - rh + 14, cw - 8, rh - 20) + (g.length ? shade(x, y - 4, s * .5, 6) : '') + g.map((it, i) => { const mx = nauw ? x + (i - .5) * cw * .47 : x, k = Math.min(s * relOf(it), nauw ? cw * .44 : s); return tapItem(it, mx - k / 2, y - 15 - k, k, priceCard(it, mx, y - 14, Math.min(58, nauw ? cw * .47 - 3 : cw - 12))); }).join(''); }
+    for (let c = 0; c < cols && r * cols + c < cap; c++) { const p = v0 + r * cols + c, it = its.find(i => i.plek === p), x = 34 + cw * (c + .5), k = it && s * relOf(it); body += leeg('vitrine', p, x - cw / 2 + 4, y - rh + 14, cw - 8, rh - 20) + (it ? shade(x, y - 4, s * .5, 6) + tapItem(it, x - k / 2, y - 15 - k, k, priceCard(it, x, y - 14, Math.min(58, cw - 12))) : ''); }
   }
   return viewBoxed(tl('Je vitrine van dichtbij'), '', DARK + shot(`vitrine-${skinOf()}${paintOf()}`) + body + `<g pointer-events="none">${pt('M60 34H120L34 230V90Z', '#ffffff12') + pt('M150 34H172L34 266V262Z', '#ffffff0d') + pt('M366 130V190L300 266H250Z', '#ffffff0d')}</g>`);
 }
@@ -122,7 +122,7 @@ function magazijnSvg() {
 
 /* ---------- de voorgevel ---------- */
 function buitenSvg() {
-  const d = decor(), name = shopName(), its = opPlek('vitrine').slice(0, 6);
+  const d = decor(), name = shopName(), its = [...opPlek('vitrine'), ...opPlek('balie')].slice(0, 6);
   return viewBoxed(tl('Je winkel van buiten'), grad('vsky', d.sky[0], d.sky[1]) + grad('straat', '#00000000', '#00000066'),
     `<rect x="-1500" y="-1200" width="3400" height="1800" fill="url(#vsky)"/>` + [-406, 366].map(x => `<svg x="${x}" y="-150" width="440" height="446" viewBox="-20 -10 440 306" preserveAspectRatio="xMidYMax slice">${scenery(d.view, d.k)}</svg>`).join('') + re(-1500, 288, 3400, 900, '#4a474c') + shot('gevel-' + skinOf()) +
     its.map((it, i) => (k => shade(77 + i % 3 * 66, i < 3 ? 250 : 166, k * .5, 4) + tapItem(it, 77 + i % 3 * 66 - k / 2, (i < 3 ? 252 : 167) - k, k))(Math.min(i < 3 ? 66 : 60, 62 * relOf(it, 26)))).join('') + (its.length ? '' : re(74, 196, 138, 28, '#000000a0', 5) + `<text x="143" y="215" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">${tl`Lege etalage`}</text>`) +

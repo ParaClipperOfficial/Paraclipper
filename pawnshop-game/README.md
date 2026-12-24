@@ -20,7 +20,8 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `staff.js`: personeel in je eigen winkel, weekloon, aangifte, en de beheerders (`BOSSES`) die je andere winkels runnen. Elke winkel heeft een eigen voorraad: `S.stock` waar jij staat, `S.branch` voor de rest
   - Prijzen en niveaus staan boven in `engine.js`: `UPS` (ruimtes en gereedschap), `BOOKS` (kennis), `PANDEN` (zes panden thuis), `STORES` (zes winkels) en `LOANS` (de schuld bij elke nieuwe winkel). De winkelzaal wordt dieper met het aantal plekken (`maat` in `places.js`)
   - `places.js`: per pand en per stad de mensen, hun kleding en wat ze zeggen
-  - `themes.js`: thema's, katten, effecten en hun prijs in diamanten
+  - `themes.js`: thema's, katten, effecten en hun prijs in diamanten. Wat een kat oplevert staat in `b` en wordt met `kat()` toegepast; `GEMS` in `engine.js` bepaalt wat je verdient
+  - `versleep.js`, `groepVan`: waar iets staat. Tot 20 cm achter de toonbank, groter in de vitrine, de grootste dingen buiten
 - `render/`: maakt alle beelden met Blender (`pip install bpy scipy pillow numpy`). Alleen nodig als er iets aan het uiterlijk verandert
   - `masks.js` + `items.py`: van tekening naar 3D-voorwerp (goud, staal, hout, stof)
   - `rooms.py`, `views3d.py`, `alles.sh`: de winkels, van binnen en van buiten; `uitzichten.py`: wat je door het raam ziet

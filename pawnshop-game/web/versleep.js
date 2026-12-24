@@ -1,15 +1,15 @@
 'use strict';
 // Spullen verplaatsen: houd iets twee seconden vast, dan til je het op en zet je het ergens anders neer.
-/** In welke groep plekken hoort iets? Aan de muur, in de vitrine of op de parkeerplaats. */
-const groepVan = it => isBig(it) ? 'parkeer' : spotOf(it) === 'muur' ? 'muur' : 'vitrine';
+/** In welke groep plekken hoort iets? Aan de muur, klein spul achter de toonbank, groter in de vitrine, en de grootste dingen buiten. */
+const groepVan = it => isBig(it) ? 'parkeer' : ({ muur: 'muur', glas: 'balie', kast: 'vitrine' })[spotOf(it)];
 const inGroep = g => showcase().filter(i => groepVan(i) === g);
-/** Geeft alles in een groep een eigen plek en onthoudt die. Twee kleintjes passen samen op één plek. */
+/** Geeft alles in een groep een eigen plek en onthoudt die. */
 function zetels(g) {
-  const its = inGroep(g), n = its.length, klein = i => g === 'vitrine' && isTiny(i), k = its.filter(klein).length, nodig = n - k + Math.ceil(k / 2);
-  const ruim = g === 'parkeer' ? lotCap() : g === 'muur' ? Math.max(3, Math.ceil((n + (canShow({ id: 'affiche' }) ? 1 : 0)) / 3) * 3, Math.floor(showCap() / 6) * 3) : Math.max(nodig, Math.ceil(showCap()));
-  const vol = Array(ruim).fill(0), past = (i, p) => p != null && p < ruim && vol[p] + (klein(i) ? .5 : 1) <= 1, zet = (i, p) => { i.plek = p; vol[p] += klein(i) ? .5 : 1; }, los = [];
-  for (const i of its) past(i, i.plek) ? zet(i, i.plek) : los.push(i);
-  for (const i of bySize(los)) { let p = klein(i) ? vol.indexOf(.5) : -1; if (p < 0) p = vol.indexOf(0); if (p < 0) { vol.fill(0); bySize(its).forEach(j => { let q = klein(j) ? vol.indexOf(.5) : -1; if (q < 0) q = vol.indexOf(0); zet(j, q); }); break; } zet(i, p); }
+  const its = inGroep(g), n = its.length, los = [];
+  const ruim = Math.max(n, g === 'parkeer' ? lotCap() : g === 'balie' ? balieCap() : g === 'vitrine' ? showCap() : Math.max(3, Math.ceil((n + (canShow({ id: 'affiche' }) ? 1 : 0)) / 3) * 3, Math.floor(showCap() / 6) * 3));
+  const vol = Array(ruim).fill(0);
+  for (const i of its) i.plek != null && i.plek < ruim && !vol[i.plek] ? vol[i.plek] = 1 : los.push(i);
+  for (const i of bySize(los)) { i.plek = vol.indexOf(0); vol[i.plek] = 1; }
   return ruim;
 }
 const opPlek = g => { zetels(g); return inGroep(g).sort((a, b) => a.plek - b.plek || a.uid - b.uid); };
@@ -17,12 +17,10 @@ const opPlek = g => { zetels(g); return inGroep(g).sort((a, b) => a.plek - b.ple
 function verzet(it, doel) {
   const [g, n] = doel.split(':'), p = +n, eigen = groepVan(it);
   if (g === 'opslag') { if (eigen === 'parkeer') return tl('Dit past niet door de deur. Het blijft op de parkeerplaats.'); if (!it.shown) return ''; if (!D(it).card && bulky() >= storeCap()) return tl('Je opslagkamer is vol.'); show(it, false); delete it.plek; return ''; }
-  if (g !== eigen) return eigen === 'muur' ? tl('Dit hoort aan de muur.') : eigen === 'parkeer' ? tl('Dit is te groot voor binnen. Het hoort op de parkeerplaats.') : tl('Dit hoort in de vitrine.');
-  if (!it.shown && !show(it, true)) return eigen === 'parkeer' ? tl('Je parkeerplaats is vol.') : tl('Etalage is vol');
-  const daar = inGroep(g).filter(i => i !== it && i.plek === p), klein = i => g === 'vitrine' && isTiny(i), van = it.plek;
-  if (klein(it) && daar.length === 1 && klein(daar[0])) { it.plek = p; return ''; }
-  const weg = klein(it) && daar.length > 1 ? daar.slice(0, 1) : daar, ruil = inGroep(g).filter(i => i !== it && i.plek === van && !weg.includes(i));
-  it.plek = p; for (const i of weg) van == null || !klein(i) && ruil.length ? delete i.plek : i.plek = van;
+  if (g !== eigen) return eigen === 'muur' ? tl('Dit hoort aan de muur.') : eigen === 'parkeer' ? tl('Dit is te groot voor binnen. Het hoort op de parkeerplaats.') : eigen === 'balie' ? tl('Dit is klein spul. Het hoort achter de toonbank.') : tl('Dit hoort in de vitrine.');
+  if (!it.shown && !show(it, true)) return eigen === 'parkeer' ? tl('Je parkeerplaats is vol.') : eigen === 'balie' ? tl('De toonbank is vol') : tl('Etalage is vol');
+  const daar = inGroep(g).find(i => i !== it && i.plek === p), van = it.plek;
+  it.plek = p; if (daar) van == null ? delete daar.plek : daar.plek = van;
   return '';
 }
 

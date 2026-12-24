@@ -4,9 +4,14 @@ const SKY = [['#8fe3ff', '#ffe9b8', '#4fb0c8', '#3a8fa8'], ['#ffc46b', '#ff8a5c'
 let preview = null; // tijdelijk { th, cat } voor een voorbeeld in de Stijlwinkel
 const using = k => preview && preview[k] || S.use[k];
 const cat = (skin = using('cat')) => `<g class="cat">${[0, 1, 2].map(i => `<image class="k${i}" href="img/kat-${skin}-${i}.webp" x="-16" y="-34" width="90" height="108"/>`).join('')}</g>`;
+/** De kast achter de toonbank, links en rechts van het raam: vier planken met alleen klein spul. */
 function shelfSvg() {
-  const spots = []; for (const y of [128, 196, 60]) for (const x of [58, 298, 8, 348]) spots.push([x, y]);
-  return opPlek('vitrine').slice(0, 12).map((it, i) => `<g class="ware" style="animation-delay:${i * .05}s">${shade(spots[i][0] + 23, spots[i][1] - 1, 21, 3)}${(k => `<svg x="${spots[i][0] + 23 - k / 2}" y="${spots[i][1] - 1 - k}" width="${k}" height="${k}" viewBox="-4 -4 108 108">${D(it).art}</svg>`)(46 * relOf(it))}${re(spots[i][0] + 6, spots[i][1] - 1, 34, 9, 'url(#kaartje)', 1.5)}<text x="${spots[i][0] + 23}" y="${spots[i][1] + 6.2}" text-anchor="middle" font-size="7.800" font-weight="800" fill="#2a2018">${eur(tagPrice(it))}</text></g>`).join('');
+  const its = opPlek('balie'), v0 = vel * VEL.balie, n = Math.min(VEL.balie, zetels('balie') - v0); let uit = '';
+  for (let i = 0; i < n; i++) {
+    const x = [81, 319, 35, 365][i % 4], y = [131, 198, 64, 252][i >> 2], it = its.find(q => q.plek === v0 + i), k = it && 44 * relOf(it, 12.3);
+    uit += leeg('balie', v0 + i, x - 21, y - 48, 42, 60) + (it ? `<g class="ware" style="animation-delay:${i * .04}s">${shade(x, y - 1, 21, 3) + tapItem(it, x - k / 2, y - k, k, priceCard(it, x, y - 1, 42))}</g>` : '');
+  }
+  return uit;
 }
 /** Dingen die door de winkel zweven, passend bij het thema. */
 const FALL = { snow: () => ci(0, 0, 4, '#fff'), leaf: () => pt('M-8 6Q-8 -8 8 -8Q8 6 -8 6Z', '#8ee06a'), bubble: () => `<circle r="7" fill="#ffffff44" stroke="#fff" stroke-width="2"/>`, candy: () => ci(0, 0, 5, '#fff') + ci(0, 0, 3, '#ff5a8a'), ghost: () => pt('M-9 10V-2Q-9 -13 0 -13Q9 -13 9 -2V10L4 6L0 10L-4 6Z', '#ffffffbb') + ci(-3, -3, 1.7, INK) + ci(3, -3, 1.7, INK), spark: () => pt('M0 -7L2 -2L7 0L2 2L0 7L-2 2L-7 0L-2 -2Z', '#fff') };
@@ -14,13 +19,13 @@ const FALL = { snow: () => ci(0, 0, 4, '#fff'), leaf: () => pt('M-8 6Q-8 -8 8 -8
 function shopSvg(id = '') {
   const d = decor(), th = using('th'), T = THEMES[th], far = !id && away(), prog = 1 - S.left / custMax(), k = SKY[Math.max(0, Math.min(3, Math.floor(prog * 3.99)))], sky = far ? PLACES[S.at].night ? ['#241a4d', '#8a3f86'] : k : T.sky || k, view = far ? S.at : T.view, rain = !view && !id && S.day % 4 === 3;
   const skin = id ? th === 'klassiek' ? HOMES[S.pand].n : th : skinOf(), paint = id ? th === 'klassiek' ? '-' + S.wall : '' : paintOf();
-  return `<svg class="scene" viewBox="12 4 376 322" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${id ? tl('Voorbeeld: ') + T.n : S.c ? S.c.p.name + tl(' staat aan de toonbank') : tl('Je winkel')}">
+  return `<svg class="scene" viewBox="12 4 376 322" preserveAspectRatio="xMidYMax meet" role="${id ? 'img' : 'group'}" aria-label="${id ? tl('Voorbeeld: ') + T.n : S.c ? S.c.p.name + tl(' staat aan de toonbank') : tl('Je winkel')}">
   <defs>${soft + plaqueDef}<linearGradient id="sky${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><clipPath id="win${id}"><rect x="118" y="10" width="164" height="270"/></clipPath></defs>
   ${DARK}<g clip-path="url(#win${id})"><rect x="118" y="10" width="164" height="270" fill="url(#sky${id})"/>${scenery(view, k)}${rain ? `<g class="rain">${Array.from({ length: 26 }, (_, i) => ln(`M${118 + (i * 37) % 170} ${-60 + (i * 53) % 330}l-3 16`, '#e6f7ff77', 1)).join('')}</g>` : ''}${pt('M130 200L190 14H214L130 276Z', '#ffffff14') + pt('M214 276L276 90V150L236 276Z', '#ffffff0f')}</g>
-  ${shot(`balie-${skin}${paint}`)}<g${id ? '' : ' id="shelves"'}>${id ? '' : shelfSvg()}</g>
+  ${shot(`balie-${skin}${paint}`)}<g${id ? '' : ` id="shelves"${S.c ? ' pointer-events="none"' : ''}`}>${id ? '' : shelfSvg()}</g>
   ${T.lights && !far ? [[10, 19], [40, 26], [76, 24], [104, 15], [140, 20], [172, 28], [214, 29], [250, 24], [300, 16], [330, 24], [366, 24], [396, 15]].map((a, i) => `<g class="twinkle" style="animation-delay:-${i % 4 * .4}s">${ci(a[0], a[1] - 12, 7, ['#ff5a4f', '#ffd23f', '#5cc8ff', '#5ee6a0'][i % 4] + '44') + ci(a[0], a[1] - 12, 2.6, ['#ff8a80', '#ffe9a0', '#a8e2ff', '#a6f5cc'][i % 4])}</g>`).join('') : ''}
   ${T.fall && !far ? Array.from({ length: 12 }, (_, i) => `<g transform="translate(${-20 + i * 38} 0)"><g class="fall ${T.fall === 'bubble' || T.fall === 'ghost' ? 'rise' : ''}" style="animation-delay:-${i * 1.7 % 9}s;animation-duration:${8 + i % 4}s"><g transform="translate(0 ${(i * 67) % 230}) scale(${.6 + i % 3 * .2})">${FALL[T.fall]()}</g></g></g>`).join('') : [[60, 120], [120, 60], [300, 150], [340, 90], [210, 190], [30, 200]].map((a, i) => `<circle class="dust" cx="${a[0]}" cy="${a[1]}" r="1.1" fill="#fff2d0" style="animation-delay:-${i * 1.3}s"/>`).join('')}
-  ${id ? '' : '<g transform="translate(200 300) scale(.88) translate(-200 -300)"><g id="who"></g></g>'}${shot('toog-' + skin)}${id || catAt() === 'balie' ? `<g transform="translate(330 202)">${cat()}</g>` : ''}${id ? '' : '<g id="thing"></g>'}</svg>`;
+  ${id ? '' : '<g transform="translate(200 300) scale(.88) translate(-200 -300)"><g id="who"></g></g>'}${shot('toog-' + skin, ' pointer-events="none"')}${id || catAt() === 'balie' ? `<g transform="translate(243 219) scale(.8)">${cat()}</g>` : ''}${id ? '' : '<g id="thing"></g>'}</svg>`;
 }
 function titleSvg() {
   return `<svg class="scene" viewBox="0 0 400 640" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${tl`Je pandjeshuis bij avondrood`}">

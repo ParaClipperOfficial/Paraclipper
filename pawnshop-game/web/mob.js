@@ -77,7 +77,7 @@ function mobStep(dt) {
     if (p.say) { p.say -= dt; if (p.say <= 0) p.say = 0; else { p.amp = Math.max(0, p.amp - dt * 5); p.view = 'v'; continue; } }
     if (far > step) {
       p.x += dx * step / far; if (hall) p.z += dy * step / far; else p.y += dy * step / far;
-      const tred = Math.floor(p.ph / Math.PI); p.ph += dt * p.sp * 4.6; if (p.main && !calm && Math.floor(p.ph / Math.PI) !== tred) voetstap(hall ? .22 + .5 / Math.max(1, p.z) : .4, hall ? 0 : Math.max(-.7, Math.min(.7, (p.x - 200) / 200))); p.amp = Math.min(1, p.amp + dt * 5); p.peer = 0;
+      const tred = Math.floor(p.ph / Math.PI); p.ph += dt * p.sp * 4.6; if (!calm && Math.floor(p.ph / Math.PI) !== tred && (p.main || !hall && list.filter(q => q.amp > .4).indexOf(p) < 2)) voetstap(hall ? .22 + .5 / Math.max(1, p.z) : p.main ? .4 : mobLook === 'parkeer' ? .22 : .3, hall ? 0 : Math.max(-.7, Math.min(.7, (p.x - 200) / 200))); p.amp = Math.min(1, p.amp + dt * 5); p.peer = 0;
       const across = hall ? Math.abs(dx) / 24 > Math.abs(dy) / .5 : Math.abs(dx) > 3;
       p.view = across ? 'z' : dy > 0 === hall ? 'a' : 'v'; if (across) p.dir = Math.sign(dx) || 1;
       if (t.fade) p.a = Math.min(p.a, Math.max(0, 1 - (p.fa = (p.fa || 0) + dt * 2.4))); if (t.show) p.a = Math.min(1, p.a + dt * 3);

@@ -27,7 +27,9 @@ function decor() {
   return { T, far, wood: own ? L.wood : [T.top[1], T.top[2]], sky: far && L.night ? ['#241a4d', '#8a3f86'] : far ? k : T.sky || k, k, view: far ? S.at : T.view };
 }
 /* ---------- de gerenderde winkels: elk beeld past precies op de tekeneenheden (zie render/) ---------- */
-const skinOf = (th = using('th')) => away() ? S.at : th === 'klassiek' ? HOMES[S.pand].n : th, paintOf = () => !away() && using('th') === 'klassiek' ? '-' + S.wall : '';
+const skinOf = (th = using('th')) => away() ? S.at : th === 'klassiek' ? HOMES[S.pand].n : th, verfNu = (th = using('th')) => away() || th === S.use.th ? verfVan() : th === 'klassiek' ? S.wall : 'eigen', paintOf = () => verfNu() === 'eigen' ? '' : '-verf';
+/** Legt de muurkleur achter een kamerbeeld waarvan de muur doorzichtig is (zie render/verf.py). gat = [x, y, breed, hoog] van het raam of de deur, daar blijft het uitzicht vrij. */
+const verf = (gat, k = verfNu()) => k === 'eigen' ? '' : `<path d="M-130 -210H530V330H-130Z${gat ? `M${gat[0]} ${gat[1]}h${gat[2]}v${gat[3]}h${-gat[2]}Z` : ''}" fill="${WALLS[k].c}" fill-rule="evenodd"/>`, RAAM = [126.5, 22, 147, 248];
 const shot = (n, extra = '') => `<image href="img/${n}.webp" x="-130" y="-210" width="660" height="540" preserveAspectRatio="none"${extra}/>`;
 const DARK = '<rect x="-1500" y="-1200" width="3400" height="2400" fill="#17120f"/>', soft = '<radialGradient id="schaduw"><stop stop-color="#000" stop-opacity=".62"/><stop offset=".6" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>', shade = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#schaduw)"/>`;
 /** Het uitzicht: onscherp, zoals achter glas. */
@@ -93,7 +95,7 @@ function roomSvg() {
   const name = shopName(), sw = Math.max(16, Math.min(48, name.length * 3.200)), [dx, dy] = Q(-25, -17, zf), [ex, ey] = Q(25, FL, zf), win = [dx, dy, f(ex - dx), f(ey - dy)], [sx, sy] = Q(-sw, -36, zf), [tx, ty] = Q(sw, -21, zf);
   return viewBoxed(tl('Je winkelzaal'), grad('vsky', d.sky[0], d.sky[1]) + grad('lijst', '#6b4a2c', '#3d2816') + grad('glas', '#dff2ff26', '#dff2ff05') + grad('stof', ...stof()),
     DARK + `<svg x="${win[0]}" y="${win[1]}" width="${win[2]}" height="${win[3]}" viewBox="${win.join(' ')}">${outsideView(d, win)}<g id="mobout"></g>` + [['leafL', win[0], 1], ['leafR', 200, 0]].map(([id, x, l]) => `<g id="${id}" data-w="${f(win[2] / 2)}">${re(x, win[1], f(win[2] / 2), win[3], '#dff4ff24')}${pt(`M${x + 2} ${win[1] + win[3] * .7}L${f(x + win[2] * .3)} ${win[1]}H${f(x + win[2] * .42)}L${x + 2} ${win[1] + win[3] * .95}Z`, '#ffffff1f')}<rect x="${f(x + .7)}" y="${win[1]}" width="${f(win[2] / 2 - 1.4)}" height="${win[3]}" fill="none" stroke="#4a4038" stroke-width="1.700"/>${re(f(l ? 200 - 4.500 : 200 + 3.200), f(win[1] + win[3] * .5), 1.200, 9, '#d8b264', .6)}</g>`).join('') + '</svg>' +
-    shot(`zaal-${skinOf()}-${zf.toFixed(1)}${paintOf()}`) + openSign(f(Q(-49, -8, zf)[0]), Q(-49, -8, zf)[1], f(19 * 4 / zf)) +
+    verf([win[0], win[1], win[2], win[3]]) + shot(`zaal-${skinOf()}-${zf.toFixed(1)}${paintOf()}`) + openSign(f(Q(-49, -8, zf)[0]), Q(-49, -8, zf)[1], f(19 * 4 / zf)) +
     re(f(sx - 1), f(sy + 1), f(tx - sx + 2), f(ty - sy + 1), '#00000055', 1.500) + re(sx, sy, f(tx - sx), f(ty - sy), 'url(#bord)', 1) + `<rect x="${f(sx + 1)}" y="${f(sy + 1)}" width="${f(tx - sx - 2)}" height="${f(ty - sy - 2)}" rx=".6" fill="none" stroke="#c9a050" stroke-width=".6"/>` + signText(200, f(ty - (ty - sy) * .24), f((tx - sx) * .84), f((ty - sy) * .7), name) +
     kast.join('') + leegte.join('') + vrij.join('') + put.muur.map(hang).join('') + row('kast') + [-1, 1].map(reflect).join('') + (catAt() !== 'zaal' ? '' : `<g transform="translate(${f(200 + eind - 25)} ${f(138 + (eind - 17) * .2 - 28)}) scale(.41)">${cat()}</g>`) + `<rect class="sDicht" x="-1200" y="-900" width="2800" height="1800" fill="#0c081480" pointer-events="none"/><g id="mob">${ikZaal()}</g>` +
     (T.fall && !d.far ? Array.from({ length: 9 }, (_, i) => `<g transform="translate(${-10 + i * 50} 0)"><g class="fall ${T.fall === 'bubble' || T.fall === 'ghost' ? 'rise' : ''}" style="animation-delay:-${i * 1.7 % 9}s;animation-duration:${8 + i % 4}s"><g transform="translate(0 ${(i * 67) % 230}) scale(.6)">${FALL[T.fall]()}</g></g></g>`).join('') : '')).replace('class="scene"', 'class="scene room"');
@@ -114,7 +116,7 @@ function vitrineSvg() {
       body += `<rect x="${x - cw / 2 + 4}" y="${y - rh + 13}" width="${cw - 8}" height="${rh - 20}" rx="4" fill="#ffffff0b" stroke="#ffffff24"/>` + leeg('vitrine', p, x - cw / 2 + 4, y - rh + 14, cw - 8, rh - 20) + (it ? shade(x, y - 4, s * .5, 6) + tapItem(it, x - k / 2, y - 15 - k, k, priceCard(it, x, y - 14, Math.min(58, cw - 12))) : '');
     }
   }
-  return viewBoxed(tl('Je vitrine van dichtbij'), grad('luik', decor().wood[0], decor().wood[1]), DARK + shot(`vitrine-${skinOf()}${paintOf()}`) + body + `<g pointer-events="none">${pt('M60 34H120L34 230V90Z', '#ffffff12') + pt('M150 34H172L34 266V262Z', '#ffffff0d') + pt('M366 130V190L300 266H250Z', '#ffffff0d')}</g>`);
+  return viewBoxed(tl('Je vitrine van dichtbij'), grad('luik', decor().wood[0], decor().wood[1]), DARK + verf() + shot(`vitrine-${skinOf()}${paintOf()}`) + body + `<g pointer-events="none">${pt('M60 34H120L34 230V90Z', '#ffffff12') + pt('M150 34H172L34 266V262Z', '#ffffff0d') + pt('M366 130V190L300 266H250Z', '#ffffff0d')}</g>`);
 }
 
 /* ---------- de opslagkamer ---------- */
@@ -128,7 +130,7 @@ function magazijnSvg() {
 
 /* ---------- de voorgevel ---------- */
 function buitenSvg() {
-  const d = decor(), name = shopName(), { cols } = vitrineVorm(), eerst = [...opPlek('vitrine'), ...opPlek('balie')].slice(0, 6), vit = i => groepVan(i) === 'vitrine', kol = i => vit(i) ? vitrineKol(i.plek % VEL.vitrine, cols) / cols : [.4, .6, .1, .9][i.plek % 4];
+  const d = decor(), name = shopName(), { cols } = vitrineVorm(), eerst = opPlek('vitrine').slice(0, 6), kol = i => vitrineKol(i.plek % VEL.vitrine, cols) / cols; // alleen wat echt in de vitrine ligt; spullen achter de toonbank zie je buiten niet
   // het raam heeft twee planken: wat in de vitrine hoger ligt staat hier boven, van links naar rechts in dezelfde volgorde
   const boven = eerst.length > 3 ? eerst.slice(0, eerst.length - 3) : [], links = a => a.sort((p, q) => kol(p) - kol(q)), its = [...links(eerst.slice(boven.length)), ...links(boven)];
   return viewBoxed(tl('Je winkel van buiten'), grad('vsky', d.sky[0], d.sky[1]) + grad('straat', '#00000000', '#00000066'),
@@ -143,7 +145,7 @@ function buitenSvg() {
 const PANEEL = { x: [81, 200, 319], w: 96, y0: 27, y1: 246 };
 function muurSvg() {
   const all = opPlek('muur'), n = perVel('muur'), v0 = vel * n, rows = n / 3, cw = PANEEL.w, rh = (PANEEL.y1 - PANEEL.y0) / rows, kaart = 19, s = Math.min(cw - 4, rh - kaart - 6);
-  return viewBoxed(tl('De muur van je winkel'), '', DARK + shot(`muur-${skinOf()}${paintOf()}`) +
+  return viewBoxed(tl('De muur van je winkel'), '', DARK + verf() + shot(`muur-${skinOf()}${paintOf()}`) +
     Array.from({ length: n }, (_, i) => {
       const k = Math.floor(i / 3), x = PANEEL.x[i % 3], y = PANEEL.y0 + k * rh + (rh - s - kaart) / 2, it = all.find(q => q.plek === v0 + i);
       return leeg('muur', v0 + i, x - s / 2 + 2, y + 2, s - 4, s - 4) + (it ? (D(it).cat === 'schilderij' ? `<rect x="${x - s / 2 + 6}" y="${y + s * .12}" width="${s - 10}" height="${s * .84}" rx="3" fill="#00000055"/>` : '') + tapItem(it, x - s / 2, y, s, priceCard(it, x, y + s + 1, Math.min(54, cw - 4))) : `<rect x="${x - s / 2 + 8}" y="${y + 8}" width="${s - 16}" height="${s - 16}" rx="4" fill="none" stroke="#ffffff38" stroke-width="1.500" stroke-dasharray="6 6" pointer-events="none"/>` + ci(x, y + 2, 2, '#c9a050'));

@@ -83,7 +83,7 @@ const kat = k => S.use.cat === k, KORTING = .9, kost = n => kat('koning') ? nice
 const GEMS = { half: 2, soort: 10, winkel: 5, lening: 5, schuld: 10, graf: 3 };
 const gem = n => { S.gems += n; };
 /** Elke nieuwe winkel brengt een eigen schuld mee, en elke volgende is hoger. */
-const LOANS = [10000, 17500, 30000, 50000, 80000, 110000, 150000, 200000, 260000, 330000, 410000, 500000, 600000, 750000], LOANDAYS = 30, nextLoan = () => LOANS[Math.min(LOANS.length, S.stores.length) - 1];
+const LOANS = [10000, 17500, 30000, 50000, 80000, 110000, 150000, 200000, 260000, 330000, 410000, 500000, 600000, 750000], LOANDAYS = 30, nextLoan = k => LOANS[Object.keys(STORES).indexOf(k) - 1]; // hoort bij de winkel zelf: hoe duurder de stad, hoe hoger de schuld
 function payLoan(k, n) { const l = S.loans[k]; n = Math.min(n, S.cash, l ? l.left : 0); if (n <= 0) return; S.cash -= n; l.left -= n; if (!l.left) { delete S.loans[k]; gem(GEMS.lening); rep(3); return 'af'; } return true; }
 /** De bank neemt een winkel terug. De spullen die er lagen komen naar jou toe. */
 function loseStore(k) {
@@ -104,7 +104,7 @@ function loansDue(add) {
 /** Koopt een winkel, of reist ernaartoe als hij al van jou is. */
 function store(k) {
   if (S.c && !S.c.done) return; const s = STORES[k];
-  if (!S.stores.includes(k)) { const m = kost(s.cost); if (S.cash < m) return; S.cash -= m; S.today.out += m; const n = LOANS[S.stores.length - 1]; S.loans[k] = { left: n, total: n, due: S.day + LOANDAYS }; S.stores.push(k); gem(GEMS.winkel); rep(5); }
+  if (!S.stores.includes(k)) { const m = kost(s.cost); if (S.cash < m) return; S.cash -= m; S.today.out += m; const n = nextLoan(k); S.loans[k] = { left: n, total: n, due: S.day + LOANDAYS }; S.stores.push(k); gem(GEMS.winkel); rep(5); }
   goTo(k); S.c = null; return true;
 }
 /** Stijl kopen met diamanten, of omwisselen als je hem al hebt. */
@@ -131,10 +131,13 @@ function upgradeSave() {
   if (!S.ik.v) ikOpruimen();
   // vroeger was Sjors een hulp aan jouw toonbank; nu runt hij een van je andere winkels, of je krijgt zijn weekloon terug
   if (S.staff.hulp) { const k = unmanned()[0]; if (k) S.boss[k] = { who: 'sjors', due: S.staff.hulp }; else S.cash += BOSSES.sjors.pay; delete S.staff.hulp; }
+  if (!S.verf) S.verf = {};
   if (!S.loans) { S.loans = {}; for (const k in VROEGER) S.up[k] = VROEGER[k][S.up[k]] ?? S.up[k]; }
   if (S.tip == null) S.tip = S.stores.length > 1 && !S.phase.startsWith('intro') ? 1 : 0;
 }
-const WALLS = { groen: { n: tl('Zeegroen'), c: ['#2bb8a3', '#25a794'], cost: 0 }, wijn: { n: tl('Wijnrood'), c: ['#e0486a', '#d03c5e'], cost: 150 }, paars: { n: tl('Pruimpaars'), c: ['#8a6bff', '#7c5cf2'], cost: 150 }, oker: { n: tl('Okergeel'), c: ['#ffb03a', '#f5a026'], cost: 150 } };
+const WALLS = { groen: { n: tl('Zeegroen'), c: '#4fae9e', cost: 0 }, wijn: { n: tl('Wijnrood'), c: '#a83f55', cost: 150 }, paars: { n: tl('Pruimpaars'), c: '#7d6bbd', cost: 150 }, oker: { n: tl('Okergeel'), c: '#dda347', cost: 150 }, room: { n: tl('Roomwit'), c: '#f3ead6', cost: 400 }, zand: { n: tl('Zandbeige'), c: '#d3b88f', cost: 400 }, hemel: { n: tl('Hemelsblauw'), c: '#86bfe0', cost: 600 }, munt: { n: tl('Mintgroen'), c: '#a5dcbd', cost: 600 }, zalm: { n: tl('Zalmroze'), c: '#f0a08c', cost: 600 }, bos: { n: tl('Bosgroen'), c: '#3d7a4a', cost: 900 }, nacht: { n: tl('Nachtblauw'), c: '#34548f', cost: 900 }, roest: { n: tl('Roestoranje'), c: '#d06f35', cost: 900 }, choco: { n: tl('Chocoladebruin'), c: '#80563c', cost: 1200 }, lavendel: { n: tl('Lavendel'), c: '#bba6e6', cost: 1200 }, antraciet: { n: tl('Antraciet'), c: '#5a616b', cost: 1800 }, fuchsia: { n: tl('Fuchsia'), c: '#d64f96', cost: 1800 }, zon: { n: tl('Zonnegeel'), c: '#f6cf4a', cost: 2500 }, goud: { n: tl('Bladgoud'), c: '#d9a72e', cost: 10000 } };
+/** Elke plek heeft een eigen muurkleur. 'eigen' is de kleur waarmee een stad of thema begint; thuis begin je met zeegroen. */
+const verfPlek = () => S.at !== 'thuis' ? S.at : S.use.th !== 'klassiek' ? 'th-' + S.use.th : 'thuis', verfVan = (p = verfPlek()) => p === 'thuis' ? S.wall : S.verf && S.verf[p] || 'eigen';
 const EVENTS = [
   { h: tl('Rustige dag in de stad'), t: tl('Geen bijzonder nieuws. De prijzen zijn normaal.') },
   { h: tl('Goudprijs schiet omhoog'), t: tl('Sieraden zijn vandaag 40% meer waard.'), c: 'sieraad', m: 1.4 },
@@ -424,7 +427,7 @@ const ruimte = (k, pand = S.pand) => ROOMS.includes(k) ? Math.min(UPS[k].cost.le
 const locked = k => S.up[k] >= ruimte(k), pandVoor = k => PANDEN.find((_, i) => ruimte(k, i) > S.up[k]);
 function move() { const p = PANDEN[S.pand + 1]; const m = p && kost(p.cost); if (!p || S.cash < m) return; S.cash -= m; S.today.out += m; S.pand++; S.left++; rep(5); return true; }
 function upgrade(k) { const n = UPS[k].cost[S.up[k]], c = n && kost(n); if (n == null || locked(k) || S.cash < c) return; S.cash -= c; S.today.out += c; S.up[k]++; return true; }
-function paint(k) { if (!S.walls.includes(k)) { const c = WALLS[k].cost; if (S.cash < c) return; S.cash -= c; S.today.out += c; S.walls.push(k); } S.wall = k; return true; }
+function paint(k) { const p = verfPlek(); if (k !== 'eigen' && !S.walls.includes(k)) { const c = WALLS[k].cost; if (S.cash < c) return; S.cash -= c; S.today.out += c; S.walls.push(k); } if (p === 'thuis') { if (k !== 'eigen') S.wall = k; } else S.verf[p] = k; return true; }
 const BOOKS = [200, 450, 900, 2500, 6000, 14000], bookCost = cat => BOOKS[level(cat)];
 function book(cat) { const k = bookCost(cat); if (level(cat) >= KNOWMAX || S.cash < k) return; S.cash -= k; S.today.out += k; S.know[cat] = KNOW[level(cat)]; return true; }
 function payDebt(n) { n = Math.min(n, S.cash, S.debt); if (n <= 0) return; S.cash -= n; S.debt -= n; if (!S.debt && !S.won) { S.won = true; gem(GEMS.schuld); S.phase = 'won'; } }

@@ -134,14 +134,27 @@ def warm(w): return (1, .93 - .13 * max(0, w), .84 - .32 * max(0, w)) if w >= 0 
 def camera(fpx, x0, y0, x1, y1, cx, cy, loc=(0, 0, 0)):
     W, H = x1 - x0, y1 - y0; c = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', c); sc.collection.objects.link(o); sc.camera = o; o.location = loc; o.rotation_euler = (math.pi / 2, 0, 0); m = max(W, H); c.sensor_fit = 'AUTO'; c.sensor_width = 36; c.lens = 36 * fpx / m; c.shift_x = ((x0 + x1) / 2 - cx) / m; c.shift_y = (cy - (y0 + y1) / 2) / m; c.clip_start = .02; c.clip_end = 200; sc.render.resolution_x = round(W * RES); sc.render.resolution_y = round(H * RES)
 def world(c, e): w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = (*c, 1); b.inputs[1].default_value = e
+MASKER = os.environ.get('MASKER'); MUUR = set()
+def masker():
+    """Zet de geverfde muur op wit en de rest op zwart; verf.py maakt daar de beelden mee die elke kleur aankunnen."""
+    for m in bpy.data.materials:
+        if not m.use_nodes: continue
+        n = m.node_tree; o = next((x for x in n.nodes if x.type == 'OUTPUT_MATERIAL'), None); b = n.nodes.get('Principled BSDF')
+        if not o: continue
+        a = b.inputs['Alpha'] if b else None; e = n.nodes.new('ShaderNodeBsdfTransparent' if a and not a.is_linked and a.default_value < .5 else 'ShaderNodeEmission')
+        if e.type == 'EMISSION': e.inputs[0].default_value = (1, 1, 1, 1) if m.name in MUUR else (0, 0, 0, 1)
+        n.links.new(e.outputs[0], o.inputs['Surface'])
+        for l in list(o.inputs['Displacement'].links): n.links.remove(l)
 def render(name, exp=0., spp=SPP):
     flush()
     r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = spp; c.use_denoising = True; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transparent_max_bounces = 8; c.sample_clamp_indirect = 3; c.use_adaptive_sampling = True; c.adaptive_threshold = .03
-    r.film_transparent = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = exp; r.filepath = f'{OUT}/{name}.png'; bpy.ops.render.render(write_still=True)
+    r.film_transparent = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = exp
+    if MASKER: masker(); c.samples = 16; c.use_denoising = False; c.max_bounces = 0; c.use_adaptive_sampling = False; sc.view_settings.view_transform = 'Raw'; sc.view_settings.look = 'None'; sc.view_settings.exposure = 0
+    r.filepath = f'{OUT}/{name}.png'; bpy.ops.render.render(write_still=True)
 
 W, CE, FL, C, B, TOP, DECK, KT, KB, K = 74, -62, 52, 42, 64, 10, 36, -27, 6, 2.25
 def wallmat(s, w, ax):
-    k = s['wall']; return surf({'panel': 'plaster'}.get(k, k), mute(w), None, ax)
+    k = s['wall']; m = surf({'panel': 'plaster'}.get(k, k), mute(w), None, ax); MUUR.add(m.name); return m
 def lampset(s, x, y, z, k=1.):
     """Een hanglamp; geeft ook echt licht."""
     t = s['lamp']; wc = warm(s['warm']); g = surf('glow', '#ffe9c0' if s['warm'] >= 0 else '#dcecff', e=9.); dark = surf('steel', '#2a2624'); mt = surf('gold', s.get('metal', '#c9972f'))
@@ -243,5 +256,5 @@ def zaal(key, zf, w):
 WN = ''
 if __name__ == '__main__':
     for job in sys.argv[2:]:
-        reset(); U = .03; p = job.split(':'); view, key = p[0], p[1]; WN = next((x for x in p[2:] if x in PAINT), ''); w = PAINT[WN] if WN else S[key]['w'] or PAINT['groen']; zf = next((float(x) for x in p[2:] if x not in PAINT), 3.4)
+        reset(); MUUR.clear(); U = .03; p = job.split(':'); view, key = p[0], p[1]; WN = next((x for x in p[2:] if x in PAINT), ''); w = PAINT[WN] if WN else S[key]['w'] or PAINT['groen']; zf = next((float(x) for x in p[2:] if x not in PAINT), 3.4)
         {'zaal': lambda: zaal(key, zf, w)}[view]() if view == 'zaal' else __import__('views3d').run(view, key, w, WN, globals())

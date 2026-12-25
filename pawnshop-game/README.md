@@ -32,6 +32,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `rooms.py`, `views3d.py`, `alles.sh`: de winkels, van binnen en van buiten; `plein.py`: bomen, bankjes en spullen op elke parkeerplaats; `uitzichten.py`: wat je door het raam ziet; `meer.py`: de tweede reeks panden en steden; `graf.py`: gangen en schatkamers van de opgravingen
   - `mensen.py`: klanten met gezicht, haar, kleding en loophoudingen; `klein.py`: katten, veilingmeubels
   - `speler.py` en `kapsel.py`: alle lagen van je eigen poppetje, van voren en van achteren, met haar en hoeden; `reis.py`: auto, boot, vliegtuig, kassa en het hek van de parkeerplaats
+  - `verf.py`: maakt van elke kamer één beeld met een doorzichtige muur (`-verf.webp`), waar het spel elke kleur uit `WALLS` achter legt. Eerst de maskers: `MASKER=1 python3 rooms.py <map> zaal:parijs:4.0 …`
   - `pak.py`: verkleint alles naar webp in `web/img`
 - `android/`: Android-schil. `./build.sh` maakt `android/build/lommerd.apk`
 

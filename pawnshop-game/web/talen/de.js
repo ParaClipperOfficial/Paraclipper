@@ -117,7 +117,7 @@ TEKST = {
  "Aangifte van vervalsing": "Fälschung anzeigen",
  "Nu weg voor {0}": "Sofort weg für {0}",
  "Lever voor {0}": "Liefern für {0}",
- "In je museumkast": "In deine Museumsvitrine",
+ "In je museumkast": "In die Vitrine",
  "Gezocht: {0}": "Gesucht: {0}",
  "Een verzamelaar betaalt {0}, {1}.": "Ein Sammler zahlt {0}, {1}.",
  "Etalage": "Schaufenster",

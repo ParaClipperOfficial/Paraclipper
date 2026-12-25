@@ -1,8 +1,6 @@
 // Laat mensen echt lopen: door de winkelzaal en over straat. Elk beeldje schuift iedereen een stukje op.
 const mobs = { zaal: [], buiten: [], parkeer: [] };
 let mobDay = '', mobRaf = 0, mobT = 0, mobNext = 0, mobDoor = 0, mobLook = '';
-/** Op deze diepte sta je zelf, links bij de vitrine. */
-const IKZ = 2;
 const FL = 52, depthOf = () => zaalDiep(), between = (a, b) => a + Math.random() * (b - a), oneOf = a => a[Math.floor(Math.random() * a.length)];
 const CHAT = [tl('Mooi spul heb je hier!'), tl('Ik kijk even rond, hoor.'), tl('Is dat echt goud?'), tl('Mijn oma had er ook zo een.'), tl('Wat een leuke kat!'), tl('Zo, dat is geen koopje...'), tl('Hier had ik nou naar gezocht.'), tl('Mag ik dat even vasthouden?'), tl('Ik kom zo bij je.'), tl('Dat zou mooi staan op de kast.')], CHAT2 = [tl('Goedemorgen!'), tl('Leuke etalage!'), tl('Ik moet door, de bus komt zo.'), tl('Hé, die wil ik hebben!'), tl('Lekker weertje, hè?'), tl('Tot hoe laat ben je open?')], CHAT3 = [tl('Wat een plaatje!'), tl('Doet hij het nog?'), tl('Mag ik er even in zitten?'), tl('Zo een had mijn vader ook!'), tl('Hoeveel loopt hij op een liter?'), tl('Die past nooit in mijn garage.')];
 /** Wie nu niet al rondloopt of aan de toonbank staat. */
@@ -10,7 +8,7 @@ function stranger() { const busyNames = [...mobs.zaal, ...mobs.buiten, ...mobs.p
 /** Rondje door de zaal: langs een paar vitrines, dingen bekijken, en weer naar buiten. */
 function tour() {
   const zf = depthOf(), stops = [], n = 2 + Math.floor(Math.random() * 3);
-  for (let i = 0; i < n; i++) { let s; for (let k = 0; k < 8; k++) { s = { x: oneOf([-26, 26]), z: between(1.95, zf - .55), wait: between(2.2, 4.8) }; s.face = Math.sign(s.x); if (s.x < 0 && Math.abs(s.z - IKZ) < .5) continue; if (!mobs.zaal.some(p => p.plan.some(q => q.wait && q.face === s.face && Math.abs(q.z - s.z) < .4))) break; } stops.push(s); }
+  for (let i = 0; i < n; i++) { let s; for (let k = 0; k < 8; k++) { s = { x: oneOf([-26, 26]), z: between(1.95, zf - .55), wait: between(2.2, 4.8) }; s.face = Math.sign(s.x); if (!mobs.zaal.some(p => p.plan.some(q => q.wait && q.face === s.face && Math.abs(q.z - s.z) < .4))) break; } stops.push(s); }
   if (Math.random() < .35) stops.splice(1, 0, { x: between(-12, 12), z: 1.85, wait: 1.6, front: 1 });
   return [...stops, ...wayOut()];
 }
@@ -105,7 +103,6 @@ function mobDraw() {
     if (op) { const to = document.getElementById(p.y > 262 ? 'mob' : p.y > 224 ? 'mobr1' : 'mobr2') || box; if (p.el.parentNode !== to) to.append(p.el); }
     order.push([hall ? -p.z : p.y, p.el]);
   }
-  if (hall) { const ik = document.getElementById('ikzaal'); if (ik) order.push([-IKZ, ik]); }
   for (const g of [box, outer, ...['mobr1', 'mobr2'].map(i => document.getElementById(i))]) if (g) { const o = order.filter(a => a[1].parentNode === g).sort((a, b) => a[0] - b[0]); if (o.some((a, i) => g.children[i] !== a[1])) o.forEach(a => g.append(a[1])); }
   const l = document.getElementById('leafL'), r = document.getElementById('leafR'), e = mobDoor * mobDoor * (3 - 2 * mobDoor);
   if (l) { const w = +l.dataset.w; l.setAttribute('transform', `translate(${r1(-w * e)} 0)`); r.setAttribute('transform', `translate(${r1(w * e)} 0)`); } else if (r) r.setAttribute('transform', `translate(358 0) scale(${r1(1 - .72 * e)} 1) translate(-358 0)`);

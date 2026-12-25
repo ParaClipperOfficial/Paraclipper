@@ -19,6 +19,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `people.js` en `scene.js`: klanten, toonbank en titelscherm; `ui.js`: schermen, bediening en effecten
   - `film.js`: het filmpje bij een uitbreiding, met je winkel ervoor en erna
   - `reis.js`: de reis naar een andere winkel; `VERVOER` bepaalt wat met de auto of de boot gaat, de rest vliegt
+  - `wereld.js`: de wereldbol (WebGL) met alle winkels en opgravingen (`LIGT`); de beelden staan in `aarde.js`, gemaakt met `render/aarde.py` uit NASA-beelden (publiek domein)
   - `ik.js`: je eigen poppetje, opgebouwd uit losse lagen (`img/ik-*`, plekken in `ikplek.js`), met heren- en dameskleding, hoeden en prijzen. Aan de toonbank zie je jezelf van achteren (aan of uit te zetten), in de zaal van voren
   - `inlog.js`: de dagelijkse inlogbonus (dag 1 geeft 1 diamant, dag 100 geeft er 200). Diamanten, stijl, poppetje en inlogdagen blijven bij een nieuw spel
   - `ui.js`, `MENU` en `LEAF`: de groepen en bladen onder Uitbreiden; `LOOKS` in `views.js` bepaalt de volgorde van de aanzichten

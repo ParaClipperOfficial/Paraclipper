@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- De naam onder het icoon; de naam in de game zelf staat als GAME in web/taal.js. -->
-    <string name="app_name" translatable="false">PawnShopAway</string>
+    <string name="app_name" translatable="false">PawnShop Worldwide</string>
     <color name="deep">#1C1230</color>
     <color name="wall">#2BB8A3</color>
     <style name="Game" parent="@android:style/Theme.Material.NoActionBar">

@@ -1,4 +1,4 @@
-# PawnShopAway
+# PawnShop Worldwide
 
 Pandjeshuisgame (eerder: De Lommerd) voor Android en browser, in acht talen. De speler geeft zijn eigen zaak een naam. Koop, beleen, ruil en verkoop spullen waarvan je de
 prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op tijd af.

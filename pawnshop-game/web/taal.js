@@ -1,6 +1,6 @@
 // Taal en namen. De Nederlandse tekst in de code is meteen de sleutel; talen/<taal>.js geeft de vertaling.
 /** De naam van de game zelf. Verander hem hier en in android/res/values/values.xml. */
-const GAME = 'PawnShopAway';
+const GAME = 'PawnShop Worldwide';
 const LANGS = { nl: 'Nederlands', en: 'English', de: 'Deutsch', fr: 'Français', es: 'Español', pt: 'Português', it: 'Italiano', tr: 'Türkçe' };
 const stored = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, store_ = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* zonder opslag geldt het tot je afsluit */ } };
 // Bij file:// (de app) kan de opslag vlak na herladen nog oud zijn. Een taalwissel geeft daarom taal, naam en spel zelf door via window.name.

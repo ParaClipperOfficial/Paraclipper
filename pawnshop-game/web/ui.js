@@ -347,7 +347,7 @@ function title() {
   const e = $('home'); e.hidden = !home; $('app').inert = home || !$('modal').hidden;
   if (!home) { e.innerHTML = ''; return; } if (e.innerHTML) return;
   const old = S.phase !== 'intro';
-  e.innerHTML = `${titleSvg()}<b class="logo">${GAME}</b>${btn('talen', LANGS[LANG], { c: 'taalknop' })}<div class="start"><p>${tl`Koop laag. Verkoop hoog. Trap er niet in.`}</p>${btn('play', old ? tl`Verder op dag ${S.day}` : tl('Spelen'), { c: 'main wide' })}</div>`;
+  e.innerHTML = `${titleSvg()}<b class="logo">${GAME.replace(' ', '<br>')}<i>🌍</i></b>${btn('talen', LANGS[LANG], { c: 'taalknop' })}<div class="start"><p>${tl`Koop laag. Verkoop hoog. Trap er niet in.`}</p>${btn('play', old ? tl`Verder op dag ${S.day}` : tl('Spelen'), { c: 'main wide' })}</div>`;
 }
 function render(keep) {
   parkAll();

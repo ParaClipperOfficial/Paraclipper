@@ -17,6 +17,15 @@ NOGOLD = {'fi_popcorn', 'mo_klomp', 'x_cairo1', 'x_sydney1', 'wo_kaart', 'x_vene
 COPPER = {'dr_samovar', 'st_medaille', 'x_mumbai1', 'fi_schild', 'r_spiegel', 'r_gladius', 'x_parijs1'}
 HIDE = {'st_voetbal', 'fi_zweep', 'st_honkbal'}; GLASS = {'dr_whisky', 'x_istanbul1', 'fo_mug'}
 WARM = ('sp_', 'st_', 'fi_', 'mo_', 'dr_', 'ru_', 'bo_', 'fo_', 'x_', 'wo_', 'e_', 'ro_', 'ju_', 'n_')
+# de laatste vierhonderd (items7.js)
+CLOTH |= set('n_borstel n_hangmat n_parasol n_macrame n_clown n_zwembroek n_marionet n_poezen n_pantoffels n_pet n_uniform n_supercape n_wolfpak n_sokophouders n_droomjurk n_laarsgoud x_haven4 x_parijs4 x_rio5 x_cairo6 x_mumbai4 n_schermen n_maanlaars x_venetie6 n_popuil n_vlinderdas n_waterkruik'.split())
+FLAT |= set('n_naaldwerk n_boardingpas n_koptelefoontje n_handtekening n_dagvlucht n_viool2 n_grondwet n_stamboek n_wereldkrant n_atlaszee n_partituur n_hofkroniek x_parijs5 x_lasvegas4 x_tokio4 n_poezie n_globeboek n_vogelgids n_detective n_maanboek n_sterrenlamp n_onderzetters n_rallyhandschoen n_kleifiguur n_vakantieboek'.split())
+PEOPLE |= set('n_kermis n_automaton n_smokkel n_marionet n_popuil n_schaakturk n_modelspoorbrug n_eerstepop n_oerbeeld n_paard x_lasvegas6 n_aapraket n_kleifiguur'.split())
+STONE |= set('n_loodje n_wervel n_vuist n_mozaiekbeest n_paaskop n_calen n_oerbeeld n_paard n_nepsteen ju_masker vz_amfoor n_vuursteen n_zeeegel n_slakhuis n_krabfossiel n_dinospoor n_vleugel n_trexhart n_sabeltand n_komeet x_parijs6 x_athene5 x_athene6 n_curling n_baard vi_speelstuk n_kaviaar n_kubist n_eerstepop wo_poort'.split())
+NOGOLD |= set('n_badeend n_dienblad n_popcorn n_kermis n_polaroid n_faxen n_maracas n_diaproj n_hologram n_macrame n_houtmasker n_ijsvogel n_strooien n_drone n_didgfles n_zwembroek n_pinda n_gitaarbrand n_springtouw n_blokken n_kleifiguur n_poppenkast n_grijper n_fluit n_springschans n_smeerolie n_supercape n_boterham n_piratenkist n_sokophouders n_pet n_vlinderdas n_wafelijzer n_onderzetters n_ijsemmer n_kaasstolp n_kruidenrek n_vakantieboek n_poezie n_barnsteenhagedis n_seinlamp n_schietstoel n_stuurknuppel n_tafelzaag n_plamuur n_rolmops n_werpster n_waaier n_stoomboot n_poppenhuiswinkel n_waterpistool x_newyork4 x_newyork5 x_tokio4 x_tokio6 x_rio4 x_rio5 x_rio6 x_mumbai6 x_parijs5 x_sydney6 x_lasvegas6 x_berlijn6 wo_bliksem wo_appel wo_schild n_viool2 n_koptelefoontje n_modelspoorbrug n_oscar2 n_blaaslamp n_eierwekker n_schilder n_naaidoos n_alienei n_reuzenvoet n_wolfpak n_hoogmuiter'.split())
+COPPER |= set('n_stijgbeugel n_bidet n_blaaslamp n_stoommachine n_kookboek x_istanbul6 vz_oricha n_raketmotor n_maanwagen n_naakt x_haven6'.split())
+HIDE |= set('n_paardrij n_masker n_toverhoed x_athene4 n_racewagenstuur x_mumbai4'.split()); GLASS |= {'n_cognac', 'n_barnsteenhagedis'}
+NOGOLD |= {'x_athene4', 'n_geel'}; HIDE |= {'x_sydney4'}; CLEAR = {'n_cognac', 'n_flessenschip'}  # helder glas, geen staal
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 def rgb(h):
     h = h.lstrip('#'); h = ''.join(x * 2 for x in h) if len(h) == 3 else h[:6]; return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
@@ -53,7 +62,8 @@ def build(id):
         # materiaal
         metal, ro, coat, wood, bump, cc = 0., .42, .25, 0, .0, c.copy()
         gold = 36 <= hue <= 53 and sa > (.3 if cat in GOLDCAT else .45) and v > .55; brown = 8 <= hue <= 40 and sa > .38 and .28 < v <= .86 and not gold; steel = sa < .3 and .3 < v < .94 or cat in ('wapen', 'gereed', 'muziek') and sa < .2 and v > .3 and not white
-        if id in NOGOLD: gold = False
+        if id in NOGOLD and not (id == 'n_geel' and hue < 46): gold = False
+        if id in CLEAR and v > .8: steel = False
         if id.startswith(WARM) and sa > .1 and not 190 < hue < 260: steel = False
         if cat == 'munt' and id not in ('wagenmunt', 'piaster', 'herdenk'): metal, ro, coat = 1, .33, 0; cc = c * .5 + (np.array([.92, .66, .28]) if gold else c) * .5
         elif stone: ro, coat, bump = .85, 0, 1.4; cc = c * .92

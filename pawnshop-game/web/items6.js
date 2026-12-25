@@ -8,6 +8,7 @@ Object.assign(CATS, {
 /** Wat er voor deze uitbreiding al was (zie soorten.js), welke stad een vondst heeft, en de extra vondsten per opgraving. */
 for (const [t, l] of Object.entries({ doos: ['speel', 'film', 'mode', 'ruimte'], eerste: ['boek', 'speel'], sign: ['sport', 'film', 'boek'], ster: ['sport', 'film', 'mode', 'stad'], kleur: ['speel', 'mode', 'fossiel'], defect: ['speel', 'ruimte'], naam: ['sport', 'boek', 'drank'], adel: ['mode', 'drank', 'boek'], papier: ['ruimte', 'fossiel', 'stad', 'wonder'], vloek: ['fossiel', 'wonder', 'film'], barst: ['drank', 'fossiel', 'stad'] })) TRAITS[t].c.push(...l);
 const EERSTEVEL = new Set(Object.keys(ITEMS)), STADVAN = {}, SITEEXTRA = {};
+let KLEUR;
 {
 const g = '#f2b632', g2 = '#c98a1e', s = '#c3c9d2', s2 = '#8d95a3', k = '#22252e', w = '#ffffff', r = '#c8372d', r2 = '#8f1f22', b = '#2f6fd0', b2 = '#1d458c', n = '#7a4a26', n2 = '#a5703c', v = '#2f8f5a', v2 = '#1d5c3a', y = '#ffd23f', c = '#efe2c4', c2 = '#cdb98f', p = '#ff7ab0', o = '#f08a2c', l = '#7a4ab8', t = '#2ea39a', h = '#f0c09a';
 const boek = (a, d, x = '') => pt('M16 10L78 6L86 12V92L24 96L16 90Z', d) + pt('M24 90L84 86V91L25 95Z', c) + pt('M16 8L80 5V86L16 90Z', a) + pt('M16 8L25 7.500V89.500L16 90Z', d) + x;
@@ -284,4 +285,6 @@ more('wonder', [
   ['wo_kroon', 'Kroon van de hele wereld', 3800000, .16, 28, 'Er was er één gemaakt. Niemand durfde hem op te zetten.', pt('M8 82L2 28L22 48L34 10L50 40L66 10L78 48L98 28L92 82Z', g) + pt('M14 68H86L84 82H16Z', g2) + ci(50, 57, 12, b) + pt('M42 52Q50 46 56 54Q52 62 44 62Z', v) + dotsAt([[2, 26], [34, 8], [66, 8], [98, 26]], 6, w) + dotsAt([[26, 60], [74, 60]], 6, r) + dotsAt([[24, 75], [38, 75], [62, 75], [76, 75]], 4, '#1fae6a') + re(10, 82, 80, 12, r2, 4)],
   ['wo_zon', 'Hart van een gevallen ster', 5000000, .14, 20, 'Geeft licht zonder stekker. Er is er maar één, en nu ligt hij hier.', Array.from({ length: 8 }, (_, i) => turn(i * 45, pt('M44 24L50 0L56 24Z', i % 2 ? '#ffb03a' : '#ffe27a'))).join('') + ci(50, 50, 31, '#ffb03a') + ci(50, 50, 25, '#ffe27a') + pt('M50 28L56 44L72 50L56 56L50 72L44 56L28 50L44 44Z', '#fffbe6') + bow('M22 66Q50 94 78 66', s, 6) + re(38, 84, 24, 12, s2, 3)]
 ]);
+/** Kleuren en vormen die items7.js ook gebruikt. */
+KLEUR = { g, g2, s, s2, k, w, r, r2, b, b2, n, n2, v, v2, y, c, c2, p, o, l, t, h, boek, fles, munt, kopje, ringetje, ketting, steen };
 }

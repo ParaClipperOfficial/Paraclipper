@@ -12,6 +12,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `items2.js`: verzamelkaarten, schilderijen en luchtvaart; `items3.js`: gereedschap, horloges, munten, wapens, topstukken en verloren bagage; `auction.js`: de luchthaven met vier veilingzalen
   - `items4.js`: vult elke categorie aan tot minstens 20 stuks, plus zeldzaamheid, faam en specialiteiten per plek
   - `items6.js`: acht extra soorten, stadsvondsten (`x_<stad><n>`, alleen in die stad), extra vondsten bij opgravingen (`SITEEXTRA`) en de wereldwonderen (kans `WONDERKANS` in `engine.js`)
+  - `items7.js`: nog 400 producten, verdeeld over alle soorten (samen precies 1.000). Nieuwe spullen komen op een eigen vel (`spul-<soort>2.webp`) via `render/vellen.py`
   - `soorten.js`: zeldzaamheid per soort en op welk beeldvel elk voorwerp staat
   - `items5.js` en `graven.js`: de opgravingen. `SITES` zijn de vijf vindplaatsen, `KUNDE` de training, `ZWAAR` hoe gevaarlijk een gang is en wat erin ligt. Tijdens de reis sluit `graafThuis` de dagen af; de winkel waar je stond is dan dicht
   - `echt.js` en `img/`: de gerenderde 3D-beelden en hoe ze aan de spullen hangen

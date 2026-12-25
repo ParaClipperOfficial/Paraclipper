@@ -80,7 +80,7 @@ const odds = (f = fame()) => f <= FAMEKNIK ? ODDS_LOW.map((a, i) => a + (ODDS_HI
 /** De kat die nu in de winkel zit, geeft een voordeel. */
 const kat = k => S.use.cat === k, KORTING = .9, kost = n => kat('koning') ? nice(n * KORTING) : n;
 /** Diamanten zijn schaars: je krijgt ze alleen voor grote mijlpalen. */
-const GEMS = { half: 2, soort: 10, winkel: 5, lening: 5, schuld: 10, graf: 3 };
+const GEMS = { half: 2, veel: 4, soort: 15, winkel: 5, lening: 5, schuld: 10, graf: 3 };
 const gem = n => { S.gems += n; };
 /** Elke nieuwe winkel brengt een eigen schuld mee, en elke volgende is hoger. */
 const LOANS = [10000, 17500, 30000, 50000, 80000, 110000, 150000, 200000, 260000, 330000, 410000, 500000, 600000, 750000], LOANDAYS = 30, nextLoan = k => LOANS[Object.keys(STORES).indexOf(k) - 1]; // hoort bij de winkel zelf: hoe duurder de stad, hoe hoger de schuld
@@ -202,15 +202,15 @@ const lot = () => showcase().filter(isBig), lotCap = () => 2 + S.pand + S.up.par
 const parkAll = () => { for (const it of S.stock) if (!it.shown && isBig(it) && canShow(it)) it.shown = true; };
 const canShow = it => isBig(it) ? lot().length < lotCap() : groepVan(it) === 'balie' ? balieUse() < balieCap() : showUse() < showCap();
 function show(it, on) { if (on && !canShow(it)) return false; it.shown = on; return true; }
-/** Een aankoop: echte waarde zichtbaar, en een plaatje in het album. Tien stuks van een soort en een volle soort geven een bonus. */
-const SETBONUS = 2500, HALFBONUS = 500, HALFSET = 10;
+/** Een aankoop: echte waarde zichtbaar, en een plaatje in het album. Tien en vijfentwintig stuks van een soort en een volle soort geven een bonus. */
+const SETBONUS = 10000, SOORTBONUS = { 10: [500, 'half'], 25: [2000, 'veel'] };
 function reveal(it) {
   it.known = it.insp = true; it.knownFake = it.fake;
   if (it.fake) return;
   const cat = D(it).cat, all = Object.keys(ITEMS).filter(i => ITEMS[i].cat === cat), had = all.filter(i => S.album[i]).length;
   it.fresh = !S.album[it.id]; S.album[it.id] = Math.max(S.album[it.id] || 0, nice(worth(it)));
   const now = all.filter(i => S.album[i]).length, prize = (b, g, half) => { S.cash += b; S.today.in += b; S.setDone = { cat, b, g, half }; gem(g); };
-  if (now > had) { if (now === all.length) prize(SETBONUS, GEMS.soort); else if (now === HALFSET) prize(HALFBONUS, GEMS.half, 1); }
+  if (now > had) { const q = SOORTBONUS[now]; if (now === all.length) prize(SETBONUS, GEMS.soort); else if (q) prize(q[0], GEMS[q[1]], now); }
 }
 const kin = cat => CATS[cat].kin || cat;
 /** Zoveel ervaring heb je nodig voor elk kennisniveau. */

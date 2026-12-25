@@ -6,12 +6,17 @@ from scipy import ndimage as nd
 SRC, OUT = sys.argv[1:3]; ids = sys.argv[3].split(',') if len(sys.argv) > 3 and sys.argv[3] else sorted(f[:-5] for f in os.listdir(SRC) if f.endswith('.json'))
 N, G, SIZE, SPP = 384, 260, 288, 20
 Image.MAX_IMAGE_PIXELS = None
-METAL = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende', 'muziek', 'kunst', 'gereed', 'vlieg', 'spul', 'elektro', 'bagage', 'opgraving'}
-GOLDCAT = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende', 'muziek', 'kunst', 'opgraving'}
-LEATHER = {'horloge', 'sieraad', 'bagage', 'vlieg'}; CLOTH = {'shirt', 'sok', 'teddy', 'trouwjurk', 'pophandschoen', 'mascotte', 'zwemvest', 'jack', 'nekkussen', 'gordel', 'parachute', 'pet', 'bandje'}
-FLAT = {'affiche', 'contract', 'honkbal', 'postzegel', 'vkaart', 'graffiti', 'booster', 'lp', 'kaart', 'spuugzakje', 'labelvlucht', 'mozaiek', 'shirt', 'reisgids'}
-PEOPLE = {'kabouter', 'poes', 'teddy', 'mascotte', 'e_buste'}
-STONE = {'runensteen', 'steenbijl', 'pijlpunt', 'meteoriet', 'maansteen', 'kleitablet', 'potscherf', 'romlamp', 'ammoniet', 'trilobiet', 'marmerhand', 'dinoschedel', 'tand', 'haaientand', 'kleipijp', 'canope', 'koningszwaard', 'j_fluit', 'r_dobbel'}
+METAL = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende', 'muziek', 'kunst', 'gereed', 'vlieg', 'spul', 'elektro', 'bagage', 'opgraving', 'speel', 'sport', 'film', 'mode', 'drank', 'ruimte', 'boek', 'stad', 'wonder'}
+GOLDCAT = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende', 'muziek', 'kunst', 'opgraving', 'sport', 'film', 'mode', 'drank', 'ruimte', 'boek', 'stad', 'wonder'}
+LEATHER = {'horloge', 'sieraad', 'bagage', 'vlieg', 'mode', 'boek'}; CLOTH = {'shirt', 'sok', 'teddy', 'trouwjurk', 'pophandschoen', 'mascotte', 'zwemvest', 'jack', 'nekkussen', 'gordel', 'parachute', 'pet', 'bandje', 'mo_sjaal', 'mo_kimono', 'mo_keizer', 'mo_showpak', 'mo_tiarabruid', 'st_fiets', 'fi_vampier', 'fi_jurk', 'fi_hoed', 'fi_mummie', 'fi_pruik', 'sp_beer1903', 'sp_aapje', 'ru_pak', 'ru_vlag', 'ru_parachute', 'ru_embleem', 'x_istanbul2', 'x_londen2', 'x_lasvegas1'}
+FLAT = {'affiche', 'contract', 'honkbal', 'postzegel', 'vkaart', 'graffiti', 'booster', 'lp', 'kaart', 'spuugzakje', 'labelvlucht', 'mozaiek', 'shirt', 'reisgids', 'fi_poster', 'fi_kaartje', 'fi_schrijf', 'bo_ansicht', 'bo_toneel', 'ru_kaart', 'x_cairo1', 'r_mozaiek', 'wo_kaart'}
+PEOPLE = {'kabouter', 'poes', 'teddy', 'mascotte', 'e_buste', 'sp_pop', 'sp_matroes', 'x_haven3', 'fi_pruik', 'x_tokio1', 'e_shabti'}
+STONE = {'runensteen', 'steenbijl', 'pijlpunt', 'meteoriet', 'maansteen', 'kleitablet', 'potscherf', 'romlamp', 'ammoniet', 'trilobiet', 'marmerhand', 'dinoschedel', 'tand', 'haaientand', 'kleipijp', 'canope', 'koningszwaard', 'j_fluit', 'r_dobbel', 'fo_schelp', 'fo_blad', 'fo_hout', 'fo_vis', 'fo_poep', 'fo_ei', 'fo_vogel', 'fo_skelet', 'fo_zeemonster', 'fo_mammoet', 'x_berlijn1', 'x_athene3', 'x_athene1', 'ru_marsrots', 'fi_ster', 'fi_beeldje'}
+# uitzonderingen per voorwerp: geen goud, bruin als koper, leer of gekleurd glas; WARM = crèmekleur is papier of been en geen staal
+NOGOLD = {'fi_popcorn', 'mo_klomp', 'x_cairo1', 'x_sydney1', 'wo_kaart', 'x_venetie1', 'bo_ansicht', 'bo_strip', 'bo_spoor', 'bo_atlas', 'fi_lantaarn', 'fi_hoverboard', 'mo_plateau', 'st_rolschaats', 'st_racehelm', 'wo_zon', 'wo_feniks', 'x_rio1', 'ru_ijs', 'fi_poster', 'x_istanbul1', 'fi_ufo'}
+COPPER = {'dr_samovar', 'st_medaille', 'x_mumbai1', 'fi_schild', 'r_spiegel', 'r_gladius', 'x_parijs1'}
+HIDE = {'st_voetbal', 'fi_zweep', 'st_honkbal'}; GLASS = {'dr_whisky', 'x_istanbul1', 'fo_mug'}
+WARM = ('sp_', 'st_', 'fi_', 'mo_', 'dr_', 'ru_', 'bo_', 'fo_', 'x_', 'wo_', 'e_', 'ro_', 'ju_', 'n_')
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 def rgb(h):
     h = h.lstrip('#'); h = ''.join(x * 2 for x in h) if len(h) == 3 else h[:6]; return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
@@ -48,12 +53,17 @@ def build(id):
         # materiaal
         metal, ro, coat, wood, bump, cc = 0., .42, .25, 0, .0, c.copy()
         gold = 36 <= hue <= 53 and sa > (.3 if cat in GOLDCAT else .45) and v > .55; brown = 8 <= hue <= 40 and sa > .38 and .28 < v <= .86 and not gold; steel = sa < .3 and .3 < v < .94 or cat in ('wapen', 'gereed', 'muziek') and sa < .2 and v > .3 and not white
+        if id in NOGOLD: gold = False
+        if id.startswith(WARM) and sa > .1 and not 190 < hue < 260: steel = False
         if cat == 'munt' and id not in ('wagenmunt', 'piaster', 'herdenk'): metal, ro, coat = 1, .33, 0; cc = c * .5 + (np.array([.92, .66, .28]) if gold else c) * .5
         elif stone: ro, coat, bump = .85, 0, 1.4; cc = c * .92
         elif soft: ro, coat, bump = .92, 0, .35
         elif gold and cat in GOLDCAT and not painting: metal, ro, coat = 1, .24, 0; cc = np.array([1., .74, .32]) * (.62 + .38 * v)
         elif gold and painting and i < 4: metal, ro, coat, bump = 1, .36, 0, .6; cc = np.array([.93, .67, .3]) * (.55 + .45 * v)
         elif brown and painting and i < 4: metal, ro, coat, bump = .8, .42, 0, .6; cc = c * .9
+        elif brown and id in COPPER: metal, ro, coat = 1, .3, 0; cc = c * .35 + np.array([.93, .5, .27]) * (.35 + .5 * v)
+        elif brown and id in HIDE: ro, coat, bump = .55, .1, .6; cc = c * .85
+        elif (brown or 8 <= hue <= 40) and id in GLASS and sa > .5: ro, coat = .05, 1; cc = c * .95
         elif steel and cat in METAL and not flat and id not in PEOPLE: metal, ro, coat = 1, .27, 0; cc = np.full(3, .35 + .6 * v) * np.array([.98, 1, 1.03]) * .92
         elif brown and cat in LEATHER: ro, coat, bump = .55, .1, .5; cc = c * .85
         elif brown and not flat and not painting and id not in PEOPLE: ro, coat, wood = .38, .35, 1; cc = c * np.array([.95, .9, .82])

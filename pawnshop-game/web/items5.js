@@ -27,12 +27,3 @@ more('opgraving', [
   ['s_kist', 'Schatkist van koraal', 38000, 0, 50, 'Op slot met een schelp. Er zat nog water in, en iets met tentakels.', pt('M8 46Q10 16 50 16Q90 16 92 46Z', '#d9675a') + pt('M50 16Q90 16 92 46H50Z', '#b54a44') + re(8, 46, 84, 42, '#c9574c', 4) + re(8, 46, 84, 9, '#d9a94a', 1) + re(18, 20, 9, 68, '#d9a94a', 1) + re(73, 20, 9, 68, '#d9a94a', 1) + pt('M38 50Q50 38 62 50Q62 66 50 72Q38 66 38 50Z', '#f2dfe6') + ln('M50 46V68M44 48L47 66M56 48L53 66', '#b98aa0', 2.5) + bow('M12 88Q2 74 10 66M90 88Q99 72 90 62', '#f0907a', 5) + dotsAt([[34, 30], [66, 30], [50, 24]], 4, '#fff3e6')],
   ['s_traan', 'Blauwe traan van de zee', 75000, 0, 9, 'Volgens de legende huilde de zee hem zelf, op de dag dat de stad verdween.', pt('M50 4L82 52Q90 92 50 96Q10 92 18 52Z', '#d9a94a') + pt('M50 14L75 54Q80 86 50 89Q20 86 25 54Z', '#1f5fd0') + pt('M50 14L75 54Q80 86 50 89Z', '#123f9a') + pt('M50 14L38 56L50 89L62 56Z', '#4f9af0') + pt('M50 14L38 56L25 54Z', '#9ad0ff') + dotsAt([[50, 5], [17, 54], [83, 54], [22, 80], [78, 80], [50, 96]], 4.5, '#ffffff')]
 ]);
-/** Per soort van gewoon naar uniek, op volgorde van waarde. */
-const TIER = {}, BYCAT = {};
-for (const cat of Object.keys(CATS)) {
-  const ids = BYCAT[cat] = Object.keys(ITEMS).filter(i => ITEMS[i].cat === cat).sort((a, b) => ITEMS[a].base - ITEMS[b].base), n = ids.length;
-  // topstukken zijn nooit gewoon; van de rest is ongeveer een derde gewoon en is alleen het duurste stuk uniek
-  ids.forEach((id, i) => { const p = i / n; TIER[id] = i === n - 1 ? 4 : cat === 'legende' ? p < .4 ? 2 : p < .8 ? 3 : 4 : p < .35 ? 0 : p < .6 ? 1 : p < .8 ? 2 : 3; });
-}
-for (const [id, o] of Object.entries(CARDS)) if (TIER[id] < 4) TIER[id] = o.r;
-const rarity = id => TIER[id];

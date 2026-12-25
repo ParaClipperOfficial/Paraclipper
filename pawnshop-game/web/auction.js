@@ -29,12 +29,12 @@ function enterAir(h) {
   const had = new Set(), limit = Math.max(900, S.cash * 1.4);
   const one = f => { const all = Object.keys(ITEMS).filter(i => f(ITEMS[i]) && !had.has(i)), can = all.filter(i => ITEMS[i].base <= limit), id = pick(can.length ? can : [all.sort((a, b) => ITEMS[a].base - ITEMS[b].base)[0]]); had.add(id); const it = makeItem(id); it.stolen = false; it.insp = true; return { kind: 'stuk', items: [it] }; };
   const bag = kind => ({ kind, items: Array.from({ length: ri(...BAGS[kind].c) }, () => bagItem(kind)) });
-  const cat = (c, lo = 0, hi = 1e9) => one(d => c.includes(d.cat) && !d.pack && d.base >= lo && d.base < hi), lux = ['horloge', 'sieraad', 'munt', 'kunst', 'schilderij', 'wapen', 'artefact'];
+  const cat = (c, lo = 0, hi = 1e9) => one(d => c.includes(d.cat) && !d.pack && d.base >= lo && d.base < hi), lux = ['horloge', 'sieraad', 'munt', 'kunst', 'schilderij', 'wapen', 'artefact', 'film', 'mode', 'boek', 'fossiel'];
   const lots = {
     bagage: () => [bag('rugzak'), cat(['bagage'], 100), bag('koffer'), bag(pick(['rugzak', 'koffer'])), cat(['bagage'], 250), bag('kist')],
-    hangar: () => [cat(['vlieg'], 0, 1300), bag('koffer'), cat(['vlieg']), cat(['vlieg']), cat(['vlieg'], 2000)],
+    hangar: () => [cat(['vlieg'], 0, 1300), bag('koffer'), cat(['vlieg', 'ruimte']), cat(['ruimte'], 200), cat(['vlieg', 'ruimte'], 2000)],
     douane: () => [cat(['horloge'], 200), cat(lux, 400), cat(['elektro', 'muziek', 'gereed'], 350), cat(['munt', 'sieraad'], 300), cat(lux, 1200)],
-    top: () => [cat(lux, 2000), cat(['legende']), cat([...lux, 'vlieg', 'muziek', 'kaart'], 3000), one(d => d.cat === 'legende')]
+    top: () => [cat(lux, 2000), cat(['legende']), cat([...lux, 'vlieg', 'ruimte', 'sport', 'muziek', 'kaart'], 3000), one(d => d.cat === 'legende')]
   }[h]();
   S.auc = { hall: h, lots, i: 0 }; newLot(lots[0]); return true;
 }

@@ -24,39 +24,39 @@ const ROOMS = ['vitrine', 'toonbank', 'opslag', 'bank', 'kluis', 'thee', 'zaal',
 const VROEGER = { vitrine: [0, 1, 3, 4], opslag: [0, 1, 2, 3], loep: [0, 2, 3, 5], bank: [0, 2, 4], kluis: [0, 1, 3], thee: [0, 1, 2], parkeer: [0, 1, 2, 4], zaal: [0, 1, 3], slot: [0, 2, 4], bord: [0, 1, 2, 3] };
 /** Panden: elk pand geeft ruimte en klanten, en laat je de ruimtes verder uitbouwen. */
 const PANDEN = [
-  { n: tl('Winkeltje in de steeg'), cost: 0, show: 0, store: 0, cust: 0, rent: 0, cats: ['spul', 'gereed'], t: tl('Klein, tochtig, maar van jou.') },
-  { n: tl('Zaak in de winkelstraat'), cost: 2500, show: 2, store: 3, cust: 1, rent: 20, cats: ['elektro', 'muziek', 'auto'], t: tl('Meer etalage, meer loop.') },
-  { n: tl('Grachtenpand'), cost: 8000, show: 4, store: 8, cust: 2, rent: 50, cats: ['antiek', 'schilderij'], t: tl('Statig pand met rijkere klanten.') },
-  { n: tl('Het oude veilinghuis'), cost: 25000, show: 8, store: 16, cust: 3, rent: 110, cats: ['kunst', 'sieraad', 'horloge'], t: tl('Het beroemdste adres van de stad.') },
-  { n: tl('Warenhuis aan het plein'), cost: 70000, show: 10, store: 24, cust: 4, rent: 200, cats: ['elektro', 'horloge', 'auto'], t: tl('Vijf etalages breed en altijd druk.') },
-  { n: tl('Het stadspaleis'), cost: 160000, show: 12, store: 34, cust: 5, rent: 350, cats: ['artefact', 'schilderij', 'sieraad'], t: tl('Marmer, goud en klanten met een chauffeur.') },
-  { n: tl('De oude molen'), cost: 240000, show: 13, store: 40, cust: 5, rent: 450, cats: ['antiek', 'gereed'], t: tl('Vier wieken, dikke balken en overal meel.') },
-  { n: tl('Station van weleer'), cost: 340000, show: 14, store: 46, cust: 5, rent: 560, cats: ['bagage', 'spul', 'gereed'], t: tl('De treinen zijn weg, de reizigers niet.') },
-  { n: tl('De vuurtoren'), cost: 460000, show: 15, store: 52, cust: 6, rent: 680, cats: ['vlieg', 'bagage', 'munt'], t: tl('Het laatste licht van de kust.') },
-  { n: tl('Theater De Gouden Lijst'), cost: 600000, show: 16, store: 58, cust: 6, rent: 820, cats: ['muziek', 'kunst'], t: tl('Rood pluche en elke avond applaus.') },
-  { n: tl('De verborgen bibliotheek'), cost: 780000, show: 17, store: 65, cust: 6, rent: 980, cats: ['kaart', 'antiek'], t: tl('Tienduizend boeken en één geheime kluis.') },
-  { n: tl('De oude bank'), cost: 1000000, show: 18, store: 72, cust: 7, rent: 1200, cats: ['munt', 'sieraad'], t: tl('Marmeren zuilen en een deur van drie ton.') },
-  { n: tl('Het ridderkasteel'), cost: 1300000, show: 19, store: 80, cust: 7, rent: 1450, cats: ['wapen', 'schilderij'], t: tl('Een slotgracht, twee torens en één spook.') },
-  { n: tl('De sterrenwacht'), cost: 1700000, show: 20, store: 90, cust: 7, rent: 1750, cats: ['elektro', 'vlieg', 'artefact'], t: tl('Onder de koepel ligt de halve hemel.') },
-  { n: tl('De gouden wolkenkrabber'), cost: 2200000, show: 22, store: 100, cust: 8, rent: 2200, cats: ['legende', 'horloge', 'auto'], t: tl('Hoger kan niet. Duurder ook niet.') }
+  { n: tl('Winkeltje in de steeg'), cost: 0, show: 0, store: 0, cust: 0, rent: 0, cats: ['spul', 'gereed', 'speel'], t: tl('Klein, tochtig, maar van jou.') },
+  { n: tl('Zaak in de winkelstraat'), cost: 2500, show: 2, store: 3, cust: 1, rent: 20, cats: ['elektro', 'muziek', 'auto', 'sport'], t: tl('Meer etalage, meer loop.') },
+  { n: tl('Grachtenpand'), cost: 8000, show: 4, store: 8, cust: 2, rent: 50, cats: ['antiek', 'schilderij', 'boek'], t: tl('Statig pand met rijkere klanten.') },
+  { n: tl('Het oude veilinghuis'), cost: 25000, show: 8, store: 16, cust: 3, rent: 110, cats: ['kunst', 'sieraad', 'horloge', 'mode'], t: tl('Het beroemdste adres van de stad.') },
+  { n: tl('Warenhuis aan het plein'), cost: 70000, show: 10, store: 24, cust: 4, rent: 200, cats: ['elektro', 'horloge', 'auto', 'mode'], t: tl('Vijf etalages breed en altijd druk.') },
+  { n: tl('Het stadspaleis'), cost: 160000, show: 12, store: 34, cust: 5, rent: 350, cats: ['artefact', 'schilderij', 'sieraad', 'fossiel'], t: tl('Marmer, goud en klanten met een chauffeur.') },
+  { n: tl('De oude molen'), cost: 240000, show: 13, store: 40, cust: 5, rent: 450, cats: ['antiek', 'gereed', 'drank'], t: tl('Vier wieken, dikke balken en overal meel.') },
+  { n: tl('Station van weleer'), cost: 340000, show: 14, store: 46, cust: 5, rent: 560, cats: ['bagage', 'spul', 'gereed', 'boek'], t: tl('De treinen zijn weg, de reizigers niet.') },
+  { n: tl('De vuurtoren'), cost: 460000, show: 15, store: 52, cust: 6, rent: 680, cats: ['vlieg', 'bagage', 'munt', 'fossiel'], t: tl('Het laatste licht van de kust.') },
+  { n: tl('Theater De Gouden Lijst'), cost: 600000, show: 16, store: 58, cust: 6, rent: 820, cats: ['muziek', 'kunst', 'film'], t: tl('Rood pluche en elke avond applaus.') },
+  { n: tl('De verborgen bibliotheek'), cost: 780000, show: 17, store: 65, cust: 6, rent: 980, cats: ['kaart', 'antiek', 'boek'], t: tl('Tienduizend boeken en één geheime kluis.') },
+  { n: tl('De oude bank'), cost: 1000000, show: 18, store: 72, cust: 7, rent: 1200, cats: ['munt', 'sieraad', 'drank'], t: tl('Marmeren zuilen en een deur van drie ton.') },
+  { n: tl('Het ridderkasteel'), cost: 1300000, show: 19, store: 80, cust: 7, rent: 1450, cats: ['wapen', 'schilderij', 'drank'], t: tl('Een slotgracht, twee torens en één spook.') },
+  { n: tl('De sterrenwacht'), cost: 1700000, show: 20, store: 90, cust: 7, rent: 1750, cats: ['elektro', 'vlieg', 'artefact', 'ruimte'], t: tl('Onder de koepel ligt de halve hemel.') },
+  { n: tl('De gouden wolkenkrabber'), cost: 2200000, show: 22, store: 100, cust: 8, rent: 2200, cats: ['legende', 'horloge', 'auto', 'film'], t: tl('Hoger kan niet. Duurder ook niet.') }
 ];
 /** Winkels in andere steden. Je staat er zelf, of je zet er een beheerder neer (zie staff.js). */
 const STORES = {
   thuis: { n: tl('Thuis'), city: tl('Thuis'), cost: 0, cats: [], t: tl('Je eerste winkel. Van alles wat.') },
-  haven: { n: tl('Havenloods'), city: tl('Rotterdam'), cost: 6000, cats: ['spul', 'gereed', 'bagage'], hot: ['scheepsbel', 'lantaarn', 'harpoen', 'scheepsklok', 'kleipijp', 'k_walvis', 'piaster', 'melkbus'], t: tl('Verse lading uit containers.') },
-  parijs: { n: tl('Petit Trésor'), city: tl('Parijs'), cost: 14000, cats: ['kunst', 'schilderij', 'antiek'], hot: ['a_cabrio', 'lelies', 'zelfkat', 'banaan', 'glasinlood', 'secretaire', 'affiche', 'accordeon', 'deco'], t: tl('Schilders, dromers en dure smaak.') },
-  tokio: { n: tl('Lucky Neko'), city: tl('Tokio'), cost: 28000, cats: ['elektro', 'kaart'], hot: ['katana', 'masker', 'arcade', 'robot', 'robothond', 'k_tijger', 'snoermunt', 'synth'], t: tl('Retro-gadgets en zeldzame kaarten.') },
-  cairo: { n: tl('Bazaar van de Farao'), city: tl('Caïro'), cost: 50000, cats: ['artefact', 'munt', 'wapen'], hot: ['goudmasker', 'canope', 'scarabee', 'kattenbeeld', 'sarcofaag', 'goudendolk', 'olielamp', 'romlamp'], t: tl('Echte artefacten en oude munten. En heel veel neppe.') },
-  newyork: { n: tl('Big Apple Pawn'), city: tl('New York'), cost: 85000, cats: ['sieraad', 'horloge', 'muziek', 'auto'], hot: ['a_taxi', 'a_muscle', 'graffiti', 'jukebox', 'saxofoon', 'pophandschoen', 'honkbal', 'arcade', 'diamantuur', 'sneakers'], t: tl('Grote deals, grote ego\'s.') },
-  londen: { n: tl('The Copper Crown'), city: tl('Londen'), cost: 130000, cats: ['antiek', 'legende'], hot: ['theepot', 'staandeklok', 'paraplu', 'grammofoon', 'poppenhuis', 'dubbeldekker', 'scheepsklok', 'typemachine'], t: tl('Antiek, thee en heel beleefd onderhandelen.') },
-  berlijn: { n: tl('Kiez und Krempel'), city: tl('Berlijn'), cost: 190000, cats: ['muziek', 'spul', 'kunst'], hot: ['graffiti', 'synth', 'platenspeler', 'lp', 'neon', 'bakfiets', 'designstoel', 'a_kever'], t: tl('Vlooienmarkt overdag, muziek de hele nacht.') },
-  venetie: { n: tl('Bottega del Canale'), city: tl('Venetië'), cost: 270000, cats: ['kunst', 'sieraad'], hot: ['venetie', 'glasvogel', 'marmerhand', 'medaillon', 'gouddukaat', 'viool', 'barnsteen'], t: tl('Maskers, glas en natte voeten bij hoogwater.') },
-  istanbul: { n: tl('Grote Bazaar 77'), city: tl('Istanbul'), cost: 370000, cats: ['munt', 'sieraad', 'antiek'], hot: ['goudendolk', 'olielamp', 'keizermunt', 'smaragd', 'mozaiek', 'saffier', 'sabel'], t: tl('Vierduizend kraampjes, en die van jou is de beste.') },
-  athene: { n: tl('De Blauwe Zuil'), city: tl('Athene'), cost: 490000, cats: ['artefact', 'munt'], hot: ['uilmunt', 'marmerhand', 'potscherf', 'romlamp', 'drietand', 'goudmasker', 'goudappel'], t: tl('Onder elke straat ligt nog een oudere straat.') },
-  mumbai: { n: tl('Olifant en Edelsteen'), city: tl('Mumbai'), cost: 640000, cats: ['sieraad', 'elektro'], hot: ['robijnoor', 'smaragd', 'saffier', 'oorringen', 'filmcamera', 'filmprijs', 'scooter'], t: tl('Kleuren, juwelen en filmsterren.') },
-  sydney: { n: tl('Down Under Pawn'), city: tl('Sydney'), cost: 820000, cats: ['spul', 'bagage', 'vlieg'], hot: ['boemerang', 'surf', 'snorkel', 'haaientand', 'schelpketting', 'parels', 'a_jeep', 'bbq'], t: tl('Surfplanken, parels en altijd zand op de vloer.') },
-  rio: { n: tl('Casa do Carnaval'), city: tl('Rio de Janeiro'), cost: 1050000, cats: ['muziek', 'spul'], hot: ['bongos', 'tamboerijn', 'shirt', 'wereldbeker', 'smaragd', 'accordeon', 'drumstel', 'a_busje'], t: tl('Samba in de zaal en voetbal op de stoep.') },
-  lasvegas: { n: tl('Lucky Seven Pawn'), city: tl('Las Vegas'), cost: 1400000, cats: ['horloge', 'auto', 'legende'], hot: ['diamantuur', 'tourbillon', 'pophandschoen', 'a_limo', 'a_hotrod', 'flipperkast', 'trouwjurk', 'neon', 'goochelkoffer'], t: tl('Wie vannacht verloor, staat morgen bij jou.') }
+  haven: { n: tl('Havenloods'), city: tl('Rotterdam'), cost: 6000, cats: ['spul', 'gereed', 'bagage', 'drank'], hot: ['scheepsbel', 'lantaarn', 'harpoen', 'scheepsklok', 'kleipijp', 'k_walvis', 'piaster', 'melkbus'], t: tl('Verse lading uit containers.') },
+  parijs: { n: tl('Petit Trésor'), city: tl('Parijs'), cost: 14000, cats: ['kunst', 'schilderij', 'antiek', 'mode'], hot: ['a_cabrio', 'lelies', 'zelfkat', 'banaan', 'glasinlood', 'secretaire', 'affiche', 'accordeon', 'deco'], t: tl('Schilders, dromers en dure smaak.') },
+  tokio: { n: tl('Lucky Neko'), city: tl('Tokio'), cost: 28000, cats: ['elektro', 'kaart', 'speel'], hot: ['katana', 'masker', 'arcade', 'robot', 'robothond', 'k_tijger', 'snoermunt', 'synth'], t: tl('Retro-gadgets en zeldzame kaarten.') },
+  cairo: { n: tl('Bazaar van de Farao'), city: tl('Caïro'), cost: 50000, cats: ['artefact', 'munt', 'wapen', 'fossiel'], hot: ['goudmasker', 'canope', 'scarabee', 'kattenbeeld', 'sarcofaag', 'goudendolk', 'olielamp', 'romlamp'], t: tl('Echte artefacten en oude munten. En heel veel neppe.') },
+  newyork: { n: tl('Big Apple Pawn'), city: tl('New York'), cost: 85000, cats: ['sieraad', 'horloge', 'muziek', 'auto', 'sport'], hot: ['a_taxi', 'a_muscle', 'graffiti', 'jukebox', 'saxofoon', 'pophandschoen', 'honkbal', 'arcade', 'diamantuur', 'sneakers'], t: tl('Grote deals, grote ego\'s.') },
+  londen: { n: tl('The Copper Crown'), city: tl('Londen'), cost: 130000, cats: ['antiek', 'legende', 'boek'], hot: ['theepot', 'staandeklok', 'paraplu', 'grammofoon', 'poppenhuis', 'dubbeldekker', 'scheepsklok', 'typemachine'], t: tl('Antiek, thee en heel beleefd onderhandelen.') },
+  berlijn: { n: tl('Kiez und Krempel'), city: tl('Berlijn'), cost: 190000, cats: ['muziek', 'spul', 'kunst', 'film'], hot: ['graffiti', 'synth', 'platenspeler', 'lp', 'neon', 'bakfiets', 'designstoel', 'a_kever'], t: tl('Vlooienmarkt overdag, muziek de hele nacht.') },
+  venetie: { n: tl('Bottega del Canale'), city: tl('Venetië'), cost: 270000, cats: ['kunst', 'sieraad', 'drank'], hot: ['venetie', 'glasvogel', 'marmerhand', 'medaillon', 'gouddukaat', 'viool', 'barnsteen'], t: tl('Maskers, glas en natte voeten bij hoogwater.') },
+  istanbul: { n: tl('Grote Bazaar 77'), city: tl('Istanbul'), cost: 370000, cats: ['munt', 'sieraad', 'antiek', 'mode'], hot: ['goudendolk', 'olielamp', 'keizermunt', 'smaragd', 'mozaiek', 'saffier', 'sabel'], t: tl('Vierduizend kraampjes, en die van jou is de beste.') },
+  athene: { n: tl('De Blauwe Zuil'), city: tl('Athene'), cost: 490000, cats: ['artefact', 'munt', 'boek'], hot: ['uilmunt', 'marmerhand', 'potscherf', 'romlamp', 'drietand', 'goudmasker', 'goudappel'], t: tl('Onder elke straat ligt nog een oudere straat.') },
+  mumbai: { n: tl('Olifant en Edelsteen'), city: tl('Mumbai'), cost: 640000, cats: ['sieraad', 'elektro', 'film'], hot: ['robijnoor', 'smaragd', 'saffier', 'oorringen', 'filmcamera', 'filmprijs', 'scooter'], t: tl('Kleuren, juwelen en filmsterren.') },
+  sydney: { n: tl('Down Under Pawn'), city: tl('Sydney'), cost: 820000, cats: ['spul', 'bagage', 'vlieg', 'fossiel'], hot: ['boemerang', 'surf', 'snorkel', 'haaientand', 'schelpketting', 'parels', 'a_jeep', 'bbq'], t: tl('Surfplanken, parels en altijd zand op de vloer.') },
+  rio: { n: tl('Casa do Carnaval'), city: tl('Rio de Janeiro'), cost: 1050000, cats: ['muziek', 'spul', 'sport'], hot: ['bongos', 'tamboerijn', 'shirt', 'wereldbeker', 'smaragd', 'accordeon', 'drumstel', 'a_busje'], t: tl('Samba in de zaal en voetbal op de stoep.') },
+  lasvegas: { n: tl('Lucky Seven Pawn'), city: tl('Las Vegas'), cost: 1400000, cats: ['horloge', 'auto', 'legende', 'film'], hot: ['diamantuur', 'tourbillon', 'pophandschoen', 'a_limo', 'a_hotrod', 'flipperkast', 'trouwjurk', 'neon', 'goochelkoffer'], t: tl('Wie vannacht verloor, staat morgen bij jou.') }
 };
 /** Het eigen voordeel van elke plek: [soort, sterkte, tekst]. Telt alleen in de winkel waar je staat. */
 const PLUS = {
@@ -157,6 +157,14 @@ const EVENTS = [
   { h: tl('Rapper draagt drie horloges tegelijk'), t: tl('Horloges zijn vandaag 45% meer waard.'), c: 'horloge', m: 1.45 },
   { h: tl('Klusweekend voor de deur'), t: tl('Gereedschap is vandaag 50% meer waard.'), c: 'gereed', m: 1.5 },
   { h: tl('Ridderfilm breekt alle records'), t: tl('Historische wapens zijn vandaag 40% meer waard.'), c: 'wapen', m: 1.4 },
+  { h: tl('Hollywood ruimt zijn loodsen op'), t: tl('Filmspullen zijn vandaag 45% meer waard.'), c: 'film', m: 1.45 },
+  { h: tl('Speelgoedbeurs zit bomvol'), t: tl('Speelgoed is vandaag 40% meer waard.'), c: 'speel', m: 1.4 },
+  { h: tl('Heel het land kijkt naar de finale'), t: tl('Sportspullen zijn vandaag 45% meer waard.'), c: 'sport', m: 1.45 },
+  { h: tl('Modeweek begint vandaag'), t: tl('Mode is vandaag 40% meer waard.'), c: 'mode', m: 1.4 },
+  { h: tl('Nieuwe maanlanding aangekondigd'), t: tl('Ruimtevaartspullen zijn vandaag 40% meer waard.'), c: 'ruimte', m: 1.4 },
+  { h: tl('Dinosaurus gevonden onder een parkeerplaats'), t: tl('Fossielen zijn vandaag 40% meer waard.'), c: 'fossiel', m: 1.4 },
+  { h: tl('Bibliotheek dicht wegens verbouwing'), t: tl('Boeken zijn vandaag 35% meer waard.'), c: 'boek', m: 1.35 },
+  { h: tl('Sterrenkok opent restaurant om de hoek'), t: tl('Spullen uit kelder en keuken zijn vandaag 40% meer waard.'), c: 'drank', m: 1.4 },
   { h: tl('Politie waarschuwt voor helers'), t: tl('Vandaag is de kans op controle groter. Pas op met gestolen waar.'), cop: .3 }
 ];
 const TYPES = {
@@ -182,7 +190,7 @@ const tagPrice = it => nice(looks(it) * it.tag);
 /** De deur gaat open bij de eerste klant van de dag en weer dicht bij sluitingstijd. */
 const isOpen = () => !!S.c || S.phase === 'open' && S.door === S.day;
 /* Echte grootte in centimeters. Die bepaalt waar iets staat: achter de toonbank, in de vitrine of buiten. */
-const CM = { cat: { sieraad: 4, horloge: 6, munt: 3, kaart: 9, schilderij: 70, kunst: 50, antiek: 34, elektro: 30, muziek: 70, gereed: 36, spul: 32, artefact: 14, opgraving: 24, wapen: 95, vlieg: 60, bagage: 60, legende: 18 },
+const CM = { cat: { sieraad: 4, horloge: 6, munt: 3, kaart: 9, schilderij: 70, kunst: 50, antiek: 34, elektro: 30, muziek: 70, gereed: 36, spul: 32, artefact: 14, opgraving: 24, wapen: 95, speel: 24, sport: 30, film: 30, mode: 30, drank: 28, ruimte: 40, boek: 26, fossiel: 20, stad: 30, wonder: 30, vlieg: 60, bagage: 60, legende: 18 },
   fiets: 175, skateboard: 80, koffiemolen: 22, sneakers: 30, step: 105, lavalamp: 38, shirt: 72, rooster: 27, stofzuiger: 95, kettingzaag: 75, naaimachine: 42, detector: 125, laskap: 32, aambeeld: 50, camera: 14, koptelefoon: 20, gettoblaster: 48, telefoon: 14, handheld: 13, vrbril: 22, robot: 40, laptop: 36, arcade: 172, bandrecorder: 42,
   gitaar: 100, egitaar: 100, gitaar59: 100, viool: 60, trompet: 48, platenspeler: 44, synth: 92, lp: 31, accordeon: 44, drumstel: 150, saxofoon: 68, versterker: 58, parels: 14, ketting: 14, diadeem: 15, goudbaar: 9, klok: 36, theepot: 24, olielamp: 32, telescoop: 110, grammofoon: 60, vaas: 38, beeld: 55, affiche: 85, graffiti: 90, neon: 80, ballonhond: 45,
   masker: 34, helm: 32, kaart: 60, meteoriet: 12, tand: 11, kattenbeeld: 19, scarabee: 6, duel: 34, kanon: 150, trolley: 58, raampje: 45, vliegkap: 30, meter: 10, jack: 74, zwartedoos: 42, propeller: 180, stoel: 120, staartvin: 170, motor: 185, cockpit: 180, pet: 28, vertrekbord: 130, bagageband: 185,
@@ -237,13 +245,16 @@ function makeItem(id) {
   const trait = R() < .38 ? pick(Object.keys(TRAITS).filter(t => TRAITS[t].c.includes(d.cat))) : null;
   return { uid: S.uid++, id, trait, cond: pick([0, 1, 1, 2, 2, 3]), fake: R() < d.fake * plus('echt', 1), stolen: R() < .1, v: d.base * rnd(.75, 1.3) * (trait ? TRAITS[trait].m : 1), bias: rnd(-1, 1), paid: 0, shown: false, tag: 1.2 };
 }
+const WONDERKANS = .008;
 function randomId() {
   if (S.order && R() < .22) return S.order.id;
+  // heel soms een wereldwonder, maar alleen als je schuldenvrij bent en het kunt betalen
+  if (!S.debt && R() < WONDERKANS) { const w = BYCAT.wonder.filter(i => ITEMS[i].base * .8 < S.cash && !S.stock.some(q => q.id === i)); if (w.length) return pick(w); }
   // reach remt wat nog te duur is, dull remt prullaria naarmate je zaak groeit
   const reach = 160 + S.pand * 350 + S.day * 45 + S.rep * 2, dull = DULL[0] + S.day * DULL[1] + S.pand * 40;
   // eerst de zeldzaamheid, daarna een stuk dat daarbij past
   let q = R() * 100, tier = 0; const o = odds(); while (tier < 4 && (q -= o[tier]) > 0) tier++;
-  const w = Object.entries(ITEMS).filter(([id, d]) => TIER[id] === tier && (!AIRONLY.includes(d.cat) || spotCats().includes(d.cat)) && (d.cat !== 'legende' || !S.debt)).map(([id, d]) => [id, (d.pack ? 1 : d.card ? special('kaart') ? .7 : .3 : d.cat === 'legende' ? 3 : d.cat === 'schilderij' ? .7 : d.cat === 'auto' ? .55 : 1) * pull(id) / (1 + (d.base / reach) ** 1.6) / (1 + (dull / d.base) ** 1.6)]);
+  const w = Object.entries(ITEMS).filter(([id, d]) => TIER[id] === tier && (!AIRONLY.includes(d.cat) || spotCats().includes(d.cat)) && d.cat !== 'wonder' && (!STADVAN[id] || STADVAN[id] === S.at) && (d.cat !== 'legende' || !S.debt)).map(([id, d]) => [id, (d.pack ? 1 : d.card ? special('kaart') ? .7 : .3 : d.cat === 'legende' ? 3 : STADVAN[id] ? 12 : d.cat === 'schilderij' ? .7 : d.cat === 'auto' ? .55 : 1) * pull(id) / (1 + (d.base / reach) ** 1.6) / (1 + (dull / d.base) ** 1.6)]);
   let r = R() * w.reduce((a, x) => a + x[1], 0);
   for (const [id, x] of w) if ((r -= x) <= 0) return id;
   return 'fiets';
@@ -337,7 +348,7 @@ function inspect() {
 /** Schudden aan een gesloten kist verraadt alleen de soort. */
 function shake() {
   const c = S.c; if (c.shook) return; c.shook = true;
-  c.note = ({ spul: tl('Het rammelt gewoontjes.'), elektro: tl('Je hoort losse draadjes.'), muziek: tl('Er klinkt een zachte toon!'), sieraad: tl('Iets kleins tikt tegen het hout.'), antiek: tl('Het ruikt naar oud hout en stof.'), kunst: tl('Er schuift iets in vloeipapier.'), artefact: tl('Zand loopt uit een kier. Spannend...'), kaart: tl('Er ritselt papier.'), schilderij: tl('Je voelt een zware lijst schuiven.'), gereed: tl('Iets zwaars van metaal schuift heen en weer.'), horloge: tl('Tik. Tik. Tik.'), munt: tl('Rinkel de kinkel!'), wapen: tl('Lang, zwaar en van ijzer.'), legende: tl('Je krijgt kippenvel en weet niet waarom.') })[D(c.it).cat];
+  c.note = ({ spul: tl('Het rammelt gewoontjes.'), elektro: tl('Je hoort losse draadjes.'), muziek: tl('Er klinkt een zachte toon!'), sieraad: tl('Iets kleins tikt tegen het hout.'), antiek: tl('Het ruikt naar oud hout en stof.'), kunst: tl('Er schuift iets in vloeipapier.'), artefact: tl('Zand loopt uit een kier. Spannend...'), kaart: tl('Er ritselt papier.'), schilderij: tl('Je voelt een zware lijst schuiven.'), gereed: tl('Iets zwaars van metaal schuift heen en weer.'), horloge: tl('Tik. Tik. Tik.'), munt: tl('Rinkel de kinkel!'), wapen: tl('Lang, zwaar en van ijzer.'), legende: tl('Je krijgt kippenvel en weet niet waarom.'), speel: tl('Er piept iets. Zachtjes.'), sport: tl('Het ruikt naar oud zweet en overwinning.'), film: tl('Er plakt nog tape van een filmset op.'), mode: tl('Je voelt zachte stof en een harde gesp.'), drank: tl('Klok, klok, klok.'), ruimte: tl('Het weegt minder dan je dacht.'), boek: tl('Het ruikt naar een oude bibliotheek.'), fossiel: tl('Een steen. Of toch niet?') })[D(c.it).cat];
   tire(1);
 }
 /** Een slotenmaker maakt de kist open. Dat kost geld, maar dan weet je wat je koopt. De klant blijft bij zijn prijs. */
@@ -358,7 +369,7 @@ function askOrigin() {
   c.note = shady ? tl('Dat klinkt niet zuiver. Misschien is het gestolen.') : tl('Klinkt als een eerlijk verhaal.');
   const line = c.say; tire(1); if (!c.done) c.say = line;
 }
-const expertCost = it => ({ spul: 15, elektro: 25, muziek: 40, sieraad: 45, antiek: 40, kunst: 60, artefact: 90, opgraving: 120, kaart: 20, schilderij: 80, vlieg: 100, gereed: 15, horloge: 70, munt: 50, wapen: 60, bagage: 15, legende: 400, auto: 90 })[D(it).cat];
+const expertCost = it => ({ spul: 15, elektro: 25, muziek: 40, sieraad: 45, antiek: 40, kunst: 60, artefact: 90, opgraving: 120, kaart: 20, schilderij: 80, vlieg: 100, gereed: 15, horloge: 70, munt: 50, wapen: 60, bagage: 15, legende: 400, auto: 90, speel: 20, sport: 25, film: 70, mode: 40, drank: 40, ruimte: 80, boek: 45, fossiel: 70, stad: 50, wonder: 2500 })[D(it).cat];
 const expertFee = it => hired('expert') ? 0 : expertCost(it);
 function expert(it) {
   const cost = expertFee(it); if (it.exp || S.cash < cost) return;

@@ -1,10 +1,10 @@
 // Het filmpje bij een uitbreiding: eerst je oude winkel, dan een knal, en dan zie je wat erbij is gekomen.
 /** Welk aanzicht laat het verschil het best zien? */
-const FILMKIJK = { vitrine: 'zaal', toonbank: 'balie', opslag: 'magazijn', parkeer: 'parkeer', bord: 'buiten', zaal: 'zaal', thee: 'zaal', slot: 'buiten', kluis: 'magazijn', bank: 'magazijn', loep: 'balie' };
+const FILMKIJK = { vitrine: 'zaal', vloer: 'vloer', toonbank: 'balie', opslag: 'magazijn', parkeer: 'parkeer', bord: 'buiten', zaal: 'zaal', thee: 'zaal', slot: 'buiten', kluis: 'magazijn', bank: 'magazijn', loep: 'balie' };
 let filmKlaar = null;
 /** Tekent een aanzicht los van wat er nu op het scherm staat, zonder klant en op het laatste vel. */
 function filmBeeld(l) {
-  const oud = [look, vel, S.c]; look = l; S.c = null; vel = l === 'balie' || l === 'parkeer' ? vellen(l) - 1 : 0;
+  const oud = [look, vel, S.c]; look = l; S.c = null; vel = l === 'balie' || l === 'parkeer' || l === 'vloer' ? vellen(l) - 1 : 0;
   try { return (VIEW[l] ? VIEW[l]() : shopSvg()).replace(/ id="(mob\w*|leaf\w|shelves|who|thing)"/g, ''); } finally { [look, vel, S.c] = oud; }
 }
 /** Wacht tot de beelden in een tekening geladen zijn, maar nooit langer dan een seconde. */

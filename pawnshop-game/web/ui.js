@@ -15,7 +15,7 @@ const chip = (t, c, x = '') => `<span class="chip ${x}" style="--c:${c}">${t}</s
 const chips = it => chip(RARE[rarity(it.id)].n, RARE[rarity(it.id)].c) + chip(CATS[D(it).cat].n, '#fff') + (it.insp ? chip(CONDS[it.cond].n, '#d5e2cd') + (it.trait ? chip(TRAITS[it.trait].n, TRAITS[it.trait].m > 1 ? '#e6c07a' : '#e0d8cb') : '') : chip(tl('staat onbekend'), '#e0d8cb')) + (it.knownFake ? chip(tl('Vervalsing'), '#d9786c', 'fake') : it.exp || it.known ? chip(tl('Echt'), '#a9cfae') : '');
 const GEM = `<svg class="gem" viewBox="-3 0 30 25" aria-hidden="true">${layer(pt('M6 3H18L23.500 10L12 23L.5 10Z', '#5cd6ff') + pt('M12 23L7.500 10H16.500Z', '#d9f8ff') + pt('M6 3L7.500 10H.5ZM18 3L16.500 10H23.500Z', '#2ba8e0'), 3)}</svg>`;
 const ICON = {
-  etalage: 'M3 4H21V20H3ZM3 12H21M8 12V8H12V12M14 20V16H18V20', toonbank: 'M2 11H22M4 11V20H20V11M9 11V7H15V11M10 15H14', auto: 'M3 17V12L6 6H18L21 12V17ZM3 12H21M6 17V20M18 17V20M7 14.500H8M16 14.500H17', doos: 'M3 8L12 3L21 8V17L12 21L3 17ZM3 8L12 12.500L21 8M12 12.500V21',
+  vloer: 'M2 20H22M4 20V15H20V20M7 15V9H12V15M12 11L18 7M18 15V12', etalage: 'M3 4H21V20H3ZM3 12H21M8 12V8H12V12M14 20V16H18V20', toonbank: 'M2 11H22M4 11V20H20V11M9 11V7H15V11M10 15H14', auto: 'M3 17V12L6 6H18L21 12V17ZM3 12H21M6 17V20M18 17V20M7 14.500H8M16 14.500H17', doos: 'M3 8L12 3L21 8V17L12 21L3 17ZM3 8L12 12.500L21 8M12 12.500V21',
   shop: 'M3 10L5 4H19L21 10M4 10V20H20V10M3 10H21M9 20V14H15V20', stock: 'M4 4H20V20H4ZM4 12H20M9 8H15M9 16H15', up: 'M12 20V5M5 12L12 5L19 12', album: 'M4 4H11V11H4ZM13 4H20V11H13ZM4 13H11V20H4ZM13 13H20V20H13Z', book: 'M5 3H19V21H5ZM9 8H15M9 12H15M9 16H12',
   on: 'M4 9V15H8L13 19V5L8 9ZM16 9Q18 12 16 15M19 6Q23 12 19 18', off: 'M4 9V15H8L13 19V5L8 9ZM17 9L22 15M22 9L17 15',
   peep: 'M2 12Q12 1 22 12Q12 23 2 12ZM12 9A3 3 0 1 0 12 15A3 3 0 1 0 12 9', team: 'M9 4A4 4 0 1 0 9 12A4 4 0 1 0 9 4M2 21Q2 15 9 15Q16 15 16 21M16 5A3.5 3.5 0 0 1 16 12M19 15Q22 16.500 22 21', tools: 'M14 6A4.500 4.500 0 0 0 8.500 11.500L3 17L7 21L12.500 15.500A4.500 4.500 0 0 0 18 10L15 13L11 9Z', plane: 'M2 13L22 4L16 20L11 14ZM11 14L22 4',
@@ -113,7 +113,7 @@ function panel() {
   const it = c.t === 'cop' ? null : cItem() || c.sold, next = btn('next', S.left ? tl('Volgende klant') : tl('Sluit de winkel'), { c: 'main wide' });
   if (c.done) {
     const good = c.done === 'deal', here = good && c.it && c.t !== 'pawn' && cur(it), t = c.t === 'cop' ? (c.hit.length ? tl('Gestolen waar in beslag genomen') : tl('Alles in orde. Reputatie omhoog!')) : c.done === 'gone' ? tl('Geen deal') : c.t === 'buy' ? (c.win >= 0 ? tl`${eur(c.win)} winst!` : tl`${eur(-c.win)} verlies`) : c.t === 'pawn' ? tl`${eur(it.paid)} uitgeleend` : c.t === 'swap' ? (c.diff >= 0 ? tl`Goed geruild: ${eur(c.diff)} erbij` : tl`Slecht geruild: ${eur(-c.diff)} eraf`) : tl`${D(it).n} is van jou`;
-    return `<div class="done"><h2>${t}</h2>${here ? `<p>${tl`Betaald ${eur(it.paid)}, waard ${eur(worth(it))}. ${isBig(it) ? tl('Staat op je parkeerplaats.') : cur(it).shown ? groepVan(it) === 'balie' ? tl('Staat achter de toonbank.') : tl('Staat in je etalage.') : tl('Ligt in je opslagkamer.')}`}</p>` : c.t === 'pawn' && good ? `<p>${isBig(it) ? tl`${D(it).n} staat ${c.days} dagen achter slot en grendel.` : tl`${D(it).n} ligt ${c.days} dagen in je kluis.`}</p>` : ''}${c.note ? `<p>${c.note}</p>` : ''}</div>${coachHtml(c)}${here && !cur(it).shown && !isBig(it) ? btn('show', zetTekst(cur(it)), { v: it.uid, c: 'alt wide', off: !canShow(cur(it)) }) : ''}${next}`;
+    return `<div class="done"><h2>${t}</h2>${here ? `<p>${tl`Betaald ${eur(it.paid)}, waard ${eur(worth(it))}. ${isBig(it) ? tl('Staat op je parkeerplaats.') : cur(it).shown ? isVloer(it) ? tl('Staat op je showvloer.') : groepVan(it) === 'balie' ? tl('Staat achter de toonbank.') : tl('Staat in je etalage.') : tl('Ligt in je opslagkamer.')}`}</p>` : c.t === 'pawn' && good ? `<p>${isBig(it) ? tl`${D(it).n} staat ${c.days} dagen achter slot en grendel.` : tl`${D(it).n} ligt ${c.days} dagen in je kluis.`}</p>` : ''}${c.note ? `<p>${c.note}</p>` : ''}</div>${coachHtml(c)}${here && !cur(it).shown && !isBig(it) ? btn('show', zetTekst(cur(it)), { v: it.uid, c: 'alt wide', off: !canShow(cur(it)) }) : ''}${next}`;
   }
   if (moetMee(c)) return `<div class="title"><h2>${D(it).n}</h2></div><p class="info">${c.t === 'buy' ? tl`${c.p.name} wil deze kopen. Hij staat buiten op je parkeerplaats.` : tl`${c.p.name} heeft hem buiten neergezet. Loop mee, bekijk hem goed en doe daar je bod.`}</p>${btn('mee', tl('Loop mee naar buiten'), { c: 'main wide' })}<div class="tools los">${tool('refuse', tl('Weigeren'))}</div>`;
   const g = c.give && S.stock.find(i => i.uid === c.give), box = hidden(it);
@@ -129,10 +129,10 @@ const cur = it => S.stock.find(i => i.uid === it.uid);
 /** Bouwt de winkel alleen opnieuw als er een andere klant is, zodat animaties doorlopen. */
 let look = 'buiten', lookFor = '', staatEr = ''; // staatEr: welke klant al is binnengelopen, die blijft daarna staan
 function shop() {
-  ['balie', 'vitrine', 'muur', 'parkeer'].forEach(zetels);
+  ['balie', 'vitrine', 'muur', 'vloer', 'parkeer'].forEach(zetels);
   const c = S.c, visit = [S.day, S.left, c ? c.p.seed + c.t : '-'].join(); if (visit !== lookFor) { lookFor = visit; look = c ? werkplek() : isOpen() ? 'zaal' : 'buiten'; vel = 0; }
   vel = Math.max(0, Math.min(vel, vellen(look) - 1));
-  const key = [zaak, look, vel, look === 'balie' ? '' : S.stock.map(i => i.uid + (i.shown ? tagPrice(i) + 'p' + i.plek : '')).join() + S.pawns.length, S.day, S.left, c ? c.p.seed + c.t + (c.box ? 'dicht' : '') + (c.mee ? 'mee' : '') : '-', S.pand, showCap(), lotCap(), verfVan(), S.use.th, S.use.cat, S.at, JSON.stringify(S.ik)].join().replace(/"/g, ''), m = $('main'); let st = $('stage'), fresh = !st || st.dataset.key !== key;
+  const key = [zaak, look, vel, look === 'balie' ? '' : S.stock.map(i => i.uid + (i.shown ? tagPrice(i) + 'p' + i.plek : '')).join() + S.pawns.length, S.day, S.left, c ? c.p.seed + c.t + (c.box ? 'dicht' : '') + (c.mee ? 'mee' : '') : '-', S.pand, showCap(), vloerCap(), lotCap(), verfVan(), S.use.th, S.use.cat, S.at, JSON.stringify(S.ik)].join().replace(/"/g, ''), m = $('main'); let st = $('stage'), fresh = !st || st.dataset.key !== key;
   if (fresh) {
     const smal = c && look === werkplek(); m.innerHTML = `<section class="stage${isOpen() ? ' open' : ''}${smal ? '' : ' ruim'}" id="stage" data-key="${key}">${look === 'balie' ? shopSvg() : VIEW[look]()}<div id="bub"></div><div id="stamp"></div><div id="praat" hidden></div>${smal ? viewNav(look) : ''}${look === 'balie' ? ikOog() : ''}</section>${smal ? '' : viewNav(look)}<section class="panel" id="panel"></section>`; st = $('stage');
     if (c && look === werkplek()) {
@@ -145,7 +145,7 @@ function shop() {
     }
   }
   if (fresh) mobStart(look);
-  if (!home && !S.versleept && !S.sleeptip && !c && ['balie', 'vitrine', 'muur', 'parkeer'].includes(look) && inGroep(look).length) { S.sleeptip = 1; toast(tl('Houd iets 2 seconden vast om het te verplaatsen.')); }
+  if (!home && !S.versleept && !S.sleeptip && !c && ['balie', 'vitrine', 'muur', 'vloer', 'parkeer'].includes(look) && inGroep(look).length) { S.sleeptip = 1; toast(tl('Houd iets 2 seconden vast om het te verplaatsen.')); }
   const sh = opPlek('balie').map(i => [i.uid, i.plek, tagPrice(i)]).join() + balieCap(); if ($('shelves') && $('shelves').dataset.n !== sh) { if (!fresh) $('shelves').innerHTML = shelfSvg(); $('shelves').dataset.n = sh; }
   if (c && look === werkplek()) {
     const f = $('face'), sig = c.mood + '|' + c.done + '|' + c.pat;
@@ -163,7 +163,7 @@ function stamp(t, good) { const e = $('stamp'); if (e) e.innerHTML = `<b class="
 
 /* ---------- andere schermen ---------- */
 /** Wat er op de knop staat om iets te koop te zetten. */
-const zetTekst = it => { const g = groepVan(it); return canShow(it) ? g === 'balie' ? tl('Zet achter de toonbank') : tl('Zet in de etalage') : g === 'balie' ? tl('De toonbank is vol') : g === 'parkeer' ? tl('Je parkeerplaats is vol.') : tl('Etalage is vol'); };
+const zetTekst = it => { const g = groepVan(it); return canShow(it) ? g === 'vloer' ? tl('Zet op de showvloer') : g === 'balie' ? tl('Zet achter de toonbank') : tl('Zet in de etalage') : g === 'vloer' ? tl('De showvloer is vol') : g === 'balie' ? tl('De toonbank is vol') : g === 'parkeer' ? tl('Je parkeerplaats is vol.') : tl('Etalage is vol'); };
 const lockOf = it => { const c = S.c && !S.c.done ? S.c : null; return c && (it.uid === c.uid || it.uid === c.give); };
 function card(it, i) {
   const on = open === it.uid, d = D(it), o = S.order, lock = lockOf(it), win = worth(it) - it.paid, pct = Math.round(it.tag * 100);
@@ -175,17 +175,18 @@ function card(it, i) {
 const holes = (n, t) => Array.from({ length: Math.max(0, n) }, () => `<div class="empty">${t}</div>`).join('');
 const orderHtml = o => `<div class="order">${pic(o.id)}<p><b>${tl`Gezocht: ${ITEMS[o.id].n}`}</b><br>${tl`Een verzamelaar betaalt ${eur(o.pay)}, ${days(o.due - S.day + 1)}.`}</p></div>`;
 /** Spullen: elke plek een eigen blad. De kluis en de museumkast staan er los onder. */
-const PLEKBLAD = { vitrine: ['etalage', tl('Etalage')], balie: ['toonbank', tl('Toonbank')], parkeer: ['auto', tl('Parkeerplaats')], opslag: ['doos', tl('Opslag')] }, KASTBLAD = { kluis: tl('Kluis'), museum: tl('Museumkast') };
+const PLEKBLAD = { vitrine: ['etalage', tl('Etalage')], vloer: ['vloer', tl('Vloer')], balie: ['toonbank', tl('Toonbank')], parkeer: ['auto', tl('Parkeerplaats')], opslag: ['doos', tl('Opslag')] }, KASTBLAD = { kluis: tl('Kluis'), museum: tl('Museumkast') };
 let blad = 'vitrine';
 /** Op welk blad iets ligt; wat aan de muur hangt hoort bij de etalage. */
 const bladVan = it => !it.shown ? 'opslag' : (g => g === 'muur' ? 'vitrine' : g)(groepVan(it));
 const BLAD = {
   vitrine() {
-    const a = inside().filter(i => groepVan(i) !== 'balie'), themes = Object.keys(CATS).filter(themed);
+    const a = inside().filter(i => !['balie', 'vloer'].includes(groepVan(i))), themes = Object.keys(CATS).filter(themed);
     return `<section class="page"><h1>${tl`Etalage`} <small>${showUse()}/${showCap()}</small></h1><p>${tl`Dit zien je klanten, in de vitrine en aan de muur. Tik op iets om de prijs te bepalen.`}</p>
     <div class="grid">${a.map(card).join('')}${holes(showCap() - showUse(), tl('lege plek'))}</div>
     <p class="fine">${themes.length ? tl`Thema-etalage actief: ${themes.map(t => low(CATS[t].n)).join(tl(' en '))}. Kopers betalen 10% meer.` : tl('Zet 3 spullen van dezelfde soort neer voor een thema-etalage: kopers betalen dan 10% meer.')}</p></section>`;
   },
+  vloer() { const q = inGroep('vloer'); return `<section class="page"><h1>${tl`Showvloer`} <small>${q.length}/${vloerCap()}</small></h1><p>${tl`Kanonnen, harnassen, vleugels en ander groot spul past niet op een plank. Dat staat hier op de vloer en op het podium.`}</p><div class="grid">${q.map(card).join('')}${holes(vloerCap() - q.length, tl('lege plek'))}</div></section>`; },
   balie() { const q = inGroep('balie'); return `<section class="page"><h1>${tl`Toonbank`} <small>${q.length}/${balieCap()}</small></h1><p>${tl`Klein spul zoals ringen, munten en horloges staat in de kast achter de toonbank.`}</p><div class="grid">${q.map(card).join('')}${holes(balieCap() - q.length, tl('lege plek'))}</div></section>`; },
   parkeer() { const p = lot(); return `<section class="page"><h1>${tl`Parkeerplaats`} <small>${p.length}/${lotCap()}</small></h1><p>${tl`Auto's en andere grote dingen staan buiten, waar iedereen ze kan bewonderen. Houd iets in je winkel 2 seconden vast om het te verplaatsen.`}</p><div class="grid">${p.map(card).join('')}${holes(lotCap() - p.length, tl('lege plek'))}</div></section>`; },
   opslag() {

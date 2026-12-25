@@ -10,7 +10,8 @@ function tour() {
   const zf = depthOf(), stops = [], n = 2 + Math.floor(Math.random() * 3);
   for (let i = 0; i < n; i++) { let s; for (let k = 0; k < 8; k++) { s = { x: oneOf([-26, 26]), z: between(1.95, zf - .55), wait: between(2.2, 4.8) }; s.face = Math.sign(s.x); if (!mobs.zaal.some(p => p.plan.some(q => q.wait && q.face === s.face && Math.abs(q.z - s.z) < .4))) break; } stops.push(s); }
   if (Math.random() < .35) stops.splice(1, 0, { x: between(-12, 12), z: 1.85, wait: 1.6, front: 1 });
-  return [...stops, ...wayOut()];
+  // tussen het grote spul op de showvloer door: eerst over het midden, dan pas opzij
+  return [...(vloerUse() ? stops.flatMap(s => s.front ? [s] : [{ x: 7 * s.face, z: s.z }, { ...s, x: 14 * s.face }, { x: 7 * s.face, z: s.z }]) : stops), ...wayOut()];
 }
 const wayOut = () => { const x = between(-11, -5), zf = depthOf(); return [{ x, z: zf + .02 }, { x, z: zf + .6, end: 1 }]; };
 function enterHall(F, o = {}) { const x = between(5, 11), zf = depthOf(), p = { F, x, z: zf + .6, ph: 0, amp: 0, sp: between(.9, 1.15), plan: [{ x, z: zf - .1 }, ...tour()], ...o }; mobs.zaal.push(p); return p; }
@@ -103,6 +104,7 @@ function mobDraw() {
     if (op) { const to = document.getElementById(p.y > 262 ? 'mob' : p.y > 224 ? 'mobr1' : 'mobr2') || box; if (p.el.parentNode !== to) to.append(p.el); }
     order.push([hall ? -p.z : p.y, p.el]);
   }
+  if (hall && box) for (const e of box.querySelectorAll('.vloerding')) order.push([-e.dataset.z, e]);
   for (const g of [box, outer, ...['mobr1', 'mobr2'].map(i => document.getElementById(i))]) if (g) { const o = order.filter(a => a[1].parentNode === g).sort((a, b) => a[0] - b[0]); if (o.some((a, i) => g.children[i] !== a[1])) o.forEach(a => g.append(a[1])); }
   const l = document.getElementById('leafL'), r = document.getElementById('leafR'), e = mobDoor * mobDoor * (3 - 2 * mobDoor);
   if (l) { const w = +l.dataset.w; l.setAttribute('transform', `translate(${r1(-w * e)} 0)`); r.setAttribute('transform', `translate(${r1(w * e)} 0)`); } else if (r) r.setAttribute('transform', `translate(358 0) scale(${r1(1 - .72 * e)} 1) translate(-358 0)`);

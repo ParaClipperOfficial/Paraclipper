@@ -9,6 +9,7 @@ const LOEP = [tl('Een krasserig vergrootglas'), tl('Schattingen nauwkeuriger, me
 const UPS = {
   vitrine: { n: tl('Grotere etalage'), d: trap(10, i => i ? tl`${i * 2} extra plekken` : tl('Een paar planken')), cost: [400, 700, 1300, 2200, 3800, 6500, 11000, 18000, 28000, 42000] },
   toonbank: { n: tl('Kast achter de toonbank'), d: trap(8, i => i ? tl`${i * 2} extra plekken` : tl('Een paar planken')), cost: [300, 600, 1100, 1900, 3400, 6000, 11000, 19000] },
+  vloer: { n: tl('Showvloer'), d: trap(4, i => i ? tl`${i * 2} extra plekken` : tl('Plek voor vier grote dingen')), cost: [900, 2600, 7500, 20000] },
   opslag: { n: tl('Grotere opslagkamer'), d: trap(10, i => i ? tl`${i * 6} extra plekken` : tl('Een klein hok')), cost: [300, 600, 1100, 2000, 3600, 6000, 10000, 16000, 24000, 34000] },
   loep: { n: tl('Betere loep'), d: LOEP, cost: [300, 600, 1200, 2200, 4500, 11000, 25000] },
   bank: { n: tl('Werkplaats'), d: trap(6, i => i ? tl`${i + 1} reparaties per dag, ${REPAIR[i]}% goedkoper` : tl('1 reparatie per dag')), cost: [300, 700, 1400, 3000, 8000, 20000] },
@@ -19,7 +20,7 @@ const UPS = {
   slot: { n: tl('Slot en alarm'), d: [tl('Een roestig hangslot'), tl('Een stevig slot: minder kans op inbraak'), tl('Rolluik: nog minder kans op inbraak'), tl('Alarm met sirene'), tl('Camera\'s: inbrekers lopen liever door'), tl('Een kluisdeur: vrijwel niemand komt binnen')], cost: [300, 700, 1400, 3500, 10000] },
   bord: { n: tl('Uithangbord'), d: trap(6, i => i > 2 ? tl`${i} extra klanten per dag, kopers betalen ${RICH[i]}% meer` : i > 1 ? tl`${i} extra klanten per dag` : i ? tl('1 extra klant per dag') : tl('Een verbleekt bordje')), cost: [600, 1500, 3300, 7500, 16000, 30000] }
 };
-const ROOMS = ['vitrine', 'toonbank', 'opslag', 'bank', 'kluis', 'thee', 'zaal', 'parkeer'];
+const ROOMS = ['vitrine', 'vloer', 'toonbank', 'opslag', 'bank', 'kluis', 'thee', 'zaal', 'parkeer'];
 /** Tot 7.5 waren er minder, grotere stappen. Zo krijgt niemand iets terug dat minder kan dan wat hij kocht. */
 const VROEGER = { vitrine: [0, 1, 3, 4], opslag: [0, 1, 2, 3], loep: [0, 2, 3, 5], bank: [0, 2, 4], kluis: [0, 1, 3], thee: [0, 1, 2], parkeer: [0, 1, 2, 4], zaal: [0, 1, 3], slot: [0, 2, 4], bord: [0, 1, 2, 3] };
 /** Panden: elk pand geeft ruimte en klanten, en laat je de ruimtes verder uitbouwen. */
@@ -117,6 +118,8 @@ function upgradeSave() {
   S.ev = EVENTS.find(e => e.c === S.ev.c && e.m === S.ev.m && e.cop === S.ev.cop) || S.ev; // het nieuws in de taal van nu
   if (S.up.parkeer == null) { S.up.parkeer = 0; for (const it of S.stock) if (isBig(it)) it.shown = false; for (const k in S.branch || {}) for (const it of S.branch[k].stock) if (isBig(it)) it.shown = false; }
   if (S.up.toonbank == null) S.up.toonbank = 0;
+  // tot 9.0 stonden kanonnen en harnassen op een plank; ze verhuizen naar de showvloer, ook als het er meer zijn dan er plek is
+  if (S.up.vloer == null) { S.up.vloer = 0; for (const it of S.stock) if (isVloer(it)) delete it.plek; for (const k in S.branch || {}) for (const it of S.branch[k].stock) if (isVloer(it)) delete it.plek; }
   parkAll();
   // tot 8.1 telden de vakken in de vitrine gewoon van links naar rechts; alles blijft staan waar het stond
   if (!S.vak) { S.vak = 1; for (const st of [S.stock, ...Object.values(S.branch || {}).map(b => b.stock)]) for (const it of st) if (it.plek != null && it.shown && groepVan(it) === 'vitrine') it.plek += [0, 1, 1, -2][it.plek % 4]; }
@@ -195,12 +198,14 @@ const CM = { cat: { sieraad: 4, horloge: 6, munt: 3, kaart: 9, schilderij: 70, k
   gitaar: 100, egitaar: 100, gitaar59: 100, viool: 60, trompet: 48, platenspeler: 44, synth: 92, lp: 31, accordeon: 44, drumstel: 150, saxofoon: 68, versterker: 58, parels: 14, ketting: 14, diadeem: 15, goudbaar: 9, klok: 36, theepot: 24, olielamp: 32, telescoop: 110, grammofoon: 60, vaas: 38, beeld: 55, affiche: 85, graffiti: 90, neon: 80, ballonhond: 45,
   masker: 34, helm: 32, kaart: 60, meteoriet: 12, tand: 11, kattenbeeld: 19, scarabee: 6, duel: 34, kanon: 150, trolley: 58, raampje: 45, vliegkap: 30, meter: 10, jack: 74, zwartedoos: 42, propeller: 180, stoel: 120, staartvin: 170, motor: 185, cockpit: 180, pet: 28, vertrekbord: 130, bagageband: 185,
   gebit: 9, paraplu: 92, tulpen: 42, snorkel: 38, parfum: 10, skis: 165, surf: 185, kinderwagen: 105, golf: 120, trouwjurk: 150, harnas: 180, diplomaat: 45, scheepsbel: 40, codeer: 34, spin: 5, maansteen: 9, honkbal: 7, contract: 50, ei: 11, adelaar: 16 };
-const cmOf = it => D(it).cm || CM[it.id] || CM.cat[D(it).cat] || 40, isTiny = it => cmOf(it) <= 7, inside = () => showcase().filter(i => !isBig(i)), balieUse = () => inGroep('balie').length, showUse = () => inside().length - balieUse();
+const cmOf = it => D(it).cm || CM[it.id] || CM.cat[D(it).cat] || 40, isTiny = it => cmOf(it) <= 7, inside = () => showcase().filter(i => !isBig(i)), balieUse = () => inGroep('balie').length, vloerUse = () => inGroep('vloer').length, showUse = () => inside().length - balieUse() - vloerUse();
+/** De showvloer: vier plekken om te beginnen, met elke uitbreiding twee erbij. */
+const vloerCap = () => 4 + 2 * S.up.vloer;
 /** De parkeerplaats naast de winkel: groeit mee met je pand en is los uit te breiden. */
 const lot = () => showcase().filter(isBig), lotCap = () => 2 + S.pand + S.up.parkeer;
 /** Auto's gaan niet door de deur van de opslag: ze staan altijd buiten zodra er plek is. */
 const parkAll = () => { for (const it of S.stock) if (!it.shown && isBig(it) && canShow(it)) it.shown = true; };
-const canShow = it => isBig(it) ? lot().length < lotCap() : groepVan(it) === 'balie' ? balieUse() < balieCap() : showUse() < showCap();
+const canShow = it => isBig(it) ? lot().length < lotCap() : isVloer(it) ? vloerUse() < vloerCap() : groepVan(it) === 'balie' ? balieUse() < balieCap() : showUse() < showCap();
 function show(it, on) { if (on && !canShow(it)) return false; it.shown = on; return true; }
 /** Een aankoop: echte waarde zichtbaar, en een plaatje in het album. Tien en vijfentwintig stuks van een soort en een volle soort geven een bonus. */
 const SETBONUS = 10000, SOORTBONUS = { 10: [500, 'half'], 25: [2000, 'veel'] };
@@ -235,7 +240,7 @@ function guess(it) {
 function newGame() {
   // je diamanten, gekochte stijl, poppetje en inlogdagen zijn van jou en niet van de winkel: die gaan mee naar een nieuw spel
   const mijn = S && S.own ? { gems: S.gems, own: S.own, use: S.use, inlog: S.inlog, ik: S.ik && { ...S.ik, klaar: 0 }, stores: ['thuis'], at: 'thuis' } : {};
-  S = { v: SAVE_VERSION, day: 1, cash: 750, debt: DEBT, rep: 50, stock: [], pawns: [], know: { spul: 2 }, up: { vitrine: 0, toonbank: 0, opslag: 0, kluis: 0, thee: 0, zaal: 0, loep: 0, bank: 0, slot: 0, bord: 0, parkeer: 0 }, loans: {},
+  S = { v: SAVE_VERSION, day: 1, cash: 750, debt: DEBT, rep: 50, stock: [], pawns: [], know: { spul: 2 }, up: { vitrine: 0, vloer: 0, toonbank: 0, opslag: 0, kluis: 0, thee: 0, zaal: 0, loep: 0, bank: 0, slot: 0, bord: 0, parkeer: 0 }, loans: {},
     ev: EVENTS[0], left: 5, c: null, phase: 'intro', order: null, museum: [], album: {}, setDone: null, pand: 0, wall: 'groen', walls: ['groen'], later: [], repairs: 0, uid: 1, report: [], won: false, first: true,
     today: { in: 0, out: 0 }, stat: { bought: 0, sold: 0, profit: 0, best: 0, bestN: '' }, ...mijn };
   upgradeSave();

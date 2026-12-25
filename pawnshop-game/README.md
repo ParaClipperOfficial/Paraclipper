@@ -1,6 +1,6 @@
-# De Lommerd
+# PawnShopAway
 
-Pandjeshuisgame voor Android en browser, in acht talen. De speler geeft zijn eigen zaak een naam. Koop, beleen, ruil en verkoop spullen waarvan je de
+Pandjeshuisgame (eerder: De Lommerd) voor Android en browser, in acht talen. De speler geeft zijn eigen zaak een naam. Koop, beleen, ruil en verkoop spullen waarvan je de
 prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op tijd af.
 
 - `web/`: de game zelf (gewone HTML, CSS en JavaScript; open `index.html`)
@@ -8,7 +8,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `talen/`: de vertalingen Engels, Duits, Frans, Spaans, Portugees, Italiaans en Turks; de Nederlandse tekst is de sleutel
   - `engine.js`: spelregels, prijzen en balans
   - `items.js`: alle spullen met tekening, basisprijs en kans op vervalsing
-  - `views.js`: de aanzichten voorgevel, parkeerplaats, zaal, vitrine, muur en opslag
+  - `views.js`: de aanzichten voorgevel, parkeerplaats, zaal, vitrine, muur, showvloer en opslag
   - `items2.js`: verzamelkaarten, schilderijen en luchtvaart; `items3.js`: gereedschap, horloges, munten, wapens, topstukken en verloren bagage; `auction.js`: de luchthaven met vier veilingzalen
   - `items4.js`: vult elke categorie aan tot minstens 20 stuks, plus zeldzaamheid, faam en specialiteiten per plek
   - `items6.js`: acht extra soorten, stadsvondsten (`x_<stad><n>`, alleen in die stad), extra vondsten bij opgravingen (`SITEEXTRA`) en de wereldwonderen (kans `WONDERKANS` in `engine.js`)
@@ -29,7 +29,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - Prijzen en niveaus staan boven in `engine.js`: `UPS` (ruimtes en gereedschap), `BOOKS` (kennis), `PANDEN` (vijftien panden thuis), `STORES` (vijftien winkels), `PLUS` (het eigen voordeel van elke plek) en `LOANS` (de schuld bij elke nieuwe winkel). De winkelzaal wordt dieper met het aantal plekken (`maat` in `places.js`)
   - `places.js`: per pand en per stad de mensen, hun kleding en wat ze zeggen
   - `themes.js`: thema's, katten, effecten en hun prijs in diamanten. Wat een kat oplevert staat in `b` en wordt met `kat()` toegepast; `GEMS` in `engine.js` bepaalt wat je verdient
-  - `versleep.js`, `groepVan`: waar iets staat. Tot 20 cm achter de toonbank, groter in de vitrine, de grootste dingen buiten
+  - `versleep.js`, `groepVan`: waar iets staat. Tot 20 cm achter de toonbank, groter in de vitrine, vanaf een meter op de showvloer (`isVloer` in `items4.js`) en wat rijdt buiten
 - `render/`: maakt alle beelden met Blender (`pip install bpy scipy pillow numpy`). Alleen nodig als er iets aan het uiterlijk verandert
   - `masks.js` + `items.py`: van tekening naar 3D-voorwerp (goud, staal, hout, stof)
   - `rooms.py`, `views3d.py`, `alles.sh`: de winkels, van binnen en van buiten; `plein.py`: bomen, bankjes en spullen op elke parkeerplaats; `uitzichten.py`: wat je door het raam ziet; `meer.py`: de tweede reeks panden en steden; `graf.py`: gangen en schatkamers van de opgravingen

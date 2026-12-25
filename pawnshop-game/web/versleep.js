@@ -1,14 +1,14 @@
 'use strict';
 // Spullen verplaatsen: houd iets twee seconden vast, dan til je het op en zet je het ergens anders neer.
-/** In welke groep plekken hoort iets? Aan de muur, klein spul achter de toonbank, groter in de vitrine, en de grootste dingen buiten. */
-const groepVan = it => isBig(it) ? 'parkeer' : ({ muur: 'muur', glas: 'balie', kast: 'vitrine' })[spotOf(it)];
+/** In welke groep plekken hoort iets? Aan de muur, klein spul achter de toonbank, groter in de vitrine, groot spul op de showvloer en wat rijdt buiten. */
+const groepVan = it => isBig(it) ? 'parkeer' : isVloer(it) ? 'vloer' : ({ muur: 'muur', glas: 'balie', kast: 'vitrine' })[spotOf(it)];
 const inGroep = g => showcase().filter(i => groepVan(i) === g);
 /** De muur heeft altijd evenveel plek links als rechts: twee wanden van 3, 6 of 9, of twee keer zoveel. */
 const muurRuim = n => { const m = Math.max(n + (canShow({ id: 'affiche' }) ? 1 : 0), Math.floor(showCap() / 6) * 3, 6), p = m > 18 ? 18 : 6; return Math.ceil(m / p) * p; };
 /** Geeft alles in een groep een eigen plek en onthoudt die. */
 function zetels(g) {
   const its = inGroep(g), n = its.length, los = [];
-  const ruim = Math.max(n, g === 'parkeer' ? lotCap() : g === 'balie' ? balieCap() : g === 'vitrine' ? showCap() : muurRuim(n));
+  const ruim = Math.max(n, g === 'parkeer' ? lotCap() : g === 'balie' ? balieCap() : g === 'vloer' ? vloerCap() : g === 'vitrine' ? showCap() : muurRuim(n));
   const vol = Array(ruim).fill(0);
   for (const i of its) i.plek != null && i.plek < ruim && !vol[i.plek] ? vol[i.plek] = 1 : los.push(i);
   for (const i of bySize(los)) { i.plek = vol.indexOf(0); vol[i.plek] = 1; }
@@ -19,8 +19,8 @@ const opPlek = g => { zetels(g); return inGroep(g).sort((a, b) => a.plek - b.ple
 function verzet(it, doel) {
   const [g, n] = doel.split(':'), p = +n, eigen = groepVan(it);
   if (g === 'opslag') { if (eigen === 'parkeer') return tl('Dit past niet door de deur. Het blijft op de parkeerplaats.'); if (!it.shown) return ''; if (!D(it).card && bulky() >= storeCap()) return tl('Je opslagkamer is vol.'); show(it, false); delete it.plek; return ''; }
-  if (g !== eigen) return eigen === 'muur' ? tl('Dit hoort aan de muur.') : eigen === 'parkeer' ? tl('Dit is te groot voor binnen. Het hoort op de parkeerplaats.') : eigen === 'balie' ? tl('Dit is klein spul. Het hoort achter de toonbank.') : tl('Dit hoort in de vitrine.');
-  if (!it.shown && !show(it, true)) return eigen === 'parkeer' ? tl('Je parkeerplaats is vol.') : eigen === 'balie' ? tl('De toonbank is vol') : tl('Etalage is vol');
+  if (g !== eigen) return eigen === 'muur' ? tl('Dit hoort aan de muur.') : eigen === 'parkeer' ? tl('Dit is te groot voor binnen. Het hoort op de parkeerplaats.') : eigen === 'vloer' ? tl('Dit is te groot voor een plank. Het hoort op de showvloer.') : eigen === 'balie' ? tl('Dit is klein spul. Het hoort achter de toonbank.') : tl('Dit hoort in de vitrine.');
+  if (!it.shown && !show(it, true)) return eigen === 'parkeer' ? tl('Je parkeerplaats is vol.') : eigen === 'vloer' ? tl('De showvloer is vol') : eigen === 'balie' ? tl('De toonbank is vol') : tl('Etalage is vol');
   const daar = inGroep(g).find(i => i !== it && i.plek === p), van = it.plek;
   it.plek = p; if (daar) van == null ? delete daar.plek : daar.plek = van;
   return '';

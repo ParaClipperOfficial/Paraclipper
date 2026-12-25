@@ -53,6 +53,28 @@ def run(view, key, w, WN, g):
         if s.get('neon'): [tube([(-300, y, zz - .05), (700, y, zz - .05)], .9, surf('glow', c, e=9.)) for y, c in ((-22, s['neon'][0]), (268, s['neon'][1]))]
         for x in (80, 200, 320): tube([(x, -34, zz - .1), (x, 0, zz - .42)], 1.4, gold); lathe(x, 14, zz - .42, [(4, 14), (6, 13), (12, 0), (11, 0), (5, 11)], gold); ball(x, 11, zz - .42, 5, surf('glow', '#ffeec8', e=12.)); l = L(x, 18, zz - .42, .2, .2, 42, (1, .9, .74), (x, 230, zz))
         fill(.5); cam(); return render(name, .3)
+    if view == 'vloer':  # de showvloer voor groot spul: vooraan plek op de vloer, daarachter een podium met een trapje. De horizon ligt op y = 100, de vloer op y = 330
+        cam = lambda: g['camera'](F, X0, Y0, X1, Y1, 200, 100, (200 * u, 0, -100 * u)); zs, zb, h, ce = 1.37 * Z, 1.9 * Z, 330 - 63, -72; X = lambda sx, z: 200 + (sx - 200) * z / Z
+        box(-700, 1100, 330, 340, 0, zb + .3, surf(s['floor'], *s['f'], 'xy'), 0); wall(zb); my = wallmat(s, w, 'yz'); [box(a, a + 6, -420, 340, 0, zb, my, 0) for a in (-306, 700)]
+        ck = {'coffer': 'plaster', 'lattice': 'plaster'}.get(s['ceil'], s['ceil']); box(-700, 1100, ce - 4, ce, 0, zb + .3, surf(ck, s['c'], None, 'xy'), 0); box(-420, 820, ce, ce + 12, zb - .1, zb, trim, .02)
+        if s['beams']: [box(-420, 820, ce, ce + 13, z, z + .22, surf('steel' if key in ('haven', 'newyork') else 'wood', s['beams'], None, 'xz'), .012) for z in (3.4, 5.4, 7.4, 9.4)]
+        if s['wall'] == 'panel':
+            for i in range(-3, 7): x = i * 130 - 60; [box(a, b, c, d, zb - .03, zb, trim, .004) for a, b, c, d in ((x, x + 116, -44, -40), (x, x + 116, 226, 230), (x, x + 4, -44, 230), (x + 112, x + 116, -44, 230))]
+        if s.get('neon'): [tube([(-300, y, zb - .06), (700, y, zb - .06)], 1.6, surf('glow', c, e=9.)) for y, c in ((-40, s['neon'][0]), (236, s['neon'][1]))]
+        # podium: houten voorkant met panelen, een loper erop en een gouden rand
+        lo = surf('cloth', '#6d1b2e' if not dark else '#2f2260'); box(-306, 700, h, 330, zs, zb, woodx, .02); box(-306, 700, h - 1.4, h, zs + .05, zb, lo, 0); box(-306, 700, h - 2, h + 5, zs - .05, zs + .05, trim if fancy else gold, .015); box(-306, 700, 322, 330, zs - .04, zs, trim, .01)
+        [box(a, a + 78, h + 13, 314, zs - .035, zs, surf('wood', s['wood'], None, 'xz'), .02) for a in [232 + 88 * i for i in range(6)] + [90 - 88 * i for i in range(5)]]
+        for i in range(3): y = 330 - 16 * (i + 1); box(172, 228, y, 330, zs - .32 * (3 - i), zs, woodx, .015); box(180, 220, y - 1.2, y, zs - .32 * (3 - i) - .01, zs, lo, .004); box(180, 220, y, y + 15, zs - .32 * (3 - i) - .012, zs - .32 * (3 - i), lo, 0)
+        # rood koord op messing palen, links en rechts van elk vak vooraan
+        def paal(x, z): lathe(x, 330, z, [(.1, 2.5), (10, 2.5), (10, 0)], gold); lathe(x, 330, z, [(1.7, 2), (1.7, 62), (3.4, 63), (3.4, 66), (.1, 69)], gold)
+        for a in (-1, 1):
+            for x0, x1 in ((46, 158),):
+                p, q = 200 + a * x0 * 1.25, 200 + a * x1 * 1.25; z = zs - .16
+                tube([(p + (q - p) * i / 12, 330 - 60 + 20 * math.sin(math.pi * i / 12), z) for i in range(13)], 2.6, surf('cloth', '#8f1f30' if not dark else '#5a3fb0'))
+                paal(q, z); paal(p, z)
+        for x in (60, 200, 340):
+            q = X(x, zb * .8); tube([(q, ce, zb * .8), (q, ce + 26, zb * .8)], 1.6, gold); lathe(q, ce + 46, zb * .8, [(6, 22), (9, 20), (20, 0), (18.5, 0), (8, 17)], gold); ball(q, ce + 42, zb * .8, 8, surf('glow', '#ffeec8', e=12.)); L(q, ce + 50, zb * .8, .3, .3, 150, (1, .9, .74), (q, h, zb * .82))
+        [L(200 + a * 130, ce + 40, Z * .55, .7, .7, 90, wc, (200 + a * 110, 330, Z * 1.12)) for a in (-1, 1)]; L(200, ce + 8, Z * 1.1, 6, 3, 130 if not dark else 60, wc, (200, 330, Z * 1.3)); L(200, 60, .3, 4, 2.5, 110 if not dark else 60, (1, .96, .92), (200, 240, zs)); world((.5, .5, .55), .14 if dark else .24); cam(); return render(name, .1)
     if view == 'opslag':
         box(-420, 820, -420, 300, Z + .5, Z + .6, surf(*meer.WAND2[key], None, 'xz') if key in meer.WAND2 else surf('metal' if key == 'haven' else 'brick' if key in ('steeg', 'winkelstraat', 'newyork', 'cairo') else 'plaster', {'haven': '#8a4a35', 'steeg': '#83786a', 'winkelstraat': '#8d8278', 'gracht': '#8c949a', 'veilinghuis': '#9c8a80', 'warenhuis': '#7f8f90', 'paleis': '#8f8a78', 'parijs': '#9a8f96', 'tokio': '#4a436a', 'cairo': '#b99a68', 'newyork': '#7f4638'}[key]), 0)
         box(-420, 820, 286, 292, .3, Z + .6, surf('concrete', '#7d7a76'), 0); st = surf('steel', '#5d646c'); bl = surf('enamel', '#8a4a22'); 

@@ -262,6 +262,10 @@ Object.assign(TRAITS, {
 });
 /** Alles wat buiten op de parkeerplaats hoort. Dit past nooit in een vitrine, kist of tas. */
 const RIJDT = ['fiets', 'bakfiets', 'scooter', 'ijscokar', 'koets', 'minigraver', 'dubbeldekker', 'cockpit', 'motor', 'bagageband', 'staartvin'];
+/** Groot spul dat wel binnen past, maar niet op een plank: dat staat op de showvloer. Alles vanaf een meter, een paar uitzonderingen daargelaten. */
+const VLOERWEL = ['bbq', 'spinnewiel', 'n_wieg', 'n_tafelzaag', 'x_lasvegas2', 'designstoel', 'fi_stoel', 'sp_hobbel', 'n_popcorn', 'x_parijs6', 'x_newyork2', 'n_loopfiets', 'e_troon', 'n_toiletruimte', 'e_wagen', 'mo_koffer', 'v_draak', 'ru_satelliet', 'n_mammoetbaby', 'n_maanwagen'];
+const VLOERNIET = ['n_bokslegende', 'n_supercape', 'n_gitaarbrand', 'beddenpan', 'wo_bliksem', 'n_zeis', 'n_pijlengoud', 'e_staf', 's_drietand', 'n_heimachine'];
+const isVloer = it => !isBig(it) && spotOf(it) === 'kast' && (cmOf(it) >= 100 ? !VLOERNIET.includes(it.id) : VLOERWEL.includes(it.id));
 const isBig = it => ITEMS[it.id].cat === 'auto' || RIJDT.includes(it.id);
 
 /* ---------- zeldzaamheid: per soort van gewoon naar uniek, op volgorde van waarde ---------- */

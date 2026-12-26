@@ -16,6 +16,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `items7.js`: nog 400 producten, verdeeld over alle soorten (samen precies 1.000). Nieuwe spullen komen op een eigen vel (`spul-<soort>2.webp`) via `render/vellen.py`
   - `soorten.js`: zeldzaamheid per soort en op welk beeldvel elk voorwerp staat
   - `items5.js` en `graven.js`: de opgravingen. `SITES` zijn de zeven vindplaatsen, `KUNDE` de training, `ZWAAR` hoe gevaarlijk een gang is en wat erin ligt. Tijdens de reis sluit `graafThuis` de dagen af; de winkel waar je stond is dan dicht
+  - `gids.js`: de speluitleg onder Kasboek, per onderwerp. **Werk deze bij elke wijziging aan de regels of elk nieuw onderdeel bij**, in alle acht talen. Getallen komen uit de constanten van het spel. De makers van de geluiden (`KLANKBRON`, verplicht door de licenties) staan achter een linkje onderaan het Kasboek
   - De weeklimiet staat in `inlog.js`: `WEEKGRATIS` opgravingen en veilingen per echte week (maandag tot en met zondag) zijn gratis, daarna kost elke keer diamanten (`weekPrijs`)
   - `items8.js`: 90 vondsten die alleen bij opgravingen bestaan. `SITELAAG` zegt welke 20 stukken bij welke vindplaats en laag (1 tot en met 8) horen; `VONDSTPLEK` is de omgekeerde lijst. Beeld: `spul-opgraving3.webp`
   - Archeologen (`ARCHEO`), eerlijke kansen (`kansDiep`) en het bonnetje na een reis (`bonHtml`) staan ook in `graven.js`. `closeDay` geeft elke regel een soort mee (`winkel`, `loon`), zodat het bonnetje per winkel kan optellen

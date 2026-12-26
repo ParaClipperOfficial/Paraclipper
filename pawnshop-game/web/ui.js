@@ -308,7 +308,7 @@ function ledger() {
     ${S.debt ? `<div class="debt"><p>${tl`Schuld bij meneer Krook`}</p><b>${eur(S.debt)}</b><div class="prog"><i style="width:${100 - S.debt / DEBT * 100}%"></i></div><p>${S.won ? '' : left > 1 ? tl`Nog ${left} dagen om alles af te lossen.` : tl('Vandaag is de laatste dag!')}</p><div class="row">${[100, 500].map(n => btn('pay', tl`Los ${eur(n)} af`, { v: n, c: 'alt', off: S.cash < n })).join('')}${btn('pay', tl('Zoveel mogelijk'), { v: 999999, c: 'main', off: S.cash < 1 })}</div></div>` : `<div class="debt"><p>${tl`Schuld bij meneer Krook`}</p><b>${tl`Afgelost`}</b><p>${tl`De winkel is helemaal van jou.`}</p></div>`}
     ${Object.keys(S.loans).map(loanHtml).join('')}
     <dl>${[[tl('Huur vannacht'), eur(rent())], [tl('Gekocht'), s.bought], [tl('Verkocht'), s.sold], [tl('Totale winst op spullen'), eur(s.profit)], [tl('Beste deal'), s.best ? tl`${eur(s.best)} op ${D2(s.bestN)}` : tl('nog geen')]].map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>
-    ${btn('naam', tl('Naam van je zaak'), { c: 'wide alt' })}${btn('talen', tl`Taal: ${LANGS[LANG]}`, { c: 'wide alt' })}${btn('help', tl('Speluitleg'), { c: 'wide alt' })}${btn('restart', tl('Nieuw spel beginnen'), { c: 'wide bad' })}</section>`;
+    ${btn('naam', tl('Naam van je zaak'), { c: 'wide alt' })}${btn('talen', tl`Taal: ${LANGS[LANG]}`, { c: 'wide alt' })}${btn('help', tl('Speluitleg'), { c: 'wide alt' })}${btn('restart', tl('Nieuw spel beginnen'), { c: 'wide bad' })}${btn('bronnen', tl('Makers van de geluiden'), { c: 'bronnen' })}</section>`;
 }
 
 /* ---------- vensters ---------- */
@@ -444,7 +444,7 @@ const ACT = {
   book(v) { if (book(v)) { toast(tl('Weer iets geleerd.')); sound('magic'); } }, pay(v) { payDebt(+v); sound('deal'); },
   payloan(v) { const [k, n] = v.split(':'), r = payLoan(k, +n); if (r === 'af') { toast(tl`${STORES[k].city} is nu helemaal van jou!`); sound('great'); confetti(innerWidth / 2, innerHeight * .4, 60); } else if (r) sound('deal'); },
   look(v) { const h = S.album[v]; modal(`<div class="rays${h ? '' : ' dark'}" style="--c:${RARE[rarity(v)].c}"><i></i>${pic(v, 'pop')}</div><div class="chips mid">${chip(RARE[rarity(v)].n, RARE[rarity(v)].c)}${chip(CATS[ITEMS[v].cat].n, '#fff')}</div><h1>${h ? ITEMS[v].n : tl('Nog niet ontdekt')}</h1><p>${h ? tl`${INFO[v]} Jouw beste exemplaar was ${eur(h)} waard.` : tl('Koop een echt exemplaar om dit plaatje vrij te spelen.')}</p><p class="where">${whereTo(v)}</p>${btn('close', tl('Terug'), { c: 'main wide' })}`, 'reveal'); return 1; },
-  help() { modal(`<h1>${tl`Zo speel je`}</h1>${HELP}<p class="fine">♪ ${KLANKBRON}</p>${btn('close', tl('Terug naar de winkel'), { c: 'main wide' })}`); return 1; },
+  help() { modal(gidsHtml()); return 1; }, bronnen() { modal(`<h1>${tl`Makers van de geluiden`}</h1><p>${KLANKBRON}</p>${btn('close', tl('Terug'), { c: 'main wide' })}`); return 1; },
   restart() { modal(`<h1>${tl`Opnieuw beginnen?`}</h1><p>${tl`Je huidige winkel gaat verloren.`}</p><div class="row">${btn('close', tl('Doorspelen'), { c: 'main' })}${btn('fresh', tl('Nieuw spel'), { c: 'bad' })}</div>`); return 1; },
   close() { modal(''); return 1; }, fresh() { newGame(); ikPas = null; ikBlad = 'lijf'; tab = 'shop'; amountFor = ''; reveal_ = null; loot = null; $('main').innerHTML = ''; }
 };

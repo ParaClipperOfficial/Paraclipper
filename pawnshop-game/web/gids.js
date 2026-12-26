@@ -1,0 +1,68 @@
+// De speluitleg onder Kasboek. Getallen komen uit het spel zelf, dus die kloppen altijd.
+// Verandert er iets aan de regels of komt er iets bij? Werk dan hier het hoofdstuk bij, plus de vertalingen in talen/.
+/** Elk hoofdstuk: [icoon, titel, regels]. */
+const GIDS = () => [
+  ['book', tl('Het doel'), [
+    tl`Los de schuld van ${eur(DEBT)} bij meneer Krook af binnen ${DEADLINE} dagen. Dat doe je in je kasboek.`,
+    tl('Ben je te laat of raakt je kas te ver onder nul, dan is het spel voorbij.'),
+    tl('Is de schuld weg, dan speel je gewoon door: met meer winkels, een voller album en veilingen op de luchthaven.'),
+    tl('Elke nacht betaal je huur. In de krant lees je elke ochtend welke spullen die dag meer of minder waard zijn.')]],
+  ['peep', tl('Kopen'), [
+    tl('Een klant noemt zijn prijs. Bied lager en kom langzaam bij elkaar. Elk bod kost geduld. Is dat op, dan loopt de klant weg.'),
+    tl('Met de loep zie je de staat, en soms of iets nep is. De expert weet het zeker, maar kost geld.'),
+    tl('Vraag waar iets vandaan komt. Klinkt het verdacht, bel dan de politie. Is het echt gestolen, dan krijg je tipgeld. Bij vals alarm daalt je reputatie.'),
+    tl('Een dichte kist kun je schudden om de soort te raden. Je kunt hem ook tegen betaling laten openen.'),
+    tl('Sommige klanten willen ruilen. Een auto bekijk je eerst buiten.')]],
+  ['fake', tl('Nep, gestolen en je reputatie'), [
+    tl('Een vervalsing is bijna niets waard. Geef hem aan bij de politie of zeg eerlijk tegen de koper dat hij nep is. Allebei is goed voor je reputatie.'),
+    tl('Verkoop je nep als echt, dan kan de koper zijn geld terugeisen.'),
+    tl('Vindt agent Visser gestolen spullen, dan neemt hij ze mee en krijg je een boete.'),
+    tl('Hoe beter je reputatie, hoe meer kopers willen betalen.')]],
+  ['shop', tl('Verkopen'), [
+    tl('Alleen wat in je winkel staat, trekt kopers. Spullen in de opslag ziet niemand.'),
+    tl('Kies zelf het prijskaartje. Een lage prijs trekt sneller een koper, een hoge prijs kan meer opbrengen.'),
+    tl('Staan er drie of meer van dezelfde soort, dan betalen kopers er 10% meer voor.'),
+    tl('Knap versleten spullen op, dan worden ze meer waard.'),
+    tl('Raak je iets niet kwijt? Laat het die nacht veilen, of doe het meteen weg voor de helft van de waarde.'),
+    tl('Soms staat er een bestelling in de krant. Lever je op tijd, dan krijg je veel meer dan normaal.')]],
+  ['doos', tl('Belenen'), [
+    tl('Een klant leent geld en laat iets achter in je kluis. Na een paar dagen betaalt hij terug met rente. Komt hij niet, dan is het stuk van jou.'),
+    tl('Hoe meer je uitleent, hoe groter de kans dat de klant niet terugkomt. Een betere kluisruimte geeft meer rente.')]],
+  ['etalage', tl('Je winkel inrichten'), [
+    tl('Kleine spullen liggen in de glazen toonbank en grotere in de vitrine. Schilderijen hangen aan de muur, grote stukken staan op de showvloer en auto\'s op de parkeerplaats.'),
+    tl`Tik op een kast om dichterbij te kijken. Houd een stuk ${VASTHOUDEN / 1000} seconden vast om het te verplaatsen.`,
+    tl('Onder Uitbreiden en dan Verbeteren koop je meer plekken, een betere loep, een alarm en een andere kleur. Voor de hoogste niveaus heb je een groter pand nodig.'),
+    tl('Met kennis schat je prijzen beter. Je leert door te handelen of door boeken te kopen.')]],
+  ['wereld', tl('Panden en winkels'), [
+    tl`Er zijn ${PANDEN.length} panden thuis en ${Object.keys(STORES).length} winkels, je eigen zaak meegeteld. Op de wereldbol zie je waar ze zitten.`,
+    tl('Elke plek heeft een eigen voordeel en eigen spullen. Elk groter pand en elke extra winkel geeft faam, en met meer faam komen er zeldzamere spullen langs.'),
+    tl`Elke nieuwe winkel heeft een eigen schuld, die je binnen ${LOANDAYS} dagen aflost. Lukt dat niet, dan neemt de bank de winkel terug.`,
+    tl('Je staat zelf altijd in één winkel. De andere zijn dicht, tenzij er een beheerder is.')]],
+  ['team', tl('Personeel en beheerders'), [
+    tl('Personeel helpt in de winkel waar jij staat: een expert, een bewaker, een restaurateur en een reclamemaker.'),
+    tl('Een beheerder koopt en verkoopt voor jou in een andere winkel. Je kiest zelf wie waar staat. Neem je een winkel over, dan past die beheerder op de winkel die jij verlaat.'),
+    tl('Je betaalt elke week loon. Is er geen geld, dan vertrekken ze.')]],
+  ['plane', tl('Veilingen'), [
+    tl('Veilingen gaan open als de schuld bij meneer Krook is afgelost. In vier zalen bied je tegen drie rivalen, één zaal per dag.'),
+    tl('In een dichte tas kun je tegen betaling eerst kijken.'),
+    weekRegel()]],
+  ['tools', tl('Opgravingen'), [
+    tl`Een vindplaats heeft ${LAGEN} lagen. Kies steeds een gang; het percentage is precies je kans. Een misser kost een touw. Zijn je touwen op, dan ga je naar huis met alles wat je vond.`,
+    tl`In laag ${SCHATLAAG} ligt de schatkamer, in laag ${LAGEN} het bijzonderste stuk. Haal je laag ${OPENLAAG}, dan gaat de volgende vindplaats open.`,
+    tl`Met training en hoogstens ${TEAMMAX} archeologen wordt je kans groter.`,
+    tl('Een reis duurt een paar dagen. Met personeel blijft je winkel open. Na afloop zie je op een bonnetje wat er thuis gebeurde.'),
+    weekRegel()]],
+  ['album', tl('Album en museumkast'), [
+    tl`Er zijn ${Object.keys(ITEMS).length} verschillende spullen, van gewoon tot legendarisch. Elk echt stuk dat je krijgt, komt in je album.`,
+    tl('Bij 10 en 25 stuks van een soort, en bij een volle soort, krijg je geld en diamanten.'),
+    tl`Zet echte artefacten en opgravingen in je museumkast. Elk stuk laat alle kopers meer betalen, tot ${MUSEUMMAX} stuks.`]],
+  ['', tl('Diamanten, dieren en stijl'), [
+    tl`Elke dag dat je inlogt krijg je diamanten, telkens eentje meer. Dag ${INLOGDAGEN} geeft er ${INLOGTOP}.`,
+    tl('Je krijgt ze ook voor een nieuwe winkel, een afgeloste schuld, je album en de schatkamers.'),
+    tl('Tik bovenin op de diamant voor de stijlwinkel. Daar koop je thema\'s, effecten en huisdieren.'),
+    tl`Elk dier heeft een eigen voordeel en gaat tot niveau ${DIERTOP}. Er helpt één dier tegelijk.`,
+    tl('Je maakt ook je eigen poppetje, met kleding en hoeden.'),
+    tl('Begin je opnieuw, dan houd je je diamanten, stijl, dieren en poppetje.')]]
+];
+const weekRegel = () => tl`Per week zijn ${WEEKGRATIS} veilingen en ${WEEKGRATIS} opgravingen gratis. Daarna kost elke keer diamanten: eerst ${WEEKSTAP}, oplopend tot ${WEEKTOP}. Op maandag begin je weer opnieuw.`;
+const gidsHtml = () => `<div class="gids"><h1>${tl`Zo speel je`}</h1><p>${tl`Tik op een onderwerp om het te openen.`}</p>${GIDS().map(([i, t, r], n) => `<details${n ? '' : ' open'}><summary>${i ? icon(i) : GEM}<b>${t}</b></summary><ul>${r.map(x => `<li>${x}</li>`).join('')}</ul></details>`).join('')}<div class="vast">${btn('close', tl('Terug naar de winkel'), { c: 'main wide' })}</div></div>`;

@@ -579,6 +579,7 @@ TEKST = {
  "Buffet nummer drie van vandaag!": "¡Tercer bufé del día!",
  "Wat in Vegas gebeurt, staat op mijn bon.": "Lo que pasa en Las Vegas sale en mi recibo.",
  "De goochelaar heeft mijn horloge nog.": "El mago todavía tiene mi reloj.",
+ "De stad achter je winkel groeit mee: eerst lampjes en hogere gebouwen, dan luchtballonnen en op het laatst vuurwerk.": "La ciudad detrás de tu tienda crece contigo: primero lucecitas y edificios más altos, luego globos y al final fuegos artificiales.",
  "Hier staat nog niets.": "Aquí todavía no hay nada.",
  "Uit je opslag": "De tu almacén",
  "Plek voor kanonnen, harnassen en ander groot spul": "Sitio para cañones, armaduras y otras piezas grandes",

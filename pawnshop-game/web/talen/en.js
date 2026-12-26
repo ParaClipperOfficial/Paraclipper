@@ -579,6 +579,7 @@ TEKST = {
  "Buffet nummer drie van vandaag!": "Buffet number three today!",
  "Wat in Vegas gebeurt, staat op mijn bon.": "What happens in Vegas is on my receipt.",
  "De goochelaar heeft mijn horloge nog.": "The magician still has my watch.",
+ "De stad achter je winkel groeit mee: eerst lampjes en hogere gebouwen, dan luchtballonnen en op het laatst vuurwerk.": "The city behind your shop grows with you: first lights and taller buildings, then hot-air balloons and finally fireworks.",
  "Hier staat nog niets.": "Nothing here yet.",
  "Uit je opslag": "From your storage",
  "Plek voor kanonnen, harnassen en ander groot spul": "Room for cannons, armour and other large items",

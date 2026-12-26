@@ -36,6 +36,7 @@ const GIDS = () => [
   ['wereld', tl('Winkels en verbouwen'), [
     tl`Er zijn ${Object.keys(STORES).length} winkels, je eigen zaak meegeteld. Op de wereldbol zie je waar ze zitten. Elke winkel heeft een eigen voordeel en eigen spullen. In een andere stad betalen kopers 15% meer voor de specialiteit.`,
     tl`Elke winkel kun je verbouwen: je eerste winkel tot niveau ${PANDEN.length}, een winkel in een andere stad tot niveau ${STADBOUW.n.length}. Je ziet het buiten, binnen, in de opslag en op de parkeerplaats.`,
+    tl('De stad achter je winkel groeit mee: eerst lampjes en hogere gebouwen, dan luchtballonnen en op het laatst vuurwerk.'),
     tl('Wat je aan je eerste winkel verbouwt, helpt al je winkels: meer klanten, meer plek en kopers die meer betalen. Een verbouwing in een andere stad telt alleen daar.'),
     tl('Je verbouwt alleen in de winkel waar je zelf bent. Reis er dus eerst heen.'),
     tl`Bij elke verbouwing komt een schuld, af te lossen in ${LOANDAYS} dagen. Pas daarna kun je die winkel verder verbouwen. Bij je eerste winkel moet ook de schuld bij meneer Krook weg zijn. Ben je te laat, dan draait de bank de verbouwing terug.`,

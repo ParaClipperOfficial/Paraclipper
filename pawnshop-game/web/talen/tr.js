@@ -579,6 +579,7 @@ TEKST = {
  "Buffet nummer drie van vandaag!": "Bugünkü üçüncü açık büfem!",
  "Wat in Vegas gebeurt, staat op mijn bon.": "Vegas'ta olanlar fişimde yazıyor.",
  "De goochelaar heeft mijn horloge nog.": "Sihirbaz hâlâ saatimi vermedi.",
+ "De stad achter je winkel groeit mee: eerst lampjes en hogere gebouwen, dan luchtballonnen en op het laatst vuurwerk.": "Dükkânının arkasındaki şehir de büyür: önce ışıklar ve daha yüksek binalar, sonra balonlar, en sonunda havai fişekler.",
  "Hier staat nog niets.": "Burada henüz bir şey yok.",
  "Uit je opslag": "Depondan",
  "Plek voor kanonnen, harnassen en ander groot spul": "Toplar, zırhlar ve diğer büyük parçalar için yer",

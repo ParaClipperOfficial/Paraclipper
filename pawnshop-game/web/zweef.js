@@ -2,6 +2,11 @@
 // Naar een kast zweven en weer terug: de camera draait en vliegt vanuit de winkelzaal naar wat je aantikt.
 const ZWEEFTIJD = 640;
 let tikX = 0; document.addEventListener('click', e => { tikX = e.clientX; }, true);
+/** Net naast een kast getikt? Dan telt de kast die binnen een duimbreedte ligt. */
+document.addEventListener('click', e => {
+  if (busy || tab !== 'shop' || look !== 'zaal' || !e.target.closest || !e.target.closest('#stage') || e.target.closest('[data-a]')) return;
+  for (const r of [8, 16, 24]) for (let h = 0; h < 8; h++) { const z = document.elementFromPoint(e.clientX + r * Math.cos(h * Math.PI / 4), e.clientY + r * Math.sin(h * Math.PI / 4)), d = z && z.closest('#stage .zone'); if (d) return ACT.kijk(d.dataset.v); }
+});
 /** Waar een kast in de winkelzaal staat, in punten binnen het beeld. Staat hij links en rechts, dan telt de kant waar je tikte. */
 function zoneVak(k) {
   const s = $('stage').getBoundingClientRect(), a = [...document.querySelectorAll(`#stage .zone[data-v="${k}"]`)].map(e => e.getBoundingClientRect()).sort((p, q) => Math.abs(p.x + p.width / 2 - tikX) - Math.abs(q.x + q.width / 2 - tikX))[0]; if (!a) return null;

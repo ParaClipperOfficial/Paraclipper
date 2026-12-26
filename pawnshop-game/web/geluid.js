@@ -2,7 +2,7 @@
 // Geluid. Alles is een echte opname (zie render/geluid.py en de bronnen in de README).
 // De straat van een winkel klinkt buiten helder en binnen gedempt, alsof je door de muur luistert.
 /** De makers van de opnames; staat onderaan de speluitleg. */
-const KLANKBRON = 'kvgarlic, Falcet, gezortenplotz, stephan, Luftrum, gluckose, Lisa Redfern, felix.blume, SDLx, kiddpark, Vanessa Ezekowitz, Ted John (OpenRCT2), Unknown Horizons, Scratch, LinCity-NG, Simutrans, Flare, SUMO. CC0, CC BY, CC BY-SA, Artistic. Edited.';
+const KLANKBRON = 'kvgarlic, Falcet, gezortenplotz, stephan, Luftrum, gluckose, Lisa Redfern, felix.blume, SDLx, kiddpark, Vanessa Ezekowitz, Ted John (OpenRCT2), Unknown Horizons, Scratch, LinCity-NG, Simutrans, Flare, SUMO, OpenGameArt, Tux Paint. CC0, CC BY, CC BY-SA, GPL-2, Artistic. Edited.';
 const KLANK = {}, klaar = {}, bezigMet = {};
 let sBus = null, straat = null, binnen = {}, sNu = null, belT = -99, slaapt = false;
 function soundCtx() {

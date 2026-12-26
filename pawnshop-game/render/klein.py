@@ -95,5 +95,5 @@ def podium(h):
 def hamer():
     clear(); w, g = mat('#7a3f1f', .3, 0, .6, wood=True), mat('#d9b04a', .22, 1.); cone((0, 0, 4.6), 1.05, 1.05, 3.4, w, (0, math.pi / 2, 0)); [cone((x, 0, 4.6), 1.12, 1.12, .22, g, (0, math.pi / 2, 0)) for x in (-1.05, 1.05)]; cone((0, 0, 2), .28, .36, 4.4, w); ball((0, 0, -.2), .42, w); studio(220, 300, -2.2, 2.2, -.4, 5.6, 'hamer')
 J = {**{f'kat-{k}-{f}': (catpic, k, f) for k in CATS for f in range(3)}, **{f'katloop-{k}-{f}': (katloop, k, f) for k in CATS for f in range(8)}, **{f'podium-{h}': (podium, h) for h in POD}, 'hamer': (hamer,)}
-for n in (sys.argv[2].split(',') if len(sys.argv) > 2 else J):
+for n in (() if __name__ != '__main__' else sys.argv[2].split(',') if len(sys.argv) > 2 else J):
     if not os.path.exists(f'{OUT}/{n}.png'): J[n][0](*J[n][1:])

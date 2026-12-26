@@ -12,16 +12,34 @@ const THEMES = {
   ruimte: { n: tl('Ruimtestation'), d: tl('Geen zwaartekracht, wel onderhandelen.'), gems: 220, w: ['#8f9ac4', '#808cb8'], p: 'checks', sky: ['#120a33', '#3a2a86'], view: 'ruimte', top: ['#e6ecff', '#59649a', '#465080'], lamp: '#5cc8ff', a: '#c9c2ff', fall: 'spark' }
 };
 const CATSKINS = {
-  rood: { n: tl('Duit'), d: tl('Rood, rond en altijd bij de kassa.'), b: tl('Klanten hebben 1 extra geduld'), gems: 0, c: ['#ff9a3d', '#fff3d6', '#d96a16'] }, zwart: { n: tl('Schaduw'), d: tl('Brengt geluk, zegt hij zelf.'), b: tl('Halveert de kans op inbraak'), gems: 150, c: ['#4a3f66', '#cfc4e6', '#33294d'] },
-  sneeuw: { n: tl('Sneeuwbal'), d: tl('Wit, pluizig en verwend.'), b: tl('10% meer rente op leningen'), gems: 200, c: ['#fff', '#ffd9e6', '#cfd6e6'], hat: 'bow' }, piraat: { n: tl('Kapitein Klauw'), d: tl('Ruilt alleen voor vis.'), b: tl('Verkopers vragen 6% minder'), gems: 350, c: ['#a8adc0', '#fff', '#7a8098'], hat: 'pirate' },
-  tijger: { n: tl('Miniatuurtijger'), d: tl('Denkt dat hij heel groot is.'), b: tl`${2} extra klanten per dag`, gems: 450, c: ['#ffc23d', '#fff', INK], hat: 'cool' }, koning: { n: tl('Koning Kater'), d: tl('De winkel is eigenlijk van hem.'), b: tl('Panden, winkels en verbeteringen zijn 10% goedkoper'), gems: 700, c: ['#8a6bff', '#fff3d6', '#573bd0'], hat: 'crown' },
-  robot: { n: tl('Robokat 3000'), d: tl('Spint op zonne-energie.'), b: tl('Kopers betalen 8% meer'), gems: 1000, c: ['#b9d6e6', '#7dffd6', '#6d94aa'], hat: 'antenna' }
+  rood: { n: tl('Duit'), d: tl('Rood, rond en altijd bij de kassa.'), gems: 0, c: ['#ff9a3d', '#fff3d6', '#d96a16'] }, zwart: { n: tl('Schaduw'), d: tl('Brengt geluk, zegt hij zelf.'), gems: 150, c: ['#4a3f66', '#cfc4e6', '#33294d'] },
+  sneeuw: { n: tl('Sneeuwbal'), d: tl('Wit, pluizig en verwend.'), gems: 200, c: ['#fff', '#ffd9e6', '#cfd6e6'], hat: 'bow' }, piraat: { n: tl('Kapitein Klauw'), d: tl('Ruilt alleen voor vis.'), gems: 350, c: ['#a8adc0', '#fff', '#7a8098'], hat: 'pirate' },
+  tijger: { n: tl('Miniatuurtijger'), d: tl('Denkt dat hij heel groot is.'), gems: 450, c: ['#ffc23d', '#fff', INK], hat: 'cool' }, koning: { n: tl('Koning Kater'), d: tl('De winkel is eigenlijk van hem.'), gems: 700, c: ['#8a6bff', '#fff3d6', '#573bd0'], hat: 'crown' },
+  robot: { n: tl('Robokat 3000'), d: tl('Spint op zonne-energie.'), gems: 1000, c: ['#b9d6e6', '#7dffd6', '#6d94aa'], hat: 'antenna' },
+  hamster: { n: tl('Knabbel'), d: tl('Hamster. Propt alles in zijn wangen, ook jouw spullen.'), gems: 250, v: 1.300 }, schildpad: { n: tl('Turbo'), d: tl('Schildpad. Heeft zijn eigen huis bij zich en betaalt nergens huur.'), gems: 300, v: .4 },
+  hond: { n: tl('Speurneus Bobbie'), d: tl('Hond. Ruikt een vervalsing al bij de voordeur.'), gems: 400, v: 1.300 }, papegaai: { n: tl('Kapitein Lorre'), d: tl('Papegaai. Praat op de veiling iedereen omver.'), gems: 500, v: 1.800 },
+  koala: { n: tl('Knuffel'), d: tl('Koala. Wie hem ziet, gaat blij naar huis.'), gems: 600, v: .6 }, chinchilla: { n: tl('Stofje'), d: tl('Chinchilla. De zachtste poetsdoek van de stad.'), gems: 850, v: 1.200 }
 };
+/** Wat elk dier doet op niveau 1, 2 en 3. Alleen het dier in je winkel helpt mee. */
+const DIERKRACHT = {
+  rood: [[1, 2, 3], n => tl`Klanten hebben ${n} extra geduld`], zwart: [[50, 65, 80], n => tl`${n}% minder kans op inbraak`], sneeuw: [[10, 13, 16], n => tl`${n}% meer rente op leningen`], piraat: [[6, 8, 10], n => tl`Verkopers vragen ${n}% minder`],
+  tijger: [[2, 3, 4], n => tl`${n} extra klanten per dag`], koning: [[10, 12, 15], n => tl`Panden, winkels en verbeteringen zijn ${n}% goedkoper`], robot: [[8, 10, 12], n => tl`Kopers betalen ${n}% meer`],
+  hamster: [[6, 10, 15], n => tl`${n} extra plekken in je opslag`], schildpad: [[20, 35, 50], n => tl`${n}% minder huur en stroom`], hond: [[30, 45, 60], n => tl`${n}% minder vervalsingen aan je toonbank`],
+  papegaai: [[10, 15, 20], n => tl`Je veilingen brengen ${n}% meer op`], koala: [[40, 70, 100], n => tl`${n}% kans op 1 extra reputatie bij elke deal`], chinchilla: [[30, 45, 60], n => tl`Opknappen is ${n}% goedkoper`]
+}, DIERTOP = 3;
+/** Verbeteren kost een deel van de aankoopprijs; het gratis dier heeft een vaste prijs. */
+const dierNiv = k => S.dier && S.dier[k] || 1, dierPrijs = k => dierNiv(k) >= DIERTOP ? null : Math.max([80, 160][dierNiv(k) - 1], Math.round(CATSKINS[k].gems * [.4, .8][dierNiv(k) - 1] / 10) * 10);
+const dierTekst = (k, n = dierNiv(k)) => DIERKRACHT[k][1](DIERKRACHT[k][0][n - 1]);
+/** De kracht van het dier als het in de winkel is, anders 0. */
+const kracht = k => S.use.cat === k ? DIERKRACHT[k][0][dierNiv(k) - 1] : 0;
+function dierBeter(k) { const c = dierPrijs(k); if (c == null || !S.own.cat.includes(k) || S.gems < c) return false; S.gems -= c; S.dier = { ...S.dier, [k]: dierNiv(k) + 1 }; return true; }
 const EFFECTS = {
   confetti: { n: tl('Confetti'), d: tl('Het klassieke feestje.'), gems: 0, s: '' }, hart: { n: tl('Hartjes'), d: tl('Zaken doen met liefde.'), gems: 30, s: pt('M12 21Q0 12 3 6Q8 0 12 7Q16 0 21 6Q24 12 12 21Z', '#ff4f7a') },
   ster: { n: tl('Sterrenregen'), d: tl('Voor wie wil schitteren.'), gems: 40, s: pt('M12 1L15 9L23 9L17 14L19 22L12 17L5 22L7 14L1 9L9 9Z', '#ffd23f') }, geld: { n: tl('Geldregen'), d: tl('Het regent briefjes!'), gems: 60, s: re(1, 6, 22, 13, '#5ee6a0', 2) + ci(12, 12.5, 4, '#fff') },
-  vis: { n: tl('Visjes'), d: tl('De kat keurt dit goed.'), gems: 60, s: `<g transform="scale(.6) translate(0 8)">${fish('#5cc8ff', '#fff')}</g>` }, diamant: { n: tl('Diamanten'), d: tl('Subtiel is anders.'), gems: 90, s: pt('M6 4H18L23 10L12 22L1 10Z', '#7de8ff') + pt('M12 22L8 10H16Z', '#fff') }
+  vis: { n: tl('Visjes'), d: tl('Je huisdier keurt dit goed.'), gems: 60, s: `<g transform="scale(.6) translate(0 8)">${fish('#5cc8ff', '#fff')}</g>` }, diamant: { n: tl('Diamanten'), d: tl('Subtiel is anders.'), gems: 90, s: pt('M6 4H18L23 10L12 22L1 10Z', '#7de8ff') + pt('M12 22L8 10H16Z', '#fff') }
 };
-const STYLES = { th: THEMES, cat: CATSKINS, fx: EFFECTS };
+/* Van goedkoop naar duur, katten en andere dieren door elkaar. */
+const DIEREN = Object.fromEntries(Object.entries(CATSKINS).sort((a, b) => a[1].gems - b[1].gems));
+const STYLES = { th: THEMES, cat: DIEREN, fx: EFFECTS };
 /** Pakketten voor echt geld. Pas te koop als de app via Google Play loopt; zie README. */
 const PACKS = [{ id: 'gems_100', g: 100, eur: '€1,99' }, { id: 'gems_300', g: 300, eur: '€4,99' }, { id: 'gems_700', g: 700, eur: '€9,99' }];

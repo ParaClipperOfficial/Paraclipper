@@ -79,7 +79,7 @@ const DULL = [260, 6];
 const ODDS_LOW = [34, 40, 22, 3.6, .4], ODDS_HIGH = [16.5, 27.5, 30.75, 19.1, 6.15], ODDS_TOP = [8, 18, 32, 29, 13];
 const odds = (f = fame()) => f <= FAMEKNIK ? ODDS_LOW.map((a, i) => a + (ODDS_HIGH[i] - a) * f / FAMEKNIK) : ODDS_HIGH.map((a, i) => a + (ODDS_TOP[i] - a) * Math.min(1, (f - FAMEKNIK) / (FAMEMAX - FAMEKNIK)));
 /** De kat die nu in de winkel zit, geeft een voordeel. */
-const kat = k => S.use.cat === k, KORTING = .9, kost = n => kat('koning') ? nice(n * KORTING) : n;
+const kost = n => kracht('koning') ? nice(n * (1 - kracht('koning') / 100)) : n;
 /** Diamanten zijn schaars: je krijgt ze alleen voor grote mijlpalen. */
 const GEMS = { half: 2, veel: 4, soort: 15, winkel: 5, lening: 5, schuld: 10, graf: 3 };
 const gem = n => { S.gems += n; };
@@ -129,6 +129,7 @@ function upgradeSave() {
   if (!S.boss) { S.boss = {}; S.branch = {}; }
   if (S.gems == null) { S.gems = 0; S.own = { th: ['klassiek'], cat: ['rood'], fx: ['confetti'] }; S.use = { th: 'klassiek', cat: 'rood', fx: 'confetti' }; S.stores = ['thuis']; S.at = 'thuis'; }
   if (!S.inlog) S.inlog = { n: 0, d: '' };
+  if (!S.dier) S.dier = {};
   if (!S.own.ik) S.own.ik = [];
   if (!S.ik) S.ik = ikNieuw();
   if (!S.ik.v) ikOpruimen();
@@ -185,7 +186,7 @@ const showcase = () => S.stock.filter(i => i.shown), storage = () => S.stock.fil
 const binder = () => storage().filter(i => D(i).card), bulky = () => storage().length - binder().length;
 /** De vitrine, de muur, de toonbank en de showvloer hebben elk hun eigen plekken: elk leeg vak dat je ziet, kun je vullen. */
 const balieCap = () => 12 + 2 * S.up.toonbank + 2 * S.pand;
-const showCap = () => 4 + 2 * S.up.vitrine + PANDEN[S.pand].show, muurCap = () => { const m = Math.max(6, Math.ceil(showCap() / 2)), p = m > 18 ? 18 : 6; return Math.ceil(m / p) * p; }, storeCap = () => 6 + 6 * S.up.opslag + PANDEN[S.pand].store;
+const showCap = () => 4 + 2 * S.up.vitrine + PANDEN[S.pand].show, muurCap = () => { const m = Math.max(6, Math.ceil(showCap() / 2)), p = m > 18 ? 18 : 6; return Math.ceil(m / p) * p; }, storeCap = () => 6 + 6 * S.up.opslag + PANDEN[S.pand].store + kracht('hamster');
 /** Drie of meer spullen van dezelfde soort in de etalage: kopers betalen er 10% meer voor. */
 const themed = cat => showcase().filter(i => D(i).cat === cat).length >= 3;
 /** Op het kaartje van een kopie staat de prijs van een echte; dat is jouw risico. */
@@ -239,7 +240,7 @@ function guess(it) {
 }
 function newGame() {
   // je diamanten, gekochte stijl, poppetje en inlogdagen zijn van jou en niet van de winkel: die gaan mee naar een nieuw spel
-  const mijn = S && S.own ? { gems: S.gems, own: S.own, use: S.use, inlog: S.inlog, ik: S.ik && { ...S.ik, klaar: 0 }, stores: ['thuis'], at: 'thuis' } : {};
+  const mijn = S && S.own ? { gems: S.gems, own: S.own, use: S.use, dier: S.dier || {}, inlog: S.inlog, ik: S.ik && { ...S.ik, klaar: 0 }, stores: ['thuis'], at: 'thuis' } : {};
   S = { v: SAVE_VERSION, day: 1, cash: 750, debt: DEBT, rep: 50, stock: [], pawns: [], know: { spul: 2 }, up: { vitrine: 0, vloer: 0, toonbank: 0, opslag: 0, kluis: 0, thee: 0, zaal: 0, loep: 0, bank: 0, slot: 0, bord: 0, parkeer: 0 }, loans: {},
     ev: EVENTS[0], left: 5, c: null, phase: 'intro', order: null, museum: [], album: {}, setDone: null, pand: 0, wall: 'groen', walls: ['groen'], later: [], repairs: 0, uid: 1, report: [], won: false, first: true,
     today: { in: 0, out: 0 }, stat: { bought: 0, sold: 0, profit: 0, best: 0, bestN: '' }, ...mijn };
@@ -248,7 +249,7 @@ function newGame() {
 function makeItem(id) {
   const d = ITEMS[id];
   const trait = R() < .38 ? pick(Object.keys(TRAITS).filter(t => TRAITS[t].c.includes(d.cat))) : null;
-  return { uid: S.uid++, id, trait, cond: pick([0, 1, 1, 2, 2, 3]), fake: R() < d.fake * plus('echt', 1), stolen: R() < .1, v: d.base * rnd(.75, 1.3) * (trait ? TRAITS[trait].m : 1), bias: rnd(-1, 1), paid: 0, shown: false, tag: 1.2 };
+  return { uid: S.uid++, id, trait, cond: pick([0, 1, 1, 2, 2, 3]), fake: R() < d.fake * plus('echt', 1) * (1 - kracht('hond') / 100), stolen: R() < .1, v: d.base * rnd(.75, 1.3) * (trait ? TRAITS[trait].m : 1), bias: rnd(-1, 1), paid: 0, shown: false, tag: 1.2 };
 }
 const WONDERKANS = .008;
 function randomId() {
@@ -294,7 +295,7 @@ function nextCustomer() {
 function newCustomer() {
   if (S.left <= 0) return closeDay();
   S.left--; S.door = S.day;
-  const p = person(), T = TYPES[p.type], extra = S.up.thee + (kat('rood') ? 1 : 0) + plus('geduld'), base = { p, pat: T.pat + extra, patMax: T.pat + extra, mood: 1, done: null };
+  const p = person(), T = TYPES[p.type], extra = S.up.thee + kracht('rood') + plus('geduld'), base = { p, pat: T.pat + extra, patMax: T.pat + extra, mood: 1, done: null };
   if (!S.first && R() < (S.ev.cop || .035)) {
     const hit = S.stock.filter(i => i.stolen);
     S.c = { ...base, t: 'cop', p: { name: tl('Agent Visser'), type: tl('kenner'), seed: 77, cop: 1 }, done: 'info', hit: hit.map(i => D(i).n) };
@@ -311,7 +312,7 @@ function newCustomer() {
     const w = sellable.map(i => i.tag ** -3); let r = R() * w.reduce((x, y) => x + y, 0);
     const it = sellable.find((_, i) => (r -= w[i]) <= 0) || sellable[0], rich = 1 + RICH[S.up.bord] / 100;
     // Wie niet weet dat iets nep is, betaalt de prijs van een echte. Het kaartje verraadt niets.
-    const max = nice(looks(it) * rnd(.8, 1.25) * T.buyer * (.9 + S.rep / 500) * (1 + MUSEUM[S.up.zaal] / 100 * Math.min(MUSEUMMAX, S.museum.length)) * (1 + .03 * S.pand) * rich * (kat('robot') ? 1.08 : 1) * (1 + plus('koper')) * (themed(D(it).cat) ? 1.1 : 1) * (special(D(it).cat) ? 1.15 : 1) * (1 + (it.tag - 1.2) * .15));
+    const max = nice(looks(it) * rnd(.8, 1.25) * T.buyer * (.9 + S.rep / 500) * (1 + MUSEUM[S.up.zaal] / 100 * Math.min(MUSEUMMAX, S.museum.length)) * (1 + .03 * S.pand) * rich * (1 + kracht('robot') / 100) * (1 + plus('koper')) * (themed(D(it).cat) ? 1.1 : 1) * (special(D(it).cat) ? 1.15 : 1) * (1 + (it.tag - 1.2) * .15));
     const label = nice(looks(it) * it.tag), full = max >= label, bid = full ? label : nice(max * rnd(.5, .75));
     S.c = { ...base, t: 'buy', uid: it.uid, max, bid, full, say: say(full ? 'tag' : 'buy') };
     if (it.fake && p.type === 'kenner') { S.c.spots = true; }
@@ -326,7 +327,7 @@ function newCustomer() {
   } else {
     const it = makeItem(S.first ? 'gettoblaster' : randomId());
     if (S.first) { it.fake = it.stolen = false; it.cond = 2; p.type = 'aardig'; base.pat = 6; }
-    const pawn = !S.first && R() < .25, idea = looks(it) * rnd(.4, .72) * T.seller * (it.stolen ? .6 : 1) * (kat('piraat') ? .94 : 1) * (1 - plus('koop'));
+    const pawn = !S.first && R() < .25, idea = looks(it) * rnd(.4, .72) * T.seller * (it.stolen ? .6 : 1) * (1 - kracht('piraat') / 100) * (1 - plus('koop'));
     if (pawn) { it.stolen = false; }
     const min = nice(idea * (pawn ? .65 : 1));
     S.c = { ...base, t: pawn ? 'pawn' : 'sell', it, min, ask: nice(min * rnd(1.25, 1.9)), days: ri(3, 5), say: say(pawn ? 'pawn' : 'sell') };
@@ -337,7 +338,7 @@ function newCustomer() {
 const buitenKlant = c => !!c && c.t !== 'cop' && !c.box && isBig(c.it || c.sold || S.stock.find(i => i.uid === c.uid) || { id: 'ring' }), moetMee = c => buitenKlant(c) && !c.mee && !c.done;
 const cItem = () => S.c.it || S.stock.find(i => i.uid === S.c.uid);
 function tire(n) { const c = S.c; c.pat -= n; c.mood = n > 1 ? 0 : c.pat <= 2 ? 0 : 1; if (c.pat <= 0) { c.done = 'gone'; c.mood = 0; c.say = say('gone'); } }
-function end(kind, line) { if (kind === 'deal' && plus('vrolijk')) rep(1); S.c.done = kind; S.c.mood = kind === 'deal' ? 2 : 0; S.c.say = line; }
+function end(kind, line) { if (kind === 'deal' && plus('vrolijk')) rep(1); if (kind === 'deal' && R() * 100 < kracht('koala')) rep(1); S.c.done = kind; S.c.mood = kind === 'deal' ? 2 : 0; S.c.say = line; }
 /** Goed kijken: staat zichtbaar, scherpere schatting, en soms val je over een vervalsing. */
 function loupe(it) {
   const d = D(it); it.insp = true;
@@ -389,7 +390,7 @@ function acquire(price) {
   else { reveal(it); S.stock.push(it); S.stat.bought++; rep(1); }
   end('deal', c.t === 'pawn' ? tl`Dank je! Over ${c.days} dagen kom ik terug.` : say('yes'));
 }
-const interest = () => (INTEREST[S.up.kluis] + (kat('sneeuw') ? 10 : 0) + plus('rente')) / 100;
+const interest = () => (INTEREST[S.up.kluis] + kracht('sneeuw') + plus('rente')) / 100;
 const canTake = () => !S.c.it || S.c.t === 'pawn' || (isBig(S.c.it) ? canShow(S.c.it) : D(S.c.it).card || bulky() < storeCap());
 /** Bod van de speler op iets wat een klant verkoopt of beleent. */
 function offer(n) {
@@ -425,7 +426,7 @@ function police() {
   else { rep(-6); c.note = tl('Vals alarm. Het verhaal klopte, en de klant is woedend.'); end('gone', tl('Schandalig! Hier kom ik nooit meer.')); }
 }
 const refuse = () => { S.c.done = 'gone'; S.c.mood = 1; S.c.say = tl('Jammer. Dan niet. Fijne dag!'); };
-const repairCost = it => Math.round(CATS[D(it).cat].repair * (1 - REPAIR[S.up.bank] / 100) * (hired('klus') ? .5 : 1));
+const repairCost = it => Math.round(CATS[D(it).cat].repair * (1 - REPAIR[S.up.bank] / 100) * (hired('klus') ? .5 : 1) * (1 - kracht('chinchilla') / 100));
 const repairsLeft = () => S.up.bank + 1 + (hired('klus') ? 3 : 0) + plus('herstel') - S.repairs;
 function repair(it) { const k = repairCost(it); if (it.cond > 2 || S.cash < k || repairsLeft() < 1) return; S.cash -= k; S.today.out += k; it.paid += k; it.cond++; S.repairs++; learn(D(it).cat); return true; }
 function auction(it) { S.stock = S.stock.filter(i => i !== it); S.later.push({ k: 'auction', it }); }
@@ -447,7 +448,7 @@ function paint(k) { const p = verfPlek(); if (k !== 'eigen' && !S.walls.includes
 const BOOKS = [200, 450, 900, 2500, 6000, 14000], bookCost = cat => BOOKS[level(cat)];
 function book(cat) { const k = bookCost(cat); if (level(cat) >= KNOWMAX || S.cash < k) return; S.cash -= k; S.today.out += k; S.know[cat] = KNOW[level(cat)]; return true; }
 function payDebt(n) { n = Math.min(n, S.cash, S.debt); if (n <= 0) return; S.cash -= n; S.debt -= n; if (!S.debt && !S.won) { S.won = true; gem(GEMS.schuld); S.phase = 'won'; } }
-const rent = () => Math.min(120, 20 + S.day * 2) + PANDEN[S.pand].rent;
+const rent = () => Math.round((Math.min(120, 20 + S.day * 2) + PANDEN[S.pand].rent) * (1 - kracht('schildpad') / 100));
 /** Nacht: huur, veiling, leningen, inbraak, en daarna de krant van morgen. */
 function closeDay() {
   const out = [], add = (t, m = 0) => { out.push({ t, m }); S.cash += m; };
@@ -457,7 +458,7 @@ function closeDay() {
   for (const l of S.later) {
     if (l.k === 'refund') { add(tl`${l.name} ontdekte dat de verkochte ${D2(l.n)} nep was en kreeg het geld terug`, -l.price); rep(-8); S.stat.profit -= l.price; }
     else if (l.it.fake) add(tl`Veiling: ${D(l.it).n} geweigerd, het is een vervalsing. Keuringskosten`, -25);
-    else { const m = nice(worth(l.it) * rnd(.55, .95) * (1 + plus('veiling'))); add(tl`Veiling: ${D(l.it).n} verkocht`, m); S.stat.sold++; S.stat.profit += m - l.it.paid; }
+    else { const m = nice(worth(l.it) * rnd(.55, .95) * (1 + plus('veiling')) * (1 + kracht('papegaai') / 100)); add(tl`Veiling: ${D(l.it).n} verkocht`, m); S.stat.sold++; S.stat.profit += m - l.it.paid; }
   }
   S.later = [];
   for (const k of S.stores) if (k !== S.at) S.boss[k] ? bossDay(k, add) : add(tl`${STORES[k].city} was dicht: er is geen beheerder`);
@@ -468,7 +469,7 @@ function closeDay() {
     else { p.it.paid = p.loan; reveal(p.it); if (p.at && p.at !== S.at) { p.it.by = 1; branch(p.at).stock.push(p.it); } else S.stock.push(p.it); add(tl`${p.name} kwam niet terug. ${D(p.it).n} is nu van jou`); }
     return false;
   });
-  if (inside().length && S.day > 4 && R() < BREAKIN[S.up.slot] * (kat('zwart') ? .5 : 1) * plus('inbraak', 1)) { if (hired('wacht') && R() < .8) { rep(2); add(tl`${staffName('wacht')} betrapte een inbreker. Alles staat er nog!`); } else { const it = pick(inside()); S.stock = S.stock.filter(i => i !== it); add(tl`Inbraak! Gestolen uit de etalage: ${D(it).n}`); } }
+  if (inside().length && S.day > 4 && R() < BREAKIN[S.up.slot] * (1 - kracht('zwart') / 100) * plus('inbraak', 1)) { if (hired('wacht') && R() < .8) { rep(2); add(tl`${staffName('wacht')} betrapte een inbreker. Alles staat er nog!`); } else { const it = pick(inside()); S.stock = S.stock.filter(i => i !== it); add(tl`Inbraak! Gestolen uit de etalage: ${D(it).n}`); } }
   payroll(add); loansDue(add);
   if (S.order && S.order.due < S.day) { out.push({ t: tl`De bestelling voor ${ITEMS[S.order.id].n} is verlopen`, m: 0 }); S.order = null; }
   if (!S.order && S.day > 2 && R() < .5) { const id = pick(Object.keys(ITEMS).filter(i => ITEMS[i].base < 300 + S.day * 90 && ITEMS[i].base >= 60 && !RARECATS.includes(ITEMS[i].cat))); S.order = { id, pay: nice(ITEMS[id].base * rnd(1.6, 2.1)), due: S.day + 6 }; }

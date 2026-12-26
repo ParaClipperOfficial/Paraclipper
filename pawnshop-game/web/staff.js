@@ -8,7 +8,7 @@ const STAFF = {
 Object.values(STAFF).forEach((s, i) => s.F.nr = 52 + i);
 const hired = k => !!(S.staff && S.staff[k]), staffName = k => STAFF[k].F.name;
 /** Hoeveel klanten er per dag langskomen. */
-const custMax = () => 5 + S.up.bord + PANDEN[S.pand].cust + staffCust('promo') + (kat('tijger') ? 2 : 0) + plus('klant');
+const custMax = () => 5 + S.up.bord + PANDEN[S.pand].cust + staffCust('promo') + kracht('tijger') + plus('klant');
 const staffCust = k => k === 'promo' && hired(k) ? 2 : 0;
 /** De eerste week betaal je vooraf. */
 function hire(k) {

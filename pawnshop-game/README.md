@@ -24,7 +24,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `ik.js`: je eigen poppetje, opgebouwd uit losse lagen (`img/ik-*`, plekken in `ikplek.js`), met heren- en dameskleding, hoeden en prijzen. Aan de toonbank zie je jezelf van achteren (aan of uit te zetten), in de zaal van voren
   - `inlog.js`: de dagelijkse inlogbonus (dag 1 geeft 1 diamant, dag 100 geeft er 200). Diamanten, stijl, poppetje en inlogdagen blijven bij een nieuw spel
   - `ui.js`, `MENU` en `LEAF`: de groepen en bladen onder Uitbreiden; `LOOKS` in `views.js` bepaalt de volgorde van de aanzichten
-  - `kat.js`: de kat die rondloopt in de zaal, bij de parkeerplaats of in de opslag, en miauwt als je hem aantikt (stroken `img/katloop-<soort>.webp` van acht stappen, uit `render/klein.py`)
+  - `kat.js`: je huisdier (katten, hond, hamster, schildpad, koala, chinchilla, papegaai) dat rondloopt in de zaal, bij de parkeerplaats of in de opslag, en van zich laat horen als je het aantikt (beelden uit `render/klein.py` en `render/dieren.py`, op een strook gezet met `render/katstrook.py`; prijzen, voordelen en niveaus staan in `themes.js`)
   - `geluid.js` en `klank/`: echte opnames per winkel, de deurbel, voetstappen en alle korte geluiden (gebouwd met `render/geluid.py`)
   - `versleep.js`: vaste plekken voor spullen, en twee seconden vasthouden om iets te verplaatsen
   - `mob.js`: laat klanten en voorbijgangers lopen, kijken en praten; de vijftig personages staan in `FOLK` in `people.js`
@@ -77,5 +77,7 @@ Alle geluiden zijn echte opnames, bijgesneden en gemengd met `render/geluid.py`.
 | Munten | Flare | CC BY-SA 3.0 |
 | Deur open en dicht | Vanessa Ezekowitz (Home Decor) | CC BY-SA 4.0 |
 | Claxons | Eclipse SUMO | CC0 |
+| Hond, knabbelen (schildpad) | OpenGameArt, via npm-pakket game-sound-effects | CC0 |
+| Koala, papegaai (kraai), hamster (muis), chinchilla (konijn) | Tux Paint Stamps | GPL-2 |
 
 De auto's op de parkeerplaats komen uit `render/autos.py`: `python3 autos.py <uitmap>`.

@@ -34,18 +34,10 @@ function ikLagen(o, achter) {
 const ikPlaat = (o, kop) => { const y = o.g === 'm' ? 0 : 92; return `<svg viewBox="${kop ? o.hoed ? `50 ${y + 20} 320 330` : `90 ${y + 100} 240 260` : `0 ${y} 420 ${1260 - y}`}" aria-hidden="true">${ikLagen(o)}</svg>`; };
 /** Aan de toonbank kijk je over je eigen schouder mee naar de klant; je kunt jezelf daar ook verbergen. */
 const ikRug = () => `<g class="ikbalie" id="ikbalie"${S.ik.weg ? ' visibility="hidden"' : ''} transform="translate(${334 - 210 * .62} ${S.ik.g === 'm' ? 74 : 30}) scale(.62)" pointer-events="none"><g class="breathe">${ikLagen(S.ik, 1)}</g></g>`;
-/** In de winkelzaal sta je achter de vitrine, tussen de toonkast en de wand, zodat het pad vrij blijft voor klanten; cm = 180 of 168, net als de klanten.
-    spullen = [{ x, y, k }] uit de wandkasten: je staat links bij de kassa, op de plek waar je daar het minst voor staat. Alles onder het blad van de toonkast valt weg achter die kast. */
-const ikZaal = (spullen, zf) => {
-  const m = S.ik.g === 'm', cm = m ? 180 : 168, top = m ? 175 : 267, X = 66; let best = null;
-  for (const z of [1.8, 2, 2.25, 2.5]) for (const s of [-1]) {
-    const k = 4 / z, x = 200 + s * X * k, b = 9 * k, kop = 138 + (52 - cm / 3) * k, score = spullen.reduce((n, o) => n + Math.max(0, Math.min(x + b, o.x + o.k / 2) - Math.max(x - b, o.x - o.k / 2)) * Math.max(0, o.y - Math.max(kop, o.y - o.k)), 0) + z * 4 + (s > 0 ? 1 : 0);
-    if (!best || score < best.score) best = { score, s, k, x };
-  }
-  const { s, k, x } = best, sc = k * cm / 300 * 100 / (1240 - top), r = n => n.toFixed(1), lijn = (q, d) => r(138 + q * d), a = Math.abs(x - 200) - 22 * k, b = Math.abs(x - 200) + 22 * k, px = d => r(200 + s * d);
-  // de stijlen tussen de ruiten, op dezelfde plek als in het beeld (render/rooms.py): voor en achter in de kast
-  const ng = zf < 3 ? 2 : zf < 4.5 ? 3 : zf < 5 ? 4 : 5, g1 = 168 / (zf - .45), stijl = Array.from({ length: ng + 1 }, (_, i) => 188 * (g1 / 188) ** (i / ng)).flatMap(d => [[d, 42], [d * 63.5 / 42, 63.5]]).filter(([d]) => d > a && d < b).map(([d, q]) => `<path d="M${px(d)} ${lijn(10 / q, d)}V${lijn(36 / q, d)}" stroke="#8d9499" stroke-opacity=".65" stroke-width="${r(d / q * .55)}"/>`).join('');
-  return `<g id="ikzaal" pointer-events="none"><clipPath id="achterkast"><path d="M${px(a)} -60H${px(b)}V${lijn(36 / 64, b)}L${px(a)} ${lijn(36 / 64, a)}Z"/></clipPath><g clip-path="url(#achterkast)"><g transform="translate(${r(x)} ${r(138 + 52 * k)}) scale(${sc.toFixed(4)}) translate(-210 -1240)">${ikLagen(S.ik)}</g><path d="M${px(a)} ${lijn(10 / 64, a)}L${px(b)} ${lijn(10 / 64, b)}L${px(b)} ${lijn(36 / 64, b)}L${px(a)} ${lijn(36 / 64, a)}Z" fill="#e6f3f81c"/><path d="M${px(a)} ${lijn(10.4 / 64, a)}L${px(b)} ${lijn(10.4 / 64, b)}" stroke="#9aa1a7" stroke-opacity=".75" stroke-width="${r(.8 * k)}"/>${stijl}</g></g>`;
+/** In de winkelzaal sta je recht achter de kassa, op een vlonder zodat je er bovenuit komt; cm = 180 of 168, net als de klanten. De houten balie die er daarna overheen komt, verbergt je benen. */
+const ikZaal = () => {
+  const m = S.ik.g === 'm', cm = m ? 180 : 168, top = m ? 175 : 267, k = 4 / 1.45, sc = k * cm / 300 * 100 / (1240 - top), r = n => n.toFixed(1);
+  return `<g id="ikzaal" pointer-events="none"><g transform="translate(6 ${r(138 + (52 - 9) * k)}) scale(${sc.toFixed(4)}) translate(-210 -1240)"><g class="breathe">${ikLagen(S.ik)}</g></g></g>`;
 };
 const ikOog = () => `<button type="button" id="ikoog" data-a="ikoog" aria-pressed="${!S.ik.weg}" aria-label="${S.ik.weg ? tl('Laat mij zien aan de toonbank') : tl('Verberg mij aan de toonbank')}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-7 8-7s8 2 8 7"/>${S.ik.weg ? '<path d="M3 3l18 18"/>' : ''}</svg></button>`;
 

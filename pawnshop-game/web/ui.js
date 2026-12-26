@@ -109,6 +109,8 @@ function hint() {
 const MOODTXT = { haast: tl('heeft haast'), sluw: tl('is een sluwe vos'), naief: tl('weet er weinig van'), trots: tl('is snel beledigd'), aardig: tl('is vriendelijk'), kenner: tl('is een kenner') };
 function panel() {
   const c = S.c;
+  if (!c && gekozen()) return `${card(gekozen(), 0)}${look in KAST ? '' : btn('next', S.left ? tl('Laat klant binnen') : tl('Sluit de winkel'), { c: 'main wide' })}`;
+  if (!c && look in KAST) return kastPaneel();
   if (!c) return `<h2>${S.left ? S.at === 'thuis' ? PANDEN[S.pand].n : `${STORES[S.at].n}, ${STORES[S.at].city}` : tl('Sluitingstijd')}</h2><p>${S.ev.c || S.ev.cop ? `<b>${tl`Nieuws:`}</b> ${S.ev.t}` : S.left && !isOpen() ? tl('Je winkel is nog dicht. Laat je eerste klant binnen, dan gaat de deur open.') : S.left ? tl('Je hoort de deurbel al bijna gaan.') : tl('Tijd om de kas op te maken.')}</p>${coachHtml(null)}${btn('next', S.left ? tl('Laat klant binnen') : tl('Sluit de winkel'), { c: 'main wide' })}<div class="idle">${S.debt ? `<div class="goal"><p><span>${tl`Schuld ${eur(S.debt)}`}</span><span>${S.won ? '' : days(Math.max(1, DEADLINE - S.day + 1))}</span></p><div class="prog"><i style="width:${Math.max(0, 100 - S.debt / DEBT * 100)}%"></i></div></div>` : ''}${S.order ? orderHtml(S.order) : ''}<div class="row">${btn('tab', tl('Stijlwinkel'), { v: 'style', c: 'alt' })}${btn('cities', tl('Winkels'), { c: 'alt' })}</div>${btn('team', tl`Personeel${Object.keys(S.staff).length ? ` (${Object.keys(S.staff).length}/4)` : tl(' inhuren')}`, { c: 'alt wide' })}${S.auc || Object.keys(HALLS).some(airReady) ? btn('port', S.auc ? tl('Terug naar de veiling') : tl('Naar de luchthaven'), { c: 'alt wide' }) : ''}</div>`;
   const it = c.t === 'cop' ? null : cItem() || c.sold, next = btn('next', S.left ? tl('Volgende klant') : tl('Sluit de winkel'), { c: 'main wide' });
   if (c.done) {
@@ -127,15 +129,15 @@ function panel() {
 }
 const cur = it => S.stock.find(i => i.uid === it.uid);
 /** Bouwt de winkel alleen opnieuw als er een andere klant is, zodat animaties doorlopen. */
-let look = 'buiten', lookFor = '', staatEr = ''; // staatEr: welke klant al is binnengelopen, die blijft daarna staan
+let plaats = '', look = 'buiten', lookFor = '', staatEr = ''; // staatEr: welke klant al is binnengelopen, die blijft daarna staan
 function shop() {
   ['balie', 'vitrine', 'muur', 'vloer', 'parkeer'].forEach(zetels);
   const c = S.c, visit = [S.day, S.left, c ? c.p.seed + c.t : '-'].join(); if (visit !== lookFor) { lookFor = visit; look = c ? werkplek() : isOpen() ? 'zaal' : 'buiten'; vel = 0; }
   if (look === 'balie' && !c) { look = 'zaal'; vel = 0; }
   vel = Math.max(0, Math.min(vel, vellen(look) - 1));
-  const key = [zaak, look, vel, look === 'balie' ? '' : S.stock.map(i => i.uid + (i.shown ? tagPrice(i) + 'p' + i.plek : '')).join() + S.pawns.length, S.day, S.left, c ? c.p.seed + c.t + (c.box ? 'dicht' : '') + (c.mee ? 'mee' : '') : '-', S.pand, showCap(), vloerCap(), lotCap(), verfVan(), S.use.th, S.use.cat, S.at, JSON.stringify(S.ik)].join().replace(/"/g, ''), m = $('main'); let st = $('stage'), fresh = !st || st.dataset.key !== key;
+  const key = [zaak, look, vel, look === 'balie' ? '' : S.stock.map(i => i.uid + (i.shown ? tagPrice(i) + 'p' + i.plek : '')).join() + S.pawns.length, S.day, S.left, c ? c.p.seed + c.t + (c.box ? 'dicht' : '') + (c.mee ? 'mee' : '') : '-', S.pand, showCap(), vloerCap(), lotCap(), verfVan(), S.use.th, S.use.cat, S.at, JSON.stringify(S.ik)].join().replace(/"/g, ''), m = $('main'), zelfde = plaats === look + vel, py = $('panel') ? $('panel').scrollTop : 0; plaats = look + vel; let st = $('stage'), fresh = !st || st.dataset.key !== key;
   if (fresh) {
-    const smal = c && look === werkplek(); m.innerHTML = `<section class="stage${isOpen() ? ' open' : ''}${smal ? '' : ' ruim'}" id="stage" data-key="${key}">${look === 'balie' ? shopSvg() : VIEW[look]()}<div id="bub"></div><div id="stamp"></div><div id="praat" hidden></div>${smal ? viewNav(look) : ''}${look === 'balie' ? ikOog() : ''}</section>${smal ? '' : viewNav(look)}<section class="panel" id="panel"></section>`; st = $('stage');
+    const smal = c && look === werkplek(); m.innerHTML = `<section class="stage${isOpen() ? ' open' : ''}${smal ? '' : ' ruim'}" id="stage" data-key="${key}">${look === 'balie' ? shopSvg() : VIEW[look]()}<div id="bub"></div><div id="stamp"></div><div id="praat" hidden></div>${smal ? viewNav(look) : ''}${look === 'balie' ? ikOog() : ''}${look in KAST ? terugKnop() : ''}</section>${smal ? '' : viewNav(look)}<section class="panel" id="panel"></section>`; st = $('stage');
     if (c && look === werkplek()) {
       const nieuw = staatEr !== visit + look; staatEr = visit + look;
       $('who').innerHTML = `<g${nieuw ? ' class="enter"' : ''}><g class="breathe" id="face"></g></g>`;
@@ -146,7 +148,7 @@ function shop() {
     }
   }
   if (fresh) mobStart(look);
-  if (!home && !S.versleept && !S.sleeptip && !c && (look === 'zaal' ? showcase().some(i => !isBig(i)) : ['vitrine', 'muur', 'vloer', 'parkeer'].includes(look) && inGroep(look).length)) { S.sleeptip = 1; toast(tl('Houd iets 2 seconden vast om het te verplaatsen.')); }
+  if (!home && !S.versleept && !S.sleeptip && !c && (look in KAST || look === 'parkeer') && inGroep(KAST[look] || look).length) { S.sleeptip = 1; toast(tl('Houd iets 2 seconden vast om het te verplaatsen.')); }
   const sh = opPlek('vitrine').map(i => [i.uid, i.plek]).join() + showCap(); if ($('shelves') && $('shelves').dataset.n !== sh) { if (!fresh) $('shelves').innerHTML = shelfSvg(); $('shelves').dataset.n = sh; }
   if (c && look === werkplek()) {
     const f = $('face'), sig = c.mood + '|' + c.done + '|' + c.pat;
@@ -157,7 +159,7 @@ function shop() {
     if (c.done === 'deal' && (c.t === 'buy' || c.t === 'pawn' || cur(c.it))) $('thing').setAttribute('class', c.t === 'buy' ? 'sold' : c.mee ? '' : 'mine');
     speak();
   }
-  $('panel').innerHTML = panel(); hint();
+  $('panel').innerHTML = panel(); hint(); if (fresh && zelfde) $('panel').scrollTop = py; merkKeuze();
   document.querySelectorAll('.pulse').forEach(e => e.classList.remove('pulse')); const h = document.querySelector('.coach'), t = h && $(h.dataset.hint); if (t) t.classList.add('pulse');
 }
 function stamp(t, good) { const e = $('stamp'); if (e) e.innerHTML = `<b class="${good ? 'g' : 'r'}">${t}</b>`; }
@@ -187,7 +189,7 @@ const BLAD = {
     <div class="grid">${a.map(card).join('')}${holes(showCap() - showUse(), tl('lege plek'))}</div>
     <p class="fine">${themes.length ? tl`Thema-etalage actief: ${themes.map(t => low(CATS[t].n)).join(tl(' en '))}. Kopers betalen 10% meer.` : tl('Zet 3 spullen van dezelfde soort neer voor een thema-etalage: kopers betalen dan 10% meer.')}</p></section>`;
   },
-  vloer() { const q = inGroep('vloer'); return `<section class="page"><h1>${tl`Showvloer`} <small>${q.length}/${vloerCap()}</small></h1><p>${tl`Kanonnen, harnassen, vleugels en ander groot spul past niet op een plank. Dat staat hier op de vloer en op het podium.`}</p><div class="grid">${q.map(card).join('')}${holes(vloerCap() - q.length, tl('lege plek'))}</div></section>`; },
+  vloer() { const q = inGroep('vloer'); return `<section class="page"><h1>${tl`Showvloer`} <small>${q.length}/${vloerCap()}</small></h1><p>${tl`Kanonnen, harnassen, vleugels en ander groot spul past niet op een plank. Dat staat op het podium rechts in de winkelzaal.`}</p><div class="grid">${q.map(card).join('')}${holes(vloerCap() - q.length, tl('lege plek'))}</div></section>`; },
   balie() { const q = inGroep('balie'); return `<section class="page"><h1>${tl`Toonbank`} <small>${q.length}/${balieCap()}</small></h1><p>${tl`Klein spul zoals ringen, munten en horloges ligt in de glazen toonbank in de winkelzaal.`}</p><div class="grid">${q.map(card).join('')}${holes(balieCap() - q.length, tl('lege plek'))}</div></section>`; },
   parkeer() { const p = lot(); return `<section class="page"><h1>${tl`Parkeerplaats`} <small>${p.length}/${lotCap()}</small></h1><p>${tl`Auto's en andere grote dingen staan buiten, waar iedereen ze kan bewonderen. Houd iets in je winkel 2 seconden vast om het te verplaatsen.`}</p><div class="grid">${p.map(card).join('')}${holes(lotCap() - p.length, tl('lege plek'))}</div></section>`; },
   opslag() {
@@ -417,11 +419,12 @@ const ACT = {
   offer() { S.c.t === 'buy' ? price(amount) : amount > S.cash ? toast(tl('Zoveel geld heb je niet.')) : offer(amount); },
   accept() { offer(S.c.ask); }, take() { price(S.c.bid); }, stow() { reveal_ = null; $('modal').hidden = true; },
   dec(v) { setAmount(amount - +v); return 1; }, inc(v) { setAmount(amount + +v); return 1; },
-  view(v) { blader(v === 'next' ? 1 : -1); sound('tap'); }, goto(v) { open = +v; tab = 'stock'; blad = bladVan(byId(v)); render(); const e = $('it-' + v); if (e) e.scrollIntoView({ block: 'center' }); return 1; },
+  kijk(v) { const [k, n] = v.split(':'); zweef(k, +n); return 1; }, terug() { zweef('zaal', 0); return 1; },
+  view(v) { open = null; blader(v === 'next' ? 1 : -1); sound('tap'); }, goto(v) { if (tapInWinkel(byId(v))) return 1; open = +v; tab = 'stock'; blad = bladVan(byId(v)); render(); const e = $('it-' + v); if (e) e.scrollIntoView({ block: 'center' }); return 1; },
   open(v) { open = open === +v ? null : +v; },
   repair(v) { if (repair(byId(v))) { toast(tl`Opgeknapt, nu: ${CONDS[byId(v).cond].n}.`); sound('magic'); } },
   mee() { S.c.mee = 1; look = 'parkeer'; vel = 0; sound('deur'); },
-  show(v) { const it = byId(v); if (show(it, true) && tab === 'stock') toast(`${D(it).n}: ${low(PLEKBLAD[bladVan(it)][1])}`); open = null; sound('drop'); }, hide(v) { show(byId(v), false); open = null; },
+  show(v) { const it = byId(v); if (show(it, true) && tab === 'shop' && look in KAST) { zetels(KAST[look]); vel = Math.floor(it.plek / perVel(look)); } if (it.shown && tab === 'stock') toast(`${D(it).n}: ${low(PLEKBLAD[bladVan(it)][1])}`); open = null; sound('drop'); }, hide(v) { show(byId(v), false); open = null; },
   tagup(v) { byId(v).tag += .1; }, tagdown(v) { byId(v).tag -= .1; }, paint(v) { paint(v); },
   auction(v) { const it = byId(v); auction(it); toast(tl`${D(it).n} gaat vannacht onder de hamer.`); },
   museum(v) { toast(toMuseum(byId(v)) ? tl('Een pronkstuk in je museumkast!') : tl('De curator ziet het meteen: dit is nep.')); },
@@ -438,7 +441,7 @@ function setAmount(n) { const s = $('slide'); amount = Math.max(0, Math.min(+s.m
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || busy) return;
   // wie iets met de klant doet, kijkt vanzelf weer naar de toonbank
-  if (S.c && tab === 'shop' && look !== werkplek() && !['view', 'goto', 'hoi', 'team', 'cities', 'wereld', 'tab', 'mute', 'inc', 'dec'].includes(b.dataset.a)) { look = werkplek(); vel = 0; shop(); }
+  if (S.c && tab === 'shop' && look !== werkplek() && !['view', 'kijk', 'terug', 'goto', 'hoi', 'team', 'cities', 'wereld', 'tab', 'mute', 'inc', 'dec'].includes(b.dataset.a)) { look = werkplek(); vel = 0; shop(); }
   const was = S.c && S.c.done, c = S.c, a = b.dataset.a; sound('tap');
   if (ACT[a](b.dataset.v)) return;
   render(['open', 'repair', 'show', 'hide', 'tagup', 'tagdown', 'paint', 'auction', 'upgrade', 'book', 'museum', 'pay', 'payloan', 'mute', 'dump'].includes(a));

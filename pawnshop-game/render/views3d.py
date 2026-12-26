@@ -53,28 +53,32 @@ def run(view, key, w, WN, g):
         if s.get('neon'): [tube([(-300, y, zz - .05), (700, y, zz - .05)], .9, surf('glow', c, e=9.)) for y, c in ((-22, s['neon'][0]), (268, s['neon'][1]))]
         for x in (80, 200, 320): tube([(x, -34, zz - .1), (x, 0, zz - .42)], 1.4, gold); lathe(x, 14, zz - .42, [(4, 14), (6, 13), (12, 0), (11, 0), (5, 11)], gold); ball(x, 11, zz - .42, 5, surf('glow', '#ffeec8', e=12.)); l = L(x, 18, zz - .42, .2, .2, 42, (1, .9, .74), (x, 230, zz))
         fill(.5); cam(); return render(name, .3)
-    if view == 'vloer':  # de showvloer voor groot spul: vooraan plek op de vloer, daarachter een podium met een trapje. De horizon ligt op y = 100, de vloer op y = 330
-        cam = lambda: g['camera'](F, X0, Y0, X1, Y1, 200, 100, (200 * u, 0, -100 * u)); zs, zb, h, ce = 1.37 * Z, 1.9 * Z, 330 - 63, -72; X = lambda sx, z: 200 + (sx - 200) * z / Z
-        box(-700, 1100, 330, 340, 0, zb + .3, surf(s['floor'], *s['f'], 'xy'), 0); wall(zb); my = wallmat(s, w, 'yz'); [box(a, a + 6, -420, 340, 0, zb, my, 0) for a in (-306, 700)]
-        ck = {'coffer': 'plaster', 'lattice': 'plaster'}.get(s['ceil'], s['ceil']); box(-700, 1100, ce - 4, ce, 0, zb + .3, surf(ck, s['c'], None, 'xy'), 0); box(-420, 820, ce, ce + 12, zb - .1, zb, trim, .02)
-        if s['beams']: [box(-420, 820, ce, ce + 13, z, z + .22, surf('steel' if key in ('haven', 'newyork') else 'wood', s['beams'], None, 'xz'), .012) for z in (3.4, 5.4, 7.4, 9.4)]
+    if view == 'vloer':  # het podium met twee treden rechts in de zaal, recht van voren. De horizon ligt op y = 100
+        cam = lambda: g['camera'](F, X0, Y0, X1, Y1, 200, 100, (200 * u, 0, -100 * u)); z1, z2, zb = 1.12 * Z, 1.45 * Z, 1.88 * Z; wall(zb); lo = surf('cloth', '#6d1b2e' if not dark else '#2f2260'); fl = 330
+        box(-900, 1300, fl, fl + 10, 0, z1 + .2, surf(s['floor'], *s['f'], 'xy'), 0)
+        for za, y, y2 in ((z1, 285, fl), (z2, 220, 285)):
+            box(-900, 1300, y, y2, za, zb, woodx, .02); box(-900, 1300, y - 1.6, y, za + .05, zb, lo, 0); box(-900, 1300, y - 2.4, y + 5, za - .05, za + .05, trim if fancy else gold, .015)
+            n = 118 if za == z1 else 150; [box(200 + i * n + 5, 200 + i * n + n - 5, y + 13, y2 - 8, za - .035, za, surf('wood', s['wood'], None, 'xz'), .02) for i in range(-6, 6)]
+        box(-900, 1300, fl - 5, fl, z1 - .04, z1, trim, .01); box(-900, 1300, 214, 220, zb - .05, zb, trim, .01)
+        # de onderkant van de wandkast hangt erboven, net als in de zaal
+        kb = -30; box(-900, 1300, kb - 12, kb, zb - .5, zb, woodx, .03); box(-900, 1300, kb, kb + 3, zb - .46, zb - .3, surf('glow', '#ffe2b0' if s['warm'] >= 0 else '#e2f0ff', e=6.), 0); box(-900, 1300, -420, kb - 12, zb - .42, zb, woodx, 0)
         if s['wall'] == 'panel':
-            for i in range(-3, 7): x = i * 130 - 60; [box(a, b, c, d, zb - .03, zb, trim, .004) for a, b, c, d in ((x, x + 116, -44, -40), (x, x + 116, 226, 230), (x, x + 4, -44, 230), (x + 112, x + 116, -44, 230))]
-        if s.get('neon'): [tube([(-300, y, zb - .06), (700, y, zb - .06)], 1.6, surf('glow', c, e=9.)) for y, c in ((-40, s['neon'][0]), (236, s['neon'][1]))]
-        # podium: houten voorkant met panelen, een loper erop en een gouden rand
-        lo = surf('cloth', '#6d1b2e' if not dark else '#2f2260'); box(-306, 700, h, 330, zs, zb, woodx, .02); box(-306, 700, h - 1.4, h, zs + .05, zb, lo, 0); box(-306, 700, h - 2, h + 5, zs - .05, zs + .05, trim if fancy else gold, .015); box(-306, 700, 322, 330, zs - .04, zs, trim, .01)
-        [box(a, a + 78, h + 13, 314, zs - .035, zs, surf('wood', s['wood'], None, 'xz'), .02) for a in [232 + 88 * i for i in range(6)] + [90 - 88 * i for i in range(5)]]
-        for i in range(3): y = 330 - 16 * (i + 1); box(172, 228, y, 330, zs - .32 * (3 - i), zs, woodx, .015); box(180, 220, y - 1.2, y, zs - .32 * (3 - i) - .01, zs, lo, .004); box(180, 220, y, y + 15, zs - .32 * (3 - i) - .012, zs - .32 * (3 - i), lo, 0)
-        # rood koord op messing palen, links en rechts van elk vak vooraan
-        def paal(x, z): lathe(x, 330, z, [(.1, 2.5), (10, 2.5), (10, 0)], gold); lathe(x, 330, z, [(1.7, 2), (1.7, 62), (3.4, 63), (3.4, 66), (.1, 69)], gold)
-        for a in (-1, 1):
-            for x0, x1 in ((46, 158),):
-                p, q = 200 + a * x0 * 1.25, 200 + a * x1 * 1.25; z = zs - .16
-                tube([(p + (q - p) * i / 12, 330 - 60 + 20 * math.sin(math.pi * i / 12), z) for i in range(13)], 2.6, surf('cloth', '#8f1f30' if not dark else '#5a3fb0'))
-                paal(q, z); paal(p, z)
-        for x in (60, 200, 340):
-            q = X(x, zb * .8); tube([(q, ce, zb * .8), (q, ce + 26, zb * .8)], 1.6, gold); lathe(q, ce + 46, zb * .8, [(6, 22), (9, 20), (20, 0), (18.5, 0), (8, 17)], gold); ball(q, ce + 42, zb * .8, 8, surf('glow', '#ffeec8', e=12.)); L(q, ce + 50, zb * .8, .3, .3, 150, (1, .9, .74), (q, h, zb * .82))
-        [L(200 + a * 130, ce + 40, Z * .55, .7, .7, 90, wc, (200 + a * 110, 330, Z * 1.12)) for a in (-1, 1)]; L(200, ce + 8, Z * 1.1, 6, 3, 130 if not dark else 60, wc, (200, 330, Z * 1.3)); L(200, 60, .3, 4, 2.5, 110 if not dark else 60, (1, .96, .92), (200, 240, zs)); world((.5, .5, .55), .14 if dark else .24); cam(); return render(name, .1)
+            for i in range(-3, 7): x = i * 150 - 100; [box(a, b, c, d, zb - .03, zb, trim, .004) for a, b, c, d in ((x, x + 134, 6, 10), (x, x + 134, 196, 200), (x, x + 4, 6, 200), (x + 130, x + 134, 6, 200))]
+        if s.get('neon'): tube([(-300, 204, zb - .06), (700, 204, zb - .06)], 1.6, surf('glow', s['neon'][1], e=9.))
+        L(200, kb + 5, zb - .4, 9, .25, 130, wc, (200, 200, zb - .5)); L(200, -60, Z * .75, 6, 1.4, 190 if not dark else 90, wc, (200, 260, Z * 1.4)); L(200, 40, .3, 4, 2.5, 80 if not dark else 40, (1, .96, .92), (200, 240, z1)); world((.5, .5, .55), .14 if dark else .26); cam(); return render(name, .15)
+    if view == 'glas':  # de toonbank recht van voren: links de houten balie voor de kassa, daarnaast de glazen kast met drie lagen
+        zz = Z + .62; wall(zz); D = .4; vel = surf('cloth', '#5f1830' if not dark else '#2a1c4a'); staal = trim if fancy else surf('steel', '#b8bec6')
+        if s['wall'] == 'panel':
+            for i in range(-3, 7): x = i * 130 - 110; [box(a, b, c, d, zz - .03, zz, trim, .004) for a, b, c, d in ((x, x + 116, -20, -17), (x, x + 116, 170, 173), (x, x + 3, -20, 173), (x + 113, x + 116, -20, 173))]
+        box(-420, 820, -70, -58, zz - .2, zz, woodx, .03); box(-420, 820, -420, -70, zz - .16, zz, woodx, 0); box(-420, 820, -58, -56, zz - .16, zz - .08, surf('glow', '#ffe2b0' if s['warm'] >= 0 else '#e2f0ff', e=6.), 0); L(200, -54, zz - .14, 7, .1, 60, wc, (200, 60, zz))
+        if s.get('neon'): tube([(-300, 60, zz - .06), (700, 60, zz - .06)], 1.2, surf('glow', s['neon'][0], e=9.))
+        # houten balie
+        box(-420, 74, 124, 600, Z - .04, Z + D, woodx, .02); box(-420, 79, 118, 126, Z - .1, Z + D + .04, surf('wood', s['wood'], None, 'xz', h=1), .02); box(-420, 74, 126, 129, Z - .055, Z - .04, trim if fancy else gold, .004); [box(-200 + i * 92 + 4, -112 + i * 92, 144, 306, Z - .07, Z - .04, woodx, .025) for i in range(3)]
+        # glazen kast
+        box(76, 820, 262, 600, Z - .02, Z + D, woodx, .02); box(76, 820, 259, 265, Z - .05, Z + .02, trim if fancy else gold, .008); [box(92 + i * 106, 188 + i * 106, 278, 318, Z - .05, Z - .02, woodx, .02) for i in range(7)]; box(76, 820, 258, 262, Z, Z + D, vel, 0); box(76, 820, 128, 262, Z + D, Z + D + .03, vel, 0); box(76, 79, 128, 262, Z, Z + D, vel, 0); box(404, 407, 128, 262, Z, Z + D, vel, 0)
+        for a in (76, 404): box(a, a + 4, 122, 262, Z - .02, Z + .02, staal, .004)
+        box(76, 820, 122, 126, Z - .03, Z + D + .03, staal, .006); box(410, 820, 124, 262, Z, Z + D, vel, 0); L(240, 128, Z + .06, 3.4, .1, 42, (1, .94, .84), (240, 240, Z + .3)); box(84, 402, 127, 128.4, Z + .03, Z + .07, surf('glow', '#fff0d8', e=8.), 0); [L(a, 195, Z + .05, .08, 1.2, 5, (1, .94, .84), (240, 200, Z + .3)) for a in (82, 402)]
+        fill(.7); cam(); return render(name, .3)
     if view == 'hoek':  # de houten balie met de kassa, links vooraan in de zaal. Zelfde camera en maten als rooms.zaal, dus hij past precies op elk zaalbeeld
         K, U_, FL, C, B, TOP = (g[n] for n in ('K', 'U', 'FL', 'C', 'B', 'TOP')); g['camera'](4 * K / U_, -130, 130, 90, 330, 200, 138); z0, z1 = .3 * K, 1.12 * K; top = TOP - 3
         side = surf('wood', s['wood'], None, 'yz'); blad = surf('wood', s['wood'], None, 'xz', h=1); goud = trim if fancy else gold

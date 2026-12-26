@@ -150,6 +150,8 @@ def render(name, exp=0., spp=SPP):
     r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = spp; c.use_denoising = True; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transparent_max_bounces = 8; c.sample_clamp_indirect = 3; c.use_adaptive_sampling = True; c.adaptive_threshold = .03
     r.film_transparent = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = exp
     if MASKER: masker(); c.samples = 16; c.use_denoising = False; c.max_bounces = 0; c.use_adaptive_sampling = False; sc.view_settings.view_transform = 'Raw'; sc.view_settings.look = 'None'; sc.view_settings.exposure = 0
+    if os.environ.get('RAND'):  # alleen een deel van het beeld (x0,x1,y0,y1 in tekeneenheden); de rest blijft doorzichtig
+        x0, x1, y0, y1 = map(float, os.environ['RAND'].split(',')); r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = (x0 + 130) / 660, (x1 + 130) / 660, (330 - y1) / 540, (330 - y0) / 540
     r.filepath = f'{OUT}/{name}.png'; bpy.ops.render.render(write_still=True)
 
 W, CE, FL, C, B, TOP, DECK, KT, KB, K = 74, -62, 52, 42, 64, 10, 36, -27, 6, 2.25
@@ -225,8 +227,15 @@ def zaal(key, zf, w):
         if s.get('vines'):
             rnd = random.Random(sd + 4)
             for i in range(120): z = rnd.uniform(1., zb); ball(X - sd * rnd.uniform(0, 3), CE + rnd.random() ** 2 * 30, z, rnd.uniform(1.5, 3), surf('leaf', rnd.choice(['#2f6b33', '#3f8040', '#255a2c'])), .5)
+        ce = (zf - .45) * K
+        if sd > 0:  # rechts geen toonbank maar een podium met twee treden voor groot spul
+            lo = surf('cloth', '#6d1b2e' if not dark else '#2f2260'); rnd_ = surf('gold', '#c9a050')
+            for x0, x1, y in ((41, 56, 46), (56, 73, 36)): box(x0, x1, y, FL, .2, ce, wood, .01); box(x0 + .6, x1, y - .4, y, .2, ce, lo, 0); box(x0 - .3, x0 + 1, y - .7, y + .9, .2, ce + .01, rnd_, .006); box(x0 + .6, x1, y + .2, FL, ce, ce + .012, woodx, 0)
+            z = .5
+            while z < ce - .3: box(55.4, 56, 38.2, 44.8, z, min(z + .82, ce - .08), wood, .012); z += .9
+            area(60, TOP - 8, ce / 2, .5, ce - .3, 9. * ce / 5, (1, .95, .86), (56, 46, ce / 2)); props(s, sd * 33, FL, zb - .3); continue
         # glazen toonbank: alleen kast, bodem en achterkant; het glas zelf tekent het spel
-        ce = (zf - .45) * K; box(sd * C, sd * (B + 1), DECK, FL, .2, ce, wood, .01); box(sd * (C - .6), sd * (C + 1), DECK - .8, DECK + 1.2, .2, ce, surf('gold', '#c9a050') if key in FANCY else surf('steel', '#a9b0b8'), .004); box(sd * (C + 1.5), sd * (B - 1.5), DECK - .5, DECK, .2, ce - .06, surf('cloth', '#5f1830' if not dark else '#2a1c4a'), .004); box(sd * (C - .4), sd * C, 49.5, FL, .2, ce, surf('steel', '#2a2624'), 0)
+        box(sd * C, sd * (B + 1), DECK, FL, .2, ce, wood, .01); box(sd * (C - .6), sd * (C + 1), DECK - .8, DECK + 1.2, .2, ce, surf('gold', '#c9a050') if key in FANCY else surf('steel', '#a9b0b8'), .004); box(sd * (C + 1.5), sd * (B - 1.5), DECK - .5, DECK, .2, ce - .06, surf('cloth', '#5f1830' if not dark else '#2a1c4a'), .004); box(sd * (C - .4), sd * C, 49.5, FL, .2, ce, surf('steel', '#2a2624'), 0)
         z = .5
         while z < ce - .3: box(sd * (C - .7), sd * C, DECK + 4, 47.5, z, min(z + .82, ce - .08), wood, .016); z += .9
         ng = {2.9: 2, 3.4: 3, 4.0: 3, 4.8: 4, 5.8: 5}[zf]; g0, g1 = 188, C * 4 / (zf - .45); ms = surf('steel', '#b8bec6')

@@ -47,8 +47,8 @@ function sleepNaar(x, y) {
   til.x = x; til.y = y; const e = $('til'); e.style.left = x + 'px'; e.style.top = y + 'px';
   const d = doelBij(x, y); if (d !== til.d) { if (til.d) til.d.classList.remove('hier'); til.d = d; if (d) d.classList.add('hier'); }
   // tegen de rand houden bladert naar het volgende aanzicht
-  const r = $('stage').getBoundingClientRect(), kant = y > r.bottom ? 0 : x < r.left + 26 ? -1 : x > r.right - 26 ? 1 : 0;
-  if (kant !== til.kant) { til.kant = kant; clearInterval(randT); if (kant) randT = setInterval(() => { if (!til) return clearInterval(randT); ACT.view(kant > 0 ? 'next' : 'prev'); render(true); til.d = null; merk(); }, 800); }
+  const r = $('stage').getBoundingClientRect(), k = $('b-terug') && $('b-terug').getBoundingClientRect(), kant = k && x < k.right && y > k.top && y < k.bottom ? 2 : y > r.bottom ? 0 : x < r.left + 26 ? -1 : x > r.right - 26 ? 1 : 0;
+  if (kant !== til.kant) { til.kant = kant; clearInterval(randT); if (kant) randT = setInterval(() => { if (!til) return clearInterval(randT); if (kant === 2) { clearInterval(randT); zweef('zaal', 0); } else { ACT.view(kant > 0 ? 'next' : 'prev'); render(true); } til.d = null; merk(); }, 800); }
 }
 function zetNeer(af) {
   if (!til) return; const { it, x, y } = til, d = af ? null : doelBij(x, y); clearInterval(randT); til = null; $('til').className = ''; delete document.body.dataset.sleep; merk();

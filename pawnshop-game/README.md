@@ -9,6 +9,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `engine.js`: spelregels, prijzen en balans
   - `items.js`: alle spullen met tekening, basisprijs en kans op vervalsing
   - `views.js`: de aanzichten voorgevel, parkeerplaats, zaal, vitrine, muur, showvloer en opslag
+  - `zweef.js`: naar een kast zweven en terug, en het paneel onder een kast
   - `items2.js`: verzamelkaarten, schilderijen en luchtvaart; `items3.js`: gereedschap, horloges, munten, wapens, topstukken en verloren bagage; `auction.js`: de luchthaven met vier veilingzalen
   - `items4.js`: vult elke categorie aan tot minstens 20 stuks, plus zeldzaamheid, faam en specialiteiten per plek
   - `items6.js`: acht extra soorten, stadsvondsten (`x_<stad><n>`, alleen in die stad), extra vondsten bij opgravingen (`SITEEXTRA`) en de wereldwonderen (kans `WONDERKANS` in `engine.js`)

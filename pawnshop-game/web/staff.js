@@ -8,7 +8,7 @@ const STAFF = {
 Object.values(STAFF).forEach((s, i) => s.F.nr = 52 + i);
 const hired = k => !!(S.staff && S.staff[k]), staffName = k => STAFF[k].F.name;
 /** Hoeveel klanten er per dag langskomen. */
-const custMax = () => 5 + S.up.bord + PANDEN[S.pand].cust + staffCust('promo') + kracht('tijger') + plus('klant');
+const custMax = () => 5 + S.up.bord + PANDEN[S.pand].cust + stad('cust') + staffCust('promo') + kracht('tijger') + plus('klant');
 const staffCust = k => k === 'promo' && hired(k) ? 2 : 0;
 /** De eerste week betaal je vooraf. */
 function hire(k) {
@@ -62,7 +62,7 @@ const branch = k => S.branch[k] = S.branch[k] || { stock: [] };
 /** Jouw winkels waar nu niemand staat. */
 const unmanned = () => S.stores.filter(k => k !== S.at && !S.boss[k]);
 const storeName = k => k === 'thuis' ? myShop() : STORES[k].n;
-const branchRoom = (k, it) => isBig(it) ? branch(k).stock.filter(isBig).length < lotCap() : D(it).card || branch(k).stock.filter(i => !i.shown && !D(i).card && !isBig(i)).length < storeCap();
+const branchRoom = (k, it) => alsIn(k, () => plekIn(k, it)), plekIn = (k, it) => isBig(it) ? branch(k).stock.filter(isBig).length < lotCap() : D(it).card || branch(k).stock.filter(i => !i.shown && !D(i).card && !isBig(i)).length < storeCap();
 /** Zet een beheerder in een winkel. De eerste week betaal je vooraf. */
 function hireBoss(who, k) {
   const M = BOSSES[who]; if (postOf(who) || k === S.at || S.boss[k] || !S.stores.includes(k) || S.cash < M.pay) return;
@@ -114,7 +114,7 @@ function bossDay(k, add, M = bossOf(k)) {
   // alleen wat de beheerder zelf kocht of kreeg gaat in de etalage; wat jij in de opslag legde blijft daar
   const shelve = () => { for (const it of [...S.stock]) if (it.by && !it.shown) { if (it.fake) reportFake(it); else show(it, true); } };
   Object.assign(S, { at: k, stock: B.stock, left: 99, first: false, seen: B.seen || [], know: { ...know }, today: { in: 0, out: 0 } });
-  for (let i = 0; i < M.cust; i++) {
+  for (let i = 0; i < M.cust + (M.F.nr ? stad('cust') : 0); i++) {
     shelve(); newCustomer(); const q = S.cash, d = S.c; bossDeal(M, pot); pot += S.cash - q;
     if (d.done !== 'deal') continue;
     if (d.t === 'buy') { log.s++; log.win += d.win; } else { log.b++; d.it.by = 1; }

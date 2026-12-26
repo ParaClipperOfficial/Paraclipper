@@ -148,6 +148,7 @@ def masker():
 def render(name, exp=0., spp=SPP):
     flush()
     r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = spp; c.use_denoising = True; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transparent_max_bounces = 8; c.sample_clamp_indirect = 3; c.use_adaptive_sampling = True; c.adaptive_threshold = .03
+    if os.environ.get('DRAAD'): r.threads_mode = 'FIXED'; r.threads = int(os.environ['DRAAD'])  # meer processen naast elkaar
     r.film_transparent = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = exp
     if MASKER: masker(); c.samples = 16; c.use_denoising = False; c.max_bounces = 0; c.use_adaptive_sampling = False; sc.view_settings.view_transform = 'Raw'; sc.view_settings.look = 'None'; sc.view_settings.exposure = 0
     if os.environ.get('RAND'):  # alleen een deel van het beeld (x0,x1,y0,y1 in tekeneenheden); de rest blijft doorzichtig
@@ -258,11 +259,12 @@ def zaal(key, zf, w):
     if key == 'haven': rg = surf('enamel', '#e8e4da'); [lathe(-52, -38, zb - .12, [(1, 0), (1, .1)], rg)]; tube([(52 + 9 * math.cos(i * math.pi / 12), -40 + 9 * math.sin(i * math.pi / 12), zb - .1) for i in range(25)], 2.4, rg); [tube([(52 + 9 * math.cos(i * math.pi / 12 + q), -40 + 9 * math.sin(i * math.pi / 12 + q), zb - .1) for i in range(4)], 2.6, surf('enamel', '#c23a28')) for q in (.4, 1.97, 3.54, 5.1)]
     if key in ('gracht', 'parijs'): [(box(a - 11, a + 11, -52, -14, zb - .06, zb, trim if key == 'parijs' else woodx, .02), box(a - 9, a + 9, -50, -16, zb - .075, zb - .05, surf('mirror', '#dfe6ea', m=1), 0)) for a in (-51, 51)]
     if key in meer.NIEUW: meer.zaalextra(key, zb, wc, globals())
+    if FASE: __import__('bouw').zaal(FASE, s, zb, globals(), dark)
     # vullicht: zonder dit is de winkel te somber om de spullen te zien
     area(0, CE + 4, zb * .45, 3.4, zb * .7, (5. if dark else 12.) * zb, wc, (0, 60, zb * .45)); area(0, 20, .05, 3., 2., 14 if dark else 34, (1, .96, .92), (0, -30, zb)); area(0, 10, zb + .8, 1.4, 1.8, 10 if dark else 26, (.86, .93, 1), (0, 20, 2))
-    world((.5, .5, .55), .14 if dark else .3); camera(4 * K / U, -130, -210, 530, 330, 200, 138); render(f'zaal-{key}-{zf}' + (f'-{WN}' if WN else ''), .75)
-WN = ''
+    world((.5, .5, .55), .14 if dark else .3); camera(4 * K / U, -130, -210, 530, 330, 200, 138); render(f'zaal-{key}-{zf}' + (f'-n{FASE}' if FASE else '') + (f'-{WN}' if WN else ''), .75)
+WN = ''; FASE = 0  # n1, n2 en n3 achter een klus: een verbouwde winkel, zie bouw.py
 if __name__ == '__main__':
     for job in sys.argv[2:]:
-        reset(); MUUR.clear(); U = .03; p = job.split(':'); view, key = p[0], p[1]; WN = next((x for x in p[2:] if x in PAINT), ''); w = PAINT[WN] if WN else S[key]['w'] or PAINT['groen']; zf = next((float(x) for x in p[2:] if x not in PAINT), 3.4)
+        reset(); MUUR.clear(); U = .03; p = job.split(':'); view, key = p[0], p[1]; WN = next((x for x in p[2:] if x in PAINT), ''); FASE = next((int(x[1]) for x in p[2:] if x[0] == 'n'), 0); w = PAINT[WN] if WN else S[key]['w'] or PAINT['groen']; zf = next((float(x) for x in p[2:] if x not in PAINT and x[0] != 'n'), 3.4)
         {'zaal': lambda: zaal(key, zf, w)}[view]() if view == 'zaal' else __import__('views3d').run(view, key, w, WN, globals())

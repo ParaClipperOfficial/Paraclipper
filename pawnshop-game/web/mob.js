@@ -15,7 +15,7 @@ function tour() {
 const wayOut = () => { const x = between(-11, -5), zf = depthOf(); return [{ x, z: zf + .02 }, { x, z: zf + .6, end: 1 }]; };
 function enterHall(F, o = {}) { const x = between(5, 11), zf = depthOf(), p = { F, x, z: zf + .6, ph: 0, amp: 0, sp: between(.9, 1.15), plan: [{ x, z: zf - .1 }, ...tour()], ...o }; mobs.zaal.push(p); return p; }
 /** Het zichtbare stuk straat hangt af van hoe breed het scherm is. */
-const streetSpan = () => { const st = document.getElementById('stage'), half = st ? Math.max(188, 161 * st.clientWidth / Math.max(1, st.clientHeight)) : 188; return [200 - half - 22, 200 + half + 22]; };
+const streetSpan = () => { const st = document.getElementById('stage'), [b, h] = mobLook === 'buiten' ? [316, 223] : [188, 161], half = st ? Math.max(b, h * st.clientWidth / Math.max(1, st.clientHeight)) : b; return [200 - half - 22, 200 + half + 22]; };
 function enterStreet(F, o = {}) {
   const [l, r] = streetSpan(), out = isOpen() && Math.random() < .3, left = Math.random() < .5, y = between(293, 306), end = { x: left ? r : l, y, end: 1 }, look = { x: between(76, 206), y: 293, wait: between(2.5, 4.5), back: 1 }, door = [{ x: 312, y: 293 }, { x: 312, y: 289, back: 1, wait: .35 }, { x: 312, y: 286.500, fade: 1, end: 1 }];
   const p = { F, ph: 0, amp: 0, sp: between(.9, 1.15), y, a: 1, x: left ? l : r, plan: isOpen() && Math.random() < .4 ? door : Math.random() < .5 ? [look, end] : [end], ...o };
@@ -44,7 +44,7 @@ function staffJoin(look) {
 const guests = look => mobs[look].filter(p => !p.staff).length;
 /** Wordt aangeroepen zodra een aanzicht opnieuw getekend is. */
 function mobStart(look) {
-  const key = [S.day, S.at, S.pand].join(); if (key !== mobDay) { mobDay = key; mobs.zaal = []; mobs.buiten = []; mobs.parkeer = []; }
+  const key = [S.day, S.at, S.pand, niv()].join(); if (key !== mobDay) { mobDay = key; mobs.zaal = []; mobs.buiten = []; mobs.parkeer = []; }
   mobLook = look; cancelAnimationFrame(mobRaf); mobRaf = 0;
   if (!mobs[look] || !document.getElementById('mob')) return;
   const list = mobs[look]; for (const p of list) p.el = null;
@@ -67,7 +67,7 @@ function mobStep(dt) {
   katStap(dt); if (mobLook === 'magazijn') return;
   const hall = mobLook === 'zaal', list = mobs[mobLook];
   mobNext -= dt;
-  if (mobNext <= 0) { mobNext = between(1.4, 4); if (hall ? isOpen() && guests('zaal') < crowdSize() : mobLook === 'parkeer' ? guests('parkeer') < 3 : guests('buiten') < 2 + Math.min(2, S.pand)) hall ? enterHall(stranger()) : mobLook === 'parkeer' ? enterLot(stranger()) : enterStreet(stranger()); }
+  if (mobNext <= 0) { mobNext = between(1.4, 4); if (hall ? isOpen() && guests('zaal') < crowdSize() : mobLook === 'parkeer' ? guests('parkeer') < 3 : guests('buiten') < 2 + Math.min(2, S.pand + niv())) hall ? enterHall(stranger()) : mobLook === 'parkeer' ? enterLot(stranger()) : enterStreet(stranger()); }
   for (const p of list) {
     if (p.staff && !p.plan.length) p.plan = staffPlan(p.staff);
     const t = p.plan[0]; if (!t) { p.gone = !p.main; p.amp = Math.max(0, p.amp - dt * 5); continue; }

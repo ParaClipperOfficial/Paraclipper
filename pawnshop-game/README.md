@@ -1,7 +1,7 @@
 # PawnShop Worldwide
 
 Pandjeshuisgame (eerder: De Lommerd) voor Android en browser, in acht talen. De speler geeft zijn eigen zaak een naam. Koop, beleen, ruil en verkoop spullen waarvan je de
-prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op tijd af.
+prijs niet weet, richt je etalage in, verbouw je winkels en los de schuld op tijd af.
 
 - `web/`: de game zelf (gewone HTML, CSS en JavaScript; open `index.html`)
   - `taal.js`: naam van de game (`GAME`), de taalkeuze, de vertaalfunctie `tl` en de naam die de speler zijn zaak geeft
@@ -34,13 +34,13 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `versleep.js`: vaste plekken voor spullen, en twee seconden vasthouden om iets te verplaatsen
   - `mob.js`: laat klanten en voorbijgangers lopen, kijken en praten; de vijftig personages staan in `FOLK` in `people.js`
   - `staff.js`: personeel in je eigen winkel, weekloon, aangifte, en de beheerders (`BOSSES`) die je andere winkels runnen. Elke winkel heeft een eigen voorraad: `S.stock` waar jij staat, `S.branch` voor de rest
-  - Prijzen en niveaus staan boven in `engine.js`: `UPS` (ruimtes en gereedschap), `BOOKS` (kennis), `PANDEN` (vijftien panden thuis), `STORES` (vijftien winkels), `PLUS` (het eigen voordeel van elke plek) en `LOANS` (de schuld bij elke nieuwe winkel). De winkelzaal wordt dieper met het aantal plekken (`maat` in `places.js`)
-  - `places.js`: per pand en per stad de mensen, hun kleding en wat ze zeggen
+  - Prijzen en niveaus staan boven in `engine.js`: `UPS` (ruimtes en gereedschap), `BOOKS` (kennis), `PANDEN` (de vijftien niveaus van je eerste winkel, `S.pand`), `STADBOUW` (de vier niveaus van een winkel in een andere stad, `S.bouw`), `STORES` (vijftien winkels), `PLUS` (het eigen voordeel van elke plek) en `LOANS` (de schuld bij elke nieuwe winkel). Verbouwen gaat met `verbouw`: het kost geld, geeft een schuld en kan pas weer als die weg is; `alsIn` rekent of tekent alsof je in een andere winkel of op een ander niveau staat. De winkelzaal wordt dieper met het aantal plekken (`maat` in `places.js`)
+  - `places.js`: per niveau en per stad de mensen, hun kleding en wat ze zeggen
   - `themes.js`: thema's, katten, effecten en hun prijs in diamanten. Wat een kat oplevert staat in `b` en wordt met `kat()` toegepast; `GEMS` in `engine.js` bepaalt wat je verdient
   - `versleep.js`, `groepVan`: waar iets staat. Tot 20 cm in de glazen toonbank in de zaal (de toonbank van dichtbij zie je alleen met een klant), groter in de vitrine, vanaf een meter op de showvloer (`isVloer` in `items4.js`) en wat rijdt buiten
 - `render/`: maakt alle beelden met Blender (`pip install bpy scipy pillow numpy`). Alleen nodig als er iets aan het uiterlijk verandert
   - `masks.js` + `items.py`: van tekening naar 3D-voorwerp (goud, staal, hout, stof)
-  - `rooms.py`, `views3d.py`, `alles.sh`: de winkels, van binnen en van buiten; `plein.py`: bomen, bankjes en spullen op elke parkeerplaats; `uitzichten.py`: wat je door het raam ziet; `meer.py`: de tweede reeks panden en steden; `graf.py`: gangen en schatkamers van de opgravingen
+  - `rooms.py`, `views3d.py`, `alles.sh`: de winkels, van binnen en van buiten; `plein.py`: bomen, bankjes en spullen op elke parkeerplaats; `uitzichten.py`: wat je door het raam ziet; `meer.py`: de tweede reeks panden en steden; `bouw.py`: wat er bij een verbouwing bijkomt (zijvleugels, garage, betere opslag en zaal), als `-n1`, `-n2` en `-n3` achter de naam van een beeld; `graf.py`: gangen en schatkamers van de opgravingen
   - `mensen.py`: klanten met gezicht, haar, kleding en loophoudingen; `klein.py`: katten, veilingmeubels
   - `speler.py` en `kapsel.py`: alle lagen van je eigen poppetje, van voren en van achteren, met haar en hoeden (`a-` = rug tot het middel voor achter de toonbank, `b-` = rug van top tot teen voor opgravingen; daarna `vlekjes.py`); `reis.py`: auto, boot, vliegtuig, kassa en het hek van de parkeerplaats
   - `verf.py`: maakt van elke kamer één beeld met een doorzichtige muur (`-verf.webp`), waar het spel elke kleur uit `WALLS` achter legt. Eerst de maskers: `MASKER=1 python3 rooms.py <map> zaal:parijs:4.0 …`

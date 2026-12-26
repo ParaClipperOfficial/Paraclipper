@@ -8,5 +8,7 @@ for k in $F; do for v in balie toog vitrine muur vloer glas gevel; do add $v:$k;
 for k in haven parijs tokio cairo newyork $N9; do add opslag:$k; done; for k in $F; do add parkeer:$k; done
 for h in $H; do add hoek:${h%%:*}; done; for k in $F; do add hoek:$k; done
 add titel:gracht
+# verbouwde winkels (bouw.py): n1, n2 en n3. De zaal wordt bij elke fase ook minstens zo diep; daarna met MASKER=1 en verf.py de verfbeelden van deze zalen maken
+for k in $F; do for n in n1 n2 n3; do add gevel:$k:$n; add parkeer:$k:$n; case $k in west|jungle|snoep|zee|spook|kerst|neon|ruimte) ;; *) add opslag:$k:$n;; esac; done; for q in 4:n1 4.8:n1 5.8:n1 4.8:n2 5.8:n2 5.8:n3; do add zaal:$k:$q; done; done
 T=(); for j in "${J[@]}"; do IFS=: read -r v k a b <<<"$j"; case $a in 4) a=4.0;; esac; n="$v-$k${a:+-$a}${b:+-$b}"; [ -f "$O/$n.png" ] || T+=("$j"); done
 echo "${#J[@]} beelden, nog ${#T[@]}"; N=8; for ((i = 0; i < ${#T[@]}; i += N)); do python3 -W ignore rooms.py "$O" "${T[@]:i:N}" | grep -c Saved; done

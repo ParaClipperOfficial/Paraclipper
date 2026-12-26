@@ -23,7 +23,7 @@ const UPS = {
 const ROOMS = ['vitrine', 'vloer', 'toonbank', 'opslag', 'bank', 'kluis', 'thee', 'zaal', 'parkeer'];
 /** Tot 7.5 waren er minder, grotere stappen. Zo krijgt niemand iets terug dat minder kan dan wat hij kocht. */
 const VROEGER = { vitrine: [0, 1, 3, 4], opslag: [0, 1, 2, 3], loep: [0, 2, 3, 5], bank: [0, 2, 4], kluis: [0, 1, 3], thee: [0, 1, 2], parkeer: [0, 1, 2, 4], zaal: [0, 1, 3], slot: [0, 2, 4], bord: [0, 1, 2, 3] };
-/** Panden: elk pand geeft ruimte en klanten, en laat je de ruimtes verder uitbouwen. */
+/** Hoe je eerste winkel er op elk niveau uitziet en wat hij dan geeft: ruimte, klanten en ruimtes die je verder kunt uitbouwen. S.pand is het niveau. */
 const PANDEN = [
   { n: tl('Winkeltje in de steeg'), cost: 0, show: 0, store: 0, cust: 0, rent: 0, cats: ['spul', 'gereed', 'speel'], t: tl('Klein, tochtig, maar van jou.') },
   { n: tl('Zaak in de winkelstraat'), cost: 2500, show: 2, store: 3, cust: 1, rent: 20, cats: ['elektro', 'muziek', 'auto', 'sport'], t: tl('Meer etalage, meer loop.') },
@@ -59,7 +59,7 @@ const STORES = {
   rio: { n: tl('Casa do Carnaval'), city: tl('Rio de Janeiro'), cost: 1050000, cats: ['muziek', 'spul', 'sport'], hot: ['bongos', 'tamboerijn', 'shirt', 'wereldbeker', 'smaragd', 'accordeon', 'drumstel', 'a_busje'], t: tl('Samba in de zaal en voetbal op de stoep.') },
   lasvegas: { n: tl('Lucky Seven Pawn'), city: tl('Las Vegas'), cost: 1400000, cats: ['horloge', 'auto', 'legende', 'film'], hot: ['diamantuur', 'tourbillon', 'pophandschoen', 'a_limo', 'a_hotrod', 'flipperkast', 'trouwjurk', 'neon', 'goochelkoffer'], t: tl('Wie vannacht verloor, staat morgen bij jou.') }
 };
-/** Het eigen voordeel van elke plek: [soort, sterkte, tekst]. Telt alleen in de winkel waar je staat. */
+/** Het eigen voordeel van elke plek: [soort, sterkte, tekst]. Dat van je eerste winkel telt overal; dat van een stad alleen als je daar staat. */
 const PLUS = {
   winkelstraat: ['klant', 1, tl('1 klant extra per dag')], gracht: ['geduld', 1, tl('klanten hebben 1 extra geduld')], veilinghuis: ['veiling', .12, tl('nachtveilingen brengen 12% meer op')], warenhuis: ['klant', 2, tl('2 klanten extra per dag')], paleis: ['koper', .04, tl('kopers betalen 4% meer')],
   molen: ['herstel', 2, tl('elke dag 2 spullen extra opknappen')], station: ['klant', 3, tl('3 klanten extra per dag')], vuurtoren: ['inbraak', .5, tl('de helft minder inbraken')], theater: ['koper', .06, tl('kopers betalen 6% meer')], bibliotheek: ['leer', 1, tl('je leert twee keer zo snel')],
@@ -68,13 +68,39 @@ const PLUS = {
   londen: ['geduld', 2, tl('klanten hebben 2 extra geduld')], berlijn: ['koop', .08, tl('verkopers vragen 8% minder')], venetie: ['koper', .07, tl('kopers betalen 7% meer')], istanbul: ['klant', 4, tl('4 klanten extra per dag')], athene: ['echt', .5, tl('de helft minder vervalsingen')], mumbai: ['rente', 15, tl('15% meer rente op leningen')],
   sydney: ['herstel', 4, tl('elke dag 4 spullen extra opknappen')], rio: ['vrolijk', 1, tl('elke deal geeft 1 reputatie extra')], lasvegas: ['top', 3, tl('topstukken komen veel vaker langs')]
 };
-const plekNaam = () => S.at === 'thuis' ? HOMES[S.pand].n : S.at, plus = (soort, anders = 0) => { const p = PLUS[plekNaam()]; return p && p[0] === soort ? p[1] : anders; };
+const plusVan = (n, soort, anders) => { const p = PLUS[n]; return p && p[0] === soort ? p[1] : anders; };
+/** anders = 0: de voordelen tellen op. anders = 1: het zijn factoren en ze vermenigvuldigen. */
+const plus = (soort, anders = 0) => { const a = plusVan(HOMES[S.pand].n, soort, anders); if (S.at === 'thuis') return a; const b = plusVan(S.at, soort, anders); return anders ? a * b : a + b; };
+/* ---------- verbouwen ---------- */
+/* Elke winkel heeft een eigen niveau. Je eerste winkel telt van 0 tot 14 (S.pand) en helpt al je winkels; een stad van 0 tot 3 (S.bouw) en helpt alleen zichzelf.
+   Een verbouwing kost geld en geeft een schuld. Pas als de schuld van die winkel weg is, kun je er verder bouwen. */
+const STADBOUW = { n: [tl('Zoals je hem kocht'), tl('Opgeknapt, met een zijvleugel'), tl('Twee zijvleugels en een garage'), tl('Het vlaggenschip van de stad')], prijs: [.5, 1, 1.75], schuld: [.5, .75, 1], show: [0, 3, 6, 10], store: [0, 6, 12, 20], cust: [0, 1, 2, 3], lot: [0, 1, 2, 3], balie: [0, 2, 4, 6], koper: [0, .02, .04, .06] };
+const niv = (k = S.at) => k === 'thuis' ? S.pand : (S.bouw || {})[k] || 0, bouwTop = k => k === 'thuis' ? PANDEN.length - 1 : STADBOUW.n.length - 1, zetNiv = (k, n) => { if (k === 'thuis') S.pand = n; else S.bouw[k] = n; };
+const stad = wat => S.at === 'thuis' ? 0 : STADBOUW[wat][niv()], rond = n => Math.round(n / 250) * 250;
+/** Alles bij elkaar: hoe vaak je al verbouwd hebt. */
+const verbouwd = () => S.pand + Object.values(S.bouw || {}).reduce((a, n) => a + n, 0);
+/** Wat de volgende verbouwing kost, en welke schuld erbij komt. */
+function bouwPlan(k) {
+  const n = niv(k); if (n >= bouwTop(k)) return null;
+  return k === 'thuis' ? { cost: kost(PANDEN[n + 1].cost), debt: rond(PANDEN[n + 1].cost / 2) } : { cost: kost(rond(STORES[k].cost * STADBOUW.prijs[n])), debt: rond(nextLoan(k) * STADBOUW.schuld[n]) };
+}
+/** De schuld die eerst weg moet: thuis is dat ook die van meneer Krook. */
+const bouwSchuld = k => S.loans[k] ? S.loans[k].left : k === 'thuis' ? S.debt : 0;
+function verbouw(k) {
+  const p = bouwPlan(k); if (!p || !S.stores.includes(k) || bouwSchuld(k) || S.cash < p.cost) return;
+  const voor = custMax(); S.cash -= p.cost; S.today.out += p.cost; zetNiv(k, niv(k) + 1); S.loans[k] = { left: p.debt, total: p.debt, due: S.day + LOANDAYS, bouw: 1 }; S.left += Math.max(0, custMax() - voor); rep(5); parkAll(); return true;
+}
+/** Voert f uit alsof je in winkel k staat, eventueel op een ander niveau. */
+function alsIn(k, f, n = niv(k)) {
+  const { at, stock, c } = S, was = niv(k); if (k !== at) { S.at = k; S.stock = [...branch(k).stock]; S.c = null; } zetNiv(k, n);
+  try { return f(); } finally { zetNiv(k, was); Object.assign(S, { at, stock, c }); }
+}
 const special = cat => STORES[S.at].cats.includes(cat === 'opgraving' ? 'artefact' : cat);
-/** Wat hier het meest langskomt: in een andere stad sterk, thuis per pand een beetje. */
+/** Wat hier het meest langskomt: in een andere stad sterk, thuis per niveau een beetje. */
 const spotCats = () => S.at === 'thuis' ? PANDEN[S.pand].cats : STORES[S.at].cats;
 const pull = id => { const c = ITEMS[id].cat; return (special(c) ? 5 : spotCats().includes(c) ? 2.5 : 1) * ((STORES[S.at].hot || []).includes(id) ? 4 : 1) * (c === 'legende' ? plus('top', 1) : 1); };
-/** Faam: elk groter pand en elke extra stad brengt zeldzamere spullen naar je toonbank. */
-const fame = (pand = S.pand, stores = S.stores.length) => pand + stores - 1, FAMEMAX = 28, FAMEKNIK = 10;
+/** Faam: elke verbouwing en elke extra stad brengt zeldzamere spullen naar je toonbank. */
+const fame = () => verbouwd() + S.stores.length - 1, FAMEMAX = 28, FAMEKNIK = 10;
 const DULL = [260, 6];
 const ODDS_LOW = [34, 40, 22, 3.6, .4], ODDS_HIGH = [16.5, 27.5, 30.75, 19.1, 6.15], ODDS_TOP = [8, 18, 32, 29, 13];
 const odds = (f = fame()) => f <= FAMEKNIK ? ODDS_LOW.map((a, i) => a + (ODDS_HIGH[i] - a) * f / FAMEKNIK) : ODDS_HIGH.map((a, i) => a + (ODDS_TOP[i] - a) * Math.min(1, (f - FAMEKNIK) / (FAMEMAX - FAMEKNIK)));
@@ -85,20 +111,23 @@ const GEMS = { half: 2, veel: 4, soort: 15, winkel: 5, lening: 5, schuld: 10, gr
 const gem = n => { S.gems += n; };
 /** Elke nieuwe winkel brengt een eigen schuld mee, en elke volgende is hoger. */
 const LOANS = [10000, 17500, 30000, 50000, 80000, 110000, 150000, 200000, 260000, 330000, 410000, 500000, 600000, 750000], LOANDAYS = 30, nextLoan = k => LOANS[Object.keys(STORES).indexOf(k) - 1]; // hoort bij de winkel zelf: hoe duurder de stad, hoe hoger de schuld
-function payLoan(k, n) { const l = S.loans[k]; n = Math.min(n, S.cash, l ? l.left : 0); if (n <= 0) return; S.cash -= n; l.left -= n; if (!l.left) { delete S.loans[k]; gem(GEMS.lening); rep(3); return 'af'; } return true; }
+function payLoan(k, n) { const l = S.loans[k]; n = Math.min(n, S.cash, l ? l.left : 0); if (n <= 0) return; S.cash -= n; l.left -= n; if (!l.left) { schuldWeg(k); return 'af'; } return true; }
+const schuldWeg = k => { if (!S.loans[k].bouw) gem(GEMS.lening); delete S.loans[k]; rep(3); };
+const schuldNaam = k => S.loans[k].bouw ? k === 'thuis' ? tl('Schuld voor de verbouwing van je eerste winkel') : tl`Schuld voor de verbouwing in ${STORES[k].city}` : tl`Schuld voor ${STORES[k].city}`;
 /** De bank neemt een winkel terug. De spullen die er lagen komen naar jou toe. */
 function loseStore(k) {
   if (S.at === k) goTo('thuis');
   for (const it of branch(k).stock) { it.shown = false; delete it.by; delete it.plek; S.stock.push(it); }
   for (const p of S.pawns) if (p.at === k) p.at = S.at;
-  delete S.branch[k]; delete S.boss[k]; delete S.loans[k]; S.stores = S.stores.filter(s => s !== k); parkAll(); rep(-10);
+  delete S.branch[k]; delete S.boss[k]; delete S.loans[k]; delete S.bouw[k]; S.stores = S.stores.filter(s => s !== k); parkAll(); rep(-10);
 }
 /** 's Nachts: op de laatste dag haalt de bank het restant zelf uit je kas. Is dat er niet, dan ben je de winkel kwijt. */
 function loansDue(add) {
   for (const k of Object.keys(S.loans)) {
     const l = S.loans[k], left = l.due - S.day;
-    if (left > 0) { if (left <= 5) add(tl`Schuld voor ${STORES[k].city}: nog ${eur(l.left)}, ${days(left)}`, 0, 'let'); }
-    else if (S.cash >= l.left) { add(tl`Schuld voor ${STORES[k].city} afgelost`, -l.left); l.left = 0; delete S.loans[k]; gem(GEMS.lening); rep(3); }
+    if (left > 0) { if (left <= 5) add(tl`${schuldNaam(k)}: nog ${eur(l.left)}, ${days(left)}`, 0, 'let'); }
+    else if (S.cash >= l.left) { add(tl`${schuldNaam(k)}: afgelost`, -l.left); l.left = 0; schuldWeg(k); }
+    else if (l.bouw) { add(tl`${schuldNaam(k)}: niet op tijd betaald. De bank draait de verbouwing terug`); zetNiv(k, Math.max(0, niv(k) - 1)); delete S.loans[k]; rep(-5); }
     else { add(tl`Schuld voor ${STORES[k].city} niet op tijd betaald. De bank neemt de winkel terug, jouw spullen liggen bij jou`); loseStore(k); }
   }
 }
@@ -137,6 +166,7 @@ function upgradeSave() {
   // vroeger was Sjors een hulp aan jouw toonbank; nu runt hij een van je andere winkels, of je krijgt zijn weekloon terug
   if (S.staff.hulp) { const k = unmanned()[0]; if (k) S.boss[k] = { who: 'sjors', due: S.staff.hulp }; else S.cash += BOSSES.sjors.pay; delete S.staff.hulp; }
   if (!S.verf) S.verf = {};
+  if (!S.bouw) S.bouw = {};
   if (!S.loans) { S.loans = {}; for (const k in VROEGER) S.up[k] = VROEGER[k][S.up[k]] ?? S.up[k]; }
   if (S.tip == null) S.tip = S.stores.length > 1 && !S.phase.startsWith('intro') ? 1 : 0;
 }
@@ -186,8 +216,8 @@ const showcase = () => S.stock.filter(i => i.shown), storage = () => S.stock.fil
 /** Losse kaarten passen in de map en nemen geen ruimte in. */
 const binder = () => storage().filter(i => D(i).card), bulky = () => storage().length - binder().length;
 /** De vitrine, de muur, de toonbank en de showvloer hebben elk hun eigen plekken: elk leeg vak dat je ziet, kun je vullen. */
-const balieCap = () => 12 + 2 * S.up.toonbank + 2 * S.pand;
-const showCap = () => 4 + 2 * S.up.vitrine + PANDEN[S.pand].show, muurCap = () => { const m = Math.max(6, Math.ceil(showCap() / 2)), p = m > 18 ? 18 : 6; return Math.ceil(m / p) * p; }, storeCap = () => 6 + 6 * S.up.opslag + PANDEN[S.pand].store + kracht('hamster');
+const balieCap = () => 12 + 2 * S.up.toonbank + 2 * S.pand + stad('balie');
+const showCap = () => 4 + 2 * S.up.vitrine + PANDEN[S.pand].show + stad('show'), muurCap = () => { const m = Math.max(6, Math.ceil(showCap() / 2)), p = m > 18 ? 18 : 6; return Math.ceil(m / p) * p; }, storeCap = () => 6 + 6 * S.up.opslag + PANDEN[S.pand].store + stad('store') + kracht('hamster');
 /** Drie of meer spullen van dezelfde soort in de etalage: kopers betalen er 10% meer voor. */
 const themed = cat => showcase().filter(i => D(i).cat === cat).length >= 3;
 /** Op het kaartje van een kopie staat de prijs van een echte; dat is jouw risico. */
@@ -203,8 +233,8 @@ const CM = { cat: { sieraad: 4, horloge: 6, munt: 3, kaart: 9, schilderij: 70, k
 const cmOf = it => D(it).cm || CM[it.id] || CM.cat[D(it).cat] || 40, isTiny = it => cmOf(it) <= 7, inside = () => showcase().filter(i => !isBig(i)), balieUse = () => inGroep('balie').length, vloerUse = () => inGroep('vloer').length, showUse = () => inGroep('vitrine').length, muurUse = () => inGroep('muur').length;
 /** De showvloer: vier plekken om te beginnen, met elke uitbreiding twee erbij. */
 const vloerCap = () => 4 + 2 * S.up.vloer;
-/** De parkeerplaats naast de winkel: groeit mee met je pand en is los uit te breiden. */
-const lot = () => showcase().filter(isBig), lotCap = () => 2 + S.pand + S.up.parkeer;
+/** De parkeerplaats naast de winkel: groeit mee met elke verbouwing en is los uit te breiden. */
+const lot = () => showcase().filter(isBig), lotCap = () => 2 + S.pand + S.up.parkeer + stad('lot');
 /** Auto's gaan niet door de deur van de opslag: ze staan altijd buiten zodra er plek is. */
 const parkAll = () => { for (const it of S.stock) if (!it.shown && isBig(it) && canShow(it)) it.shown = true; };
 const canShow = it => isBig(it) ? lot().length < lotCap() : isVloer(it) ? vloerUse() < vloerCap() : groepVan(it) === 'balie' ? balieUse() < balieCap() : groepVan(it) === 'muur' ? muurUse() < muurCap() : showUse() < showCap();
@@ -313,7 +343,7 @@ function newCustomer() {
     const w = sellable.map(i => i.tag ** -3); let r = R() * w.reduce((x, y) => x + y, 0);
     const it = sellable.find((_, i) => (r -= w[i]) <= 0) || sellable[0], rich = 1 + RICH[S.up.bord] / 100;
     // Wie niet weet dat iets nep is, betaalt de prijs van een echte. Het kaartje verraadt niets.
-    const max = nice(looks(it) * rnd(.8, 1.25) * T.buyer * (.9 + S.rep / 500) * (1 + MUSEUM[S.up.zaal] / 100 * Math.min(MUSEUMMAX, S.museum.length)) * (1 + .03 * S.pand) * rich * (1 + kracht('robot') / 100) * (1 + plus('koper')) * (themed(D(it).cat) ? 1.1 : 1) * (special(D(it).cat) ? 1.15 : 1) * (1 + (it.tag - 1.2) * .15));
+    const max = nice(looks(it) * rnd(.8, 1.25) * T.buyer * (.9 + S.rep / 500) * (1 + MUSEUM[S.up.zaal] / 100 * Math.min(MUSEUMMAX, S.museum.length)) * (1 + .03 * S.pand + stad('koper')) * rich * (1 + kracht('robot') / 100) * (1 + plus('koper')) * (themed(D(it).cat) ? 1.1 : 1) * (special(D(it).cat) ? 1.15 : 1) * (1 + (it.tag - 1.2) * .15));
     const label = nice(looks(it) * it.tag), full = max >= label, bid = full ? label : nice(max * rnd(.5, .75));
     S.c = { ...base, t: 'buy', uid: it.uid, max, bid, full, say: say(full ? 'tag' : 'buy') };
     if (it.fake && p.type === 'kenner') { S.c.spots = true; }
@@ -439,11 +469,9 @@ function deliver(it) {
   if (it.fake) { it.knownFake = true; rep(-5); S.order = null; return false; }
   S.cash += S.order.pay; S.today.in += S.order.pay; S.stat.sold++; S.stat.profit += S.order.pay - it.paid; S.stock = S.stock.filter(i => i !== it); S.order = null; rep(4); return true;
 }
-/** Ruimtes groeien mee met je pand: niveau 1 kan altijd, daarna heb je een groter pand nodig. */
-/** Hoe ver je iets kunt uitbouwen hangt af van je pand; vanaf het stadspaleis kan alles. */
+/** Hoe ver je een ruimte kunt uitbouwen hangt af van het niveau van je eerste winkel; vanaf niveau 6 kan alles. */
 const ruimte = (k, pand = S.pand) => ROOMS.includes(k) ? Math.min(UPS[k].cost.length, Math.ceil(UPS[k].cost.length * (pand + 2) / 7)) : UPS[k].cost.length;
-const locked = k => S.up[k] >= ruimte(k), pandVoor = k => PANDEN.find((_, i) => ruimte(k, i) > S.up[k]);
-function move() { const p = PANDEN[S.pand + 1]; const m = p && kost(p.cost); if (!p || S.cash < m) return; S.cash -= m; S.today.out += m; S.pand++; S.left++; rep(5); return true; }
+const locked = k => S.up[k] >= ruimte(k), nivVoor = k => PANDEN.findIndex((_, i) => ruimte(k, i) > S.up[k]) + 1;
 function upgrade(k) { const n = UPS[k].cost[S.up[k]], c = n && kost(n); if (n == null || locked(k) || S.cash < c) return; S.cash -= c; S.today.out += c; S.up[k]++; return true; }
 function paint(k) { const p = verfPlek(); if (k !== 'eigen' && !S.walls.includes(k)) { const c = WALLS[k].cost; if (S.cash < c) return; S.cash -= c; S.today.out += c; S.walls.push(k); } if (p === 'thuis') { if (k !== 'eigen') S.wall = k; } else S.verf[p] = k; return true; }
 const BOOKS = [200, 450, 900, 2500, 6000, 14000], bookCost = cat => BOOKS[level(cat)];

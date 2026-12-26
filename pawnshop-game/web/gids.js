@@ -31,11 +31,14 @@ const GIDS = () => [
   ['etalage', tl('Je winkel inrichten'), [
     tl('Kleine spullen liggen in de glazen toonbank en grotere in de vitrine. Schilderijen hangen aan de muur, grote stukken staan op de showvloer en auto\'s op de parkeerplaats.'),
     tl`Tik op een kast om dichterbij te kijken. Houd een stuk ${VASTHOUDEN / 1000} seconden vast om het te verplaatsen.`,
-    tl('Onder Uitbreiden en dan Verbeteren koop je meer plekken, een betere loep, een alarm en een andere kleur. Voor de hoogste niveaus heb je een groter pand nodig.'),
+    tl('Onder Uitbreiden en dan Verbeteren koop je meer plekken, een betere loep, een alarm en een andere kleur. Voor de hoogste niveaus moet je eerste winkel groot genoeg zijn.'),
     tl('Met kennis schat je prijzen beter. Je leert door te handelen of door boeken te kopen.')]],
-  ['wereld', tl('Panden en winkels'), [
-    tl`Er zijn ${PANDEN.length} panden thuis en ${Object.keys(STORES).length} winkels, je eigen zaak meegeteld. Op de wereldbol zie je waar ze zitten.`,
-    tl('Elke plek heeft een eigen voordeel en eigen spullen. Elk groter pand en elke extra winkel geeft faam, en met meer faam komen er zeldzamere spullen langs.'),
+  ['wereld', tl('Winkels en verbouwen'), [
+    tl`Er zijn ${Object.keys(STORES).length} winkels, je eigen zaak meegeteld. Op de wereldbol zie je waar ze zitten. Elke winkel heeft een eigen voordeel en eigen spullen. In een andere stad betalen kopers 15% meer voor de specialiteit.`,
+    tl`Elke winkel kun je verbouwen: je eerste winkel tot niveau ${PANDEN.length}, een winkel in een andere stad tot niveau ${STADBOUW.n.length}. Je ziet het buiten, binnen, in de opslag en op de parkeerplaats.`,
+    tl('Wat je aan je eerste winkel verbouwt, helpt al je winkels: meer klanten, meer plek en kopers die meer betalen. Een verbouwing in een andere stad telt alleen daar.'),
+    tl`Bij elke verbouwing komt een schuld, af te lossen in ${LOANDAYS} dagen. Pas daarna kun je die winkel verder verbouwen. Bij je eerste winkel moet ook de schuld bij meneer Krook weg zijn. Ben je te laat, dan draait de bank de verbouwing terug.`,
+    tl('Elke verbouwing en elke extra winkel geeft faam, en met meer faam komen er zeldzamere spullen langs.'),
     tl`Elke nieuwe winkel heeft een eigen schuld, die je binnen ${LOANDAYS} dagen aflost. Lukt dat niet, dan neemt de bank de winkel terug.`,
     tl('Je staat zelf altijd in één winkel. De andere zijn dicht, tenzij er een beheerder is.')]],
   ['team', tl('Personeel en beheerders'), [

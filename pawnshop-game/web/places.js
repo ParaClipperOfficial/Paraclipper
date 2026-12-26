@@ -20,9 +20,11 @@ const PLACES = {
   mumbai: { wood: ['#9c2c66', '#641a40', '#e0aa3a'], avond: 1 }, sydney: { wood: ['#d39a5a', '#a06f38', '#f4efe2'] }, rio: { wood: ['#e8953a', '#ab641c', '#f2c230'] }, lasvegas: { wood: ['#4a1430', '#2a0a1a', '#e6b83f'], night: 1 }
 };
 const away = () => S.at !== 'thuis', place = () => away() ? PLACES[S.at] : HOMES[S.pand];
+/** Hoe ver een winkel verbouwd is, van 0 tot 3. Een stad en een thema hebben daar eigen beelden voor (-n1, -n2, -n3); in je eigen winkel zit het al in het beeld van het niveau. */
+const FASE = [0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3], fase = () => away() ? niv() : using('th') === 'klassiek' ? 0 : FASE[S.pand], fnaam = (n = fase()) => n ? '-n' + n : '';
 /** De winkelzaal wordt dieper als je meer plekken hebt. Elk pand begint op zijn eigen maat; om de drie uitbreidingen van de etalage komt er een stuk bij. */
 const DIEP = [2.9, 3.4, 4, 4.8, 5.8], DIEP0 = [0, 1, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4];
-const maat = () => { const c = showCap(), g = DIEP0[S.pand]; return Math.min(4, Math.max(g + Math.floor(S.up.vitrine / 3), Math.min(g + 1, c < 8 ? 0 : c < 13 ? 1 : c < 19 ? 2 : c < 27 ? 3 : 4))); }, zaalDiep = () => DIEP[maat()];
+const maat = () => { const c = showCap(), g = Math.max(DIEP0[S.pand], fase() && fase() + 1); return Math.min(4, Math.max(g + Math.floor(S.up.vitrine / 3), Math.min(g + 1, c < 8 ? 0 : c < 13 ? 1 : c < 19 ? 2 : c < 27 ? 3 : 4))); }, zaalDiep = () => DIEP[maat()];
 
 /* ---------- het volk ---------- */
 // kleding:kleur:tweede kleur[:hoofddeksel/kleur]

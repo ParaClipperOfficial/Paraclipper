@@ -1,12 +1,13 @@
 # De platte aanzichten: toonbank, vitrine, muur, opslag en gevel. Een eenheid hier is een eenheid in de tekening, op het vlak z = Z.
 import math, random
-import meer
+import meer, bouw
 def run(view, key, w, WN, g):
     box, tube, lathe, ball, area, surf, wallmat, lampset, props, warm, world, render = (g[k] for k in 'box tube lathe ball area surf wallmat lampset props warm world render'.split())
     g['U'] = u = .011; F = 520; Z = F * u; s = g['S'][key]; wc = warm(s['warm']); dark = s.get('dark'); fancy = key in ('veilinghuis', 'parijs', 'kerst', 'warenhuis', 'paleis') + meer.RIJK2; X0, X1, Y0, Y1 = -130, 530, -210, 330
-    if view == 'titel': view, name0, Y1 = 'gevel', 'titel', 510
+    fase = g.get('FASE') or bouw.THUIS.get(key, 0); staart = f"-n{g['FASE']}" if g.get('FASE') else ''
+    if view == 'titel': view, name0, Y1, fase = 'gevel', 'titel', 510, 0
     else: name0 = view
-    wood, woodx = surf('wood', s['wood'], None, 'yz', h=1), surf('wood', s['wood'], None, 'xz'); gold = surf('gold', s.get('metal', '#c9a050')); steel = surf('steel', '#a9b0b8'); trim = surf('gold', s['trim']) if fancy else woodx; mw = wallmat(s, w, 'xz'); name = f'{name0}-{key}' + (f'-{WN}' if WN else ''); L = lambda x, y, z, sx, sy, e, c=None, aim=None: area(x, y, z, sx, sy, e, c or wc, aim)
+    wood, woodx = surf('wood', s['wood'], None, 'yz', h=1), surf('wood', s['wood'], None, 'xz'); gold = surf('gold', s.get('metal', '#c9a050')); steel = surf('steel', '#a9b0b8'); trim = surf('gold', s['trim']) if fancy else woodx; mw = wallmat(s, w, 'xz'); name = f'{name0}-{key}{staart}' + (f'-{WN}' if WN else ''); L = lambda x, y, z, sx, sy, e, c=None, aim=None: area(x, y, z, sx, sy, e, c or wc, aim)
     def cam(): g['camera'](F, X0, Y0, X1, Y1, 200, 165, (200 * u, 0, -165 * u))
     fill = lambda k=1.: (L(200, 60, .3, 3.5, 2.5, (60 if dark else 120) * k, (1, .96, .92), (200, 120, Z)), L(40, -150, Z - 2.6, 2.5, 1.2, (40 if dark else 90) * k, wc, (150, 200, Z)), world((.5, .5, .55), .12 if dark else .28))
     def wall(z, holes=(), y1=600):
@@ -87,14 +88,15 @@ def run(view, key, w, WN, g):
         g['area'](10, -50, 2.4, 2.4, 3, 46 if not dark else 26, (1, .86, .7) if s['wood'] != '#ffffff' and s['warm'] >= 0 else wc, (-44, 30, 1.8)); world((.55, .5, .46), .14 if dark else .26); return render(name, .75)
     if view == 'opslag':
         box(-420, 820, -420, 300, Z + .5, Z + .6, surf(*meer.WAND2[key], None, 'xz') if key in meer.WAND2 else surf('metal' if key == 'haven' else 'brick' if key in ('steeg', 'winkelstraat', 'newyork', 'cairo') else 'plaster', {'haven': '#8a4a35', 'steeg': '#83786a', 'winkelstraat': '#8d8278', 'gracht': '#8c949a', 'veilinghuis': '#9c8a80', 'warenhuis': '#7f8f90', 'paleis': '#8f8a78', 'parijs': '#9a8f96', 'tokio': '#4a436a', 'cairo': '#b99a68', 'newyork': '#7f4638'}[key]), 0)
-        box(-420, 820, 286, 292, .3, Z + .6, surf('concrete', '#7d7a76'), 0); st = surf('steel', '#5d646c'); bl = surf('enamel', '#8a4a22'); 
+        box(-420, 820, 286, 292, .3, Z + .6, surf(*(bouw.VLOER.get(fase) or ('concrete', '#7d7a76')), *(() if fase > 1 else (None,)), 'xy'), 0); st = surf('steel', '#5d646c'); bl = surf('wood', bouw.REK[2], None, 'xz') if fase == 2 else surf('enamel', bouw.REK.get(fase, '#8a4a22'))
+        if fase: bouw.opslag(fase, Z, g)
         for x in (14, 271): [box(x, x + 9, 18, 286, z, z + .05, bl, .004) for z in (Z, Z + .42)]; [box(x + 2, x + 7, y, y + 4, Z + .03, Z + .45, st, 0) for y in (60, 140, 220)]
         for y in (26, 102, 182, 262): box(16, 278, y, y + 6, Z - .01, Z + .03, bl, .004); box(16, 278, y, y + 6, Z + .42, Z + .46, bl, .004); box(18, 276, y - .6, y + 1.5, Z - .005, Z + .46, surf('wood', '#8c6a44', None, 'xz'), 0)
         rnd = random.Random(9); card = [surf('card', c) for c in ('#a47a4a', '#8f6a40', '#b58a58')]; tape = surf('card', '#cbb48c')
         def kart(x, y, ww, hh, z, d=.3): m = rnd.choice(card); box(x, x + ww, y - hh, y, z, z + d, m, .006); box(x + ww * .42, x + ww * .58, y - hh - .2, y - hh * .7, z - .002, z + d, tape, 0)
         [kart(24 + i * 50 + rnd.uniform(0, 6), y, rnd.uniform(30, 42), rnd.uniform(20, 42), Z + .27, .15) for y in (102, 182, 262) for i in range(5)]
         # kluis
-        sf = surf('steel', '#767e88'); dk = surf('steel', '#4c535c'); box(292, 378, 150, 284, Z - .05, Z + .45, sf, .03); box(299, 371, 158, 274, Z - .09, Z, sf, .02); [box(296, 302, y, y + 16, Z - .1, Z - .04, dk, .01) for y in (170, 240)]; lathe(335, 208, Z - .12, [(.1, 0)], dk)
+        sf = surf('gold', '#c9a050') if fase > 2 else surf('steel', '#767e88'); dk = surf('steel', '#4c535c'); box(292, 378, 150, 284, Z - .05, Z + .45, sf, .03); box(299, 371, 158, 274, Z - .09, Z, sf, .02); [box(296, 302, y, y + 16, Z - .1, Z - .04, dk, .01) for y in (170, 240)]; lathe(335, 208, Z - .12, [(.1, 0)], dk)
         ring = lambda r, th, z, m, n=24: tube([(335 + r * math.cos(i * 2 * math.pi / n), 208 + r * math.sin(i * 2 * math.pi / n), z) for i in range(n + 1)], th, m); ring(17, 2.2, Z - .2, surf('gold', '#c9a050')); [tube([(335, 208, Z - .19), (335 + 17 * math.cos(a), 208 + 17 * math.sin(a), Z - .2)], 1.6, surf('gold', '#c9a050')) for a in (.5, 2.6, 4.7)]; ball(335, 208, Z - .2, 5, surf('gold', '#c9a050')); box(312, 358, 248, 264, Z - .1, Z - .085, dk, .004)
         kart(298, 150, 62, 42, Z); kart(308, 108, 46, 32, Z); kart(-60, 286, 60, 46, Z); kart(-48, 240, 42, 32, Z); kart(404, 286, 66, 52, Z); kart(-110, 286, 44, 60, Z + .2)
         s2 = dict(s, lamp='dome', lampc='#3f5a4c', warm=.8); lampset(s2, 200, -16, Z - .5, 1.); L(200, 30, Z - .5, .4, .4, 60, (1, .86, .66), (170, 200, Z + .3)); L(200, -60, .4, 3, 2, 150, (1, .95, .9), (200, 160, Z)); world((.5, .5, .55), .22); cam(); return render(name, .3)
@@ -110,11 +112,12 @@ def run(view, key, w, WN, g):
         gl = surf('glow', '#ffe6b4' if s['warm'] >= 0 else '#dfeeff', e=7.); blk = surf('steel', '#22262c')
         for x in (120, 280):  # lantaarns tegen de muur
             a = X(x, back); tube([(a, top + 40, back), (a, top + 26, back - .5), (a, top + 34, back - .62)], 2.4, blk); lathe(a, top + 62, back - .62, [(3, 28), (14, 20), (18, 6), (17, 6), (3, 24)], blk); ball(a, top + 56, back - .62, 9, gl); L(a, top + 66, back - .7, .4, .4, 90, wc, (a, 330, back - 1.4))
-        if key == 'haven': [box(X(x, back), X(x, back) + 210, top - 130 + d, top + 8, back + .8, back + 1.8, surf('metal', c, None, 'xz'), .01) for x, c, d in ((60, '#b04f22', 0), (190, '#226684', -30), (330, '#8a7a2a', 10))]
+        if key == 'haven' and fase < 2: [box(X(x, back), X(x, back) + 210, top - 130 + d, top + 8, back + .8, back + 1.8, surf('metal', c, None, 'xz'), .01) for x, c, d in ((60, '#b04f22', 0), (190, '#226684', -30), (330, '#8a7a2a', 10))]
         elif key == 'tokio': [tube([(X(a, back), y, back - .06), (X(b, back), y, back - .06)], 1.6, surf('glow', c, e=9.)) for a, b, y, c in ((-40, 500, top + 14, s['neon'][0]), (-40, 500, top + 22, s['neon'][1]))]
         # stoep vooraan met een stoeprand; de aankleding staat in plein.py
         rand = q(285); box(-3000, 3400, 327.5, 332, 0, rand, surf(*stoep, ax='xy'), 0); [box(-3000 + i * 95, -3000 + i * 95 + 93, 326.6, 332, rand, rand + .17, surf('plaster', '#cfc5b0'), .008) for i in range(68)]
         from plein import kleed; kleed(key, s, back, X, q, Z, g)
+        if fase: bouw.parkeer(fase, key, s, back, X, q, Z, g, m, fac, dark)
         L(-300, -500, 1.5, 4, 4, 2600 if not dark else 1500, (1, .93, .82), (250, 330, q(230))); L(500, -400, 4, 5, 3, 900, (.82, .9, 1), (200, 330, q(220))); world((.62, .74, .95), .55 if not dark else .3); cam(); return render(name, .25)
     if view == 'gevel':
         P = {'steeg': 0, 'winkelstraat': 1, 'gracht': 2, 'veilinghuis': 3}.get(key, 1); fac = meer.GEVEL2.get(key) or {'steeg': ('brick', '#8f4a35'), 'winkelstraat': ('brick', '#a5623c'), 'gracht': ('brick', '#74302f'), 'veilinghuis': ('stone', '#cbb68c'), 'warenhuis': ('stone', '#9fb0b2'), 'paleis': ('stone', '#ece2cc'), 'haven': ('metal', '#6a8592'), 'parijs': ('stone', '#d5c8ac'), 'tokio': ('gloss', '#3a3258'), 'cairo': ('stone', '#d3ad72'), 'newyork': ('brick', '#8a3d2f'), 'west': ('planks', '#9c6235'), 'jungle': ('planks', '#4f7444'), 'snoep': ('stripes', '#e58fba'), 'zee': ('gloss', '#1d6d9c'), 'spook': ('brick', '#574680'), 'kerst': ('brick', '#9c2c34'), 'neon': ('gloss', '#2a1e60'), 'ruimte': ('hull', '#9aa3ba')}[key]
@@ -149,5 +152,6 @@ def run(view, key, w, WN, g):
         # drie gouden bollen
         tube([(366, 30, Z), (366, 30, Z - .4), (404, 30, Z - .4)], 1.6, surf('steel', '#22262c')); bm = surf('gold', '#d9a432'); [(tube([(x, 30, Z - .4), (x, y - 8, Z - .4)], .6, surf('steel', '#22262c')), ball(x, y, Z - .4, 9.5, bm)) for x, y in ((374, 52), (396, 52), (385, 70))]
         [(tube([(x, 80, Z), (x, 74, Z - .2)], 1.2, gold), ball(x, 82, Z - .2, 6, surf('glow', '#ffdf9c', e=8.)), L(x, 92, Z - .24, .1, .1, 9, (1, .8, .52), (x, 250, Z - .1))) for x in (256, 368)] if not dark else 0
+        if fase: bouw.gevel(fase, s, Z, g, m, woodx, stone, gold, aw, inside, dark)
         box(-700, 1100, 288, 296, .1, Z + 2.5, surf(*stoep, ax='xy'), 0); box(24, 376, 284, 289, Z - .22, Z, stone, .012)
         L(-260, -260, .5, 2.2, 2.2, 700 if not dark else 230, (1, .9, .76), (200, 80, Z)); L(200, 40, .3, 4, 2, 70 if not dark else 60, (.8, .88, 1), (200, 100, Z)); world((.62, .74, .95), .5 if not dark else .22); cam(); return render(name, .25)

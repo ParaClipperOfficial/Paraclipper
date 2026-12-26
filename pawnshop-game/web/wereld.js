@@ -2,7 +2,7 @@
 /** Breedte- en lengtegraad. Wat in het echt bijna op elkaar ligt, staat iets uit elkaar zodat je het kunt aantikken. */
 const LIGT = {
   thuis: [53.1, 6.6], haven: [51.9, 4.4], parijs: [48.85, 2.35], tokio: [35.7, 139.7], cairo: [30.05, 31.25], newyork: [40.7, -74], londen: [51.5, -.6], berlijn: [52.5, 13.4], venetie: [45.4, 12.3], istanbul: [41, 29],
-  athene: [38, 23.7], mumbai: [19.1, 72.9], sydney: [-33.9, 151.2], rio: [-22.9, -43.2], lasvegas: [36.2, -115.1], romeins: [43.7, 4.6], viking: [59.3, 10.4], jungle: [17.2, -89.6], egypte: [27.3, 30.4], verzonken: [36.5, -27]
+  athene: [38, 23.7], mumbai: [19.1, 72.9], sydney: [-33.9, 151.2], rio: [-22.9, -43.2], lasvegas: [36.2, -115.1], romeins: [43.7, 4.6], viking: [59.3, 10.4], stonehenge: [50.4, -4.4], jungle: [-5, -62], maya: [19.6, -89], egypte: [27.3, 30.4], verzonken: [36.5, -27]
 };
 const plekXYZ = ([b, l]) => { b *= Math.PI / 180; l *= Math.PI / 180; return [Math.cos(b) * Math.sin(l), Math.sin(b), Math.cos(b) * Math.cos(l)]; };
 /** Draait een punt op de aarde naar de kijker: x naar rechts, y omhoog, z naar je toe. */
@@ -56,7 +56,7 @@ function wereldKaart() {
   const k = WB.k, s = plekStaat(k), P = oord(k), speelt = S.phase === 'open' && !S.auc && !graaf().run, bezig = S.c && !S.c.done, voorraad = k === S.at ? S.stock : S.branch[k] ? S.branch[k].stock : [];
   const kop = { hier: tl('Hier sta je nu'), eigen: tl('Van jou'), koop: tl('Te koop'), duur: tl('Te koop'), graven: tl('Opgraving'), dicht: tl('Op slot') }[s]; let tekst = P.t, knop = '';
   if (SITES[k]) {
-    const alles = siteVondsten(k), l = Object.keys(SITES); tekst += `<br><b>${s === 'dicht' ? tl`Op slot. Haal eerst laag ${OPENLAAG} van: ${SITES[l[l.indexOf(k) - 1]].n}.` : tl`${etmalen(P.dagen)} weg. Gevonden: ${alles.filter(v => S.album[v]).length} van ${alles.length}. Diepste laag: ${graaf().best[k] || 0}.`}</b>`;
+    const alles = siteVondsten(k); tekst += `<br><b>${s === 'dicht' ? tl`Op slot. Haal eerst laag ${OPENLAAG} van: ${SITES[P.na].n}.` : tl`${dagenTekst(k, [])} weg. Gevonden: ${alles.filter(v => S.album[v]).length} van ${alles.length}. Diepste laag: ${graaf().best[k] || 0} van ${LAGEN}.`}</b>`;
     if (s === 'graven' && speelt) knop = btn('wgraaf', tl`Reis voor ${eur(P.fee)}`, { v: k, c: 'main wide', off: bezig || S.cash < P.fee });
   } else {
     const uniek = Object.keys(STADVAN).filter(i => STADVAN[i] === k), eigen = s === 'hier' || s === 'eigen';

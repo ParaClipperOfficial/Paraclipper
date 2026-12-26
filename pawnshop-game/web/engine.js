@@ -97,7 +97,7 @@ function loseStore(k) {
 function loansDue(add) {
   for (const k of Object.keys(S.loans)) {
     const l = S.loans[k], left = l.due - S.day;
-    if (left > 0) { if (left <= 5) add(tl`Schuld voor ${STORES[k].city}: nog ${eur(l.left)}, ${days(left)}`); }
+    if (left > 0) { if (left <= 5) add(tl`Schuld voor ${STORES[k].city}: nog ${eur(l.left)}, ${days(left)}`, 0, 'let'); }
     else if (S.cash >= l.left) { add(tl`Schuld voor ${STORES[k].city} afgelost`, -l.left); l.left = 0; delete S.loans[k]; gem(GEMS.lening); rep(3); }
     else { add(tl`Schuld voor ${STORES[k].city} niet op tijd betaald. De bank neemt de winkel terug, jouw spullen liggen bij jou`); loseStore(k); }
   }
@@ -451,7 +451,7 @@ function payDebt(n) { n = Math.min(n, S.cash, S.debt); if (n <= 0) return; S.cas
 const rent = () => Math.round((Math.min(120, 20 + S.day * 2) + PANDEN[S.pand].rent) * (1 - kracht('schildpad') / 100));
 /** Nacht: huur, veiling, leningen, inbraak, en daarna de krant van morgen. */
 function closeDay() {
-  const out = [], add = (t, m = 0) => { out.push({ t, m }); S.cash += m; };
+  const out = [], add = (t, m = 0, k = '', x) => { out.push({ t, m, k, ...x }); S.cash += m; }; // k en x: waar de regel op het bonnetje van een opgraving hoort
   S.c = null; S.auc = null;
   add(tl('Omzet vandaag'), 0); out[0].m = S.today.in; out.push({ t: tl('Uitgaven vandaag'), m: -S.today.out });
   add(tl('Huur en stroom'), -rent());
@@ -461,7 +461,8 @@ function closeDay() {
     else { const m = nice(worth(l.it) * rnd(.55, .95) * (1 + plus('veiling')) * (1 + kracht('papegaai') / 100)); add(tl`Veiling: ${D(l.it).n} verkocht`, m); S.stat.sold++; S.stat.profit += m - l.it.paid; }
   }
   S.later = [];
-  for (const k of S.stores) if (k !== S.at) S.boss[k] ? bossDay(k, add) : add(tl`${STORES[k].city} was dicht: er is geen beheerder`);
+  for (const k of S.stores) if (k !== S.at) S.boss[k] ? bossDay(k, add) : add(tl`${STORES[k].city} was dicht: er is geen beheerder`, 0, 'winkel', { w: k, dicht: 1 });
+  if (S.weg) eigenDag(add);
   S.day++;
   S.pawns = S.pawns.filter(p => {
     if (p.due > S.day) return true;

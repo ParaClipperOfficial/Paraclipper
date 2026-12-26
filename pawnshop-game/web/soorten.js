@@ -11,4 +11,4 @@ for (const [id, o] of Object.entries(CARDS)) if (TIER[id] < 4) TIER[id] = o.r;
 const rarity = id => TIER[id];
 /** Latere aanwinsten van een oude soort staan op een tweede vel, zodat het eerste vel gelijk blijft. */
 const VELLEN = {};
-for (const cat in BYCAT) { const oud = BYCAT[cat].filter(i => EERSTEVEL.has(i)); VELLEN[cat] = oud.length ? [oud, BYCAT[cat].filter(i => !EERSTEVEL.has(i))] : [BYCAT[cat]]; }
+for (const cat in BYCAT) { const vel = n => BYCAT[cat].filter(i => (/^g[rvsjmez]_/.test(i) ? 2 : EERSTEVEL.has(i) ? 0 : 1) === n); VELLEN[cat] = [vel(0), vel(1), vel(2)].filter(l => l.length); }

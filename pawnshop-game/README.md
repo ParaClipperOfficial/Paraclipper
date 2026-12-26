@@ -15,7 +15,10 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `items6.js`: acht extra soorten, stadsvondsten (`x_<stad><n>`, alleen in die stad), extra vondsten bij opgravingen (`SITEEXTRA`) en de wereldwonderen (kans `WONDERKANS` in `engine.js`)
   - `items7.js`: nog 400 producten, verdeeld over alle soorten (samen precies 1.000). Nieuwe spullen komen op een eigen vel (`spul-<soort>2.webp`) via `render/vellen.py`
   - `soorten.js`: zeldzaamheid per soort en op welk beeldvel elk voorwerp staat
-  - `items5.js` en `graven.js`: de opgravingen. `SITES` zijn de vijf vindplaatsen, `KUNDE` de training, `ZWAAR` hoe gevaarlijk een gang is en wat erin ligt. Tijdens de reis sluit `graafThuis` de dagen af; de winkel waar je stond is dan dicht
+  - `items5.js` en `graven.js`: de opgravingen. `SITES` zijn de zeven vindplaatsen, `KUNDE` de training, `ZWAAR` hoe gevaarlijk een gang is en wat erin ligt. Tijdens de reis sluit `graafThuis` de dagen af; de winkel waar je stond is dan dicht
+  - `items8.js`: 90 vondsten die alleen bij opgravingen bestaan. `SITELAAG` zegt welke 20 stukken bij welke vindplaats en laag (1 tot en met 8) horen; `VONDSTPLEK` is de omgekeerde lijst. Beeld: `spul-opgraving3.webp`
+  - Archeologen (`ARCHEO`), eerlijke kansen (`kansDiep`) en het bonnetje na een reis (`bonHtml`) staan ook in `graven.js`. `closeDay` geeft elke regel een soort mee (`winkel`, `loon`), zodat het bonnetje per winkel kan optellen
+  - Beheerders verdelen: `moveBoss` ruilt twee beheerders, `bossVerdeel` zet de besten in de duurste winkels (`staff.js`)
   - `echt.js` en `img/`: de gerenderde 3D-beelden en hoe ze aan de spullen hangen
   - `people.js` en `scene.js`: klanten, toonbank en titelscherm; `ui.js`: schermen, bediening en effecten
   - `film.js`: het filmpje bij een uitbreiding, met je winkel ervoor en erna

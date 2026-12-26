@@ -26,6 +26,10 @@ NOGOLD |= set('n_badeend n_dienblad n_popcorn n_kermis n_polaroid n_faxen n_mara
 COPPER |= set('n_stijgbeugel n_bidet n_blaaslamp n_stoommachine n_kookboek x_istanbul6 vz_oricha n_raketmotor n_maanwagen n_naakt x_haven6'.split())
 HIDE |= set('n_paardrij n_masker n_toverhoed x_athene4 n_racewagenstuur x_mumbai4'.split()); GLASS |= {'n_cognac', 'n_barnsteenhagedis'}
 NOGOLD |= {'x_athene4', 'n_geel'}; HIDE |= {'x_sydney4'}; CLEAR = {'n_cognac', 'n_flessenschip'}  # helder glas, geen staal
+# de vondsten van items8.js
+STONE |= set('gs_bal gs_vuur gs_kalender gs_kompas gm_kalender gm_vleermuis gr_venus gr_lampje gs_schaaltje gm_mais gm_vaas gj_urn gj_ratel gv_drakenei gm_bal ge_sfinx'.split()); FLAT |= {'gr_dolfijn', 'gm_boek', 'gz_kaart'}; PEOPLE |= {'gj_slinger'}
+NOGOLD |= set('gs_gewei gs_hond gr_olifant gm_inkt gv_schaats gs_barnsteen gs_vuur gm_mais gj_ratel gm_vaas gj_papegaai gr_lampje gs_schaaltje gj_urn gm_boek gj_kano gj_kompas gj_pijl ge_sfinx gj_schild'.split()); COPPER |= {'gz_helm', 'gj_toren'}; HIDE |= {'gj_kompas', 'gm_bal'}; CLEAR |= {'gs_kristal', 'gm_schedel'}
+WARM += tuple('gr_ gv_schaats gs_gewei gs_hond gs_schaaltje gs_kroonherder gs_dolk gj_ gm_ ge_ gz_'.split())
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 def rgb(h):
     h = h.lstrip('#'); h = ''.join(x * 2 for x in h) if len(h) == 3 else h[:6]; return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])

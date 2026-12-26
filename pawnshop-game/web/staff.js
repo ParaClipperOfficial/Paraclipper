@@ -20,13 +20,13 @@ function fire(k) { delete S.staff[k]; }
 function payroll(add) {
   for (const k in STAFF) if (hired(k) && S.staff[k] <= S.day) {
     const s = STAFF[k];
-    if (S.cash >= s.pay) { add(tl`Weekloon ${staffName(k)}, ${low(s.n)}`, -s.pay); S.staff[k] = S.day + 7; }
-    else { fire(k); rep(-2); add(tl`${staffName(k)} is vertrokken: er was geen geld voor het weekloon`); }
+    if (S.cash >= s.pay) { add(tl`Weekloon ${staffName(k)}, ${low(s.n)}`, -s.pay, 'loon'); S.staff[k] = S.day + 7; }
+    else { fire(k); rep(-2); add(tl`${staffName(k)} is vertrokken: er was geen geld voor het weekloon`, 0, 'loon'); }
   }
   for (const k in S.boss) if (S.boss[k].due <= S.day) {
     const M = BOSSES[S.boss[k].who];
-    if (S.cash >= M.pay) { add(tl`Weekloon ${M.F.name}, ${low(M.n)}`, -M.pay); S.boss[k].due = S.day + 7; }
-    else { delete S.boss[k]; rep(-2); add(tl`${M.F.name} is vertrokken: er was geen geld voor het weekloon`); }
+    if (S.cash >= M.pay) { add(tl`Weekloon ${M.F.name}, ${low(M.n)}`, -M.pay, 'loon'); S.boss[k].due = S.day + 7; }
+    else { delete S.boss[k]; rep(-2); add(tl`${M.F.name} is vertrokken: er was geen geld voor het weekloon`, 0, 'loon'); }
   }
   if (hired('promo')) rep(1);
 }
@@ -68,8 +68,12 @@ function hireBoss(who, k) {
   const M = BOSSES[who]; if (postOf(who) || k === S.at || S.boss[k] || !S.stores.includes(k) || S.cash < M.pay) return;
   S.cash -= M.pay; S.today.out += M.pay; S.boss[k] = { who, due: S.day + 7 }; return true;
 }
-/** Verhuist een beheerder naar een andere lege winkel; het loon loopt gewoon door. */
-function moveBoss(who, k) { const van = postOf(who); if (!van || k === S.at || S.boss[k] || !S.stores.includes(k)) return; S.boss[k] = S.boss[van]; delete S.boss[van]; return true; }
+/** Zet een beheerder in een andere winkel; het loon loopt gewoon door. Staat daar al iemand, dan ruilen die twee van plek. */
+function moveBoss(who, k) { const van = postOf(who); if (!van || k === S.at || k === van || !S.stores.includes(k)) return; const daar = S.boss[k]; S.boss[k] = S.boss[van]; if (daar) S.boss[van] = daar; else delete S.boss[van]; return true; }
+/** Van goed naar minder goed: wie het meeste kost, is de beste. Winkels van duur naar goedkoop. */
+const bossRang = () => Object.keys(S.boss).map(k => S.boss[k]).sort((a, b) => BOSSES[b.who].pay - BOSSES[a.who].pay), winkelRang = () => S.stores.filter(k => k !== S.at).sort((a, b) => (STORES[b].cost || 0) - (STORES[a].cost || 0));
+/** De beste beheerder in de duurste winkel, de tweede in de winkel daaronder, en zo door. */
+function bossVerdeel() { const b = bossRang(), w = winkelRang(), nieuw = {}; b.forEach((x, i) => nieuw[w[i]] = x); const anders = w.some(k => (S.boss[k] || {}).who !== (nieuw[k] || {}).who); S.boss = nieuw; return anders; }
 /** Jij gaat ergens anders staan. De voorraad blijft waar hij is; wie daar de baas was, past op de winkel die jij verlaat. */
 function goTo(k) {
   if (k === S.at) return; const van = S.at;
@@ -104,8 +108,8 @@ function bossDeal(M, pot) {
   if (!c.done) c.ask <= lim ? offer(c.ask) : refuse();
 }
 /** Een hele werkdag van een beheerder, 's avonds afgerekend. Kennis, reputatie en gezichten van jouw winkel blijven buiten schot. */
-function bossDay(k, add) {
-  const M = bossOf(k), B = branch(k), cash = S.cash, { at, stock, c, left, first, seen, door, rep: r, know, today } = S, log = { b: 0, s: 0, win: 0 };
+function bossDay(k, add, M = bossOf(k)) {
+  const B = branch(k), cash = S.cash, { at, stock, c, left, first, seen, door, rep: r, know, today } = S, log = { b: 0, s: 0, win: 0 };
   let pot = Math.max(0, cash * .1);
   // alleen wat de beheerder zelf kocht of kreeg gaat in de etalage; wat jij in de opslag legde blijft daar
   const shelve = () => { for (const it of [...S.stock]) if (it.by && !it.shown) { if (it.fake) reportFake(it); else show(it, true); } };
@@ -117,5 +121,10 @@ function bossDay(k, add) {
   }
   shelve(); B.stock = S.stock; B.seen = S.seen; B.log = log; const win = S.cash - cash;
   Object.assign(S, { at, stock, c, left, first, seen, door, rep: r, know, today, cash });
-  add(tl`${STORES[k].city}, ${M.F.name}: ${log.b} gekocht, ${log.s} verkocht`, win);
+  add(tl`${STORES[k].city}, ${M.F.name}: ${log.b} gekocht, ${log.s} verkocht`, win, 'winkel', { w: k, b: log.b, s: log.s, wie: M.F.name });
+}
+/** Ben jij op reis, dan houdt je personeel de winkel open waar jij stond: twee klanten per persoon per dag. Zonder personeel is hij dicht. */
+function eigenDag(add) {
+  const wie = Object.keys(STAFF).filter(hired), k = S.at; if (!wie.length) return add(tl`${STORES[k].city} was dicht: jij was op reis en er is geen personeel`, 0, 'winkel', { w: k, dicht: 1 });
+  const B = branch(k), oud = B.stock; B.stock = S.stock; bossDay(k, add, { cust: Math.min(wie.length * 2, S.left), mis: .15, oog: hired('expert') ? .98 : .55, buy: .75, sell: .95, F: { name: wie.map(staffName).join(', ') } }); S.stock = B.stock; B.stock = oud;
 }

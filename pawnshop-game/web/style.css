@@ -282,3 +282,4 @@ article b,.ask b,.est b,.sheet h1,.title h2{overflow-wrap:break-word;hyphens:aut
 #film .doek.wissel .voor{animation:none}#film.loopt .doek.wissel{animation:none}#film.loopt .doek.wissel .na{animation:fwissel 1.1s ease-in-out .55s both}@keyframes fwissel{from{opacity:1;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
 .vgl .lang{display:block}.vgl .lang dd{margin:2px 0 0;text-align:left;white-space:normal;color:#1f6b4f}
 .cities .panden>div{flex-direction:column;padding:0}.cities .panden>div>.stage,.cities .panden>div>svg{width:100%;flex:none;max-height:none;padding:0;height:auto;min-height:0;aspect-ratio:1.42;border-right:0;border-bottom:var(--line);pointer-events:none}.cities .eigen>.stage *{animation:none!important}.cities .panden>div>div:not(.stage){align-self:stretch;padding:10px 14px 14px}
+.stage.ruim.hoog{flex:0 0 clamp(200px,calc(100vw * var(--h) / 376),54vh);max-height:none}

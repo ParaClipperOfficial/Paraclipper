@@ -4,7 +4,7 @@ const FILMKIJK = { vitrine: 'zaal', vloer: 'vloer', toonbank: 'glas', opslag: 'm
 let filmKlaar = null, filmNr = 0;
 /** Tekent een aanzicht los van wat er nu op het scherm staat, zonder klant en op het laatste vel. */
 function filmBeeld(l) {
-  const oud = [look, vel, S.c]; look = l; S.c = null; vel = l === 'parkeer' || l === 'vloer' || l === 'glas' ? vellen(l) - 1 : 0;
+  const oud = [look, vel, S.c]; look = l; S.c = null; vel = l === 'vloer' || l === 'glas' ? vellen(l) - 1 : 0;
   try { const u = '-f' + ++filmNr; return (VIEW[l] ? VIEW[l]() : shopSvg()).replace(/ id="(mob\w*|leaf\w|shelves|who|thing)"/g, '').replace(/ data-(a|v|plek)="[^"]*"| tabindex="0"| role="button"/g, '').replace(/ id="([\w-]+)"/g, ` id="$1${u}"`).replace(/url\(#([\w-]+)\)/g, `url(#$1${u})`); } finally { [look, vel, S.c] = oud; }
 }
 /** Wacht tot de beelden in een tekening geladen zijn, maar nooit langer dan een seconde. */

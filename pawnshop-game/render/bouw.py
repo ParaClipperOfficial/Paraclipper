@@ -59,28 +59,6 @@ def zaal(f, s, zb, g, dark):
         for sd in (-1, 1): lathe(sd * 31, FL, zb - .22, [(5, 0), (5, 3), (3.6, 5), (3.2, 64), (5, 67), (5, 70)], st); ball(sd * 31, FL - 74, zb - .22, 4, gold)
         box(-37, 37, -24, -20, zb - .4, zb, gold, .015); tube([(27 * math.cos(math.pi * i / 16), -24 - 15 * math.sin(math.pi * i / 16), zb - .15) for i in range(17)], 1.5, gold); [tube([(0, -24, zb - .15), (25 * math.cos(a), -24 - 13 * math.sin(a), zb - .15)], .7, gold) for a in (.5, 1.05, 1.57, 2.1, 2.64)]
 
-def parkeer(f, key, s, back, X, q, Z, g, m, fac, dark):
-    """Achter de muur groeit een garage; de rijen zelf blijven vrij."""
-    box, tube, lathe, ball, area, surf = (g[k] for k in 'box tube lathe ball area surf'.split()); ijzer = surf('steel', '#22262c'); gold = surf('gold', '#d0a040'); steen = surf('plaster', '#cfc5b0'); warm = surf('glow', '#ffd9a0', e=1.5); top = 80; B = back + .5
-    # lichtsnoer over het terrein, aan palen bij de muur
-    palen = [X(x, back) for x in (-40, 90, 210, 330, 450)]
-    for p in palen: tube([(p, 330, back - .35), (p, top - 90, back - .35)], 4, ijzer if f < 3 else gold); ball(p, top - 94, back - .35, 8, gold)
-    for a, b in zip(palen, palen[1:]):
-        L = [(a + (b - a) * i / 10, top - 88 + 34 * (1 - (i / 5 - 1) ** 2), back - .35) for i in range(11)]; tube(L, 1, ijzer); [ball(p[0], p[1] + 7, p[2], 8, surf('glow', '#ffe2a0', e=9.)) for p in L[1:-1]]
-    x0, x1 = X(-50, back), X(590, back)
-    def laag(y0, y1, z):
-        """Een verdieping: open vakken met licht en daarin een auto."""
-        box(x0, x1, y0, y0 + 26, z, z + .4, m, 0); box(x0, x1, y0 - 8, y0, z - .12, z + .4, gold if f == 3 else steen, .015); box(x0 - 900, x1 + 900, y0, y1 + 200, z + 3., z + 3.1, surf('plaster', '#8a7a64'), 0); box(x0, x1 + 900, y0, y0 + 8, z, z + 3.1, surf('plaster', '#8a7a64'), 0); box(x0, x0 + 6, y0, y1, z, z + 3., m, 0); box(x0, x1, y1 - 34, y1, z, z + .3, m, 0); n = 7
-        for i in range(n + 1): c = x0 + (x1 - x0) * i / n; box(c - 13, c + 13, y0, y1, z - .05, z + .4, m, .01)
-        for i in range(n):
-            a, b = x0 + (x1 - x0) * i / n + 13, x0 + (x1 - x0) * (i + 1) / n - 13; c = (a + b) / 2; box(a + 20, b - 20, y0 + 30, y0 + 34, z + 1.2, z + 1.3, warm, 0); area(c, y0 + 34, z + 1., 1.2, .8, 60, (1, .85, .62), (c, y1, z + 1.4))
-            k = surf('enamel', ('#a5332a', '#2b5a7a', '#d9ae1c', '#e6dcc8', '#2f6b4a')[(i * 3 + len(key)) % 5]); gl = surf('gem', '#1a2a34'); w = min(62, (b - a) * .4); box(c - w, c + w, y1 - 66, y1 - 36, z + .7, z + 1.6, k, .06); box(c - w * .62, c + w * .62, y1 - 94, y1 - 64, z + .8, z + 1.5, gl, .06); box(c - w * .66, c + w * .66, y1 - 97, y1 - 92, z + .78, z + 1.52, k, .03); [ball(c + e * w * .8, y1 - 54, z + .68, 5, surf('glow', '#fff0c0', e=6.)) for e in (-1, 1)]
-    if f > 1: laag(top - 130, top + 10, B)
-    if f > 2: laag(top - 280, top - 130, B + .05)
-    if f > 1:  # het bord met de P
-        t = top - (130 if f == 2 else 280); c = X(200, back); r = 46; box(c - r, c + r, t - 104, t - 12, B - .1, B + .05, surf('enamel', '#1f4f9a'), .04); box(c - r - 5, c + r + 5, t - 109, t - 7, B - .06, B + .1, gold, .03); w = surf('glow', '#ffffff', e=5.)
-        tube([(c - 14, t - 26, B - .16), (c - 14, t - 90, B - .16), (c + 6, t - 90, B - .16), (c + 18, t - 82, B - .16), (c + 20, t - 72, B - .16), (c + 16, t - 61, B - .16), (c + 6, t - 56, B - .16), (c - 14, t - 56, B - .16)], 6, w)
-
 VLOER = {1: ('concrete', '#5f6f7a'), 2: ('checker', '#d8d2c4', '#4a3a30'), 3: ('checker', '#efe9dc', '#23252b')}; REK = {1: '#2f5f86', 2: '#7a4a28', 3: '#1f2126'}
 def opslag(f, Z, g):
     """Lambrisering, lichtlijsten boven elke plank en een belijning op de vloer; het rek en de kluis kleuren mee in views3d."""

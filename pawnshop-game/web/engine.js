@@ -74,7 +74,7 @@ const plus = (soort, anders = 0) => { const a = plusVan(HOMES[S.pand].n, soort, 
 /* ---------- verbouwen ---------- */
 /* Elke winkel heeft een eigen niveau. Je eerste winkel telt van 0 tot 14 (S.pand) en helpt al je winkels; een stad van 0 tot 3 (S.bouw) en helpt alleen zichzelf.
    Een verbouwing kost geld en geeft een schuld. Pas als de schuld van die winkel weg is, kun je er verder bouwen. */
-const STADBOUW = { n: [tl('Zoals je hem kocht'), tl('Opgeknapt, met een zijvleugel'), tl('Twee zijvleugels en een garage'), tl('Het vlaggenschip van de stad')], prijs: [.5, 1, 1.75], schuld: [.5, .75, 1], show: [0, 3, 6, 10], store: [0, 6, 12, 20], cust: [0, 1, 2, 3], lot: [0, 1, 2, 3], balie: [0, 2, 4, 6], koper: [0, .02, .04, .06] };
+const STADBOUW = { n: [tl('Zoals je hem kocht'), tl('Een zijvleugel en een garage'), tl('Twee zijvleugels en een hogere garage'), tl('Het vlaggenschip van de stad')], prijs: [.5, 1, 1.75], schuld: [.5, .75, 1], show: [0, 3, 6, 10], store: [0, 6, 12, 20], cust: [0, 1, 2, 3], balie: [0, 2, 4, 6], koper: [0, .02, .04, .06] };
 const niv = (k = S.at) => k === 'thuis' ? S.pand : (S.bouw || {})[k] || 0, bouwTop = k => k === 'thuis' ? PANDEN.length - 1 : STADBOUW.n.length - 1, zetNiv = (k, n) => { if (k === 'thuis') S.pand = n; else S.bouw[k] = n; };
 const stad = wat => S.at === 'thuis' ? 0 : STADBOUW[wat][niv()], rond = n => Math.round(n / 250) * 250;
 /** Alles bij elkaar: hoe vaak je al verbouwd hebt. */
@@ -234,8 +234,10 @@ const CM = { cat: { sieraad: 4, horloge: 6, munt: 3, kaart: 9, schilderij: 70, k
 const cmOf = it => D(it).cm || CM[it.id] || CM.cat[D(it).cat] || 40, isTiny = it => cmOf(it) <= 7, inside = () => showcase().filter(i => !isBig(i)), balieUse = () => inGroep('balie').length, vloerUse = () => inGroep('vloer').length, showUse = () => inGroep('vitrine').length, muurUse = () => inGroep('muur').length;
 /** De showvloer: vier plekken om te beginnen, met elke uitbreiding twee erbij. */
 const vloerCap = () => 4 + 2 * S.up.vloer;
-/** De parkeerplaats naast de winkel: groeit mee met elke verbouwing en is los uit te breiden. */
-const lot = () => showcase().filter(isBig), lotCap = () => 2 + S.pand + S.up.parkeer + stad('lot');
+/** De parkeerplaats naast de winkel, met de garage erachter. */
+const lot = () => showcase().filter(isBig), losPlek = () => 2 + S.pand + S.up.parkeer;
+/** Op de grond passen tien stuks. Elke grote verbouwing zet er een verdieping van een garage bij, en wat niet meer op de grond past gaat daar ook heen. */
+const LOSMAX = 10, LOTMAX = 25, lotCap = () => Math.min(LOTMAX, losPlek() + 5 * stadFase()), losVak = () => Math.min(LOSMAX, losPlek()), garage = () => lotCap() - losVak(), verdiepingen = () => Math.ceil(garage() / 5), lotNaam = () => verdiepingen() ? '-n' + verdiepingen() : '';
 /** Auto's gaan niet door de deur van de opslag: ze staan altijd buiten zodra er plek is. */
 const parkAll = () => { for (const it of S.stock) if (!it.shown && isBig(it) && canShow(it)) it.shown = true; };
 const canShow = it => isBig(it) ? lot().length < lotCap() : isVloer(it) ? vloerUse() < vloerCap() : groepVan(it) === 'balie' ? balieUse() < balieCap() : groepVan(it) === 'muur' ? muurUse() < muurCap() : showUse() < showCap();

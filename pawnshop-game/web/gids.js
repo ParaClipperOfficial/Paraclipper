@@ -30,6 +30,7 @@ const GIDS = () => [
     tl('Hoe meer je uitleent, hoe groter de kans dat de klant niet terugkomt. Een betere kluisruimte geeft meer rente.')]],
   ['etalage', tl('Je winkel inrichten'), [
     tl('Kleine spullen liggen in de glazen toonbank en grotere in de vitrine. Schilderijen hangen aan de muur, grote stukken staan op de showvloer en auto\'s op de parkeerplaats.'),
+    tl('Op de parkeerplaats passen tien auto\'s. Daarna gaan ze de garage in, met vijf vakken op elke verdieping. Hij wordt hoger door te verbouwen en door bij Uitbreiden meer parkeerplekken te kopen, tot drie verdiepingen.'),
     tl`Tik op een kast om dichterbij te kijken. Houd een stuk ${VASTHOUDEN / 1000} seconden vast om het te verplaatsen.`,
     tl('Onder Uitbreiden en dan Verbeteren koop je meer plekken, een betere loep, een alarm en een andere kleur. Voor de hoogste niveaus moet je eerste winkel groot genoeg zijn.'),
     tl('Met kennis schat je prijzen beter. Je leert door te handelen of door boeken te kopen.')]],

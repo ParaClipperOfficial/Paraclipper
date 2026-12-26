@@ -148,7 +148,7 @@ g.cat{animation:breathe 3.4s ease-in-out infinite}.k0{animation:staart0 6s infin
 .panel{background:linear-gradient(#efe4cc,#e0d0ae)}.stage{border-bottom:3px solid #1a120d}button{border-radius:11px}.main{background:linear-gradient(#b93e33,#8c241d);text-shadow:0 1px 1px #0008}.bad{background:linear-gradient(#a83540,#7d1f2a)}
 .page,.stock .page:first-child,.up .page:first-child,.album .page:first-child,.style .page:first-child,.up .page.air:first-child,.book .page,.s0,.s2{background:#e9dfc9}.store,.vault,.paint,.cities,.homes,.team,.earn,.binder,.s1,.s3{background:#ddd0b4}.packs,.rooms{background:#e3d6bb}
 .cards .est{background:#dfe8dc}.cards .ask{background:#f0dccd}.steps li,.steps li:nth-child(2),.steps li:nth-child(3){background:#f6eedd}.museum{background:#2b2018}.museum div{background:#43342a}.museum .has{background:#e8d9b8}.bubble,#praat{background:#fffaf0;color:#211812}.bubble small{color:#6a5640}#praat{border:1px solid #5a432c88}
-.thumb,.big{background:#4d5a63}.fx .thumb,.big.fx{background:#4a4052}#modal{background:#140d09e6}#home{background:#1d1a3f}.art,.flip span,.stickers .has{background:radial-gradient(circle at 50% 35%,#fffc,#fff0 72%),var(--c)}.art svg,.stickers svg,.flip svg,.order>svg{filter:drop-shadow(0 4px 4px #0005)}
+.thumb,.big{background:#4d5a63}.fx .thumb,.big.fx{background:#4a4052}#modal{background:#140d09e6}#home{background:#1d1a3f}.art,.flip span,.stickers .has{background:radial-gradient(circle at 50% 35%,#fffc,#fff0 72%),var(--c)}.art>svg,.stickers svg:not(svg svg),.flip svg:not(svg svg),.order>svg{filter:drop-shadow(0 4px 4px #0005)}
 @keyframes glow{to{background:#cfe6d6;transform:translateY(-3px)}}
 #top b{white-space:nowrap}#top .money.lang b{font-size:18px}#top .money.lang{padding-inline:8px}
 @media(max-width:430px){#top:has(.lang) b{font-size:14px}#top .money.lang b{font-size:16px}#top:has(.lang) .queue i{width:4px}}
@@ -283,8 +283,23 @@ article b,.ask b,.est b,.sheet h1,.title h2{overflow-wrap:break-word;hyphens:aut
 .vgl .lang{display:block}.vgl .lang dd{margin:2px 0 0;text-align:left;white-space:normal;color:#1f6b4f}
 .cities .panden>div{flex-direction:column;padding:0}.cities .panden>div>.stage,.cities .panden>div>svg{width:100%;flex:none;max-height:none;padding:0;height:auto;min-height:0;aspect-ratio:1.42;border-right:0;border-bottom:var(--line);pointer-events:none}.cities .eigen>.stage *{animation:none!important}.cities .panden>div>div:not(.stage){align-self:stretch;padding:10px 14px 14px}
 .stage.ruim.hoog{flex:0 0 clamp(200px,calc(100vw * var(--h) / 376),54vh);max-height:none}
-.art em.mus{top:auto;bottom:5px;right:50%;transform:translateX(50%);white-space:nowrap;background:#1f6f63;color:#fff}.acts .musregel{margin:4px 0 2px;padding:8px 10px;border-left:4px solid #1f6f63;background:#1f6f6318;border-radius:8px;text-align:left}
+.mus{display:block;width:fit-content;margin:4px auto;padding:2px 10px;border-radius:99px;background:#1f6f63;color:#fff;font-size:13px;font-weight:800}.acts .musregel{margin:4px 0 2px;padding:8px 10px;border-left:4px solid #1f6f63;background:#1f6f6318;border-radius:8px;text-align:left}
 .acts [data-a=museum]{background:linear-gradient(#2b8a7b,#1a5c52)}.page .grid+h2{margin-top:18px}
 
 .duo{display:flex;gap:10px}.duo button{flex:1;min-width:0}
 .menu .bladen.veel{flex-wrap:wrap}.menu .bladen.veel button{flex:1 1 30%}
+
+.plekken>p,.apart>p{margin:0 2px 5px;font-size:13px;font-weight:800;line-height:1.1;color:#d8c8ac}
+.menu.plekken>div{display:block}.menu.plekken .tegels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.menu.plekken .tegels button{display:grid;justify-items:center;gap:2px;min-height:48px;padding:5px 2px;background:#4a3a2b;border-color:#6a543e;color:#f3e8d2;font-size:13.5px;line-height:1.1}
+.tegels i{display:flex;align-items:center;gap:6px;font-style:normal}.tegels svg{width:20px;height:20px}.menu.plekken .tegels em{position:static;padding:0;background:none;color:inherit;font:800 13px Nunito,sans-serif;opacity:.9}
+.menu.plekken .tegels button.cur,.menu.plekken .apart .tegels button.cur{background:linear-gradient(#f3dfa9,#cda553);color:#241a10}
+.menu.plekken .apart{margin:9px -10px -10px;padding:8px 10px 10px;background:#4d5a55;border-top:1px solid #7c8c85}.apart>p{color:#e3ece7}.menu.plekken .apart .tegels button{background:#33403b;border-color:#6f8079}
+.deel{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:2px solid #2a1f1626}.deel svg{width:26px;height:26px;flex:none}
+@media(max-height:760px){.menu.plekken{position:static}}
+@media(max-width:359px){.menu.plekken .tegels button{font-size:11.5px;letter-spacing:-.2px}}
+
+#top .shopknop{display:grid;justify-items:center;gap:1px;margin:0;padding:4px 7px;min-height:44px;min-width:46px;border:1px solid #cda553;border-radius:12px;background:#4a3a2b;color:#f3d27c;box-shadow:none;flex:none}#top .shopknop svg{width:20px;height:20px}#top .shopknop span{font:800 12px/1 Nunito,sans-serif;color:inherit}#top .shopknop.cur{background:linear-gradient(#f3dfa9,#cda553);color:#241a10}
+.menu .shopkeus button{grid-auto-flow:row;font-size:14px}
+@media(max-width:359px){.menu .bladen.veel button{font-size:12.5px;padding-inline:3px}#top .shopknop{min-width:38px;padding-inline:3px}#top .shopknop span{font-size:11px}}
+#top .gems{flex:none}@media(max-width:359px){#top .gems{gap:2px;padding-inline:4px}#top .gems b{font-size:13px!important}#top .gems svg{width:18px}#top .ic{width:28px;padding:2px}}

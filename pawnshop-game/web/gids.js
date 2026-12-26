@@ -31,6 +31,7 @@ const GIDS = () => [
     tl('Hoe meer je uitleent, hoe groter de kans dat de klant niet terugkomt. Een betere kluisruimte geeft meer rente.')]],
   ['etalage', tl('Je winkel inrichten'), [
     tl('Kleine spullen liggen in de glazen toonbank en grotere in de vitrine. Schilderijen hangen aan de muur, grote stukken staan op de showvloer en auto\'s op de parkeerplaats.'),
+    tl('Bij Spullen zie je bovenaan alles in je winkel, met per plek hoeveel er staat en hoeveel er past. Opslag, kluis en museumkast staan er apart onder.'),
     tl('Zwaarden, gitaren en kleding hangen ook aan de muur. De lijst krijgt de vorm van wat erin hangt: breed voor een zwaard, hoog voor een cape.'),
     tl('Op de parkeerplaats passen tien auto\'s. Daarna gaan ze de garage in, met vijf vakken op elke verdieping. Hij wordt hoger door te verbouwen en door bij Uitbreiden meer parkeerplekken te kopen, tot drie verdiepingen.'),
     tl`Tik op een kast om dichterbij te kijken. Houd een stuk ${VASTHOUDEN / 1000} seconden vast om het te verplaatsen.`,
@@ -69,7 +70,7 @@ const GIDS = () => [
   ['', tl('Diamanten, dieren en stijl'), [
     tl`Elke dag dat je inlogt krijg je diamanten, telkens eentje meer. Dag ${INLOGDAGEN} geeft er ${INLOGTOP}.`,
     tl('Je krijgt ze ook voor een nieuwe winkel, een afgeloste schuld, je album en de schatkamers.'),
-    tl('Tik bovenin op de diamant voor de stijlwinkel. Daar koop je thema\'s, effecten en huisdieren.'),
+    tl('Tik bovenin op Shop. Daar style je je winkel met thema\'s, effecten en huisdieren, en zie je hoe je aan diamanten komt.'),
     tl`Elk dier heeft een eigen voordeel en gaat tot niveau ${DIERTOP}. Er helpt één dier tegelijk.`,
     tl('Je maakt ook je eigen poppetje, met kleding en hoeden.'),
     tl('Begin je opnieuw, dan houd je je diamanten, stijl, dieren en poppetje.')]]

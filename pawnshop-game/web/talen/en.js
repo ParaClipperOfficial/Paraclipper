@@ -432,6 +432,7 @@ TEKST = {
  "Je hebt {0}. Daarna haalt de bank het restant uit je kas, of draait de verbouwing terug.": "You have {0}. After that the bank takes the rest from your till, or undoes the remodel.",
  "Zet je vondsten in de etalage, kies een prijs en verbouw je winkel steeds groter.": "Put your finds on display, pick a price and make your shop bigger and bigger.",
  "De verbouwing is afbetaald. Je kunt weer verder bouwen!": "The remodel is paid off. You can build further again!",
+ "Je verbouwt alleen in de winkel waar je zelf bent. Reis er dus eerst heen.": "You can only remodel the shop you are in yourself. So travel there first.",
  "Hier staat nog niets.": "Nothing here yet.",
  "Uit je opslag": "From your storage",
  "Plek voor kanonnen, harnassen en ander groot spul": "Room for cannons, armour and other large items",

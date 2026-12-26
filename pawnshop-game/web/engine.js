@@ -86,8 +86,9 @@ function bouwPlan(k) {
 }
 /** De schuld die eerst weg moet: thuis is dat ook die van meneer Krook. */
 const bouwSchuld = k => S.loans[k] ? S.loans[k].left : k === 'thuis' ? S.debt : 0;
+/** Verbouwen kan alleen in de winkel waar je zelf staat. */
 function verbouw(k) {
-  const p = bouwPlan(k); if (!p || !S.stores.includes(k) || bouwSchuld(k) || S.cash < p.cost) return;
+  const p = bouwPlan(k); if (!p || S.at !== k || bouwSchuld(k) || S.cash < p.cost) return;
   const voor = custMax(); S.cash -= p.cost; S.today.out += p.cost; zetNiv(k, niv(k) + 1); S.loans[k] = { left: p.debt, total: p.debt, due: S.day + LOANDAYS, bouw: 1 }; S.left += Math.max(0, custMax() - voor); rep(5); parkAll(); return true;
 }
 /** Voert f uit alsof je in winkel k staat, eventueel op een ander niveau. */

@@ -23,7 +23,7 @@ async function film(l, doe, tekst) {
   }
   await klaar; tijden.forEach(clearTimeout); filmKlaar = null; e.classList.add('uit'); setTimeout(() => e.remove(), calm ? 0 : 250); return true;
 }
-/** Een verbouwing: eerst de knal buiten, daarna ook binnen, de opslag en de parkeerplaats van oud naar nieuw. Werkt ook voor een winkel waar je nu niet staat. */
+/** Een verbouwing: eerst de knal buiten, daarna ook binnen, de opslag en de parkeerplaats van oud naar nieuw. */
 async function filmBouw(k) {
   if (filmKlaar) return false; const beeld = () => alsIn(k, () => BOUWBEELD.map(filmBeeld)), voor = beeld(); if (!verbouw(k)) return false; const na = beeld(); modal(''); render(true);
   const e = document.createElement('div'), doek = i => `<div class="voor">${voor[i]}</div><div class="na">${na[i]}</div>`; e.id = 'film'; e.setAttribute('role', 'status');

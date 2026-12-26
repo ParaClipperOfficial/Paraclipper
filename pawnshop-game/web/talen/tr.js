@@ -432,6 +432,7 @@ TEKST = {
  "Je hebt {0}. Daarna haalt de bank het restant uit je kas, of draait de verbouwing terug.": "Süre: {0}. Sonra banka kalanı kasandan alır ya da tadilatı geri alır.",
  "Zet je vondsten in de etalage, kies een prijs en verbouw je winkel steeds groter.": "Bulduklarını vitrine koy, fiyat seç ve dükkânını gittikçe büyüt.",
  "De verbouwing is afbetaald. Je kunt weer verder bouwen!": "Tadilat borcu bitti. Yeniden büyütebilirsin!",
+ "Je verbouwt alleen in de winkel waar je zelf bent. Reis er dus eerst heen.": "Yalnızca bulunduğun dükkânı büyütebilirsin. Yani önce oraya git.",
  "Hier staat nog niets.": "Burada henüz bir şey yok.",
  "Uit je opslag": "Depondan",
  "Plek voor kanonnen, harnassen en ander groot spul": "Toplar, zırhlar ve diğer büyük parçalar için yer",

@@ -432,6 +432,7 @@ TEKST = {
  "Je hebt {0}. Daarna haalt de bank het restant uit je kas, of draait de verbouwing terug.": "Prazo: {0}. Depois o banco tira o resto do seu caixa ou desfaz a reforma.",
  "Zet je vondsten in de etalage, kies een prijs en verbouw je winkel steeds groter.": "Coloque seus achados na vitrine, escolha um preço e deixe sua loja cada vez maior.",
  "De verbouwing is afbetaald. Je kunt weer verder bouwen!": "A reforma está quitada. Você pode continuar ampliando!",
+ "Je verbouwt alleen in de winkel waar je zelf bent. Reis er dus eerst heen.": "Você só pode reformar a loja em que está. Então viaje para lá primeiro.",
  "Hier staat nog niets.": "Ainda não há nada aqui.",
  "Uit je opslag": "Do seu depósito",
  "Plek voor kanonnen, harnassen en ander groot spul": "Espaço para canhões, armaduras e outras peças grandes",

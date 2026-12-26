@@ -75,6 +75,13 @@ def run(view, key, w, WN, g):
         for x in (60, 200, 340):
             q = X(x, zb * .8); tube([(q, ce, zb * .8), (q, ce + 26, zb * .8)], 1.6, gold); lathe(q, ce + 46, zb * .8, [(6, 22), (9, 20), (20, 0), (18.5, 0), (8, 17)], gold); ball(q, ce + 42, zb * .8, 8, surf('glow', '#ffeec8', e=12.)); L(q, ce + 50, zb * .8, .3, .3, 150, (1, .9, .74), (q, h, zb * .82))
         [L(200 + a * 130, ce + 40, Z * .55, .7, .7, 90, wc, (200 + a * 110, 330, Z * 1.12)) for a in (-1, 1)]; L(200, ce + 8, Z * 1.1, 6, 3, 130 if not dark else 60, wc, (200, 330, Z * 1.3)); L(200, 60, .3, 4, 2.5, 110 if not dark else 60, (1, .96, .92), (200, 240, zs)); world((.5, .5, .55), .14 if dark else .24); cam(); return render(name, .1)
+    if view == 'hoek':  # de houten balie met de kassa, links vooraan in de zaal. Zelfde camera en maten als rooms.zaal, dus hij past precies op elk zaalbeeld
+        K, U_, FL, C, B, TOP = (g[n] for n in ('K', 'U', 'FL', 'C', 'B', 'TOP')); g['camera'](4 * K / U_, -130, 130, 90, 330, 200, 138); z0, z1 = .3 * K, 1.12 * K; top = TOP - 3
+        side = surf('wood', s['wood'], None, 'yz'); blad = surf('wood', s['wood'], None, 'xz', h=1); goud = trim if fancy else gold
+        box(-C, -B - 1, top + 2, FL, z0, z1, side, .01); box(-C + 2, -B - 3, top, top + 2.6, z0, z1 + .06, blad, .02); box(-C + .5, -C, top + 2.6, top + 3.8, z0, z1, goud, .004); box(-C + .7, -C, FL - 5, FL, z0, z1, side, .01); box(-C + .5, -C, FL - 6, FL - 5, z0, z1, goud, .004)
+        z = z1 - .1
+        while z > z0 + .8: box(-C + .8, -C, top + 8, FL - 10, z - .8, z, side, .02); box(-C + 1.5, -C, top + 12, FL - 14, z - .66, z - .14, side, .02); z -= .9
+        g['area'](10, -50, 2.4, 2.4, 3, 46 if not dark else 26, (1, .86, .7) if s['wood'] != '#ffffff' and s['warm'] >= 0 else wc, (-44, 30, 1.8)); world((.55, .5, .46), .14 if dark else .26); return render(name, .75)
     if view == 'opslag':
         box(-420, 820, -420, 300, Z + .5, Z + .6, surf(*meer.WAND2[key], None, 'xz') if key in meer.WAND2 else surf('metal' if key == 'haven' else 'brick' if key in ('steeg', 'winkelstraat', 'newyork', 'cairo') else 'plaster', {'haven': '#8a4a35', 'steeg': '#83786a', 'winkelstraat': '#8d8278', 'gracht': '#8c949a', 'veilinghuis': '#9c8a80', 'warenhuis': '#7f8f90', 'paleis': '#8f8a78', 'parijs': '#9a8f96', 'tokio': '#4a436a', 'cairo': '#b99a68', 'newyork': '#7f4638'}[key]), 0)
         box(-420, 820, 286, 292, .3, Z + .6, surf('concrete', '#7d7a76'), 0); st = surf('steel', '#5d646c'); bl = surf('enamel', '#8a4a22'); 

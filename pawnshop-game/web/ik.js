@@ -35,10 +35,10 @@ const ikPlaat = (o, kop) => { const y = o.g === 'm' ? 0 : 92; return `<svg viewB
 /** Aan de toonbank kijk je over je eigen schouder mee naar de klant; je kunt jezelf daar ook verbergen. */
 const ikRug = () => `<g class="ikbalie" id="ikbalie"${S.ik.weg ? ' visibility="hidden"' : ''} transform="translate(${334 - 210 * .62} ${S.ik.g === 'm' ? 74 : 30}) scale(.62)" pointer-events="none"><g class="breathe">${ikLagen(S.ik, 1)}</g></g>`;
 /** In de winkelzaal sta je achter de vitrine, tussen de toonkast en de wand, zodat het pad vrij blijft voor klanten; cm = 180 of 168, net als de klanten.
-    spullen = [{ x, y, k }] uit de wandkasten: je kiest de plek waar je daar het minst voor staat. Alles onder het blad van de toonkast valt weg achter die kast. */
+    spullen = [{ x, y, k }] uit de wandkasten: je staat links bij de kassa, op de plek waar je daar het minst voor staat. Alles onder het blad van de toonkast valt weg achter die kast. */
 const ikZaal = (spullen, zf) => {
   const m = S.ik.g === 'm', cm = m ? 180 : 168, top = m ? 175 : 267, X = 66; let best = null;
-  for (const z of [1.8, 2, 2.25, 2.5]) for (const s of [-1, 1]) {
+  for (const z of [1.8, 2, 2.25, 2.5]) for (const s of [-1]) {
     const k = 4 / z, x = 200 + s * X * k, b = 9 * k, kop = 138 + (52 - cm / 3) * k, score = spullen.reduce((n, o) => n + Math.max(0, Math.min(x + b, o.x + o.k / 2) - Math.max(x - b, o.x - o.k / 2)) * Math.max(0, o.y - Math.max(kop, o.y - o.k)), 0) + z * 4 + (s > 0 ? 1 : 0);
     if (!best || score < best.score) best = { score, s, k, x };
   }

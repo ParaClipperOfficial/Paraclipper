@@ -4,12 +4,12 @@ const SKY = [['#8fe3ff', '#ffe9b8', '#4fb0c8', '#3a8fa8'], ['#ffc46b', '#ff8a5c'
 let preview = null; // tijdelijk { th, cat } voor een voorbeeld in de Stijlwinkel
 const using = k => preview && preview[k] || S.use[k];
 const cat = (skin = using('cat')) => `<g class="cat">${[0, 1, 2].map(i => `<image class="k${i}" href="img/kat-${skin}-${i}.webp" x="-16" y="-34" width="90" height="108"/>`).join('')}</g>`;
-/** De kast achter de toonbank, links en rechts van het raam: vier planken met alleen klein spul. */
+/** De wandkast achter de toonbank, links en rechts van het raam: hier staat wat in de zaal vooraan in de vitrine staat. */
 function shelfSvg() {
-  const its = opPlek('balie'), v0 = vel * VEL.balie, n = Math.min(VEL.balie, zetels('balie') - v0); let uit = '';
-  for (let i = 0; i < n; i++) {
-    const x = [81, 319, 35, 365][i % 4], y = [131, 198, 64, 252][i >> 2], it = its.find(q => q.plek === v0 + i), k = it && 44 * relOf(it, 12.3);
-    uit += (it ? '' : `<rect x="${x - 19}" y="${y - 44}" width="38" height="43" rx="4" fill="#ffffff0d" stroke="#ffffff40" stroke-dasharray="4 3" pointer-events="none"/>`) + leeg('balie', v0 + i, x - 21, y - 48, 42, 60) + (it ? `<g class="ware" style="animation-delay:${i * .04}s">${shade(x, y - 1, 21, 3) + tapItem(it, x - k / 2, y - k, k, priceCard(it, x, y - 1, 42))}</g>` : '');
+  const its = opPlek('vitrine'), { cols } = vitrineVorm(); let uit = '';
+  for (const it of its) {
+    if (it.plek >= VEL.vitrine) continue; const c = vitrineKol(it.plek, cols), r = Math.floor(it.plek / cols), x = cols === 4 ? [35, 81, 319, 365][c] : [58, 342][c], y = [64, 131, 198][r], k = 44 * relOf(it) ** .7;
+    uit += `<g class="ware" style="animation-delay:${it.plek * .04}s">${shade(x, y - 1, 21, 3)}<svg x="${x - k / 2}" y="${y - k}" width="${k}" height="${k}" viewBox="-6 -6 112 112">${D(it).art}</svg></g>`;
   }
   return uit;
 }

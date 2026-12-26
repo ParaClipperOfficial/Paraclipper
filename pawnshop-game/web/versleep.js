@@ -1,6 +1,6 @@
 'use strict';
 // Spullen verplaatsen: houd iets twee seconden vast, dan til je het op en zet je het ergens anders neer.
-/** In welke groep plekken hoort iets? Aan de muur, klein spul achter de toonbank, groter in de vitrine, groot spul op de showvloer en wat rijdt buiten. */
+/** In welke groep plekken hoort iets? Aan de muur, klein spul in de glazen toonbank, groter in de vitrine, groot spul op de showvloer en wat rijdt buiten. */
 const groepVan = it => isBig(it) ? 'parkeer' : isVloer(it) ? 'vloer' : ({ muur: 'muur', glas: 'balie', kast: 'vitrine' })[spotOf(it)];
 const inGroep = g => showcase().filter(i => groepVan(i) === g);
 /** De muur heeft altijd evenveel plek links als rechts: twee wanden van 3, 6 of 9, of twee keer zoveel. */
@@ -19,7 +19,7 @@ const opPlek = g => { zetels(g); return inGroep(g).sort((a, b) => a.plek - b.ple
 function verzet(it, doel) {
   const [g, n] = doel.split(':'), p = +n, eigen = groepVan(it);
   if (g === 'opslag') { if (eigen === 'parkeer') return tl('Dit past niet door de deur. Het blijft op de parkeerplaats.'); if (!it.shown) return ''; if (!D(it).card && bulky() >= storeCap()) return tl('Je opslagkamer is vol.'); show(it, false); delete it.plek; return ''; }
-  if (g !== eigen) return eigen === 'muur' ? tl('Dit hoort aan de muur.') : eigen === 'parkeer' ? tl('Dit is te groot voor binnen. Het hoort op de parkeerplaats.') : eigen === 'vloer' ? tl('Dit is te groot voor een plank. Het hoort op de showvloer.') : eigen === 'balie' ? tl('Dit is klein spul. Het hoort achter de toonbank.') : tl('Dit hoort in de vitrine.');
+  if (g !== eigen) return eigen === 'muur' ? tl('Dit hoort aan de muur.') : eigen === 'parkeer' ? tl('Dit is te groot voor binnen. Het hoort op de parkeerplaats.') : eigen === 'vloer' ? tl('Dit is te groot voor een plank. Het hoort op de showvloer.') : eigen === 'balie' ? tl('Dit is klein spul. Het hoort in de toonbank.') : tl('Dit hoort in de vitrine.');
   if (!it.shown && !show(it, true)) return eigen === 'parkeer' ? tl('Je parkeerplaats is vol.') : eigen === 'vloer' ? tl('De showvloer is vol') : eigen === 'balie' ? tl('De toonbank is vol') : tl('Etalage is vol');
   const daar = inGroep(g).find(i => i !== it && i.plek === p), van = it.plek;
   it.plek = p; if (daar) van == null ? delete daar.plek : daar.plek = van;
@@ -29,7 +29,8 @@ function verzet(it, doel) {
 /* ---------- vasthouden, optillen en neerzetten ---------- */
 const VASTHOUDEN = 2000;
 let greep = null, til = null, randT = 0, slikKlik = 0;
-const doelBij = (x, y) => { for (const e of document.elementsFromPoint(x, y)) { const d = e.closest && e.closest('[data-plek]'); if (d) return d; } return null; };
+/** De plek onder je vinger; ligt er meer op elkaar, dan telt de plek waar dit ding mag staan. */
+const doelBij = (x, y) => { const l = document.elementsFromPoint(x, y).map(e => e.closest && e.closest('[data-plek]')).filter(Boolean); return l.find(d => til && d.dataset.plek.startsWith(groepVan(til.it) + ':')) || l[0] || null; };
 function pak(x, y, el) {
   if (busy || til || !$('modal').hidden || tab !== 'shop') return; const it = byId(el.dataset.v); if (!it || lockOf(it)) return;
   greep = { x, y, it, t: setTimeout(tilOp, VASTHOUDEN) };

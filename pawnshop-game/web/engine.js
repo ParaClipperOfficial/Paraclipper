@@ -8,7 +8,7 @@ const REPAIR = [0, 10, 20, 30, 40, 50, 60], INTEREST = [25, 35, 40, 45, 50, 55],
 const LOEP = [tl('Een krasserig vergrootglas'), tl('Schattingen nauwkeuriger, meer vervalsingen gezien'), tl('Juweliersloep: nog scherper'), tl('Lamp met vergrootglas: ook kleine krasjes vallen op'), tl('Uv-lamp: oude verf en nieuwe lijm lichten op'), tl('Microscoop: bijna niets ontgaat je'), tl('Röntgenapparaat: je kijkt dwars door de verf'), tl('Eigen laboratorium: je schat bijna altijd raak')];
 const UPS = {
   vitrine: { n: tl('Grotere etalage'), d: trap(10, i => i ? tl`${i * 2} extra plekken` : tl('Een paar planken')), cost: [400, 700, 1300, 2200, 3800, 6500, 11000, 18000, 28000, 42000] },
-  toonbank: { n: tl('Kast achter de toonbank'), d: trap(8, i => i ? tl`${i * 2} extra plekken` : tl('Een paar planken')), cost: [300, 600, 1100, 1900, 3400, 6000, 11000, 19000] },
+  toonbank: { n: tl('Glazen toonbank'), d: trap(8, i => i ? tl`${i * 2} extra plekken` : tl('Een paar planken')), cost: [300, 600, 1100, 1900, 3400, 6000, 11000, 19000] },
   vloer: { n: tl('Showvloer'), d: trap(4, i => i ? tl`${i * 2} extra plekken` : tl('Plek voor vier grote dingen')), cost: [900, 2600, 7500, 20000] },
   opslag: { n: tl('Grotere opslagkamer'), d: trap(10, i => i ? tl`${i * 6} extra plekken` : tl('Een klein hok')), cost: [300, 600, 1100, 2000, 3600, 6000, 10000, 16000, 24000, 34000] },
   loep: { n: tl('Betere loep'), d: LOEP, cost: [300, 600, 1200, 2200, 4500, 11000, 25000] },

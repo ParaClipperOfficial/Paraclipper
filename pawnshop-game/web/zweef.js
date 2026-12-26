@@ -29,12 +29,12 @@ const gekozen = () => { const it = open != null && tab === 'shop' && look !== 'z
 /** Tikken op een ding: vanuit de zaal zweef je naar zijn kast, van dichtbij zie je meteen zijn kaart. */
 function tapInWinkel(it) {
   if (!it || tab !== 'shop') return false; const k = it.shown && kastVan(groepVan(it));
-  if (look === 'zaal' && k) { open = S.c ? null : it.uid; zweef(k, Math.floor(it.plek / perVel(k))); return true; }
+  if (look === 'zaal' && k) { open = S.c ? null : it.uid; zweef(k, velVan(k, it.plek)); return true; }
   if (S.c || look === 'zaal' || look === 'buiten') return false; open = open === it.uid ? null : it.uid; render(true); const p = $('panel'); if (p) p.scrollTop = 0; return true;
 }
 const merkKeuze = () => { const it = !S.c && gekozen(); document.querySelectorAll('#stage .tap.keus').forEach(e => e.classList.remove('keus')); if (it) document.querySelectorAll(`#stage .tap[data-v="${it.uid}"]`).forEach(e => e.classList.add('keus')); };
 /** Onder de kast: hoe vol hij is en wat er uit de opslag in past. */
 function kastPaneel() {
-  const g = KAST[look], its = inGroep(g), vol = g === 'balie' ? [balieUse(), balieCap()] : g === 'vloer' ? [vloerUse(), vloerCap()] : [showUse(), showCap()], los = storage().filter(i => groepVan(i) === g && !D(i).pack);
+  const g = KAST[look], its = inGroep(g), vol = g === 'balie' ? [balieUse(), balieCap()] : g === 'vloer' ? [vloerUse(), vloerCap()] : g === 'muur' ? [muurUse(), muurCap()] : [showUse(), showCap()], los = storage().filter(i => groepVan(i) === g && !D(i).pack);
   return `<h2>${LOOKS[look]} <small>${vol[0]}/${vol[1]}</small></h2><p>${its.length ? tl`Tik op iets om de prijs te bepalen, of houd het vast om het te verplaatsen.` : tl`Hier staat nog niets.`}</p>${los.length ? `<h3>${tl`Uit je opslag`}</h3><div class="uitopslag">${los.map(i => `<button type="button" data-a="show" data-v="${i.uid}"${canShow(i) ? '' : ' disabled'}>${pic(i.id)}<b>${D(i).n}</b></button>`).join('')}</div>` : ''}${btn('next', S.left ? tl('Laat klant binnen') : tl('Sluit de winkel'), { c: 'main wide' })}`;
 }

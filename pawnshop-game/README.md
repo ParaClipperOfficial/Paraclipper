@@ -24,6 +24,7 @@ prijs niet weet, richt je etalage in, koop grotere panden en los de schuld op ti
   - `ik.js`: je eigen poppetje, opgebouwd uit losse lagen (`img/ik-*`, plekken in `ikplek.js`), met heren- en dameskleding, hoeden en prijzen. Aan de toonbank zie je jezelf van achteren (aan of uit te zetten), in de zaal van voren
   - `inlog.js`: de dagelijkse inlogbonus (dag 1 geeft 1 diamant, dag 100 geeft er 200). Diamanten, stijl, poppetje en inlogdagen blijven bij een nieuw spel
   - `ui.js`, `MENU` en `LEAF`: de groepen en bladen onder Uitbreiden; `LOOKS` in `views.js` bepaalt de volgorde van de aanzichten
+  - `kat.js`: de kat die rondloopt in de zaal, bij de parkeerplaats of in de opslag, en miauwt als je hem aantikt (stroken `img/katloop-<soort>.webp` van acht stappen, uit `render/klein.py`)
   - `geluid.js` en `klank/`: echte opnames per winkel, de deurbel, voetstappen en alle korte geluiden (gebouwd met `render/geluid.py`)
   - `versleep.js`: vaste plekken voor spullen, en twee seconden vasthouden om iets te verplaatsen
   - `mob.js`: laat klanten en voorbijgangers lopen, kijken en praten; de vijftig personages staan in `FOLK` in `people.js`
@@ -69,7 +70,7 @@ Alle geluiden zijn echte opnames, bijgesneden en gemengd met `render/geluid.py`.
 | Vogels, haven, stad, café, golven, beek, krekels, wind, trein | kvgarlic, Falcet, gezortenplotz, stephan, Luftrum, gluckose, Lisa Redfern, felix.blume, SDLx (via Blanket, bewerkt door Porrumentzio) | CC0, publiek domein of CC BY |
 | Menigte | OpenRCT2 OpenSoundEffects, Ted John | CC BY 4.0 |
 | Scheepsbel (ook de basis van de winkelbel), plein | Unknown Horizons | CC BY-SA 3.0 |
-| Auto, kerkklok, haan, paard, voetstappen, deur | Scratch 1.4 | CC BY-SA 3.0 |
+| Auto, kerkklok, haan, paard, kat, voetstappen, deur | Scratch 1.4 | CC BY-SA 3.0 |
 | Eenden, hond | LinCity-NG | CC BY-SA 2.0 |
 | Meeuwen, scheepshoorn, veilinghamer | Simutrans pak64 | Artistic License |
 | Kassa | kiddpark | CC BY 3.0 |

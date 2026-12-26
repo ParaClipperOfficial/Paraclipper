@@ -187,6 +187,7 @@ TEKST = {
  "Staat op je showvloer.": "È nella tua sala grandi pezzi.",
  "Kanonnen, harnassen, vleugels en ander groot spul past niet op een plank. Dat staat op het podium rechts in de winkelzaal.": "Cannoni, armature, pianoforti a coda e altri pezzi grandi non stanno su uno scaffale. Stanno sul palco, a destra nel negozio.",
  "Tik op iets om de prijs te bepalen, of houd het vast om het te verplaatsen.": "Tocca qualcosa per decidere il prezzo, o tienilo premuto per spostarlo.",
+ "Miauw!": "Miao!",
  "Hier staat nog niets.": "Qui non c'è ancora niente.",
  "Uit je opslag": "Dal tuo magazzino",
  "Plek voor kanonnen, harnassen en ander groot spul": "Posto per cannoni, armature e altri pezzi grandi",

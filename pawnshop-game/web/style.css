@@ -173,14 +173,14 @@ dl{margin:0 0 14px}dl div{display:flex;justify-content:space-between;gap:16px;pa
 #main{background:#ddd0b4}
 
 /* vasthouden, optillen en neerzetten */
-.stage,.stage *{-webkit-touch-callout:none}.stage .cat,.stage .fall,.stage .dust,.stage .twinkle{pointer-events:none}#greep,#til{position:fixed;z-index:60;pointer-events:none;display:none}
+.stage,.stage *{-webkit-touch-callout:none}.stage .fall,.stage .dust,.stage .twinkle{pointer-events:none}#greep,#til{position:fixed;z-index:60;pointer-events:none;display:none}
 #greep.aan{display:block;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:conic-gradient(#ffd98a var(--vol),#0006 0);-webkit-mask:radial-gradient(#0000 34px,#000 35px 45px,#0000 46px);mask:radial-gradient(#0000 34px,#000 35px 45px,#0000 46px);animation:vol 1.75s .25s linear both}
 @property --vol{syntax:"<percentage>";inherits:false;initial-value:0%}@keyframes vol{from{--vol:0%;opacity:0}8%{opacity:1}to{--vol:100%;opacity:1}}
 #til.aan{display:block;width:104px;height:104px;margin:-96px 0 0 -52px;filter:drop-shadow(0 16px 10px #0008)}#til svg{width:100%;height:100%}
 .opgetild{opacity:.25}.plek{fill:transparent;stroke:transparent;stroke-width:2}
 body[data-sleep=muur] [data-plek^=muur].plek,body[data-sleep=vitrine] [data-plek^=vitrine].plek,body[data-sleep=balie] [data-plek^=balie].plek,body[data-sleep=vloer] [data-plek^=vloer].plek,body[data-sleep=parkeer] [data-plek^=parkeer].plek,body:not([data-sleep=parkeer])[data-sleep] [data-plek^=opslag].plek{fill:#ffe9a01f;stroke:#ffd98acc;stroke-dasharray:5 4}
 body[data-sleep] .plek.hier{fill:#ffe9a066!important;stroke-dasharray:none!important}body[data-sleep] .tap.hier{filter:drop-shadow(0 0 5px #ffe9a0) drop-shadow(0 0 3px #ffe9a0)}
-body[data-sleep] .stage{touch-action:none}body[data-sleep] .mens{pointer-events:none}
+body[data-sleep] .stage{touch-action:none}body[data-sleep] .mens,body[data-sleep] .poes{pointer-events:none}
 .tools.los{margin-top:12px}
 .panden .maxed{display:block}
 #tijd{height:8px;border-radius:6px;background:#1c123022;overflow:hidden;margin:10px 0}#tijd[hidden]{display:none}#tijd i{display:block;height:100%;border-radius:6px;background:var(--hot);transform-origin:0 50%;animation:tijd linear both}@keyframes tijd{to{transform:scaleX(0)}}

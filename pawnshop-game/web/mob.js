@@ -1,5 +1,5 @@
 // Laat mensen echt lopen: door de winkelzaal en over straat. Elk beeldje schuift iedereen een stukje op.
-const mobs = { zaal: [], buiten: [], parkeer: [] };
+const mobs = { zaal: [], buiten: [], parkeer: [], magazijn: [] };
 let mobDay = '', mobRaf = 0, mobT = 0, mobNext = 0, mobDoor = 0, mobLook = '';
 const FL = 52, depthOf = () => zaalDiep(), between = (a, b) => a + Math.random() * (b - a), oneOf = a => a[Math.floor(Math.random() * a.length)];
 const CHAT = [tl('Mooi spul heb je hier!'), tl('Ik kijk even rond, hoor.'), tl('Is dat echt goud?'), tl('Mijn oma had er ook zo een.'), tl('Wat een leuke kat!'), tl('Zo, dat is geen koopje...'), tl('Hier had ik nou naar gezocht.'), tl('Mag ik dat even vasthouden?'), tl('Ik kom zo bij je.'), tl('Dat zou mooi staan op de kast.')], CHAT2 = [tl('Goedemorgen!'), tl('Leuke etalage!'), tl('Ik moet door, de bus komt zo.'), tl('Hé, die wil ik hebben!'), tl('Lekker weertje, hè?'), tl('Tot hoe laat ben je open?')], CHAT3 = [tl('Wat een plaatje!'), tl('Doet hij het nog?'), tl('Mag ik er even in zitten?'), tl('Zo een had mijn vader ook!'), tl('Hoeveel loopt hij op een liter?'), tl('Die past nooit in mijn garage.')];
@@ -64,6 +64,7 @@ function mobTick(now) {
   const dt = Math.max(0, Math.min(.06, (now - mobT) / 1000)); mobT = now; mobStep(dt); mobDraw(); mobRaf = requestAnimationFrame(mobTick);
 }
 function mobStep(dt) {
+  katStap(dt); if (mobLook === 'magazijn') return;
   const hall = mobLook === 'zaal', list = mobs[mobLook];
   mobNext -= dt;
   if (mobNext <= 0) { mobNext = between(1.4, 4); if (hall ? isOpen() && guests('zaal') < crowdSize() : mobLook === 'parkeer' ? guests('parkeer') < 3 : guests('buiten') < 2 + Math.min(2, S.pand)) hall ? enterHall(stranger()) : mobLook === 'parkeer' ? enterLot(stranger()) : enterStreet(stranger()); }
@@ -103,11 +104,12 @@ function mobDraw() {
     if (op) { const to = document.getElementById(p.y > 262 ? 'mob' : p.y > 224 ? 'mobr1' : 'mobr2') || box; if (p.el.parentNode !== to) to.append(p.el); }
     order.push([hall ? -p.z : p.y, p.el]);
   }
+  katTeken(box); if (kater && kater.el) order.push([hall ? -kater.z : kater.y, kater.el]);
   for (const g of [box, outer, ...['mobr1', 'mobr2'].map(i => document.getElementById(i))]) if (g) { const o = order.filter(a => a[1].parentNode === g).sort((a, b) => a[0] - b[0]); if (o.some((a, i) => g.children[i] !== a[1])) o.forEach(a => g.append(a[1])); }
   const l = document.getElementById('leafL'), r = document.getElementById('leafR'), e = mobDoor * mobDoor * (3 - 2 * mobDoor);
   if (l) { const w = +l.dataset.w; l.setAttribute('transform', `translate(${r1(-w * e)} 0)`); r.setAttribute('transform', `translate(${r1(w * e)} 0)`); } else if (r) r.setAttribute('transform', `translate(358 0) scale(${r1(1 - .72 * e)} 1) translate(-358 0)`);
-  const bub = document.getElementById('praat'), t = mobs[mobLook].find(p => p.say);
-  if (bub) { bub.hidden = !t; if (t) { const h = t.el.querySelector('.hd').getBoundingClientRect(), b = box.ownerSVGElement.parentNode.getBoundingClientRect(); bub.textContent = t.line; bub.style.left = Math.max(84, Math.min(b.width - 84, h.x - b.x + h.width / 2)) + 'px'; bub.style.top = Math.max(38, h.y - b.y - 6) + 'px'; } }
+  const bub = document.getElementById('praat'), t = kater && kater.el && kater.say > 0 ? kater : mobs[mobLook].find(p => p.say);
+  if (bub) { bub.hidden = !t; if (t) { const h = (t === kater ? t.el : t.el.querySelector('.hd')).getBoundingClientRect(), b = box.ownerSVGElement.parentNode.getBoundingClientRect(); bub.textContent = t.line; bub.style.left = Math.max(84, Math.min(b.width - 84, h.x - b.x + h.width / 2)) + 'px'; bub.style.top = Math.max(38, h.y - b.y - 6) + 'px'; } }
 }
 /** Tik op iemand: die blijft staan, zwaait en zegt wat. */
 function mobTalk(name) { const p = (mobs[mobLook] || []).find(q => q.F.name === name); if (!p || p.main) return; for (const q of mobs[mobLook]) q.say = 0; p.say = 2.4; p.line = oneOf(p.staff ? STAFF[p.staff].say : mobLook === 'zaal' ? talk('chat') || CHAT : mobLook === 'parkeer' && lot().length ? CHAT3 : talk('chat2') || CHAT2); if (calm) { p.view = 'v'; mobDraw(); } }

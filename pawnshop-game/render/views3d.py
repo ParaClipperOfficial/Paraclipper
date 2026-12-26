@@ -62,9 +62,8 @@ def run(view, key, w, WN, g):
         box(-900, 1300, fl - 5, fl, z1 - .04, z1, trim, .01); box(-900, 1300, 214, 220, zb - .05, zb, trim, .01)
         # de onderkant van de wandkast hangt erboven, net als in de zaal
         kb = -30; box(-900, 1300, kb - 12, kb, zb - .5, zb, woodx, .03); box(-900, 1300, kb, kb + 3, zb - .46, zb - .3, surf('glow', '#ffe2b0' if s['warm'] >= 0 else '#e2f0ff', e=6.), 0); box(-900, 1300, -420, kb - 12, zb - .42, zb, woodx, 0)
-        if s['wall'] == 'panel':
-            for i in range(-3, 7): x = i * 150 - 100; [box(a, b, c, d, zb - .03, zb, trim, .004) for a, b, c, d in ((x, x + 134, 6, 10), (x, x + 134, 196, 200), (x, x + 4, 6, 200), (x + 130, x + 134, 6, 200))]
-        if s.get('neon'): tube([(-300, 204, zb - .06), (700, 204, zb - .06)], 1.6, surf('glow', s['neon'][1], e=9.))
+        d = surf('cloth', '#8a2440' if not dark else '#43348a'); box(-900, 1300, 10, 220, zb - .1, zb, d, 0); box(-900, 1300, 8, 14, zb - .3, zb - .12, gold, .02)
+        for i in range(-30, 110): lathe(i * 11 + 2 * math.sin(i * 1.7), 216, zb - .12, [(6.6, 0), (5, 120), (6, 204)], d, 12)
         L(200, kb + 5, zb - .4, 9, .25, 130, wc, (200, 200, zb - .5)); L(200, -60, Z * .75, 6, 1.4, 190 if not dark else 90, wc, (200, 260, Z * 1.4)); L(200, 40, .3, 4, 2.5, 80 if not dark else 40, (1, .96, .92), (200, 240, z1)); world((.5, .5, .55), .14 if dark else .26); cam(); return render(name, .15)
     if view == 'glas':  # de toonbank recht van voren: links de houten balie voor de kassa, daarnaast de glazen kast met drie lagen
         zz = Z + .62; wall(zz); D = .4; vel = surf('cloth', '#5f1830' if not dark else '#2a1c4a'); staal = trim if fancy else surf('steel', '#b8bec6')

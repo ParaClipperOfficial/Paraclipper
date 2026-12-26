@@ -187,6 +187,7 @@ TEKST = {
  "Staat op je showvloer.": "Büyük parça salonunda duruyor.",
  "Kanonnen, harnassen, vleugels en ander groot spul past niet op een plank. Dat staat op het podium rechts in de winkelzaal.": "Toplar, zırhlar, kuyruklu piyanolar ve diğer büyük parçalar rafa sığmaz. Dükkânın sağındaki sahnede dururlar.",
  "Tik op iets om de prijs te bepalen, of houd het vast om het te verplaatsen.": "Fiyatını belirlemek için bir şeye dokun, yerini değiştirmek için basılı tut.",
+ "Miauw!": "Miyav!",
  "Hier staat nog niets.": "Burada henüz bir şey yok.",
  "Uit je opslag": "Depondan",
  "Plek voor kanonnen, harnassen en ander groot spul": "Toplar, zırhlar ve diğer büyük parçalar için yer",

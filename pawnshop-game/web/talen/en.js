@@ -187,6 +187,7 @@ TEKST = {
  "Staat op je showvloer.": "Now on your showroom floor.",
  "Kanonnen, harnassen, vleugels en ander groot spul past niet op een plank. Dat staat op het podium rechts in de winkelzaal.": "Cannons, suits of armour, grand pianos and other large items don't fit on a shelf. They stand on the stage on the right of the shop floor.",
  "Tik op iets om de prijs te bepalen, of houd het vast om het te verplaatsen.": "Tap something to set its price, or hold it to move it.",
+ "Miauw!": "Meow!",
  "Hier staat nog niets.": "Nothing here yet.",
  "Uit je opslag": "From your storage",
  "Plek voor kanonnen, harnassen en ander groot spul": "Room for cannons, armour and other large items",

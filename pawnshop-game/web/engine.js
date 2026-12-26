@@ -183,9 +183,9 @@ const D = it => ITEMS[it.id];
 const showcase = () => S.stock.filter(i => i.shown), storage = () => S.stock.filter(i => !i.shown);
 /** Losse kaarten passen in de map en nemen geen ruimte in. */
 const binder = () => storage().filter(i => D(i).card), bulky = () => storage().length - binder().length;
-/** Etalage en muur delen hun plekken; achter de toonbank is apart plek voor klein spul. */
-const balieCap = () => 6 + 2 * S.up.toonbank + 2 * S.pand;
-const showCap = () => 4 + 2 * S.up.vitrine + PANDEN[S.pand].show, storeCap = () => 6 + 6 * S.up.opslag + PANDEN[S.pand].store;
+/** De vitrine, de muur, de toonbank en de showvloer hebben elk hun eigen plekken: elk leeg vak dat je ziet, kun je vullen. */
+const balieCap = () => 12 + 2 * S.up.toonbank + 2 * S.pand;
+const showCap = () => 4 + 2 * S.up.vitrine + PANDEN[S.pand].show, muurCap = () => { const m = Math.max(6, Math.ceil(showCap() / 2)), p = m > 18 ? 18 : 6; return Math.ceil(m / p) * p; }, storeCap = () => 6 + 6 * S.up.opslag + PANDEN[S.pand].store;
 /** Drie of meer spullen van dezelfde soort in de etalage: kopers betalen er 10% meer voor. */
 const themed = cat => showcase().filter(i => D(i).cat === cat).length >= 3;
 /** Op het kaartje van een kopie staat de prijs van een echte; dat is jouw risico. */
@@ -198,14 +198,14 @@ const CM = { cat: { sieraad: 4, horloge: 6, munt: 3, kaart: 9, schilderij: 70, k
   gitaar: 100, egitaar: 100, gitaar59: 100, viool: 60, trompet: 48, platenspeler: 44, synth: 92, lp: 31, accordeon: 44, drumstel: 150, saxofoon: 68, versterker: 58, parels: 14, ketting: 14, diadeem: 15, goudbaar: 9, klok: 36, theepot: 24, olielamp: 32, telescoop: 110, grammofoon: 60, vaas: 38, beeld: 55, affiche: 85, graffiti: 90, neon: 80, ballonhond: 45,
   masker: 34, helm: 32, kaart: 60, meteoriet: 12, tand: 11, kattenbeeld: 19, scarabee: 6, duel: 34, kanon: 150, trolley: 58, raampje: 45, vliegkap: 30, meter: 10, jack: 74, zwartedoos: 42, propeller: 180, stoel: 120, staartvin: 170, motor: 185, cockpit: 180, pet: 28, vertrekbord: 130, bagageband: 185,
   gebit: 9, paraplu: 92, tulpen: 42, snorkel: 38, parfum: 10, skis: 165, surf: 185, kinderwagen: 105, golf: 120, trouwjurk: 150, harnas: 180, diplomaat: 45, scheepsbel: 40, codeer: 34, spin: 5, maansteen: 9, honkbal: 7, contract: 50, ei: 11, adelaar: 16 };
-const cmOf = it => D(it).cm || CM[it.id] || CM.cat[D(it).cat] || 40, isTiny = it => cmOf(it) <= 7, inside = () => showcase().filter(i => !isBig(i)), balieUse = () => inGroep('balie').length, vloerUse = () => inGroep('vloer').length, showUse = () => inside().length - balieUse() - vloerUse();
+const cmOf = it => D(it).cm || CM[it.id] || CM.cat[D(it).cat] || 40, isTiny = it => cmOf(it) <= 7, inside = () => showcase().filter(i => !isBig(i)), balieUse = () => inGroep('balie').length, vloerUse = () => inGroep('vloer').length, showUse = () => inGroep('vitrine').length, muurUse = () => inGroep('muur').length;
 /** De showvloer: vier plekken om te beginnen, met elke uitbreiding twee erbij. */
 const vloerCap = () => 4 + 2 * S.up.vloer;
 /** De parkeerplaats naast de winkel: groeit mee met je pand en is los uit te breiden. */
 const lot = () => showcase().filter(isBig), lotCap = () => 2 + S.pand + S.up.parkeer;
 /** Auto's gaan niet door de deur van de opslag: ze staan altijd buiten zodra er plek is. */
 const parkAll = () => { for (const it of S.stock) if (!it.shown && isBig(it) && canShow(it)) it.shown = true; };
-const canShow = it => isBig(it) ? lot().length < lotCap() : isVloer(it) ? vloerUse() < vloerCap() : groepVan(it) === 'balie' ? balieUse() < balieCap() : showUse() < showCap();
+const canShow = it => isBig(it) ? lot().length < lotCap() : isVloer(it) ? vloerUse() < vloerCap() : groepVan(it) === 'balie' ? balieUse() < balieCap() : groepVan(it) === 'muur' ? muurUse() < muurCap() : showUse() < showCap();
 function show(it, on) { if (on && !canShow(it)) return false; it.shown = on; return true; }
 /** Een aankoop: echte waarde zichtbaar, en een plaatje in het album. Tien en vijfentwintig stuks van een soort en een volle soort geven een bonus. */
 const SETBONUS = 10000, SOORTBONUS = { 10: [500, 'half'], 25: [2000, 'veel'] };

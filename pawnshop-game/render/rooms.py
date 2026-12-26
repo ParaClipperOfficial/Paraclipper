@@ -193,6 +193,11 @@ def props(s, x, y, z, k=1.):
     elif p == 'hydrant': m = surf('enamel', '#a82a20'); lathe(x, y, z, [(.1, 0), (6, 0), (6, 2), (4.4, 2.4), (4.4, 17), (5.4, 17.4), (5.4, 19), (4.4, 20), (3, 23.6), (1, 25), (1, 26.6), (.1, 27)], m); [ball(x + a, y - 13, z, 2.4, m) for a in (-5, 5)]; ball(x, y - 12, z - 5 * U, 2.8, m)
     else: lathe(x, y, z, [(.1, 0), (4.4, 0), (5.6, 11), (5.2, 11), (4.1, 1)], surf('steel', '#8a9096')); tube([(x + 9, y, z), (x + 6, y - 40, z + .15)], .8, surf('wood', '#8a5a30')); box(x + 6, x + 12, y - 6, y, z - .06, z + .06, surf('cloth', '#b08a45'))
 
+def gordijn(X, y0, y1, z0, z1, dark):
+    """Een fluwelen doek met plooien achter het podium, aan een gouden roede."""
+    d = surf('cloth', '#4a0f20' if not dark else '#231a4a'); box(X - 1, X + 1, y0, y1, z0, z1, d, 0); z = z0; i = 0
+    while z < z1: lathe(X - 1.2, y1, z, [(1.5, 0), (1.15, (y1 - y0) * .6), (1.4, y1 - y0)], d, 10); z += .088 + .02 * math.sin(i * 1.7); i += 1
+    box(X - 3.6, X, y0 - 1.6, y0 + .4, z0, z1, surf('gold', '#c9a050'), .01)
 def zaal(key, zf, w):
     s = S[key]; zb = zf * K; nb = .5; wood = surf('wood', s['wood'], None, 'yz'); woodx = surf('wood', s['wood'], None, 'xz'); trim = surf('gold', s['trim']) if key in FANCY else surf('wood', s['trim'], None, 'yz'); wc = warm(s['warm'])
     dark = s.get('dark'); mw, mb = wallmat(s, w, 'yz'), wallmat(s, w, 'xz')
@@ -211,17 +216,11 @@ def zaal(key, zf, w):
     n = {2.9: 1, 3.4: 2, 4.0: 2, 4.8: 3, 5.8: 4}[zf]; r0, r1 = 190, W * 4 / (zf - .08); cel = [(r0 * (r1 / r0) ** (i / n), r0 * (r1 / r0) ** ((i + 1) / n)) for i in range(n)]; za, ze = W * 4 / cel[0][0] * K, W * 4 / cel[-1][1] * K
     for sd in (-1, 1):
         X = sd * W; box(X, X + sd * 3, CE, KT - 1.5, 0, zb + .1, mw, 0); box(X, X + sd * 3, KB, FL, 0, zb + .1, mw, 0); box(X, X + sd * 3, KT - 1.5, KB, 0, za + .04, mw, 0)
-        box(X + sd * 12, X + sd * 13, KT - 2, KB + 2, za, zb + .1, surf('wood', s['wood'], None, 'yz', h=1), 0); box(X - sd * 1.2, X + sd * 13, KB - .2, KB + 2.2, za, zb, wood, .01); box(X - sd * 1.2, X + sd * 13, KT - 3, KT, za, zb, wood, .01); box(X - sd * .6, X + sd * 2, KB + 2, FL, za, zb, wood, .006)
+        box(X + sd * 12, X + sd * 13, KT - 2, KB + 2, za, zb + .1, surf('wood', s['wood'], None, 'yz', h=1), 0); box(X - sd * 1.2, X + sd * 13, KB - .2, KB + 2.2, za, zb, wood, .01); box(X - sd * 1.2, X + sd * 13, KT - 3, KT, za, zb, wood, .01); box(X - sd * .6, X + sd * 2, KB + 2, FL, za, zb, wood, .006) if sd < 0 else gordijn(X, KB + 2, DECK, .15, zb, dark)
         for i, (a, b) in enumerate(cel):
-            z1, z2 = W * 4 / a * K, W * 4 / b * K; [box(X - sd * 1.2, X + sd * 13, KT, KB, z, z + .05, wood, .008) for z in (z1, z2 - .05)]; m = max(1, round((z2 - z1) / .75)); [box(X - sd * 1.5, X + sd * .2, KB + 7, FL - 6, z1 + (z2 - z1) * j / m + .07, z1 + (z2 - z1) * (j + 1) / m - .07, wood, .014) for j in range(m)]
+            z1, z2 = W * 4 / a * K, W * 4 / b * K; [box(X - sd * 1.2, X + sd * 13, KT, KB, z, z + .05, wood, .008) for z in (z1, z2 - .05)]; m = max(1, round((z2 - z1) / .75)) if sd < 0 else 0; [box(X - sd * 1.5, X + sd * .2, KB + 7, FL - 6, z1 + (z2 - z1) * j / m + .07, z1 + (z2 - z1) * (j + 1) / m - .07, wood, .014) for j in range(m)]
             box(X + sd * 1, X + sd * 3, KT, KT + .8, z1 + .08, z2 - .08, surf('glow', '#ffe2b0' if s['warm'] >= 0 else '#e2f0ff', e=7.), 0); area(X + sd * 5, KT + 1.4, (z1 + z2) / 2, .22, z2 - z1 - .15, 5. * (z2 - z1), wc, (X + sd * 6, 60, (z1 + z2) / 2))
         box(X, X - sd * 1.6, CE, CE + 4, 0, zb, trim, .012); box(X, X - sd * .8, KT - 7, KT - 4.6, 0, zb, trim, .008)
-        if s['wall'] == 'panel':
-            z = .6
-            while z < zb - .5: ze2 = min(z + 1.15, zb - .15); [box(X, X - sd * .55, a, b, c, d, trim, .004) for a, b, c, d in ((CE + 8, CE + 9, z, ze2), (KT - 11, KT - 10, z, ze2), (CE + 8, KT - 10, z, z + .03), (CE + 8, KT - 10, ze2 - .03, ze2))]; z += 1.3
-        if s.get('columns'):
-            for z in [1.9 + 1.7 * i for i in range(6)]:
-                if z < zb - .3: lathe(sd * (W - 1.5), KT - 4, z, [(3.6, 0), (3.6, 1.6), (2.4, 2.4), (2.2, 25), (3, 26.5), (3.8, 28), (3.8, 31)], surf('gold', '#d0a040'))
         if s.get('neon'):
             for y, c in ((CE + 5, s['neon'][0]), (KT - 3.6, s['neon'][1])): tube([(X - sd * 1.6, y, .2), (X - sd * 1.6, y, zb)], .5, surf('glow', c, e=11.))
         if s.get('vines'):

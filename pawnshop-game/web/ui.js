@@ -185,8 +185,8 @@ const bladVan = it => !it.shown ? 'opslag' : (g => g === 'muur' ? 'vitrine' : g)
 const BLAD = {
   vitrine() {
     const a = inside().filter(i => !['balie', 'vloer'].includes(groepVan(i))), themes = Object.keys(CATS).filter(themed);
-    return `<section class="page"><h1>${tl`Etalage`} <small>${showUse()}/${showCap()}</small></h1><p>${tl`Dit zien je klanten, in de vitrine en aan de muur. Tik op iets om de prijs te bepalen.`}</p>
-    <div class="grid">${a.map(card).join('')}${holes(showCap() - showUse(), tl('lege plek'))}</div>
+    return `<section class="page"><h1>${tl`Etalage`} <small>${showUse() + muurUse()}/${showCap() + muurCap()}</small></h1><p>${tl`Dit zien je klanten, in de vitrine en aan de muur. Tik op iets om de prijs te bepalen.`}</p>
+    <div class="grid">${a.map(card).join('')}${holes(showCap() + muurCap() - showUse() - muurUse(), tl('lege plek'))}</div>
     <p class="fine">${themes.length ? tl`Thema-etalage actief: ${themes.map(t => low(CATS[t].n)).join(tl(' en '))}. Kopers betalen 10% meer.` : tl('Zet 3 spullen van dezelfde soort neer voor een thema-etalage: kopers betalen dan 10% meer.')}</p></section>`;
   },
   vloer() { const q = inGroep('vloer'); return `<section class="page"><h1>${tl`Showvloer`} <small>${q.length}/${vloerCap()}</small></h1><p>${tl`Kanonnen, harnassen, vleugels en ander groot spul past niet op een plank. Dat staat op het podium rechts in de winkelzaal.`}</p><div class="grid">${q.map(card).join('')}${holes(vloerCap() - q.length, tl('lege plek'))}</div></section>`; },
@@ -419,12 +419,12 @@ const ACT = {
   offer() { S.c.t === 'buy' ? price(amount) : amount > S.cash ? toast(tl('Zoveel geld heb je niet.')) : offer(amount); },
   accept() { offer(S.c.ask); }, take() { price(S.c.bid); }, stow() { reveal_ = null; $('modal').hidden = true; },
   dec(v) { setAmount(amount - +v); return 1; }, inc(v) { setAmount(amount + +v); return 1; },
-  kijk(v) { const [k, n] = v.split(':'); zweef(k, +n); return 1; }, terug() { zweef('zaal', 0); return 1; },
+  kat(v, e) { katMiauw(); return 1; }, kijk(v) { const [k, n] = v.split(':'); zweef(k, +n); return 1; }, terug() { zweef('zaal', 0); return 1; },
   view(v) { open = null; blader(v === 'next' ? 1 : -1); sound('tap'); }, goto(v) { if (tapInWinkel(byId(v))) return 1; open = +v; tab = 'stock'; blad = bladVan(byId(v)); render(); const e = $('it-' + v); if (e) e.scrollIntoView({ block: 'center' }); return 1; },
   open(v) { open = open === +v ? null : +v; },
   repair(v) { if (repair(byId(v))) { toast(tl`Opgeknapt, nu: ${CONDS[byId(v).cond].n}.`); sound('magic'); } },
   mee() { S.c.mee = 1; look = 'parkeer'; vel = 0; sound('deur'); },
-  show(v) { const it = byId(v); if (show(it, true) && tab === 'shop' && look in KAST) { zetels(KAST[look]); vel = Math.floor(it.plek / perVel(look)); } if (it.shown && tab === 'stock') toast(`${D(it).n}: ${low(PLEKBLAD[bladVan(it)][1])}`); open = null; sound('drop'); }, hide(v) { show(byId(v), false); open = null; },
+  show(v) { const it = byId(v); if (show(it, true) && tab === 'shop' && look in KAST) { zetels(KAST[look]); vel = velVan(look, it.plek); } if (it.shown && tab === 'stock') toast(`${D(it).n}: ${low(PLEKBLAD[bladVan(it)][1])}`); open = null; sound('drop'); }, hide(v) { show(byId(v), false); open = null; },
   tagup(v) { byId(v).tag += .1; }, tagdown(v) { byId(v).tag -= .1; }, paint(v) { paint(v); },
   auction(v) { const it = byId(v); auction(it); toast(tl`${D(it).n} gaat vannacht onder de hamer.`); },
   museum(v) { toast(toMuseum(byId(v)) ? tl('Een pronkstuk in je museumkast!') : tl('De curator ziet het meteen: dit is nep.')); },
@@ -441,7 +441,7 @@ function setAmount(n) { const s = $('slide'); amount = Math.max(0, Math.min(+s.m
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || busy) return;
   // wie iets met de klant doet, kijkt vanzelf weer naar de toonbank
-  if (S.c && tab === 'shop' && look !== werkplek() && !['view', 'kijk', 'terug', 'goto', 'hoi', 'team', 'cities', 'wereld', 'tab', 'mute', 'inc', 'dec'].includes(b.dataset.a)) { look = werkplek(); vel = 0; shop(); }
+  if (S.c && tab === 'shop' && look !== werkplek() && !['view', 'kat', 'kijk', 'terug', 'goto', 'hoi', 'team', 'cities', 'wereld', 'tab', 'mute', 'inc', 'dec'].includes(b.dataset.a)) { look = werkplek(); vel = 0; shop(); }
   const was = S.c && S.c.done, c = S.c, a = b.dataset.a; sound('tap');
   if (ACT[a](b.dataset.v)) return;
   render(['open', 'repair', 'show', 'hide', 'tagup', 'tagdown', 'paint', 'auction', 'upgrade', 'book', 'museum', 'pay', 'payloan', 'mute', 'dump'].includes(a));

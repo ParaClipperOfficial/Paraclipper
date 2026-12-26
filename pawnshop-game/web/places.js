@@ -22,6 +22,8 @@ const PLACES = {
 const away = () => S.at !== 'thuis', place = () => away() ? PLACES[S.at] : HOMES[S.pand];
 /** Hoe ver een winkel verbouwd is, van 0 tot 3. Een stad en een thema hebben daar eigen beelden voor (-n1, -n2, -n3); in je eigen winkel zit het al in het beeld van het niveau. */
 const FASE = [0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3], fase = () => away() ? niv() : using('th') === 'klassiek' ? 0 : FASE[S.pand], fnaam = (n = fase()) => n ? '-n' + n : '';
+/** Hoe ver de stad op de achtergrond is meegegroeid (render/stadgroei.py), ook als je thuis een thema gebruikt. */
+const stadFase = () => away() ? niv() : FASE[S.pand];
 /** De winkelzaal wordt dieper als je meer plekken hebt. Elk pand begint op zijn eigen maat; om de drie uitbreidingen van de etalage komt er een stuk bij. */
 const DIEP = [2.9, 3.4, 4, 4.8, 5.8], DIEP0 = [0, 1, 2, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4];
 const maat = () => { const c = showCap(), g = Math.max(DIEP0[S.pand], fase() && fase() + 1); return Math.min(4, Math.max(g + Math.floor(S.up.vitrine / 3), Math.min(g + 1, c < 8 ? 0 : c < 13 ? 1 : c < 19 ? 2 : c < 27 ? 3 : 4))); }, zaalDiep = () => DIEP[maat()];

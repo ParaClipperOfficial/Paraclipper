@@ -8,7 +8,7 @@ let reisKlaar = null;
 function reisBeeld(a, b, v) {
   const lucht = (k, id) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${REISLUCHT[k][0]}"/><stop offset="1" stop-color="${REISLUCHT[k][1]}"/></linearGradient>`;
   // de horizon ligt op 300; een skyline is 704 x 483 en staat met zijn voet op de horizon
-  const stad = (k, c) => `<g class="${c}"><image mask="url(#rand)" href="img/uit-${k === 'thuis' ? 'stad0' : SITES[k] ? SITES[k].beeld : k}.webp" x="-60" y="${v === 'vliegtuig' ? 96 : 14}" width="520" height="357" preserveAspectRatio="none"/></g>`;
+  const stad = (k, c) => `<g class="${c}"><image mask="url(#rand)" href="img/uit-${k === 'thuis' ? 'stad0' : SITES[k] ? SITES[k].beeld : k}${SITES[k] ? '' : fnaam(k === 'thuis' ? FASE[S.pand] : niv(k))}.webp" x="-60" y="${v === 'vliegtuig' ? 96 : 14}" width="520" height="357" preserveAspectRatio="none"/></g>`;
   const wolk = (x, y, s, o = .9) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity="${o}"><ellipse cx="0" cy="0" rx="46" ry="15"/><ellipse cx="-18" cy="-10" rx="22" ry="15"/><ellipse cx="12" cy="-15" rx="27" ry="20"/><ellipse cx="34" cy="-5" rx="18" ry="12"/></g>`;
   const wolken = (n, y0, y1, s0, s1, c) => `<g class="${c}" filter="url(#wolkzacht)">${[0, 1].map(d => Array.from({ length: n }, (_, i) => wolk(-600 * d + (i + .5) * 600 / n + (i * 37 % 50) - 25, y0 + (i * 61 % 100) / 100 * (y1 - y0), s0 + (i * 43 % 100) / 100 * (s1 - s0))).join('')).join('')}</g>`;
   const boom = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="-26" width="6" height="28" fill="#5a4030"/><circle cy="-44" r="22" fill="#3f7a3c"/><circle cx="-9" cy="-50" r="13" fill="#5a9a4c"/><circle cx="12" cy="-38" r="13" fill="#356a34"/></g>`;

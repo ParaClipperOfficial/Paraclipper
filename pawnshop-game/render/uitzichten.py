@@ -1,9 +1,10 @@
 # Het uitzicht achter het raam, per stad en per thema, met doorzichtige lucht. Gebruik: python3 uitzichten.py <uitmap> [namen]
 import sys, math, random
 A = sys.argv[:]; sys.argv = [A[0], A[1]]
-import rooms as R, bpy, bmesh, meer
+import rooms as R, bpy, bmesh, meer, stadgroei
 from rooms import *
 def go(name):
+    vol, _, n = name.partition('-n'); name = vol; n = int(n or 0)  # haven-n2: dezelfde plek, twee stappen gegroeid
     R.reset(); R.BATCH = {}; R.U = u = .05; F, Z = 500, 25.; rnd = random.Random(name); H = 214; day = (1, .93, .8); G = lambda c, r=.8: surf('plaster', c)
     def sun(e, c, x=-900, y=-700, z=2): l = bpy.data.lights.new('s', 'SUN'); l.energy = e; l.color = c; l.angle = .03; o = bpy.data.objects.new('s', l); sc.collection.objects.link(o); o.rotation_euler = (Vector((0, 25, 0)) - Vector((x * u, z, -y * u))).to_track_quat('-Z', 'Y').to_euler()
     ground = lambda m, y=262, z0=6, z1=300: box(-6000, 6400, y, y + 40, z0, z1, m, 0)
@@ -84,7 +85,8 @@ def go(name):
     elif name == 'ruimte':
         [ball(rnd.uniform(-1500, 1900), rnd.uniform(-1100, 1200), 100, rnd.uniform(1, 3), surf('glow', '#ffffff', e=4.)) for _ in range(220)]; ball(240, 120, 40, 60, surf('concrete', '#c08a5a')); R.flush(); rg = lathe(0, 0, 0, [(82, 0), (120, .5), (120, 0)], surf('plaster', '#d9c39a'), 64); rg.location = (240 * u, 40, -120 * u); rg.rotation_euler = (.35, .3, 0); ball(140, 220, 30, 22, surf('concrete', '#5a86b0')); ball(-150, 60, 60, 90, surf('concrete', '#6a5a9a')); ball(560, 240, 60, 110, surf('concrete', '#4a7a80')); sun(4.5, (1, .96, .9), -1600, -500, -4); world((.02, .02, .05), .3)
     else: exp = meer.uitzicht(name, dict(locals()), globals())
-    camera(F, -20, -6, 420, 296, 200, 205, (200 * u, 0, -205 * u)); render('uit-' + name, exp, 14)
+    if n: stadgroei.groei(name, n, dict(locals()), globals())
+    camera(F, -20, -6, 420, 296, 200, 205, (200 * u, 0, -205 * u)); render('uit-' + name + (f'-n{n}' if n else ''), exp, 14)
 _s = R.surf
 def surf(k, c, *a, **q):
     if k == 'sea':

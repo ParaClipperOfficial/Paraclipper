@@ -112,7 +112,7 @@ function mobDraw() {
   if (bub) { bub.hidden = !t; if (t) { const h = (t === kater ? t.el : t.el.querySelector('.hd')).getBoundingClientRect(), b = box.ownerSVGElement.parentNode.getBoundingClientRect(); bub.textContent = t.line; bub.style.left = Math.max(84, Math.min(b.width - 84, h.x - b.x + h.width / 2)) + 'px'; bub.style.top = Math.max(38, h.y - b.y - 6) + 'px'; } }
 }
 /** Tik op iemand: die blijft staan, zwaait en zegt wat. */
-function mobTalk(name) { const p = (mobs[mobLook] || []).find(q => q.F.name === name); if (!p || p.main) return; for (const q of mobs[mobLook]) q.say = 0; p.say = 2.4; p.line = oneOf(p.staff ? STAFF[p.staff].say : mobLook === 'zaal' ? talk('chat') || CHAT : mobLook === 'parkeer' && lot().length ? CHAT3 : talk('chat2') || CHAT2); if (calm) { p.view = 'v'; mobDraw(); } }
+function mobTalk(name) { const p = (mobs[mobLook] || []).find(q => q.F.name === name); if (!p || p.main) return; for (const q of mobs[mobLook]) q.say = 0; p.say = 2.4; p.line = nieuweZin(p.staff ? [...STAFF[p.staff].say, ...PRAAT[p.staff]] : praatHier(mobLook)); if (calm) { p.view = 'v'; mobDraw(); } }
 /** De klant voor de toonbank komt binnen; geeft terug hoeveel milliseconden dat duurt. */
 function mobArrive(p) {
   const F = who(p), zf = depthOf(), first = guests(mobLook) === 0;

@@ -41,7 +41,7 @@ const verf = (gat, k = verfNu()) => k === 'eigen' ? '' : `<path d="M-130 -210H53
 const shot = (n, extra = '') => `<image href="img/${n}.webp" x="-130" y="-210" width="660" height="540" preserveAspectRatio="none"${extra}/>`;
 const DARK = '<rect x="-1500" y="-1200" width="3400" height="2400" fill="#17120f"/>', soft = '<radialGradient id="schaduw"><stop stop-color="#000" stop-opacity=".62"/><stop offset=".6" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>', shade = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#schaduw)"/>`;
 /** Het uitzicht: onscherp, zoals achter glas. */
-const scenery = (view, k) => `<image href="img/uit-${view || 'stad' + Math.max(0, SKY.indexOf(k))}.webp" x="-20" y="-6" width="440" height="302" preserveAspectRatio="none"/>`;
+const scenery = (view, k, n = stadFase()) => `<image href="img/uit-${view || 'stad' + Math.max(0, SKY.indexOf(k))}${fnaam(n)}.webp" x="-20" y="-6" width="440" height="302" preserveAspectRatio="none"/>`;
 const signText = (x, y, w, size, name) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="url(#bladgoud)" style="font-family:Lilita,sans-serif">${esc(name)}</text>`;
 const goldDef = '<linearGradient id="bladgoud" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff1c4"/><stop offset=".45" stop-color="#e2b04a"/><stop offset=".55" stop-color="#b98526"/><stop offset="1" stop-color="#f3d27c"/></linearGradient>';
 const plaqueDef = '<linearGradient id="bord" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3a2a1e"/><stop offset="1" stop-color="#1d130c"/></linearGradient><linearGradient id="kaartje" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffdf6"/><stop offset="1" stop-color="#e6dcc6"/></linearGradient>';
@@ -195,7 +195,7 @@ function magazijnSvg() {
 
 /* ---------- de voorgevel ---------- */
 /** De stad links en rechts achter het gebouw. */
-const achterGevel = (view, k) => [-406, 366].map(x => `<svg x="${x}" y="-150" width="440" height="446" viewBox="-20 -10 440 306" preserveAspectRatio="xMidYMax slice">${scenery(view, k)}</svg>`).join('');
+const achterGevel = (view, k, n) => [-406, 366].map(x => `<svg x="${x}" y="-150" width="440" height="446" viewBox="-20 -10 440 306" preserveAspectRatio="xMidYMax slice">${scenery(view, k, n)}</svg>`).join('');
 /** Buiten kijk je van verder weg, zodat je het hele gebouw ziet, met het dak en de zijvleugels. */
 const GEVELVAK = [-116, -122, 632, 446];
 function buitenSvg() {

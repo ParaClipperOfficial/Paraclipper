@@ -54,6 +54,8 @@ const tapItem = (it, x, y, s, extra = '') => `<g class="tap" role="button" tabin
 const priceCard = (it, x, y, w = 44) => { const h = w * .32; return shade(x, y + h, w * .56, h * .3) + re(x - w / 2, y, w, h, 'url(#kaartje)', 1.6) + `<text x="${x}" y="${y + h * .78}" text-anchor="middle" font-size="${Math.min(w * .26, w * 1.55 / eur(tagPrice(it)).length).toFixed(1)}" font-weight="800" fill="#2a2018">${eur(tagPrice(it))}</text>`; };
 /** Een zin op een donker bordje; de letters worden kleiner tot de zin past. */
 const bordje = (t, y, w, max = 14) => { const f = Math.min(max, (w - 14) / (t.length * .56)); return re(200 - w / 2, y - 14, w, 28, '#000000a0', 5) + `<text x="200" y="${y + f * .35}" text-anchor="middle" font-size="${f.toFixed(1)}" font-weight="800" fill="#fff">${t}</text>`; };
+/** De kassa van de klant af gezien: schuin, met de toetsen naar jou toe. */
+const kassaAchter = () => `${shade(16, 165, 19, 4)}<image href="img/${kassaBeeld('a')}.webp" x="-7" y="125" width="46" height="46" pointer-events="none"/>`;
 const viewBoxed = (label, defs, body, top = 4) => `<svg class="scene" viewBox="12 ${top} 376 ${326 - top}" preserveAspectRatio="xMidYMax meet" role="group" aria-label="${label}"><defs>${soft + goldDef + plaqueDef + defs}</defs>${body}</svg>`;
 
 /* ---------- waar hoort iets in de winkel? ---------- */
@@ -133,7 +135,7 @@ function roomSvg() {
   { const n = vellen('glas'), a = cells(150, C * 4 / ce, n); for (let i = 0; i < n; i++) { const o = a[i]; zone('glas', i, [[200 - o.a, 138 + TOP * o.a / C], [200 - o.b, 138 + TOP * o.b / C], [200 - o.b, 138 + 48 * o.b / C], [200 - o.a, 138 + 48 * o.a / C]]); } }
   { const n = vellen('vloer'), a = cells(230, 41 * 4 / ce, n); for (let i = 0; i < n; i++) { const o = a[i]; zone('vloer', i, [[200 + o.a, 138 + 10 * o.a / 41], [200 + o.b, 138 + 10 * o.b / 41], [200 + o.b, 138 + 52 * o.b / 41], [200 + o.a, 138 + 52 * o.a / 41]]); } }
   const loep = (S.zw || 0) > 3 ? '' : zones.filter(z => z.v === 0 || z.g === 'muur' && z.v === 1).map(z => `<g class="loep" transform="translate(${f(z.x)} ${f(z.y)})"><circle r="9" fill="#fff8e6" stroke="#2a1f16" stroke-width="1.500"/><path d="M-1 -4.200A3.200 3.200 0 1 1 -1 2.200A3.200 3.200 0 1 1 -1 -4.200M1.400 1.400L4.600 4.600" fill="none" stroke="#2a1f16" stroke-width="1.800" stroke-linecap="round"/></g>`).join('');
-  const hoek = `<image href="img/hoek-${skinOf()}.webp" x="-130" y="130" width="220" height="200" pointer-events="none"/>${shade(6, 167, 18, 3)}<image href="img/${kassaBeeld('a')}.webp" x="-13" y="130" width="38" height="38" pointer-events="none"/>`;
+  const hoek = `<image href="img/hoek-${skinOf()}.webp" x="-130" y="130" width="220" height="200" pointer-events="none"/>${kassaAchter()}`;
   const reflect = s => pt('M' + [Q(s * C, TOP, near), Q(s * C, TOP, ce), Q(s * C, DECK, ce), Q(s * C, DECK, near)].map(p => p.join(' ')).join('L') + 'Z', 'url(#glas)') + glass.filter((_, i) => i % 2 === 0).map(c => { const z1 = C * 4 / c.a, z2 = C * 4 / c.b, m = z1 + (z2 - z1) * .45, q = z1 + (z2 - z1) * .75; return pt('M' + [Q(s * C, TOP, m), Q(s * C, TOP, q), Q(s * C, DECK, z1 + (q - m)), Q(s * C, DECK, z1)].map(p => p.join(' ')).join('L') + 'Z', '#ffffff17'); }).join('');
   const name = shopName(), sw = Math.max(16, Math.min(48, name.length * 3.200)), [dx, dy] = Q(-25, -17, zf), [ex, ey] = Q(25, FL, zf), win = [dx, dy, f(ex - dx), f(ey - dy)], [sx, sy] = Q(-sw, -36, zf), [tx, ty] = Q(sw, -21, zf);
   return viewBoxed(tl('Je winkelzaal'), grad('vsky', d.sky[0], d.sky[1]) + grad('lijst', '#6b4a2c', '#3d2816') + grad('glas', '#dff2ff26', '#dff2ff05') + grad('stof', ...stof()),
@@ -182,7 +184,7 @@ function glasSvg() {
     }
   }
   return viewBoxed(LOOKS.glas, grad('luik', decor().wood[0], decor().wood[1]) + grad('stof', ...stof()) + '<clipPath id="achterbalie"><path d="M-200 -300H600V119H-200Z"/></clipPath>', DARK + verf() + shot(`glas-${skinOf()}${paintOf()}`) +
-    `<g clip-path="url(#achterbalie)" pointer-events="none"><g transform="translate(34 119) scale(1.18) translate(-6 -168)">${ikZaal() + shade(6, 167, 18, 3)}<image href="img/${kassaBeeld('a')}.webp" x="-13" y="130" width="38" height="38"/></g></g>` + body + `<g pointer-events="none">${pt('M120 126H160L112 262H84V228Z', '#ffffff12') + pt('M300 126H318L270 262H252Z', '#ffffff0d')}</g>`);
+    `<g clip-path="url(#achterbalie)" pointer-events="none"><g transform="translate(34 119) scale(1.18) translate(-6 -168)">${ikZaal() + kassaAchter()}</g></g>` + body + `<g pointer-events="none">${pt('M120 126H160L112 262H84V228Z', '#ffffff12') + pt('M300 126H318L270 262H252Z', '#ffffff0d')}</g>`);
 }
 
 /* ---------- de opslagkamer ---------- */

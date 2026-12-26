@@ -58,20 +58,21 @@ def poort():
     for i in range(10): box(-2.05 + i * .47, -1.58 + i * .47, -.33, -.27, .82, .96, rood if i % 2 else wit, .012)
     lathe((.4, -.35, .88), [(.001, -.03), (.26, -.03), (.28, .02)], rood); box(.22, .58, -.4, -.375, .84, .92, wit, .005); box(2.62, 2.78, -.34, -.2, 0, .82, st, .02)
     return dict(plat=(-12.6, 12.6, -.05, 1.75), px=(1764, 126), licht=4)
+DRAAI = 180 + 38
 for id in NAMEN:
     for a in (bpy.data.objects, bpy.data.meshes, bpy.data.curves, bpy.data.materials, bpy.data.lights, bpy.data.cameras, bpy.data.worlds):
         for o in list(a): a.remove(o)
-    M.clear(); q = kassa(int(id[6:].rstrip('a'))) if id[:5] == 'kassa' else globals()[id](); L = q['licht']
-    if id[:5] == 'kassa' and id[-1] == 'a':  # omdraaien: de achterkant naar de camera
+    M.clear(); q = kassa(int(id[6:].rstrip('a')), id[-1] == 'a') if id[:5] == 'kassa' else globals()[id](); L = q['licht']
+    if id[:5] == 'kassa' and id[-1] == 'a':  # schuin omdraaien: de achterkant naar de klant in het gangpad, de toetsen naar de speler
         from mathutils import Matrix
         bpy.context.view_layer.update()
-        for o in list(sc.collection.objects): o.matrix_world = Matrix.Rotation(math.pi, 4, 'Z') @ o.matrix_world
+        for o in list(sc.collection.objects): o.matrix_world = Matrix.Rotation(math.radians(DRAAI), 4, 'Z') @ o.matrix_world
     for e, rt, an, cl in ((3.4, (.75, 0, -.6), .3, (1, .95, .88)), (1.2, (1.15, 0, .9), .6, (.84, .92, 1)), (1.4, (-1.0, 0, .5), .3, (1, .93, .84))): l = bpy.data.lights.new('s', 'SUN'); l.energy = e; l.angle = an; l.color = cl; o = bpy.data.objects.new('s', l); sc.collection.objects.link(o); o.rotation_euler = rt
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes['Background']; tc = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); rp = nt.nodes.new('ShaderNodeValToRGB'); mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value = -1; mr.inputs[2].default_value = 1
     nt.links.new(tc.outputs['Generated'], sp.inputs[0]); nt.links.new(sp.outputs[2], mr.inputs[0]); nt.links.new(mr.outputs[0], rp.inputs[0]); nt.links.new(rp.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .75; e = rp.color_ramp.elements; e[0].color = (.12, .11, .1, 1); e[1].color = (.75, .82, .92, 1)
     for p, c in ((.47, (.25, .22, .2)), (.53, (.6, .6, .6)), (.7, (.95, .96, 1))): rp.color_ramp.elements.new(p).color = (*c, 1)
     c = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', c); sc.collection.objects.link(o); sc.camera = o; r = sc.render; r.resolution_x, r.resolution_y = q.get('px', (1100, 620)); c.clip_end = 500
-    if 'plat' in q: x0, x1, z0, z1 = q['plat']; c.type = 'ORTHO'; c.sensor_fit = 'HORIZONTAL'; c.ortho_scale = x1 - x0; el = math.radians(7 if id[:5] == 'kassa' else 4); o.location = ((x0 + x1) / 2, -30 * math.cos(el), (z0 + z1) / 2 + 30 * math.sin(el)); o.rotation_euler = (math.pi / 2 - el, 0, 0)
+    if 'plat' in q: x0, x1, z0, z1 = q['plat']; c.type = 'ORTHO'; c.sensor_fit = 'HORIZONTAL'; c.ortho_scale = x1 - x0; el = math.radians((12 if id[-1] == 'a' else 7) if id[:5] == 'kassa' else 4); o.location = ((x0 + x1) / 2, -30 * math.cos(el), (z0 + z1) / 2 + 30 * math.sin(el)); o.rotation_euler = (math.pi / 2 - el, 0, 0)
     else: az, el, D = math.radians(q['az']), math.radians(q['el']), q['D']; m = Vector(q['mik']); c.lens = 85; o.location = (m.x + D * math.cos(el) * math.cos(az), D * math.cos(el) * math.sin(az), m.z + D * math.sin(el)); o.rotation_euler = (m - o.location).to_track_quat('-Z', 'Y').to_euler()
     r.engine = 'CYCLES'; k = sc.cycles; k.device = 'CPU'; k.samples = int(os.environ.get('SPP', 40)); k.use_denoising = True; k.max_bounces = 5; r.film_transparent = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = .25
     r.filepath = f'{OUT}/{id}.png'; bpy.ops.render.render(write_still=True); im = Image.open(r.filepath)

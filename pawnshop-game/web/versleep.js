@@ -53,16 +53,17 @@ function zetNeer(af) {
   if (d && S.stock.includes(it) && !lockOf(it)) { const w = verzet(it, d.dataset.plek); if (w) { toast(w); sound('gone'); } else sound('drop'); } else if (!af) toast(tl('Laat het los op een vrije plek, of op iets anders om te ruilen.'));
   render(true);
 }
-const grijpbaar = t => t.closest && t.closest('#stage [data-a="goto"]');
+/** Het ding onder je vinger, ook als er net een voorbijganger voor langs loopt. */
+const grijpbaar = (t, x, y) => { if (!t.closest || !t.closest('#stage')) return null; const raak = t.closest('[data-a="goto"]'); if (raak || !t.closest('#mob')) return raak; for (const e of document.elementsFromPoint(x, y)) { const g = e.closest('#stage [data-a="goto"]'); if (g) return g; } return null; };
 document.addEventListener('touchstart', e => {
   if (e.touches.length > 1) { laatLos(); return zetNeer(1); }
-  const el = grijpbaar(e.target), t = e.touches[0], doel = e.target; if (!el) return; pak(t.clientX, t.clientY, el);
+  const t = e.touches[0], el = grijpbaar(e.target, t.clientX, t.clientY), doel = e.target; if (!el) return; pak(t.clientX, t.clientY, el);
   // aan het element zelf hangen: ook als het aanzicht wisselt blijft de vinger gevolgd
   const mee = q => { const p = q.touches[0]; if (til) { q.preventDefault(); sleepNaar(p.clientX, p.clientY); } else if (greep && Math.hypot(p.clientX - greep.x, p.clientY - greep.y) > 12) laatLos(); };
   const klaar = q => { laatLos(); if (til) { q.preventDefault(); zetNeer(q.type === 'touchcancel'); } doel.removeEventListener('touchmove', mee); doel.removeEventListener('touchend', klaar); doel.removeEventListener('touchcancel', klaar); };
   doel.addEventListener('touchmove', mee, { passive: false }); doel.addEventListener('touchend', klaar); doel.addEventListener('touchcancel', klaar);
 }, { passive: true });
-document.addEventListener('mousedown', e => { const el = grijpbaar(e.target); if (el && e.button === 0 && !e.sourceCapabilities?.firesTouchEvents) pak(e.clientX, e.clientY, el); });
+document.addEventListener('mousedown', e => { const el = grijpbaar(e.target, e.clientX, e.clientY); if (el && e.button === 0 && !e.sourceCapabilities?.firesTouchEvents) pak(e.clientX, e.clientY, el); });
 document.addEventListener('mousemove', e => { if (til) sleepNaar(e.clientX, e.clientY); else if (greep && Math.hypot(e.clientX - greep.x, e.clientY - greep.y) > 12) laatLos(); });
 document.addEventListener('mouseup', () => { laatLos(); if (til) { slikKlik = Date.now(); zetNeer(); } });
 document.addEventListener('click', e => { if (Date.now() - slikKlik < 80) { e.stopPropagation(); e.preventDefault(); } }, true);

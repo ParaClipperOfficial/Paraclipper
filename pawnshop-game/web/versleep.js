@@ -18,7 +18,7 @@ function verzet(it, doel) {
   const [g, n] = doel.split(':'), p = +n, eigen = groepVan(it);
   if (g === 'opslag') { if (eigen === 'parkeer') return tl('Dit past niet door de deur. Het blijft op de parkeerplaats.'); if (!it.shown) return ''; if (!D(it).card && bulky() >= storeCap()) return tl('Je opslagkamer is vol.'); show(it, false); delete it.plek; return ''; }
   if (g !== eigen) return eigen === 'muur' ? tl('Dit hoort aan de muur.') : eigen === 'parkeer' ? tl('Dit is te groot voor binnen. Het hoort op de parkeerplaats.') : eigen === 'vloer' ? tl('Dit is te groot voor een plank. Het hoort op de showvloer.') : eigen === 'balie' ? tl('Dit is klein spul. Het hoort in de toonbank.') : tl('Dit hoort in de vitrine.');
-  if (!it.shown && !show(it, true)) return eigen === 'parkeer' ? tl('Je parkeerplaats is vol.') : eigen === 'vloer' ? tl('De showvloer is vol') : eigen === 'balie' ? tl('De toonbank is vol') : tl('Etalage is vol');
+  if (!it.shown && !show(it, true)) return eigen === 'parkeer' ? tl('Je parkeerplaats is vol.') : eigen === 'vloer' ? tl('De showvloer is vol') : eigen === 'balie' ? tl('De toonbank is vol') : eigen === 'muur' ? tl('De muur is vol') : tl('Etalage is vol');
   const daar = inGroep(g).find(i => i !== it && i.plek === p), van = it.plek;
   it.plek = p; if (daar) van == null ? delete daar.plek : daar.plek = van;
   return '';

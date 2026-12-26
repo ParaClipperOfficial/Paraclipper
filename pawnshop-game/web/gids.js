@@ -31,6 +31,7 @@ const GIDS = () => [
     tl('Hoe meer je uitleent, hoe groter de kans dat de klant niet terugkomt. Een betere kluisruimte geeft meer rente.')]],
   ['etalage', tl('Je winkel inrichten'), [
     tl('Kleine spullen liggen in de glazen toonbank en grotere in de vitrine. Schilderijen hangen aan de muur, grote stukken staan op de showvloer en auto\'s op de parkeerplaats.'),
+    tl('Zwaarden, gitaren en kleding hangen ook aan de muur. De lijst krijgt de vorm van wat erin hangt: breed voor een zwaard, hoog voor een cape.'),
     tl('Op de parkeerplaats passen tien auto\'s. Daarna gaan ze de garage in, met vijf vakken op elke verdieping. Hij wordt hoger door te verbouwen en door bij Uitbreiden meer parkeerplekken te kopen, tot drie verdiepingen.'),
     tl`Tik op een kast om dichterbij te kijken. Houd een stuk ${VASTHOUDEN / 1000} seconden vast om het te verplaatsen.`,
     tl('Onder Uitbreiden en dan Verbeteren koop je meer plekken, een betere loep, een alarm en een andere kleur. Voor de hoogste niveaus moet je eerste winkel groot genoeg zijn.'),
@@ -57,7 +58,7 @@ const GIDS = () => [
   ['tools', tl('Opgravingen'), [
     tl`Een vindplaats heeft ${LAGEN} lagen. Kies steeds een gang; het percentage is precies je kans. Een misser kost een touw. Zijn je touwen op, dan ga je naar huis met alles wat je vond.`,
     tl`In laag ${SCHATLAAG} ligt de schatkamer, in laag ${LAGEN} het bijzonderste stuk. Haal je laag ${OPENLAAG}, dan gaat de volgende vindplaats open.`,
-    tl`Met training en hoogstens ${TEAMMAX} archeologen wordt je kans groter.`,
+    tl`Met training en hoogstens ${TEAMMAX} archeologen wordt je kans groter. Trainen doe je bij Verbeteren, je archeologen staan bij Team.`,
     tl('Een reis duurt een paar dagen. Met personeel blijft je winkel open. Na afloop zie je op een bonnetje wat er thuis gebeurde.'),
     weekRegel()]],
   ['album', tl('Album en museumkast'), [

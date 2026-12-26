@@ -59,7 +59,8 @@ const kassaAchter = () => `${shade(16, 165, 19, 4)}<image href="img/${kassaBeeld
 const viewBoxed = (label, defs, body, top = 4) => `<svg class="scene" viewBox="12 ${top} 376 ${326 - top}" preserveAspectRatio="xMidYMax meet" role="group" aria-label="${label}"><defs>${soft + goldDef + plaqueDef + defs}</defs>${body}</svg>`;
 
 /* ---------- waar hoort iets in de winkel? ---------- */
-const HANGS = ['affiche', 'graffiti', 'contract', 'shirt', 'gitaar', 'egitaar', 'gitaar59', 'viool', 'sabel', 'zwaard', 'musket', 'kruisboog', 'propeller', 'neon', 'kaart', 'masker'];
+const HANGS = ['affiche', 'graffiti', 'contract', 'shirt', 'gitaar', 'egitaar', 'gitaar59', 'viool', 'sabel', 'zwaard', 'musket', 'kruisboog', 'propeller', 'neon', 'kaart', 'masker',
+  'n_zeis', 'n_jadezwaard', 'r_gladius', 'gv_bijl', 'n_goedendag', 'n_ploertendoder', 'n_donderbus', 'n_pijlengoud', 'n_wandelstok', 'n_bijl', 's_drietand', 'e_staf', 'vi_runen', 'fi_zweep', 'n_supercape', 'gs_mantel', 'jack', 'n_smeerolie', 'n_uniform', 'n_cocktail', 'n_korset', 'x_haven4', 'malien', 'mo_sjaal', 'n_bokslegende', 'x_rio2', 'ju_quetzal', 'koekoek', 'spoorklok', 'r_mozaiek', 'gr_dolfijn', 'gr_kaart', 'x_lasvegas4', 'ukelele', 'n_gitaarbrand', 'beddenpan'];
 /** muur, glas (kleine dingen in de toonbankvitrine) of kast (grote dingen in de wandetalage). Er staat nooit iets in het looppad. */
 const spotOf = it => D(it).cat === 'schilderij' || D(it).hang || HANGS.includes(it.id) ? 'muur' : cmOf(it) <= 20 ? 'glas' : 'kast';
 /* Getekende maat, afgeleid van de echte centimeters. Iets gedempt, anders zie je een munt naast een fiets niet meer. */
@@ -90,23 +91,21 @@ function roomSvg() {
       put.kast.push({ it, x: 200 + s * X, y: 138 + y / W * (y > 0 ? X - k / 2 : X) + k * .06, k });
     }
   }
+  /** Hangt een lijst plat tegen de zijmuur, meebuigend met het perspectief. */
+  const hang = o => {
+    const zl = o.s < 0 ? o.a[0] : o.a[1], zr = o.s < 0 ? o.a[1] : o.a[0], a = Q(o.s * W, o.y0, zl), b = Q(o.s * W, o.y0, zr), a2 = Q(o.s * W, o.y1, zl), b2 = Q(o.s * W, o.y1, zr), mt = (a[1] + a2[1]) / 2, mb = (b[1] + b2[1]) / 2, h = ((a2[1] - a[1]) + (b2[1] - b[1])) / 2;
+    const m = [(b[0] - a[0]) / o.lb, (mb - mt) / o.lb, 0, h / o.lh, a[0], mt - h / 2].map(n => n.toFixed(4)).join(' ');
+    return muurStuk(o.it, `matrix(${m})`, o.lb, o.lh);
+  };
   { // muur: schilderijen, instrumenten en wapens
-    const its = op('muur'), per = perVel('muur'), rows = per / 3, n = Math.ceil(vellen('muur') / 2), diep = cells(174, W * 4 / zf + 2, n * 3), h = 22.5 / rows, [lk, ld] = LIJST();
+    const its = op('muur'), per = perVel('muur'), rows = per / 3, n = Math.ceil(vellen('muur') / 2), diep = cells(174, W * 4 / zf + 2, n * 3), h = 22.5 / rows;
     for (let i = 0; i < zetels('muur'); i++) {
       const v = Math.floor(i / per), p = i % per, s = v % 2 ? 1 : -1, c = p % 3, o = diep[(v >> 1) * 3 + (s < 0 ? c : 2 - c)], y = -57.5 + (Math.floor(p / 3) + .5) * h, it = its[i]; vak('muur', i, schuin(s, o, y - h * .47, y + h * .47));
-      const lijst = (m, k, dik, vul = 'none') => `<path d="M${schuin(s, { a: o.a - (o.a - o.b) * m, b: o.b + (o.a - o.b) * m }, y - h * (.5 - m), y + h * (.5 - m)).map(q => q.map(f).join(' ')).join('L')}Z" fill="${vul}" stroke="${k}" stroke-width="${f(dik * o.c / 110)}" stroke-linejoin="round"/>`; leegte.push(lijst(.045, ld, 2.6, '#00000012') + lijst(.045, lk, 1.5) + (it ? '' : lijst(.12, '#ffffff2e', .6)));
-      if (!it) continue; const a = Math.min(h * .84 / 2 / W, (o.a - o.b) / (o.a + o.b) * .8), X = 2 * o.a * o.b / (o.a + o.b);
-      put.muur.push({ s, it, a: [W * 4 / X * (1 - a), W * 4 / X * (1 + a)], y0: y - a * W, y1: y + a * W });
+      const [lb, lh] = lijstMaat(it, rows), u = Math.min(h * .92 / muurRuimte(rows)[1], 2 * W * (o.a - o.b) / (o.a + o.b) * .95 / muurRuimte(rows)[0]), a = lb * u / 2 / W, X = 2 * o.a * o.b / (o.a + o.b), q = { s, it, lb, lh, a: [W * 4 / X * (1 - a), W * 4 / X * (1 + a)], y0: y - lh * u / 2, y1: y + lh * u / 2 };
+      it ? put.muur.push(q) : leegte.push(hang(q));
     }
   }
   const row = k => put[k].map(o => shade(f(o.x), f(o.y - 1), f(o.k * .5), f(o.k * .09)) + tapItem(o.it, f(o.x - o.k / 2), f(o.y - o.k), f(o.k))).join('');
-  /** Hangt een werk plat tegen de zijmuur, meebuigend met het perspectief. */
-  const hang = o => {
-    const framed = D(o.it).cat === 'schilderij', sh0 = framed ? re(7, 12, 92, 86, '#00000055', 4) : re(3, 5, 100, 100, '#00000055', 4) + re(1, 1, 98, 98, 'url(#lijst)', 2) + re(7, 7, 86, 86, '#cfc4ae', 1) + re(7, 7, 86, 3, '#00000033');
-    const tap = (m, sh) => `<g class="tap" role="button" tabindex="0" aria-label="${D(o.it).n}, ${eur(tagPrice(o.it))}" data-a="goto" data-v="${o.it.uid}" data-plek="muur:${o.it.plek}"><g transform="matrix(${m.map(n => n.toFixed(4)).join(' ')})">${sh}${framed ? D(o.it).art : `<g transform="translate(14 14) scale(.72)">${D(o.it).art}</g>`}</g></g>`;
-    const zl = o.s < 0 ? o.a[0] : o.a[1], zr = o.s < 0 ? o.a[1] : o.a[0], a = Q(o.s * W, o.y0, zl), b = Q(o.s * W, o.y0, zr), a2 = Q(o.s * W, o.y1, zl), b2 = Q(o.s * W, o.y1, zr), mt = (a[1] + a2[1]) / 2, mb = (b[1] + b2[1]) / 2, h = ((a2[1] - a[1]) + (b2[1] - b[1])) / 2, ww = b[0] - a[0];
-    return tap([ww / 100, (mb - mt) / 100, 0, h / 100, a[0], mt - h / 2], sh0);
-  };
   /* Groot spul staat rechts op het podium: per vel twee stukken op de onderste tree en twee op de bovenste. Net als van dichtbij is links verder weg. */
   const groot = op('vloer'), nV = zetels('vloer'), kolV = 2 * Math.ceil(nV / VEL.vloer), vloer = [], trede = [[48.5, 46], [64, 36]].map(([x, y]) => ({ x, y, c: cells(186, x * 4 / (ce - .12), kolV) }));
   for (const r of [1, 0]) for (let c = kolV - 1; c >= 0; c--) {
@@ -214,17 +213,31 @@ function buitenSvg() {
     signText(200, 55, Math.min(280, name.length * 19), 26, name).replace('<text', '<text stroke="#2c1a0c" stroke-width="4" stroke-linejoin="round" paint-order="stroke"') + `<g id="mob"></g>`).replace('</defs>', grad('deur', d.wood[0], d.wood[1]) + '</defs>').replace('12 4 376 322', GEVELVAK.join(' '));
 }
 /* ---------- de muur met schilderijen, instrumenten en wapens ---------- */
-/** Drie panelen onder de drie lampen; alles hangt recht binnen de lijsten van zijn paneel. */
-const PANEEL = { x: [81, 200, 319], w: 96, y0: 27, y1: 246 };
+/** Drie kolommen onder de drie lampen. Elke lijst heeft de vorm van wat erin hangt; de winkelzaal gebruikt dezelfde maten. */
+const PANEEL = { x: [81, 200, 319], y0: 27, y1: 246 }, KAARTJE = 19, muurRij = rows => (PANEEL.y1 - PANEEL.y0) / rows;
+/** Hoe breed en hoog een lijst mag worden bij zoveel rijen. */
+const muurRuimte = rows => [112, Math.min(150, muurRij(rows) - KAARTJE - 5)];
+const isDoek = it => D(it).cat === 'schilderij';
+/** De maat van de lijst om een stuk: breed voor een zwaard, hoog voor een cape. Een lege lijst is altijd even groot. */
+function lijstMaat(it, rows) {
+  const [B, H] = muurRuimte(rows), m = it && MUURMAAT[it.id], v = !it ? 1.2 : m ? Math.max(.62, Math.min(2.2, isDoek(it) ? m[3] / m[4] : (m[3] + 14) / (m[4] + 14))) : 1, b = Math.min(B, H * v, rows === 1 && v < 1.5 ? 104 : B); return [b, b / v];
+}
+/** Een lijst van b bij h met het stuk erin, of leeg. Een schilderij heeft zijn eigen lijst al. */
+function muurStuk(it, plaats, b, h, extra = '') {
+  const [lk, ld] = LIJST(), p = (n, k, w) => `<rect x="${n}" y="${n}" width="${b - 2 * n}" height="${h - 2 * n}" rx="1.500" fill="none" stroke="${k}" stroke-width="${w}"/>`, rand = p(1.700, ld, 3.400) + p(1.500, lk, 1.700);
+  if (!it) return `<g pointer-events="none" transform="${plaats}">${re(0, 0, b, h, '#00000022', 1.5) + rand}<rect x="8" y="8" width="${b - 16}" height="${h - 16}" rx="3" fill="none" stroke="#ffffff38" stroke-width="1.300" stroke-dasharray="6 6"/></g>`;
+  const [dr, mx, my, mb, mh] = MUURMAAT[it.id] || [0, 0, 0, 100, 100], doek = isDoek(it), ruim = doek ? 0 : 6, k = Math.min((b - 2 * ruim) / mb, (h - 2 * ruim) / mh);
+  const stuk = `<g transform="translate(${b / 2} ${h / 2}) scale(${k.toFixed(4)}) translate(${-mx - mb / 2} ${-my - mh / 2})${dr ? ` rotate(${dr} 50 50)` : ''}">${D(it).art}</g>`;
+  return `<g class="tap" role="button" tabindex="0" aria-label="${D(it).n}, ${eur(tagPrice(it))}" data-a="goto" data-v="${it.uid}" data-plek="muur:${it.plek}"><g transform="${plaats}">${re(1.5, 3, b, h, '#00000055', 2) + (doek ? '' : re(0, 0, b, h, '#d6cbb4', 1.5) + re(3, 3, b - 6, 3, '#00000026') + rand) + stuk}</g>${extra}</g>`;
+}
 function muurSvg() {
-  const all = opPlek('muur'), n = perVel('muur'), v0 = vel * n, rows = n / 3, cw = PANEEL.w, rh = (PANEEL.y1 - PANEEL.y0) / rows, kaart = 19, s = Math.min(cw - 4, rh - kaart - 6) * .94;
+  const all = opPlek('muur'), n = perVel('muur'), v0 = vel * n, rows = n / 3, rh = muurRij(rows);
   return viewBoxed(tl('De muur van je winkel'), '', DARK + verf() + shot(`muur-${skinOf()}${paintOf()}`) +
     Array.from({ length: n }, (_, i) => {
-      const k = Math.floor(i / 3), x = PANEEL.x[i % 3], y = PANEEL.y0 + k * rh + (rh - s - kaart) / 2, it = all.find(q => q.plek === v0 + i);
-      const rand = (d, kl, w) => `<rect x="${x - cw / 2 + d}" y="${PANEEL.y0 + k * rh + d}" width="${cw - 2 * d}" height="${rh - 4 - 2 * d}" rx="2" fill="${w > 2 ? '#00000010' : 'none'}" stroke="${kl}" stroke-width="${w}" pointer-events="none"/>`;
-      return rand(1, LIJST()[1], 3.500) + rand(1, LIJST()[0], 1.800) + leeg('muur', v0 + i, x - s / 2 + 2, y + 2, s - 4, s - 4) + (it ? (D(it).cat === 'schilderij' ? `<rect x="${x - s / 2 + 6}" y="${y + s * .12}" width="${s - 10}" height="${s * .84}" rx="3" fill="#00000055"/>` : '') + tapItem(it, x - s / 2, y, s, priceCard(it, x, y + s + 1, Math.min(54, cw - 4))) : `<rect x="${x - s / 2 + 8}" y="${y + 8}" width="${s - 16}" height="${s - 16}" rx="4" fill="none" stroke="#ffffff38" stroke-width="1.500" stroke-dasharray="6 6" pointer-events="none"/>`);
+      const x = PANEEL.x[i % 3], y = PANEEL.y0 + Math.floor(i / 3) * rh, it = all.find(q => q.plek === v0 + i), [b, h] = lijstMaat(it, rows), top = y + (rh - KAARTJE - h) / 2;
+      return leeg('muur', v0 + i, x - 56, y + 1, 112, rh - 4) + muurStuk(it, `translate(${x - b / 2} ${top})`, b, h, it ? priceCard(it, x, top + h + 2, 54) : '');
     }).join('') +
-    (all.length ? '' : bordje(tl`Hier hangen schilderijen, gitaren en zwaarden`, 260, 320)));
+    (all.length ? '' : bordje(tl`Hier hangen schilderijen, gitaren en zwaarden`, 246, 320)));
 }
 /* ---------- de showvloer voor groot spul ---------- */
 /** Het podium rechts in de winkelzaal: twee plekken op de onderste tree en twee op de bovenste. */

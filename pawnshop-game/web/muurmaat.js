@@ -1,0 +1,30 @@
+'use strict';
+/** De vorm van alles wat aan de muur hangt: [draaiing, x, y, breed, hoog] in de tekening van 100 bij 100. Zwaarden hangen plat, gitaren rechtop; de lijst krijgt dezelfde vorm. */
+const MUURMAAT = {
+  gitaar: [-38, 29, -10, 42, 105], viool: [-31, 34, -1, 48, 98], schilderij: [0, 5, 14, 90, 73], affiche: [0, 19, 6, 62, 89], masker: [0, 16, 7, 68, 86], shirt: [0, 6, 12, 88, 78],
+  egitaar: [-35, 31, -7, 42, 111], sabel: [-53, -2, 30, 111, 34], graffiti: [0, 8, 12, 85, 74], neon: [0, 7, 8, 86, 85], zwaard: [52, -9, 29, 122, 44], kaart: [0, 8, 16, 84, 69],
+  kindertek: [0, 5, 10, 90, 81], stilleven: [0, 5, 10, 90, 81], portret: [0, 5, 10, 90, 81], zeestuk: [0, 5, 10, 90, 81], abstract: [0, 5, 10, 90, 81], zonnebloem: [0, 5, 10, 90, 81],
+  nachtstuk: [0, 5, 10, 90, 81], meesterwerk: [0, 5, 10, 90, 81], jack: [0, 7, 12, 86, 75], propeller: [32, -3, 38, 105, 23], gitaar59: [-40, 25, -11, 52, 119], kruisboog: [0, 13, 6, 84, 83],
+  musket: [39, -14, 28, 120, 37], contract: [0, 14, 4, 72, 93], ukelele: [-38, 30, -3, 41, 105], koekoek: [0, 6, 4, 88, 97], spoorklok: [0, 7, 0, 86, 97], beddenpan: [-40, 26, -14, 52, 108],
+  opnummer: [0, 5, 10, 90, 81], hert: [0, 5, 10, 90, 81], hondportret: [0, 5, 10, 90, 81], molen: [0, 5, 10, 90, 81], bergmeer: [0, 5, 10, 90, 81], koeien: [0, 5, 10, 90, 81],
+  zelfkat: [0, 5, 10, 90, 81], smeltklok: [0, 5, 10, 90, 81], ijspret: [0, 5, 10, 90, 81], lelies: [0, 5, 10, 90, 81], schutters: [0, 5, 10, 90, 81], mozaiek: [0, 5, 6, 90, 89],
+  glasinlood: [0, 13, 2, 74, 95], banaan: [0, 5, 6, 90, 89], houtzwaard: [50, 3, 28, 114, 44], boemerang: [0, 5, 12, 92, 76], blaaspijp: [36, -3, 34, 115, 42], handboog: [0, 3, 0, 95, 101],
+  harpoen: [51, -15, 42, 132, 27], strijdbijl: [62, -2, 11, 96, 64], ridderschild: [0, 8, 4, 84, 94], malien: [0, 4, 8, 92, 89], drietand: [54, -13, 21, 116, 53], katana: [45, -11, 36, 132, 30],
+  maestroviool: [0, 3, 1, 93, 100], e_staf: [0, 20, 4, 77, 95], s_drietand: [72, 1, 14, 102, 72], st_tennis: [0, 20, 0, 60, 99], st_dart: [0, 3, 3, 94, 95], st_fiets: [0, 4, 6, 92, 89],
+  st_honkknup: [45, 0, 39, 96, 22], fi_poster: [0, 11, 2, 78, 97], fi_zweep: [0, -2, 15, 91, 73], fi_vampier: [0, 4, 3, 92, 91], fi_schild: [0, 3, 3, 94, 95], fi_jurk: [0, 2, 6, 97, 86],
+  fi_zwaard: [50, 1, 41, 107, 18], mo_sjaal: [0, 19, 5, 62, 94], mo_leer: [0, 2, 8, 97, 85], mo_kimono: [0, 1, 6, 98, 91], mo_showpak: [0, 2, 4, 96, 94], mo_tiarabruid: [0, 2, 0, 96, 97],
+  mo_keizer: [0, 2, 8, 96, 92], ru_kaart: [0, 2, 12, 96, 76], x_cairo1: [0, 5, 4, 90, 92], x_istanbul2: [0, -5, 26, 110, 50], x_athene3: [0, -1, 8, 102, 86], x_mumbai2: [-26, 28, -7, 42, 105],
+  x_sydney1: [0, 7, 7, 86, 86], x_sydney2: [52, -9, 36, 119, 28], x_rio2: [0, 0, -4, 101, 88], r_gladius: [50, -4, 34, 121, 32], r_mozaiek: [0, 3, 4, 94, 93], wo_zwaard: [52, -7, 22, 129, 56],
+  wo_kaart: [0, 5, 6, 90, 88], n_microgoud: [0, 3, 4, 94, 93], n_luit: [-33, 25, -13, 52, 112], n_naaldwerk: [0, 3, 4, 94, 93], n_barometer: [0, 16, 4, 68, 95], n_macrame: [0, 9, 4, 82, 98],
+  n_wandbord: [0, 2, 2, 96, 96], n_droomvanger: [0, 18, 2, 64, 99], n_houtmasker: [0, 5, 4, 90, 93], n_poezen: [0, 5, 10, 90, 81], n_clown: [0, 5, 10, 90, 81], n_vuurtoren: [0, 5, 10, 90, 81],
+  n_boeket: [0, 5, 10, 90, 81], n_regenstad: [0, 5, 10, 90, 81], n_wijnproever: [0, 5, 10, 90, 81], n_trein: [0, 5, 10, 90, 81], n_balletles: [0, 5, 10, 90, 81], n_kubus: [0, 5, 10, 90, 81],
+  n_stippen: [0, 5, 10, 90, 81], n_vuurwerk: [0, 5, 10, 90, 81], n_kus: [0, 5, 10, 90, 81], n_maarten: [0, 5, 10, 90, 81], n_golf: [0, 5, 10, 90, 81], n_schreeuw: [0, 5, 10, 90, 81],
+  n_glimlach: [0, 5, 10, 90, 81], n_kookklok: [0, 3, 10, 92, 81], n_vlinderdasklok: [0, 3, 3, 94, 95], n_waterklok: [0, 2, 2, 96, 97], n_bijl: [68, 1, 12, 98, 48], n_ploertendoder: [58, 1, 22, 100, 56],
+  n_goedendag: [0, 10, 9, 95, 90], n_wandelstok: [60, -5, 36, 121, 33], n_donderbus: [19, -2, 20, 108, 45], n_pijlengoud: [0, -4, 1, 106, 99], n_zeis: [55, -8, 23, 117, 54], n_jadezwaard: [55, -13, 28, 124, 44],
+  n_koptelefoontje: [0, 4, 16, 93, 68], n_bokslegende: [0, 0, 18, 101, 64], n_gitaarbrand: [-32, 30, -17, 44, 115], n_grondwet: [0, 5, 2, 90, 97], vi_runen: [66, -7, 33, 117, 34], ju_quetzal: [0, -6, 2, 112, 90],
+  n_rallyhandschoen: [0, 2, 24, 96, 55], n_roeiriem: [52, -13, 37, 137, 26], n_cupschaal: [0, 3, 3, 94, 95], n_boterham: [0, 1, 24, 98, 54], n_smeerolie: [0, 2, 8, 96, 88], n_supercape: [0, 8, 5, 84, 89],
+  n_korset: [0, 16, 7, 68, 89], n_cocktail: [0, 18, 6, 64, 91], n_uniform: [0, 4, 6, 92, 92], n_kruidenrek: [0, 3, 6, 94, 89], n_kookboek: [0, 2, 5, 96, 77], n_stamboek: [0, 12, 4, 78, 92],
+  n_atlaszee: [0, 12, 4, 78, 92], n_trexhart: [0, 5, 6, 91, 91], x_haven4: [0, 2, 3, 96, 93], x_parijs5: [0, 12, 2, 79, 97], x_newyork5: [0, 3, 5, 94, 97], x_athene6: [0, 10, 6, 80, 92],
+  x_mumbai6: [0, 3, 16, 94, 68], x_sydney6: [0, 4, 4, 92, 93], x_rio5: [0, 4, 8, 92, 87], x_lasvegas4: [0, 5, 4, 90, 93], x_lasvegas6: [0, 10, 1, 86, 96], wo_spiegel: [0, 7, -6, 86, 107],
+  gr_dolfijn: [0, 3, 4, 94, 93], gr_kaart: [0, 3, 14, 94, 73], gv_bijl: [63, -1, 40, 106, 53], gs_mantel: [0, 1, 22, 98, 64]
+};

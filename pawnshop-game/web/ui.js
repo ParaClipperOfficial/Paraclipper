@@ -116,7 +116,7 @@ function panel() {
   const it = c.t === 'cop' ? null : cItem() || c.sold, next = btn('next', S.left ? tl('Volgende klant') : tl('Sluit de winkel'), { c: 'main wide' });
   if (c.done) {
     const good = c.done === 'deal', here = good && c.it && c.t !== 'pawn' && cur(it), t = c.t === 'cop' ? (c.hit.length ? tl('Gestolen waar in beslag genomen') : tl('Alles in orde. Reputatie omhoog!')) : c.done === 'gone' ? tl('Geen deal') : c.t === 'buy' ? (c.win >= 0 ? tl`${eur(c.win)} winst!` : tl`${eur(-c.win)} verlies`) : c.t === 'pawn' ? tl`${eur(it.paid)} uitgeleend` : c.t === 'swap' ? (c.diff >= 0 ? tl`Goed geruild: ${eur(c.diff)} erbij` : tl`Slecht geruild: ${eur(-c.diff)} eraf`) : tl`${D(it).n} is van jou`;
-    return `<div class="done"><h2>${t}</h2>${here ? `<p>${tl`Betaald ${eur(it.paid)}, waard ${eur(worth(it))}. ${isBig(it) ? tl('Staat op je parkeerplaats.') : cur(it).shown ? isVloer(it) ? tl('Staat op je showvloer.') : groepVan(it) === 'balie' ? tl('Ligt in de toonbank.') : tl('Staat in je etalage.') : tl('Ligt in je opslagkamer.')}`}</p>` : c.t === 'pawn' && good ? `<p>${isBig(it) ? tl`${D(it).n} staat ${c.days} dagen achter slot en grendel.` : tl`${D(it).n} ligt ${c.days} dagen in je kluis.`}</p>` : ''}${c.note ? `<p>${c.note}</p>` : ''}</div>${coachHtml(c)}${here && !cur(it).shown && !isBig(it) ? btn('show', zetTekst(cur(it)), { v: it.uid, c: 'alt wide', off: !canShow(cur(it)) }) : ''}${next}`;
+    return `<div class="done"><h2>${t}</h2>${here ? `<p>${tl`Betaald ${eur(it.paid)}, waard ${eur(worth(it))}. ${isBig(it) ? tl('Staat op je parkeerplaats.') : cur(it).shown ? isVloer(it) ? tl('Staat op je showvloer.') : groepVan(it) === 'balie' ? tl('Ligt in de toonbank.') : groepVan(it) === 'muur' ? tl('Hangt aan de muur.') : tl('Staat in je etalage.') : tl('Ligt in je opslagkamer.')}`}</p>` : c.t === 'pawn' && good ? `<p>${isBig(it) ? tl`${D(it).n} staat ${c.days} dagen achter slot en grendel.` : tl`${D(it).n} ligt ${c.days} dagen in je kluis.`}</p>` : ''}${c.note ? `<p>${c.note}</p>` : ''}</div>${coachHtml(c)}${here && !cur(it).shown && !isBig(it) ? btn('show', zetTekst(cur(it)), { v: it.uid, c: 'alt wide', off: !canShow(cur(it)) }) : ''}${next}`;
   }
   if (moetMee(c)) return `<div class="title"><h2>${D(it).n}</h2></div><p class="info">${c.t === 'buy' ? tl`${c.p.name} wil deze kopen. Hij staat buiten op je parkeerplaats.` : tl`${c.p.name} heeft hem buiten neergezet. Loop mee, bekijk hem goed en doe daar je bod.`}</p>${btn('mee', tl('Loop mee naar buiten'), { c: 'main wide' })}<div class="tools los">${tool('refuse', tl('Weigeren'))}</div>`;
   const g = c.give && S.stock.find(i => i.uid === c.give), box = hidden(it);
@@ -167,7 +167,7 @@ function stamp(t, good) { const e = $('stamp'); if (e) e.innerHTML = `<b class="
 
 /* ---------- andere schermen ---------- */
 /** Wat er op de knop staat om iets te koop te zetten. */
-const zetTekst = it => { const g = groepVan(it); return canShow(it) ? g === 'vloer' ? tl('Zet op de showvloer') : g === 'balie' ? tl('Leg in de toonbank') : tl('Zet in de etalage') : g === 'vloer' ? tl('De showvloer is vol') : g === 'balie' ? tl('De toonbank is vol') : g === 'parkeer' ? tl('Je parkeerplaats is vol.') : tl('Etalage is vol'); };
+const zetTekst = it => { const g = groepVan(it); return canShow(it) ? g === 'vloer' ? tl('Zet op de showvloer') : g === 'balie' ? tl('Leg in de toonbank') : g === 'muur' ? tl('Hang aan de muur') : tl('Zet in de etalage') : g === 'vloer' ? tl('De showvloer is vol') : g === 'balie' ? tl('De toonbank is vol') : g === 'parkeer' ? tl('Je parkeerplaats is vol.') : g === 'muur' ? tl('De muur is vol') : tl('Etalage is vol'); };
 /** Een museumstuk is een echt artefact of een echte opgraving. Geeft 'kan', 'al' (staat er al) of 'nep'; niets voor gewone spullen. */
 const museumStaat = it => !['artefact', 'opgraving'].includes(D(it).cat) ? '' : S.museum.includes(it.id) ? 'al' : it.fake ? 'nep' : 'kan';
 const museumRegel = it => { const m = museumStaat(it); return m ? `<p class="musregel">${m === 'al' ? tl('Dit museumstuk heb je al in je museumkast. Je kunt het gewoon verkopen.') : m === 'nep' ? tl('Dit is nep en mag niet in je museumkast.') : S.museum.length < MUSEUMMAX ? tl`Dit is een museumstuk. In je museumkast laat het alle kopers ${MUSEUM[S.up.zaal]}% meer betalen, maar daarna kun je het niet meer verkopen.` : tl('Dit is een museumstuk. Je hebt al de hoogste bonus, maar het maakt je verzameling completer. Daarna kun je het niet meer verkopen.')}</p>${m === 'kan' ? btn('museum', tl('Zet in je museumkast'), { v: it.uid, c: 'main' }) : ''}` : ''; };
@@ -190,7 +190,7 @@ const BLAD = {
   vitrine() {
     const a = inside().filter(i => !['balie', 'vloer'].includes(groepVan(i))), themes = Object.keys(CATS).filter(themed);
     return `<section class="page"><h1>${tl`Etalage`} <small>${showUse() + muurUse()}/${showCap() + muurCap()}</small></h1><p>${tl`Dit zien je klanten, in de vitrine en aan de muur. Tik op iets om de prijs te bepalen.`}</p>
-    <div class="grid">${a.map(card).join('')}${holes(showCap() + muurCap() - showUse() - muurUse(), tl('lege plek'))}</div>
+    ${[['vitrine', tl('Vitrine'), showUse(), showCap()], ['muur', tl('Aan de muur'), muurUse(), muurCap()]].map(([g, n, u, c]) => `<h2>${n} <small>${u}/${c}</small></h2><div class="grid">${a.filter(i => groepVan(i) === g).map(card).join('')}${holes(Math.max(0, c - u), tl('lege plek'))}</div>`).join('')}
     <p class="fine">${themes.length ? tl`Thema-etalage actief: ${themes.map(t => low(CATS[t].n)).join(tl(' en '))}. Kopers betalen 10% meer.` : tl('Zet 3 spullen van dezelfde soort neer voor een thema-etalage: kopers betalen dan 10% meer.')}</p></section>`;
   },
   vloer() { const q = inGroep('vloer'); return `<section class="page"><h1>${tl`Showvloer`} <small>${q.length}/${vloerCap()}</small></h1><p>${tl`Kanonnen, harnassen, vleugels en ander groot spul past niet op een plank. Dat staat op het podium rechts in de winkelzaal.`}</p><div class="grid">${q.map(card).join('')}${holes(vloerCap() - q.length, tl('lege plek'))}</div></section>`; },
@@ -265,8 +265,8 @@ function bouwBlad(k) {
 /** Uitbreiden is verdeeld in groepen, elk met eigen bladen, zodat elk scherm kort blijft. */
 const MENU = {
   plek: { n: tl('Locaties'), i: 'shop', b: { winkels: tl('Winkels') } },
-  team: { n: tl('Team'), i: 'team', b: { personeel: tl('Personeel'), beheerders: tl('Beheerders') } },
-  beter: { n: tl('Verbeteren'), i: 'tools', b: { ruimtes: tl('Ruimtes'), gereedschap: tl('Gereedschap'), kennis: tl('Kennis'), kleur: tl('Kleur') } },
+  team: { n: tl('Team'), i: 'team', b: { personeel: tl('Personeel'), beheerders: tl('Beheerders'), archeologen: tl('Archeologen') } },
+  beter: { n: tl('Verbeteren'), i: 'tools', b: { ruimtes: tl('Ruimtes'), training: tl('Training'), gereedschap: tl('Gereedschap'), kennis: tl('Kennis'), kleur: tl('Kleur') } },
   lucht: { n: tl('Op pad'), i: 'kompas', b: { lucht: tl('Veilingen'), graven: tl('Opgravingen') } }
 };
 let group = 'plek'; const leaf = { plek: 'winkels', team: 'personeel', beter: 'ruimtes', lucht: 'lucht' };
@@ -282,11 +282,13 @@ const LEAF = {
   kleur: () => { const nu = verfVan(), thuis = verfPlek() === 'thuis', tegel = (k, w) => btn('paint', `<i style="background:${w.c}"></i>${w.n}<br><small>${nu === k ? tl('in gebruik') : k === 'eigen' || S.walls.includes(k) ? k === 'eigen' ? tl('gratis') : tl('gekocht') : eur(w.cost)}</small>`, { v: k, c: nu === k ? 'on' : '', off: k !== 'eigen' && !S.walls.includes(k) && S.cash < w.cost });
     return `<section class="page paint"><h1>${tl`Kleur van de winkel`}</h1><p>${tl`Verft de muren van de winkel waar je nu bent: de zaal, de toonbank, de vitrine en de wand. Elke winkel heeft zijn eigen kleur. Een gekochte kleur mag je overal gebruiken.`}</p><div class="verfbeeld">${verfSvg()}<b>${esc(storeName(S.at))}</b></div><div class="walls">${thuis ? '' : tegel('eigen', { n: tl('Eigen stijl'), c: 'conic-gradient(#d9a72e,#a83f55,#7d6bbd,#4fae9e,#d9a72e)' })}${Object.entries(WALLS).map(([k, w]) => tegel(k, w)).join('')}</div></section>`; },
   lucht: () => airCard(),
-  graven: () => graafPage()
+  graven: () => graafPage(),
+  training: () => trainPage(),
+  archeologen: () => archPage()
 };
 function ups() {
   const m = MENU[group], now = leaf[group], bs = Object.entries(m.b), leeg = k => k === 'beheerders' && unmanned().length ? `<em>${unmanned().length}</em>` : '';
-  return `<div class="menu"><div class="groepen">${Object.entries(MENU).map(([k, g]) => btn('group', icon(g.i) + `<span>${g.n}</span>${k === 'team' ? leeg('beheerders') : ''}`, { v: k, c: k === group ? 'cur' : '' })).join('')}</div>${bs.length > 1 ? `<div class="bladen">${bs.map(([k, n]) => btn('leaf', n + leeg(k), { v: k, c: k === now ? 'cur' : '' })).join('')}</div>` : ''}</div>${LEAF[now]()}`;
+  return `<div class="menu"><div class="groepen">${Object.entries(MENU).map(([k, g]) => btn('group', icon(g.i) + `<span>${g.n}</span>${k === 'team' ? leeg('beheerders') : ''}`, { v: k, c: k === group ? 'cur' : '' })).join('')}</div>${bs.length > 1 ? `<div class="bladen${bs.length > 4 ? ' veel' : ''}">${bs.map(([k, n]) => btn('leaf', n + leeg(k), { v: k, c: k === now ? 'cur' : '' })).join('')}</div>` : ''}</div>${LEAF[now]()}`;
 }
 const gevelPic = (n, sky, k) => `<svg viewBox="${GEVELVAK.join(' ')}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="lucht-${n}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect x="-200" y="-300" width="800" height="700" fill="url(#lucht-${n})"/>${achterGevel(k, 0, 0)}<rect x="-200" y="288" width="800" height="100" fill="#4a474c"/>${shot('gevel-' + n)}</svg>`;
 /** Een eigen winkel zie je precies zoals hij er buiten bij staat, met de stad erachter. */
@@ -415,6 +417,7 @@ const ACT = {
   ikoog() { S.ik.weg = S.ik.weg ? 0 : 1; sound('tap'); toast(S.ik.weg ? tl('Je poppetje is nu verborgen aan de toonbank.') : tl('Je poppetje staat nu aan de toonbank.')); render(true); return 1; }, ik(v) { ikKies(v); sound('tap'); render(true); return 1; }, ikblad(v) { ikBlad = v; render(true); const r = document.querySelector('#modal .sheet'); if (r) r.scrollTop = 0; return 1; }, ikklaar() { if (ikBewaar()) { sound('great'); toast(tl('Je poppetje staat achter de toonbank.')); if (kind === 'ik' && tab === 'style') tab = 'shop'; look = 'zaal'; } }, ikkoop() { if (ikKoop()) { sound('great'); confetti(innerWidth / 2, innerHeight * .4, 40); toast(tl('Je poppetje staat achter de toonbank.')); } render(true); return 1; },
   inlog() { const p = inlogPak(); if (p) { sound('great'); confetti(innerWidth / 2, innerHeight * .35, 40); toast(tl`Diamanten erbij: ${p}`); } },
   blad(v) { blad = v; open = null; }, group(v) { group = v; }, leaf(v) { leaf[group] = v; }, cities() { return openLeaf('plek', 'winkels'); }, team() { return openLeaf('team', 'personeel'); },
+  naar(v) { return openLeaf(...v.split(':')); },
   tip() { S.tip = 0; return openLeaf('team', 'beheerders'); },
   bosspick(v) { const M = bossOf(v), l = bossRang().filter(b => b.who !== (S.boss[v] || {}).who); modal(`<h1>${tl`Wie runt ${esc(storeName(v))}?`}</h1>${M ? `<p>${tl`Nu staat ${M.F.name} hier. Kies iemand anders, dan ruilen ze van winkel.`}</p>` : ''}${l.length ? `<h2>${tl`Al in dienst`}</h2><div class="archs">${l.map(b => `<button type="button" class="arch" data-a="bossto" data-v="${b.who}:${v}">${kopKlein(BOSSES[b.who].F)}<span><b>${BOSSES[b.who].F.name}, ${low(BOSSES[b.who].n)}</b><small>${tl`Runt ${esc(storeName(postOf(b.who)))}.`} ${tl`${BOSSES[b.who].cust} klanten per dag`}</small></span></button>`).join('')}</div>` : M ? `<p>${tl`Je hebt nog geen andere beheerder om mee te ruilen.`}</p>` : ''}${M ? '' : `<h2>${tl`Nieuw inhuren`}</h2><p>${tl`De eerste week betaal je meteen.`}</p><div class="panden">${bossCards(v) || `<p>${tl`Alle beheerders hebben al een winkel.`}</p>`}</div>`}${btn('close', tl('Terug'), { c: 'alt wide' })}`, 'keus'); return 1; },
   bossbest() { toast(bossVerdeel() ? tl('De beste beheerders staan nu in je duurste winkels.') : tl('Zo staan ze al: de besten in je duurste winkels.')); sound('great'); },

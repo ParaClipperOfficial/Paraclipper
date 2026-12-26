@@ -8,6 +8,7 @@ prijs niet weet, richt je etalage in, verbouw je winkels en los de schuld op tij
   - `talen/`: de vertalingen Engels, Duits, Frans, Spaans, Portugees, Italiaans en Turks; de Nederlandse tekst is de sleutel
   - `engine.js`: spelregels, prijzen en balans
   - `items.js`: alle spullen met tekening, basisprijs en kans op vervalsing
+  - `muurmaat.js`: de vorm en draaiing van alles wat aan de muur hangt; een nieuw muurstuk hoort hier een regel te krijgen
   - `views.js`: de aanzichten voorgevel, parkeerplaats, zaal, vitrine, muur, showvloer en opslag
   - `zweef.js`: naar een kast zweven en terug, en het paneel onder een kast
   - `items2.js`: verzamelkaarten, schilderijen en luchtvaart; `items3.js`: gereedschap, horloges, munten, wapens, topstukken en verloren bagage; `auction.js`: de luchthaven met vier veilingzalen

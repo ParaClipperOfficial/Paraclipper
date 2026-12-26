@@ -115,7 +115,7 @@ g.cat{animation:breathe 3.4s ease-in-out infinite}.k0{animation:staart0 6s infin
 .fall{opacity:.85}
 @media(prefers-reduced-motion:no-preference){.fall{animation:fall 9s linear infinite}.rise{animation-name:rise}.twinkle{animation:twinkle 1.6s ease-in-out infinite alternate}}
 @keyframes fall{0%{transform:translate(0,-60px);opacity:0}15%,80%{opacity:.85}100%{transform:translate(26px,150px);opacity:0}}@keyframes rise{0%{transform:translate(0,90px);opacity:0}20%,75%{opacity:.85}100%{transform:translate(-14px,-120px);opacity:0}}@keyframes twinkle{from{opacity:.35}}
-@media(max-width:380px){#top{gap:6px;padding-inline:8px}#top .gems{padding:6px}#top .money{padding-inline:9px}#top b{font-size:18px}#top .money b{font-size:21px}#t-rep span{font-size:0}#t-rep span:after{content:attr(data-kort);font-size:13px}}
+@media(max-width:430px){#top{gap:6px;padding-inline:8px}#top .gems{padding:6px}#top .money{padding-inline:9px}#top b{font-size:18px}#top .money b{font-size:21px}#t-rep span{font-size:0}#t-rep span:after{content:attr(data-kort);font-size:13px}}
 .panden>div{align-items:stretch}.panden>div>svg{height:auto;min-height:128px}.panden>div>div{align-self:center}
 /* Vliegveldveiling, kaarten en pakjes */
 .air{background:#7b8ce0}.up .page.air:first-child{background:#7b8ce0}.homes{background:var(--sky)}.airpic{position:relative;height:190px;border:var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px}.binder{background:#b59cff}
@@ -151,7 +151,7 @@ g.cat{animation:breathe 3.4s ease-in-out infinite}.k0{animation:staart0 6s infin
 .thumb,.big{background:#4d5a63}.fx .thumb,.big.fx{background:#4a4052}#modal{background:#140d09e6}#home{background:#1d1a3f}.art,.flip span,.stickers .has{background:radial-gradient(circle at 50% 35%,#fffc,#fff0 72%),var(--c)}.art svg,.stickers svg,.flip svg,.order>svg{filter:drop-shadow(0 4px 4px #0005)}
 @keyframes glow{to{background:#cfe6d6;transform:translateY(-3px)}}
 #top b{white-space:nowrap}#top .money.lang b{font-size:18px}#top .money.lang{padding-inline:8px}
-@media(max-width:380px){#top:has(.lang) b{font-size:14px}#top .money.lang b{font-size:16px}#top:has(.lang) .queue i{width:4px}}
+@media(max-width:430px){#top:has(.lang) b{font-size:14px}#top .money.lang b{font-size:16px}#top:has(.lang) .queue i{width:4px}}
 /* naam van je zaak, naam van de game en taalkeuze */
 #home:not([hidden])+#modal{z-index:7}
 .logo{position:absolute;left:0;right:0;top:max(74px,calc(env(safe-area-inset-top) + 64px));text-align:center;font:400 clamp(38px,12vw,58px)/1 Lilita,sans-serif;color:#ffe9b8;text-shadow:0 2px 0 #7a4a1c,0 5px 16px #0009;pointer-events:none}

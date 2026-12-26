@@ -24,9 +24,9 @@ function ikVerf(c, donker = 1) {
   const f = i => t.map(g => { const v = n(i) * Math.min(1.25, .10 + g * 1.75), gl = Math.max(0, g - .5) * .55; return Math.min(1, v + (1 - v) * gl).toFixed(3); }).join(' ');
   return `<filter id="hv-${c}${donker === 1 ? '' : 'd'}" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feComponentTransfer><feFuncR type="table" tableValues="${f(1)}"/><feFuncG type="table" tableValues="${f(3)}"/><feFuncB type="table" tableValues="${f(5)}"/></feComponentTransfer></filter>`;
 }
-/** Tekent het poppetje in een vak van 420 x 1260; achter = op de rug gezien. */
-function ikLagen(o, achter) {
-  const L = (n, x = '') => { const b = IKPLEK[`${o.g}-${achter ? 'a-' : ''}${n}`]; return b ? `<image href="img/ik-${o.g}-${achter ? 'a-' : ''}${n}.webp" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" preserveAspectRatio="none"${x}/>` : ''; };
+/** Tekent het poppetje in een vak van 420 x 1260; achter = op de rug gezien, tot het middel (achter de toonbank); heel = op de rug gezien van top tot teen. */
+function ikLagen(o, achter, heel) {
+  const L = (n, x = '') => { const p = `${o.g}-${achter ? heel && /^(huid|kleren)/.test(n) ? 'b-' : 'a-' : ''}${n}`, b = IKPLEK[p]; return b ? `<image href="img/ik-${p}.webp" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" preserveAspectRatio="none"${x}/>` : ''; };
   const h = ikHaar(o), verf = ` filter="url(#hv-${o.kleur})"`, donker = ` filter="url(#hv-${o.kleur}d)"`, haar = h ? L(`haar-${h}-s`) + L('haar-' + h, verf) : '';
   return `<defs>${ikVerf(o.kleur)}${ikVerf(o.kleur, .72)}</defs>${L('huid' + o.huid)}${L('kop' + o.huid)}${L('brauw', donker)}${L('kleren-' + o.kleren)}${o.baard && o.g === 'm' ? L('baard-' + o.baard, verf) : ''}${o.extra && o.extra !== 'koptel' ? L('extra-' + o.extra) : ''}${haar}${o.extra === 'koptel' ? L('extra-koptel') : ''}${o.hoed ? L(`hoed-${o.hoed}-s`) + L('hoed-' + o.hoed) : ''}`;
 }

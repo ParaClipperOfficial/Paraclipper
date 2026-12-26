@@ -17,6 +17,7 @@ def bouw(g):
     P = {'name': 'Speler', 'man': g == 'm', 'age': 0, 'skin': [HUID[1]], 'si': 1, 'cut': 'kaal', 'hair': GRIJS, 'wear': 'jurk', 'c': '#888888', 'c2': '#666666', 'cm': 180 if g == 'm' else 171, 'b': 1. if g == 'm' else .95, 'x': [], 'plek': 'thuis', 'id': 'Speler|' + g}
     v0, race = shape(P, np.random.default_rng(12 if g == 'm' else 5)); v0 = v0 + [0, B[ix('joint-head')].mean(0)[1] - v0[ix('joint-head')].mean(0)[1], 0]; voet = v0[BODY][:, 1].min()
     pose = {**arms((4, 14), (-3, 12), out=7.), **legs((2, 3, 0), (-2, 3, 0))}; pose['head'] = R('x', -2) @ R('y', 4); V = {m: skin_pose(express(v0, race, m) + (target(f'expression/units/{race}/mouth-corner-puller') * .22 if m != 'blij' else 0), pose)[0] for m in ('gewoon', 'blij', 'knipper')}; v = V['gewoon']
+    lijf = skin_pose(express(v0, race, 'gewoon'), {**pose, **{k: w for o_, z in ((8., 'l'), (24., 'r')) for k, w in arms((2, 14), (-6, 6), out=o_).items() if k.endswith('_' + z)}})[0]  # van top tot teen op de rug gezien (opgravingen): armen iets van het lijf, zodat je beide handen ziet
     _, Rg, Jp = skin_pose(express(v0, race, 'gewoon'), pose); hR = Rg[bones.index('head')]; k = Jp[bones.index('head')]; terug = lambda q: (q - k) @ hR + k
     from mathutils import Matrix
     C = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0.]]); hb = C @ hR @ C.T; kop = Matrix.Translation(TO(k)) @ Matrix(hb.tolist()).to_4x4() @ Matrix.Translation(-Matrix.Translation(TO(k)).to_translation())
@@ -44,11 +45,13 @@ def bouw(g):
     for i in range(6):
         if wil(f'huid{i}'): begin(); huid(v, 'jurk', i); foto(f'huid{i}', deel=.5)
         if wil(f'kop{i}'): begin(); huid(v, 'jurk', i); foto(f'kop{i}', (), 1)
+        if wil(f'b-huid{i}'): begin(True); huid(lijf, 'jurk', i); foto(f'b-huid{i}', deel=.5)
         if wil(f'a-huid{i}'): begin(True); huid(v, 'jurk', i); foto(f'a-huid{i}', (), 3)
     for n in KLEREN:
         if n in (HEERK if g == 'm' else DAMEK): continue
         w = KLEREN[n][0]
         if wil('kleren-' + n): begin(); h = huid(v, w); nieuw(lambda: dress(v, kl(n), True)); foto('kleren-' + n, h, deel=.5)
+        if wil('b-kleren-' + n): begin(True); h = huid(lijf, w); nieuw(lambda: dress(lijf, kl(n), True)); foto('b-kleren-' + n, h, deel=.5)
         if wil('a-kleren-' + n): begin(True); h = huid(v, w); nieuw(lambda: dress(v, kl(n), True)); foto('a-kleren-' + n, h, 3)
     if wil('brauw'): begin(); h = huid(); nieuw(lambda: brauwen(terug(v), P), True); foto('brauw', h, 1)
     if g == 'm':

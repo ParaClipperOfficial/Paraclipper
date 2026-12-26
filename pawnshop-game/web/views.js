@@ -1,7 +1,7 @@
 // Aanzichten van de winkel: zaal, vitrine, opslag en voorgevel. De toonbank zelf staat in scene.js.
 /** Waar je met de klant staat: aan de toonbank, of buiten bij de auto. */
 const werkplek = () => S.c && S.c.mee ? 'parkeer' : 'balie';
-const LOOKS = { buiten: tl('Buiten'), parkeer: tl('Parkeerplaats'), zaal: tl('Winkelzaal'), vitrine: tl('Vitrine'), muur: tl('Aan de muur'), vloer: tl('Showvloer'), balie: tl('Toonbank'), magazijn: tl('Opslag') };
+const LOOKS = { buiten: tl('Buiten'), balie: tl('Toonbank'), zaal: tl('Winkelzaal'), vitrine: tl('Vitrine'), vloer: tl('Showvloer'), muur: tl('Aan de muur'), magazijn: tl('Opslag'), parkeer: tl('Parkeerplaats') };
 /* Grote winkels hebben meer dan één vitrine, muur, opslagrek of rij auto's: dan blader je per vel verder. */
 const VEL = { balie: 16, vitrine: 12, muur: 9, vloer: 4, parkeer: 9, magazijn: 12 };
 let vel = 0;

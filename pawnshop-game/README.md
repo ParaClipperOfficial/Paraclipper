@@ -80,6 +80,9 @@ Alle geluiden zijn echte opnames, bijgesneden en gemengd met `render/geluid.py`.
 | Munten | Flare | CC BY-SA 3.0 |
 | Deur open en dicht | Vanessa Ezekowitz (Home Decor) | CC BY-SA 4.0 |
 | Claxons | Eclipse SUMO | CC0 |
+| Straatverkeer | Freesound (FSD50K), via npm-pakket game-sound-effects | CC0 |
+| Fietsbel | OpenGameArt, via npm-pakket game-sound-effects | CC0 |
+| Losse motoren | LinCity-NG | CC BY-SA 2.0 |
 | Hond, knabbelen (schildpad) | OpenGameArt, via npm-pakket game-sound-effects | CC0 |
 | Koala, papegaai (kraai), hamster (muis), chinchilla (konijn) | Tux Paint Stamps | GPL-2 |
 

@@ -2,7 +2,7 @@
 // Geluid. Alles is een echte opname (zie render/geluid.py en de bronnen in de README).
 // De straat van een winkel klinkt buiten helder en binnen gedempt, alsof je door de muur luistert.
 /** De makers van de opnames; staat onderaan de speluitleg. */
-const KLANKBRON = 'kvgarlic, Falcet, gezortenplotz, stephan, Luftrum, gluckose, Lisa Redfern, felix.blume, SDLx, kiddpark, Vanessa Ezekowitz, Ted John (OpenRCT2), Unknown Horizons, Scratch, LinCity-NG, Simutrans, Flare, SUMO, OpenGameArt, Tux Paint. CC0, CC BY, CC BY-SA, GPL-2, Artistic. Edited.';
+const KLANKBRON = 'kvgarlic, Falcet, gezortenplotz, stephan, Luftrum, gluckose, Lisa Redfern, felix.blume, SDLx, kiddpark, Vanessa Ezekowitz, Ted John (OpenRCT2), Unknown Horizons, Scratch, LinCity-NG, Simutrans, Flare, SUMO, OpenGameArt, Tux Paint, Freesound (FSD50K). CC0, CC BY, CC BY-SA, GPL-2, Artistic. Edited.';
 const KLANK = {}, klaar = {}, bezigMet = {};
 let sBus = null, straat = null, binnen = {}, sNu = null, belT = -99, slaapt = false;
 function soundCtx() {
@@ -19,7 +19,7 @@ async function klank(naam, uit = 'los') {
 /** Alle korte geluiden vast klaarzetten, zodat ze straks precies op tijd komen. */
 let losKlaar = false;
 function losse() { if (losKlaar) return; losKlaar = true; bestand('los').then(() => { for (const k in KLANK) if (k !== 'bel' && !PLEKKEN.includes(k) && !VOORVAL.has(k)) klank(k).catch(() => {}); return klank('bel'); }).catch(() => { losKlaar = false; }); }
-const PLEKKEN = ['pand0', 'pand1', 'pand2', 'pand3', 'haven', 'parijs', 'tokio', 'cairo', 'newyork', 'hal'];
+const PLEKKEN = ['pand0', 'pand1', 'pand2', 'pand3', 'pand4', 'haven', 'parijs', 'tokio', 'cairo', 'newyork', 'hal'];
 /** Speelt een kort geluid. Is het nog niet geladen, dan mag het hooguit een tel later: te laat is erger dan niet. */
 function speel(naam, { v = 1, toon = 1, over = 0, kant = 0, nog = 0, hz = 0 } = {}) {
   if (muted || slaapt) return; soundCtx(); losse(); if (home) return; const k = klaar[naam], vraag = performance.now();
@@ -43,8 +43,8 @@ function sound(soort) {
 /** Elk pand, elke stad en elk gekocht thema heeft een eigen straat. */
 const plek = () => S.at !== 'thuis' ? S.at : using('th') !== 'klassiek' && GROND[using('th')] ? using('th') : 'pand' + S.pand;
 /* Plekken zonder eigen ondergrond lenen er een; wat er langskomt is wel overal anders. */
-const GROND = { pand4: 'pand1', pand5: 'pand2', west: 'cairo', jungle: 'pand2', snoep: 'parijs', zee: 'haven', spook: 'pand0', kerst: 'pand3', neon: 'tokio', ruimte: 'hal',
-  pand6: 'pand0', pand7: 'hal', pand8: 'haven', pand9: 'pand3', pand10: 'pand2', pand11: 'pand3', pand12: 'pand0', pand13: 'pand2', pand14: 'newyork', londen: 'pand1', berlijn: 'newyork', venetie: 'haven', istanbul: 'cairo', athene: 'parijs', mumbai: 'cairo', sydney: 'haven', rio: 'parijs', lasvegas: 'newyork' }, grond = () => GROND[plek()] || plek();
+const GROND = { pand5: 'pand3', west: 'cairo', jungle: 'pand0', snoep: 'parijs', zee: 'haven', spook: 'pand0', kerst: 'pand3', neon: 'tokio', ruimte: 'hal',
+  pand6: 'pand0', pand7: 'hal', pand8: 'haven', pand9: 'pand3', pand10: 'pand2', pand11: 'pand3', pand12: 'pand0', pand13: 'pand0', pand14: 'newyork', londen: 'pand4', berlijn: 'newyork', venetie: 'haven', istanbul: 'cairo', athene: 'parijs', mumbai: 'cairo', sydney: 'haven', rio: 'parijs', lasvegas: 'newyork' }, grond = () => GROND[plek()] || plek();
 /** Een doorlopende opname met een eigen volume en demping. */
 function lus(naam, uit, v, hz = 20000) {
   const g = audio.createGain(), lp = audio.createBiquadFilter(), o = { naam, g, lp, weg: false }; g.gain.value = 0; lp.type = 'lowpass'; lp.frequency.value = hz; lp.Q.value = .3; lp.connect(g).connect(sBus);
@@ -55,26 +55,26 @@ function zacht(o, v, hz, tc = .3) { const t = audio.currentTime; o.v = v; if (o.
 function uitLus(o) { if (!o) return; o.weg = true; const t = audio.currentTime; o.g.gain.cancelScheduledValues(t); o.g.gain.setTargetAtTime(0, t, .25); if (o.s) o.s.stop(t + 1.5); setTimeout(() => o.g.disconnect(), 1800); if (PLEKKEN.includes(o.naam)) for (const k of PLEKKEN) if (klaar[k] && (!straat || k !== straat.naam)) delete klaar[k]; }
 const BUITENHZ = 20000, MUURHZ = 620;
 /** De opnames van de straat zijn zacht; buiten staan ze harder, de stilste plekken het meest. */
-const STRAAT = { pand0: 3.4, pand2: 3.4, pand3: 2.8, haven: .8 };
+const STRAAT = { pand0: 4.4, pand1: 3.5, pand2: 3.8, pand3: 2.9, pand4: 2.9, parijs: 3, tokio: 2.6, cairo: 3, haven: .8 };
 /* De zee ruist door alles heen; binnen hoor je hem nog maar net. */
 const BINNEN = { haven: .13 };
 /* Niet elke opname is even hard: zo klinkt alles wat langskomt ongeveer gelijk. */
-const HARDER = { auto: 1.3, vogel: 1.5, hond: 1.7, eenden: 1.3, toren: 1.8, meeuw: 1.2, hoorn: 1, trein: 2.6, haan: 1.8, paard: 2.8, claxon: 2, ting: 2, scheepsbel: 1, deur: 1, kassa: 1 };
+const HARDER = { auto: 1.3, vogel: 1.5, hond: 1.7, eenden: 1.3, toren: 1.8, meeuw: 1.2, hoorn: 1, trein: 2.6, haan: 1.8, paard: 2.8, claxon: 2, fietsbel: 1.5, ting: 2, scheepsbel: 1, deur: 1, kassa: 1 };
 /* Wat er af en toe langskomt: [opname, hoe vaak, sterkte]. Nooit twee keer hetzelfde achter elkaar, en steeds met een andere pauze. */
 const V = (v, n = 1) => [0, 1, 2, 3, 4].map(i => ['vogel' + i, n / 5, v]);
 const LANGS_ = {
-  pand0: [...V(.5, 2), ['auto', 2, .4], ['hond', 1, .5]], pand1: [['auto', 4, .5], ...V(.3)], pand2: [['eenden', 1.5, .5], ...V(.45, 1.5), ['toren', .6, .5], ['auto', 1, .35]], pand3: [['auto', 3, .45], ['toren', .8, .55], ...V(.35)],
+  pand0: [['auto', 3, .35], ['fietsbel', 1.5, .4], ['hond', .7, .4]], pand1: [['auto', 4, .45], ['fietsbel', 2, .45], ['claxon2', .5, .3]], pand2: [['auto', 4, .4], ['fietsbel', 2.5, .45], ['claxon2', .4, .25]], pand3: [['auto', 4, .5], ['claxon1', .7, .35], ['fietsbel', 1, .4], ['toren', .5, .45]],
   haven: [['meeuw', 3, .5], ['hoorn', 1, .5], ['auto', 1, .3]], parijs: [['auto', 2.5, .4], ...V(.35, 1.5), ['toren', .6, .45]], tokio: [['trein', 1, .5], ['auto', 3, .4]], cairo: [['haan', .7, .5], ['paard', 1.2, .5], ['claxon1', 1, .4], ['hond', .8, .4]], newyork: [['auto', 4, .5], ['claxon1', 1, .45], ['claxon2', .8, .45]],
-  pand4: [['auto', 3, .45], ['trein', 1, .45], ['claxon2', .7, .35], ['ting', .8, .4]], pand5: [['paard', 2, .5], ['toren', 1.2, .55], ...V(.4, 1.5), ['eenden', .7, .4]],
+  pand4: [['auto', 5, .55], ['trein', 1, .45], ['claxon1', .8, .4], ['claxon2', .8, .4], ['fietsbel', 1, .4]], pand5: [['auto', 3.5, .45], ['paard', 1.5, .5], ['toren', .8, .5], ['claxon2', .4, .3]],
   west: [['paard', 3, .55], ['haan', 1, .45], ['hond', 1, .4], ['trein', .6, .4]], jungle: [...V(.55, 4), ['meeuw', .8, .3, .6], ['eenden', .6, .35, .7]], snoep: [['ting', 2.5, .5, 1.2], ...V(.35, 1.5), ['kassa', .5, .25, 1.3]],
   zee: [['meeuw', 2.5, .45], ['scheepsbel', 1, .4], ['hoorn', 1, .4]], spook: [['toren', 1.5, .55, .75], ['hond', 1, .4, .8], ['deur', 1, .5, .6], ['meeuw', .5, .25, .5]], kerst: [['ting', 2, .5, 1.1], ['paard', 1.5, .5], ['toren', 1, .5]],
   neon: [['trein', 1, .5], ['auto', 3, .45, 1.15], ['ting', .8, .4, .7], ['claxon2', .6, .35]], ruimte: [['ting', 2, .5, .5], ['hoorn', .8, .3, .5], ['auto', 1, .35, 1.6]],
-  pand6: [...V(.5, 2), ['paard', 1.5, .5], ['haan', 1, .45], ['hond', .7, .4]], pand7: [['trein', 3, .6], ['hoorn', .8, .3, 1.5], ['ting', 1, .4, .9]], pand8: [['meeuw', 3, .5], ['hoorn', 1.5, .5, .8], ['scheepsbel', 1, .4]], pand9: [['auto', 2, .4], ['paard', 1.2, .45], ['ting', 1, .45, .8], ['toren', .5, .4]],
-  pand10: [...V(.4, 2), ['toren', 1, .45], ['ting', .6, .3, .7]], pand11: [['auto', 2.5, .4], ['toren', 1, .5], ['munt', 1, .35]], pand12: [['paard', 2.5, .55], ['toren', 1, .5, .8], ['hond', 1, .4, .85], ['hamer', 1, .3, 1.4]], pand13: [...V(.35, 1), ['ting', 1.5, .4, .6], ['toren', .6, .4, 1.2], ['hond', .5, .3]], pand14: [['auto', 3, .4], ['claxon1', 1.2, .4], ['claxon2', 1, .35], ['trein', .7, .4], ['ting', .8, .3]],
+  pand6: [...V(.5, 2), ['paard', 1.5, .5], ['haan', 1, .45], ['hond', .7, .4]], pand7: [['trein', 3, .6], ['hoorn', .8, .3, 1.5], ['ting', 1, .4, .9]], pand8: [['meeuw', 3, .5], ['hoorn', 1.5, .5, .8], ['scheepsbel', 1, .4]], pand9: [['auto', 4, .45], ['claxon2', .6, .3], ['paard', 1.2, .45], ['ting', 1, .45, .8], ['toren', .5, .4]],
+  pand10: [['auto', 3, .35], ['fietsbel', 2, .4], ['toren', .8, .45], ['ting', .6, .3, .7]], pand11: [['auto', 4, .5], ['claxon1', .7, .35], ['toren', 1, .5], ['munt', 1, .35]], pand12: [['paard', 2.5, .55], ['toren', 1, .5, .8], ['hond', 1, .4, .85], ['hamer', 1, .3, 1.4]], pand13: [['auto', 1.5, .25], ['ting', 1.5, .4, .6], ['toren', .6, .4, 1.2], ['hond', .5, .3]], pand14: [['auto', 5, .5], ['claxon1', 1.2, .4], ['claxon2', 1, .35], ['trein', .7, .4], ['ting', .8, .3]],
   londen: [['toren', 2, .6, .85], ['auto', 3, .45, .92], ['paard', .8, .45], ['claxon2', .7, .35, 1.1]], berlijn: [['trein', 2.5, .5, 1.1], ['auto', 2.5, .45], ['ting', 1.2, .45, 1.3], ['hond', .8, .4]], venetie: [['scheepsbel', 1.5, .4, 1.2], ['toren', 1.5, .5, 1.1], ['meeuw', 1.5, .35], ...V(.35, 1)], istanbul: [['meeuw', 2, .45], ['hoorn', 1.5, .45], ['claxon1', 1, .4], ['paard', .7, .45]], athene: [...V(.45, 2), ['toren', .8, .4, 1.2], ['auto', 1.5, .4], ['haan', .8, .45]],
   mumbai: [['claxon1', 2.5, .4], ['claxon2', 2, .4], ['trein', 1.2, .5], ['haan', .6, .4], ['ting', 1, .4, 1.1]], sydney: [['meeuw', 3, .5, 1.1], ...V(.55, 1.5), ['hoorn', .7, .4, 1.1], ['hond', .8, .45]], rio: [['meeuw', 1, .4], ['auto', 2, .45], ['hond', 1.2, .5], ['claxon1', 1, .4, 1.1], ...V(.5, 1.5)], lasvegas: [['munt', 2.5, .45], ['ting', 1.5, .5, 1.2], ['auto', 3, .45], ['claxon2', 1, .4], ['kassa', 1, .35]]
 };
-const VOORVAL = new Set(['auto', 'hond', 'eenden', 'toren', 'meeuw', 'hoorn', 'trein', 'haan', 'paard', 'claxon1', 'claxon2', ...V(1).map(a => a[0])]);
+const VOORVAL = new Set(['auto', 'hond', 'eenden', 'toren', 'meeuw', 'hoorn', 'trein', 'haan', 'paard', 'claxon1', 'claxon2', 'fietsbel', ...V(1).map(a => a[0])]);
 let voorvalT = 0, vorig = '';
 /** Buiten komt er iets voorbij; binnen hoor je heel zacht dat er iemand rondloopt of iets terugzet. */
 function voorval(waar, eerste) {

@@ -2,7 +2,22 @@
 const INLOGDAGEN = 100, INLOGTOP = 200;
 const inlogPrijs = n => n >= INLOGDAGEN ? INLOGTOP : n;
 /** De datum op de telefoon, als 2026-01-31. Een dag overslaan kost niets: de reeks gaat verder waar je was. */
-const vandaag = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
+const datumTekst = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'), vandaag = () => datumTekst(new Date());
+/* ---------- de weeklimiet ---------- */
+/** Per echte week (maandag tot en met zondag) zijn drie opgravingen en drie veilingen gratis. Daarna kost elke extra keer diamanten: 10, 20, 30, 40 en verder steeds 50. */
+const WEEKGRATIS = 3, WEEKSTAP = 10, WEEKTOP = 50;
+const weekNu = () => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return datumTekst(d); };
+/** De tellers van deze week; soort is 'graaf' of 'lucht'. De klok terugzetten levert niets op. */
+function weekStand() { const w = weekNu(); if (!S.week || w > S.week.w) S.week = { w, graaf: 0, lucht: 0 }; return S.week; }
+const weekPrijs = soort => { const n = weekStand()[soort] - WEEKGRATIS; return n < 0 ? 0 : Math.min(WEEKTOP, (n + 1) * WEEKSTAP); };
+const weekMag = soort => S.gems >= weekPrijs(soort);
+function weekTel(soort) { S.gems -= weekPrijs(soort); weekStand()[soort]++; }
+const gemTekst = n => `<span class="gemp">${GEM} ${n}</span>`;
+const weekMis = soort => weekMag(soort) ? '' : `<p class="badt">${tl`Je mist nog ${weekPrijs(soort) - S.gems} diamanten.`}</p>`;
+function weekBalk(soort) {
+  const n = Math.min(WEEKGRATIS, weekStand()[soort]), p = weekPrijs(soort);
+  return `<div class="weekbalk"><span aria-hidden="true">${Array.from({ length: WEEKGRATIS }, (_, i) => `<i class="${i < WEEKGRATIS - n ? 'vrij' : ''}"></i>`).join('')}</span><p><b>${p ? tl`Je ${WEEKGRATIS} gratis keren van deze week zijn op.` : tl`Deze week nog ${WEEKGRATIS - n} van de ${WEEKGRATIS} keer gratis.`}</b> ${p ? tl`Doorgaan kost nu ${gemTekst(p)}. Elke keer erna wordt het duurder, tot hoogstens ${WEEKTOP}.` : tl('Daarna kost het diamanten.')} ${tl`Maandag krijg je er weer ${WEEKGRATIS}.`}</p></div>`;
+}
 const inlogKan = () => vandaag() > S.inlog.d, inlogDag = () => S.inlog.n >= INLOGDAGEN ? 1 : S.inlog.n + 1;
 function inlogPak() { if (!inlogKan()) return 0; const n = inlogDag(), p = inlogPrijs(n); S.inlog = { n, d: vandaag() }; gem(p); return p; }
 function inlogHtml() {

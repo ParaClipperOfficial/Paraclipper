@@ -6,6 +6,7 @@ const GIDS = () => [
     tl`Los de schuld van ${eur(DEBT)} bij meneer Krook af binnen ${DEADLINE} dagen. Dat doe je in je kasboek.`,
     tl('Ben je te laat of raakt je kas te ver onder nul, dan is het spel voorbij.'),
     tl('Is de schuld weg, dan speel je gewoon door: met meer winkels, een voller album en veilingen op de luchthaven.'),
+    tl('Onder Uitbreiden vind je Op pad. Daar haal je bijzondere spullen: je biedt op de veilingen van de luchthaven of je gaat zelf opgraven.'),
     tl('Elke nacht betaal je huur. In de krant lees je elke ochtend welke spullen die dag meer of minder waard zijn.')]],
   ['peep', tl('Kopen'), [
     tl('Een klant noemt zijn prijs. Bied lager en kom langzaam bij elkaar. Elk bod kost geduld. Is dat op, dan loopt de klant weg.'),

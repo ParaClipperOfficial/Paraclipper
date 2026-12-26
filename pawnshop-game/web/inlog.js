@@ -14,10 +14,10 @@ const weekMag = soort => S.gems >= weekPrijs(soort);
 function weekTel(soort) { S.gems -= weekPrijs(soort); weekStand()[soort]++; }
 const gemTekst = n => `<span class="gemp">${GEM} ${n}</span>`;
 const weekMis = soort => weekMag(soort) ? '' : `<p class="badt">${tl`Je mist nog ${weekPrijs(soort) - S.gems} diamanten.`}</p>`;
-function weekBalk(soort) {
-  const n = Math.min(WEEKGRATIS, weekStand()[soort]), p = weekPrijs(soort);
-  return `<div class="weekbalk"><span aria-hidden="true">${Array.from({ length: WEEKGRATIS }, (_, i) => `<i class="${i < WEEKGRATIS - n ? 'vrij' : ''}"></i>`).join('')}</span><p><b>${p ? tl`Je ${WEEKGRATIS} gratis keren van deze week zijn op.` : tl`Deze week nog ${WEEKGRATIS - n} van de ${WEEKGRATIS} keer gratis.`}</b> ${p ? tl`Doorgaan kost nu ${gemTekst(p)}. Elke keer erna wordt het duurder, tot hoogstens ${WEEKTOP}.` : tl('Daarna kost het diamanten.')} ${tl`Maandag krijg je er weer ${WEEKGRATIS}.`}</p></div>`;
-}
+/** Hoeveel gratis keren je deze week al gebruikt hebt, als 1/3 naast een titel. */
+const weekTeller = soort => `<small>${Math.min(WEEKGRATIS, weekStand()[soort])}/${WEEKGRATIS}</small>`;
+const weekTekst = soort => { const p = weekPrijs(soort); return `<p>${p ? `${tl`Je ${WEEKGRATIS} gratis keren van deze week zijn op.`} ${tl`Doorgaan kost nu ${gemTekst(p)}. Elke keer erna wordt het duurder, tot hoogstens ${WEEKTOP}.`}` : `${tl`Elke week zijn er ${WEEKGRATIS} gratis.`} ${tl('Daarna kost het diamanten.')}`} ${tl`Maandag krijg je er weer ${WEEKGRATIS}.`}</p>`; };
+const weekBlok = soort => `<h2>${tl`Deze week`} ${weekTeller(soort)}</h2>${weekTekst(soort)}${weekMis(soort)}`;
 const inlogKan = () => vandaag() > S.inlog.d, inlogDag = () => S.inlog.n >= INLOGDAGEN ? 1 : S.inlog.n + 1;
 function inlogPak() { if (!inlogKan()) return 0; const n = inlogDag(), p = inlogPrijs(n); S.inlog = { n, d: vandaag() }; gem(p); return p; }
 function inlogHtml() {

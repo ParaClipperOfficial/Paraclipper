@@ -37,6 +37,7 @@ const GIDS = () => [
   ['wereld', tl('Winkels en verbouwen'), [
     tl`Er zijn ${Object.keys(STORES).length} winkels, je eigen zaak meegeteld. Op de wereldbol zie je waar ze zitten. Elke winkel heeft een eigen voordeel en eigen spullen. In een andere stad betalen kopers 15% meer voor de specialiteit.`,
     tl`Elke winkel kun je verbouwen: je eerste winkel tot niveau ${PANDEN.length}, een winkel in een andere stad tot niveau ${STADBOUW.n.length}. Je ziet het buiten, binnen, in de opslag en op de parkeerplaats.`,
+    tl('Ook je kassa verandert mee: van een oude messing kassa tot een modern aanraakscherm.'),
     tl('De stad achter je winkel groeit mee: eerst lampjes en hogere gebouwen, dan luchtballonnen en op het laatst vuurwerk.'),
     tl('Wat je aan je eerste winkel verbouwt, helpt al je winkels: meer klanten, meer plek en kopers die meer betalen. Een verbouwing in een andere stad telt alleen daar.'),
     tl('Je verbouwt alleen in de winkel waar je zelf bent. Reis er dus eerst heen.'),
@@ -61,6 +62,7 @@ const GIDS = () => [
   ['album', tl('Album en museumkast'), [
     tl`Er zijn ${Object.keys(ITEMS).length} verschillende spullen, van gewoon tot legendarisch. Elk echt stuk dat je krijgt, komt in je album.`,
     tl('Bij 10 en 25 stuks van een soort, en bij een volle soort, krijg je geld en diamanten.'),
+    tl('Bij spullen die in het museum mogen, staat museumstuk. Tik erop en je ziet de knop voor je museumkast. In de museumkast zelf zie je ook wat er nu in kan.'),
     tl`Zet echte artefacten en opgravingen in je museumkast. Elk stuk laat alle kopers meer betalen, tot ${MUSEUMMAX} stuks.`]],
   ['', tl('Diamanten, dieren en stijl'), [
     tl`Elke dag dat je inlogt krijg je diamanten, telkens eentje meer. Dag ${INLOGDAGEN} geeft er ${INLOGTOP}.`,

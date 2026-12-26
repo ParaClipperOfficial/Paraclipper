@@ -1,7 +1,7 @@
 # De auto, het vliegtuig en de boot voor de reisanimatie, de kassa op de toonbank en het hek met de slagboom voor de parkeerplaats.
 # Gebruik: python3 reis.py <uitmap> [namen]     (maten in meters, de neus wijst naar -x)
 import sys, os, math
-HIER = os.path.dirname(os.path.abspath(__file__)); NAMEN = sys.argv[2].split(',') if len(sys.argv) > 2 else ['auto', 'vliegtuig', 'boot', 'kassa', 'poort']
+HIER = os.path.dirname(os.path.abspath(__file__)); NAMEN = sys.argv[2].split(',') if len(sys.argv) > 2 else ['auto', 'vliegtuig', 'boot', 'poort'] + [f'kassa-{i}{a}' for i in range(15) for a in ('', 'a')]
 exec(compile(open(HIER + '/autos.py').read().split('\nids = sys.argv')[0], 'autos.py', 'exec'))
 def ring(x, r, zc, k=1.): return (x, r * k, zc - r, zc + r)
 def rond(st, m, n=32):
@@ -46,21 +46,7 @@ def boot():
     both(lambda s: (reling(-9.1, 11.7, s * 2.7, 4.95), reling(-7.7, 9.9, s * 2.45, 6.4))); both(lambda s: [tube([(x, s * (y + .0), z), (x, s * y, z + .7)], .025, st) for x, y, z in ((-14.4, .5, 4.4), (-13, 1.15, 4.15), (-11.6, 1.75, 3.95), (-10, 2.2, 3.8))]); both(lambda s: tube([(-15.2, 0, 5.25), (-14.4, s * .5, 5.1), (-13, s * 1.15, 4.85), (-11.6, s * 1.75, 4.65), (-10, s * 2.2, 4.5), (-8.8, s * 2.4, 4.45)], .03, st))
     both(lambda s: [(rond([(x - 1.1, .02, .02, 7.0), (x - .7, .34, .3, 7.), (x + .7, .34, .3, 7.), (x + 1.1, .02, .02, 7.)], mat('sloep', '#e8742a', .4)).__setattr__('location', (0, s * 2.35, .0))) for x in (6.5 - 9.5, 2.5, 8.5)]); tube([(-4.6, 0, 7.7), (-4.6, 0, 11.)], .07, wit); tube([(-4.6, -.9, 9.8), (-4.6, .9, 9.8)], .05, wit); tube([(-4.6, 0, 11.), (13.1, 0, 4.4)], .015, zw); tube([(-4.6, 0, 11.), (-15.3, 0, 5.3)], .015, zw)
     return dict(az=-112, el=9, D=100, mik=(-1, 0, 4.6), licht=8)
-def kassa():
-    me = mat('messing', '#c9973a', .24, 1.); dm = mat('brons', '#6a4420', .35, .9); h = mat('hout', '#4a2614', .35, 0, .6); wit = mat('wijzer', '#f4eeda', .4, 0, .4); zw = mat('zwart', '#17120e', .35, 0, .5); g = mat('ruitje', '#d8e6ea', .03, 0, 1.); g.node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = .18; rood = mat('rood', '#a31d24', .35, 0, .6)
-    box(-1.45, 1.45, -1.25, 1.25, 0, .16, h, .04); box(-1.32, 1.32, -1.12, 1.12, .16, .78, me, .05); box(-1.16, 1.16, -1.17, -1.1, .26, .68, dm, .03); tube([(-.3, -1.2, .47), (-.3, -1.32, .47), (.3, -1.32, .47), (.3, -1.2, .47)], .04, me)
-    obj([(x, y, z) for x in (-1.25, 1.25) for y, z in ((-1.05, .78), (-.98, 1.35), (-.35, 2.15), (.7, 2.15), (1.0, .78))], [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5), (0, 5, 6, 1), (1, 6, 7, 2), (2, 7, 8, 3), (3, 8, 9, 4), (4, 9, 5, 0)], me, .06)
-    # krulwerk en een medaillon op de voorkant
-    for s in (-1, 1): tube([(s * (.55 + .38 * math.cos(a) * (1 - a / 14)), -1.03 - .0 * a, 1.05 + .2 * math.sin(a) * (1 - a / 14)) for a in [i * .35 for i in range(30)]], .022, dm)
-    lathe((0, -1.0, 1.06), [(.001, -.08), (.2, -.08), (.24, -.02)], rood); [box(x - .1, x + .1, -1.09, -1.05, 1.02, 1.1, me, .02) for x in ()]
-    for r in range(3):
-        for i in range(7): x = -.93 + i * .31; y = -.86 + r * .2; z = 1.5 + r * .25; lathe((x, y - .12, z + .06), [(.001, -.05), (.085, -.05), (.1, 0), (.09, .04)], wit if i < 5 else rood); tube([(x, y - .1, z + .05), (x, y + .12, z + .02)], .025, zw)
-    box(-1.12, 1.12, -.3, .55, 2.15, 2.95, me, .06); box(-.98, .98, -.33, -.27, 2.28, 2.82, zw, .02); obj([(-.98, -.36, 2.28), (.98, -.36, 2.28), (.98, -.36, 2.82), (-.98, -.36, 2.82)], [(0, 1, 2, 3)], g, 0, 0, False)
-    for i, x in enumerate((-.66, -.22, .22, .66)): box(x - .18, x + .18, -.35, -.33, 2.34, 2.76, wit, .02)
-    for i, x in enumerate((-.66, -.22, .22, .66)):  # cijfers 1 2 5 0
-        c = bpy.data.curves.new('t', 'FONT'); c.body = '1250'[i]; c.size = .42; c.align_x = 'CENTER'; c.extrude = .003; o = bpy.data.objects.new('t', c); c.materials.append(zw); sc.collection.objects.link(o); o.location = (x, -.36, 2.4); o.rotation_euler = (math.pi / 2, 0, 0)
-    tube([(-1.12, 0, 3.02), (-.7, 0, 3.05), (-.35, 0, 3.22), (0, 0, 3.32), (.35, 0, 3.22), (.7, 0, 3.05), (1.12, 0, 3.02)], .055, me); lathe((0, 0, 3.3), [(.12, 0), (.09, .08), (.13, .16), (.001, .3)], me, 'z'); tube([(1.3, -.1, 1.3), (1.55, -.1, 1.3), (1.55, -.1, 1.3), (1.72, -.55, 1.75)], .045, me); lathe((1.72, -.55, 1.72), [(.001, -.05), (.11, .02), (.11, .16), (.001, .24)], h, 'z')
-    return dict(plat=(-1.95, 1.95, -.12, 3.78), px=(560, 560), licht=1.6)
+exec(compile(open(HIER + '/kassa.py').read(), 'kassa.py', 'exec'))
 def poort():
     ij = mat('ijzer', '#20262b', .4, .7); st = mat('paal', '#33393f', .4, .7); wit = mat('wit', '#f2efe6', .35, 0, .5); rood = mat('rood', '#c4242a', .35, 0, .5); geel = mat('kast', '#e0b13a', .35, 0, .5); lamp = mat('lampje', '#ff5a3a', .2, 0, 0, 2.5); bk = mat('blok', '#5d5a57', .8); goud = mat('goud', '#c9973a', .3, 1.)
     def hek(x0, x1):
@@ -75,13 +61,17 @@ def poort():
 for id in NAMEN:
     for a in (bpy.data.objects, bpy.data.meshes, bpy.data.curves, bpy.data.materials, bpy.data.lights, bpy.data.cameras, bpy.data.worlds):
         for o in list(a): a.remove(o)
-    M.clear(); q = globals()[id](); L = q['licht']
+    M.clear(); q = kassa(int(id[6:].rstrip('a'))) if id[:5] == 'kassa' else globals()[id](); L = q['licht']
+    if id[:5] == 'kassa' and id[-1] == 'a':  # omdraaien: de achterkant naar de camera
+        from mathutils import Matrix
+        bpy.context.view_layer.update()
+        for o in list(sc.collection.objects): o.matrix_world = Matrix.Rotation(math.pi, 4, 'Z') @ o.matrix_world
     for e, rt, an, cl in ((3.4, (.75, 0, -.6), .3, (1, .95, .88)), (1.2, (1.15, 0, .9), .6, (.84, .92, 1)), (1.4, (-1.0, 0, .5), .3, (1, .93, .84))): l = bpy.data.lights.new('s', 'SUN'); l.energy = e; l.angle = an; l.color = cl; o = bpy.data.objects.new('s', l); sc.collection.objects.link(o); o.rotation_euler = rt
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes['Background']; tc = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); rp = nt.nodes.new('ShaderNodeValToRGB'); mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value = -1; mr.inputs[2].default_value = 1
     nt.links.new(tc.outputs['Generated'], sp.inputs[0]); nt.links.new(sp.outputs[2], mr.inputs[0]); nt.links.new(mr.outputs[0], rp.inputs[0]); nt.links.new(rp.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .75; e = rp.color_ramp.elements; e[0].color = (.12, .11, .1, 1); e[1].color = (.75, .82, .92, 1)
     for p, c in ((.47, (.25, .22, .2)), (.53, (.6, .6, .6)), (.7, (.95, .96, 1))): rp.color_ramp.elements.new(p).color = (*c, 1)
     c = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', c); sc.collection.objects.link(o); sc.camera = o; r = sc.render; r.resolution_x, r.resolution_y = q.get('px', (1100, 620)); c.clip_end = 500
-    if 'plat' in q: x0, x1, z0, z1 = q['plat']; c.type = 'ORTHO'; c.sensor_fit = 'HORIZONTAL'; c.ortho_scale = x1 - x0; el = math.radians(7 if id == 'kassa' else 4); o.location = ((x0 + x1) / 2, -30 * math.cos(el), (z0 + z1) / 2 + 30 * math.sin(el)); o.rotation_euler = (math.pi / 2 - el, 0, 0)
+    if 'plat' in q: x0, x1, z0, z1 = q['plat']; c.type = 'ORTHO'; c.sensor_fit = 'HORIZONTAL'; c.ortho_scale = x1 - x0; el = math.radians(7 if id[:5] == 'kassa' else 4); o.location = ((x0 + x1) / 2, -30 * math.cos(el), (z0 + z1) / 2 + 30 * math.sin(el)); o.rotation_euler = (math.pi / 2 - el, 0, 0)
     else: az, el, D = math.radians(q['az']), math.radians(q['el']), q['D']; m = Vector(q['mik']); c.lens = 85; o.location = (m.x + D * math.cos(el) * math.cos(az), D * math.cos(el) * math.sin(az), m.z + D * math.sin(el)); o.rotation_euler = (m - o.location).to_track_quat('-Z', 'Y').to_euler()
     r.engine = 'CYCLES'; k = sc.cycles; k.device = 'CPU'; k.samples = int(os.environ.get('SPP', 40)); k.use_denoising = True; k.max_bounces = 5; r.film_transparent = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = .25
     r.filepath = f'{OUT}/{id}.png'; bpy.ops.render.render(write_still=True); im = Image.open(r.filepath)

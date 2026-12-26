@@ -283,3 +283,5 @@ article b,.ask b,.est b,.sheet h1,.title h2{overflow-wrap:break-word;hyphens:aut
 .vgl .lang{display:block}.vgl .lang dd{margin:2px 0 0;text-align:left;white-space:normal;color:#1f6b4f}
 .cities .panden>div{flex-direction:column;padding:0}.cities .panden>div>.stage,.cities .panden>div>svg{width:100%;flex:none;max-height:none;padding:0;height:auto;min-height:0;aspect-ratio:1.42;border-right:0;border-bottom:var(--line);pointer-events:none}.cities .eigen>.stage *{animation:none!important}.cities .panden>div>div:not(.stage){align-self:stretch;padding:10px 14px 14px}
 .stage.ruim.hoog{flex:0 0 clamp(200px,calc(100vw * var(--h) / 376),54vh);max-height:none}
+.art em.mus{top:auto;bottom:5px;right:50%;transform:translateX(50%);white-space:nowrap;background:#1f6f63;color:#fff}.acts .musregel{margin:4px 0 2px;padding:8px 10px;border-left:4px solid #1f6f63;background:#1f6f6318;border-radius:8px;text-align:left}
+.acts [data-a=museum]{background:linear-gradient(#2b8a7b,#1a5c52)}.page .grid+h2{margin-top:18px}

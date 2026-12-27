@@ -72,6 +72,7 @@ const GIDS = () => [
     tl`Elke dag dat je inlogt krijg je diamanten, telkens eentje meer. Dag ${INLOGDAGEN} geeft er ${INLOGTOP}.`,
     tl('Je krijgt ze ook voor een nieuwe winkel, een afgeloste schuld, je album en de schatkamers.'),
     tl('Tik bovenin op Shop. Daar style je je winkel met thema\'s, kleuren, effecten en huisdieren, en zie je hoe je aan diamanten komt.'),
+    tl('Posters koop je ook in de shop. Elke winkel heeft drie posterplekken: achter de kassa en twee rechts bij de vitrine. Tik in de winkelzaal op zo\'n plek om een poster op te hangen.'),
     tl`Elk dier heeft een eigen voordeel en gaat tot niveau ${DIERTOP}. Er helpt één dier tegelijk.`,
     tl('Je maakt ook je eigen poppetje, met kleding en hoeden.'),
     tl('Begin je opnieuw, dan houd je je diamanten, stijl, dieren en poppetje.')]]

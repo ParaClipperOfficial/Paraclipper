@@ -5,7 +5,7 @@ let tikX = 0; document.addEventListener('click', e => { tikX = e.clientX; }, tru
 /** Net naast een kast getikt? Dan telt de kast die binnen een duimbreedte ligt. */
 document.addEventListener('click', e => {
   if (busy || tab !== 'shop' || look !== 'zaal' || !e.target.closest || !e.target.closest('#stage') || e.target.closest('[data-a]')) return;
-  for (const r of [8, 16, 24]) for (let h = 0; h < 8; h++) { const z = document.elementFromPoint(e.clientX + r * Math.cos(h * Math.PI / 4), e.clientY + r * Math.sin(h * Math.PI / 4)), d = z && z.closest('#stage .zone'); if (d) return ACT.kijk(d.dataset.v); }
+  for (const r of [8, 16, 24]) for (let h = 0; h < 8; h++) { const z = document.elementFromPoint(e.clientX + r * Math.cos(h * Math.PI / 4), e.clientY + r * Math.sin(h * Math.PI / 4)), d = z && z.closest('#stage .zone'); if (d) return ACT[d.dataset.a](d.dataset.v); }
 });
 /** Waar een kast in de winkelzaal staat, in punten binnen het beeld. Staat hij links en rechts, dan telt de kant waar je tikte. */
 function zoneVak(k) {

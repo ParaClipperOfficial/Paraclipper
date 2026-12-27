@@ -290,12 +290,11 @@ article b,.ask b,.est b,.sheet h1,.title h2{overflow-wrap:break-word;hyphens:aut
 .menu .bladen.veel{flex-wrap:wrap}.menu .bladen.veel button{flex:1 1 auto;min-width:max-content}
 
 .plekken>p,.apart>p{margin:0 2px 5px;font-size:13px;font-weight:800;line-height:1.1;color:#d8c8ac}
-.menu.plekken>div{display:block}.menu.plekken .tegels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.menu.plekken>div{display:block}.menu.plekken .tegels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.menu.plekken .tegels button{grid-column:span 2}.menu.plekken .tegels button:nth-child(n+4){grid-column:span 3}
 .menu.plekken .tegels button{display:grid;justify-items:center;gap:2px;min-height:48px;padding:5px 2px;background:#4a3a2b;border-color:#6a543e;color:#f3e8d2;font-size:13.5px;line-height:1.1}
 .tegels i{display:flex;align-items:center;gap:6px;font-style:normal}.tegels svg{width:20px;height:20px}.menu.plekken .tegels em{position:static;padding:0;background:none;color:inherit;font:800 13px Nunito,sans-serif;opacity:.9}
 .menu.plekken .tegels button.cur,.menu.plekken .apart .tegels button.cur{background:linear-gradient(#f3dfa9,#cda553);color:#241a10}
 .menu.plekken .apart{margin:9px -10px -10px;padding:8px 10px 10px;background:#4d5a55;border-top:1px solid #7c8c85}.apart>p{color:#e3ece7}.menu.plekken .apart .tegels button{background:#33403b;border-color:#6f8079}
-.deel{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:2px solid #2a1f1626}.deel svg{width:26px;height:26px;flex:none}
 @media(max-height:760px){.menu.plekken{position:static}}
 @media(max-width:359px){.menu.plekken .tegels button{font-size:11.5px;letter-spacing:-.2px}}
 
@@ -304,3 +303,4 @@ article b,.ask b,.est b,.sheet h1,.title h2{overflow-wrap:break-word;hyphens:aut
 @media(max-width:359px){.menu .bladen.veel button{font-size:12.5px;padding-inline:3px}#top .shopknop{min-width:38px;padding-inline:3px}#top .shopknop span{font-size:11px}}
 #top .gems{flex:none}@media(max-width:359px){#top .gems{gap:2px;padding-inline:4px}#top .gems b{font-size:13px!important}#top .gems svg{width:18px}#top .ic{width:28px;padding:2px}}
 .seg button{grid-column:span 2;padding-inline:4px;min-width:0}.seg button:nth-child(n+4){grid-column:span 3}.walls small svg{vertical-align:-3px}
+.menu.plekken .tegels em{min-width:0}

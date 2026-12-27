@@ -1,6 +1,6 @@
 // De privacyverklaring. Staat in het spel bij Instellingen; play/pagina.mjs maakt er ook de webpagina voor de Play Store van.
-/** Openbaar e-mailadres voor vragen; leeg zolang het er nog niet is. */
-const PRIVACYMAIL = '', PRIVACYDATUM = '2026-12-27';
+/** Openbaar e-mailadres voor vragen. */
+const PRIVACYMAIL = 'Larsbalk1991@hotmail.com', PRIVACYDATUM = '2026-12-27';
 const privacyDelen = () => [
   [tl('Wat we bewaren'), [
     tl('Speel je als gast, dan bewaren we je spel met een willekeurig nummer. Je naam en e-mailadres kennen we dan niet.'),

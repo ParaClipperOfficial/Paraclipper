@@ -2,13 +2,13 @@
 
 ## Wat er klaar is
 - `android/build/pawnshop.aab`: het bestand om te uploaden (gemaakt door `android/build.sh`, voor Android 16 / API 36).
-- `pawnshop/privacy.html`: privacyverklaring in 8 talen. Dezelfde tekst staat in het spel bij Instellingen, Privacy.
-- `pawnshop/delete-account.html`: account verwijderen zonder het spel.
+- `pawnshop/privacy.html` (https://paraclipperofficial.github.io/Paraclipper/pawnshop/privacy.html): privacyverklaring in 8 talen. Dezelfde tekst staat in het spel bij Instellingen, Privacy.
+- `pawnshop/delete-account.html` (https://paraclipperofficial.github.io/Paraclipper/pawnshop/delete-account.html): account verwijderen zonder het spel.
+
+De website toont de map `pawnshop/` van de tak `main`; zet wijzigingen daar dus ook neer.
 
 ## Wat er nog moet
-1. Openbaar contactadres invullen bij `PRIVACYMAIL` in `web/privacy.js`, daarna `node play/pagina.mjs` en opnieuw bouwen.
-2. De map `pawnshop/` op `main` zetten, zodat de pagina's openbaar zijn.
-3. Na het aanmaken van de app in Play Console: de SHA-1 van "App signing" bij de Android-app in Firebase toevoegen, anders werkt inloggen met Google niet in de Play Store-versie.
+1. Na het aanmaken van de app in Play Console: de SHA-1 van "App signing" bij de Android-app in Firebase toevoegen, anders werkt inloggen met Google niet in de Play Store-versie.
 
 ## Antwoorden voor het formulier Gegevensveiligheid (Data safety)
 | Gegeven | Verzameld | Gedeeld | Waarvoor | Verplicht |

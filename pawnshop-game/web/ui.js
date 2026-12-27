@@ -374,9 +374,11 @@ function ledger() {
 }
 /** Een brede regel met een icoon ervoor; rechts wat er nu gekozen is. */
 const instRij = (a, i, n, nu = '', c = '') => btn(a, icon(i) + `<span>${n}</span>${nu ? `<small>${nu}</small>` : ''}`, { c });
-/** Alles wat niet met geld te maken heeft: geluid, taal, naam, uitleg en opnieuw beginnen. */
+/** Alles wat niet met geld te maken heeft: geluid, taal, naam, uitleg en opnieuw beginnen. Op de voorpagina staat het in een venster. */
+const instLijst = () => `<div class="instel">${instRij('geluid', muted ? 'off' : 'on', tl('Geluid'), muted ? tl('uit') : tl('aan'))}${instRij('talen', 'wereld', tl('Taal'), LANGS[LANG])}${!home || S.phase !== 'intro' ? instRij('naam', 'shop', tl('Naam van je zaak'), esc(myShop())) : ''}${instRij('help', 'vraag', tl('Speluitleg'))}${instRij('bronnen', 'noot', tl('Makers van de geluiden'))}${!home || S.phase !== 'intro' ? instRij('restart', 'opnieuw', tl('Nieuw spel beginnen'), '', 'weg') : ''}</div>`;
+const instVenster = () => modal(`<h1>${tl`Instellingen`}</h1>${instLijst()}${btn('close', tl('Terug'), { c: 'main wide' })}`);
 const instellingen = () => `<section class="page"><h1>${tl`Instellingen`}</h1><div class="snel">${btn('naarkas', tl('Terug naar het kasboek'))}</div>
-    <div class="instel">${instRij('geluid', muted ? 'off' : 'on', tl('Geluid'), muted ? tl('uit') : tl('aan'))}${instRij('talen', 'wereld', tl('Taal'), LANGS[LANG])}${instRij('naam', 'shop', tl('Naam van je zaak'), esc(myShop()))}${instRij('help', 'vraag', tl('Speluitleg'))}${instRij('bronnen', 'noot', tl('Makers van de geluiden'))}${instRij('restart', 'opnieuw', tl('Nieuw spel beginnen'), '', 'weg')}</div></section>`;
+    ${instLijst()}</section>`;
 
 /* ---------- vensters ---------- */
 const HELP = `<ol class="steps"><li>${pic('zakhorloge')}<p><b>${tl`Koop slim`}</b>${tl`Niemand vertelt je de prijs. Kijk met je loep, vraag door en bied laag.`}</p></li><li>${pic('vaas')}<p><b>${tl`Pas op voor nep`}</b>${tl`Vervalsingen zijn bijna niets waard. Gestolen spullen trekken agent Visser aan.`}</p></li><li>${pic('ring')}<p><b>${tl`Verkoop met winst`}</b>${tl`Zet je vondsten in de etalage, kies een prijs en verbouw je winkel steeds groter.`}</p></li></ol>`;
@@ -417,14 +419,15 @@ function askName() {
 function fitName() { const b = $('naambord'); b.style.fontSize = ''; const k = b.clientWidth / b.scrollWidth; if (k < 1) b.style.fontSize = `${parseFloat(getComputedStyle(b).fontSize) * k * .97}px`; }
 function setName() {
   const e = $('naam'), n = cleanName(e.value); if (!n) { e.classList.remove('mis'); void e.offsetWidth; e.classList.add('mis'); e.focus(); return; }
-  saveName(n); modal(''); $('home').innerHTML = ''; if (home) home = false; sound('bell'); render(true);
+  const had = shopNamed(); saveName(n); modal(''); $('home').innerHTML = ''; if (home && !had) home = false; // wie de naam op de voorpagina wijzigt, blijft daar
+  sound('bell'); render(true);
 }
 const langMenu = () => modal(`<h1>${tl`Kies je taal`}</h1><div class="talen">${Object.entries(LANGS).map(([k, n]) => btn('taal', n, { v: k, c: k === LANG ? 'main' : 'alt' })).join('')}</div>${btn('close', tl('Terug'), { c: 'wide' })}`);
 function title() {
   const e = $('home'); e.hidden = !home; $('app').inert = home || !$('modal').hidden;
   if (!home) { e.innerHTML = ''; return; } if (e.innerHTML) return;
   const old = S.phase !== 'intro';
-  e.innerHTML = `${titleSvg()}<b class="logo">${GAME.replace(' ', '<br>')}</b>${titelBol}${btn('talen', LANGS[LANG], { c: 'taalknop' })}<div class="start"><p>${tl`Koop laag. Verkoop hoog. Trap er niet in.`}</p>${btn('play', old ? tl`Verder op dag ${S.day}` : tl('Spelen'), { c: 'main wide' })}</div>`; titelBolStart();
+  e.innerHTML = `${titleSvg()}<b class="logo">${GAME.replace(' ', '<br>')}</b>${titelBol}${btn('inst', icon('tandwiel') + `<span>${tl('Instellingen')}</span>`, { c: 'instknop' })}${btn('talen', LANGS[LANG], { c: 'taalknop' })}<div class="start"><p>${tl`Koop laag. Verkoop hoog. Trap er niet in.`}</p>${btn('play', old ? tl`Verder op dag ${S.day}` : tl('Spelen'), { c: 'main wide' })}</div>`; titelBolStart();
 }
 function render(keep) {
   parkAll();
@@ -513,13 +516,13 @@ const ACT = {
   auction(v) { const it = byId(v); auction(it); toast(tl`${D(it).n} gaat vannacht onder de hamer.`); },
   museum(v) { toast(toMuseum(byId(v)) ? tl('Een pronkstuk in je museumkast!') : tl('De curator ziet het meteen: dit is nep.')); },
   deliver(v) { const p = S.order.pay; if (deliver(byId(v))) { toast(tl`De verzamelaar betaalt ${eur(p)}!`); sound('great'); confetti(innerWidth / 2, innerHeight / 2); } else toast(tl('Nep! De verzamelaar loopt boos weg.')); },
-  upgrade(v) { const m = maat(); film(FILMKIJK[v], () => upgrade(v) && (render(true), true), () => [`${UPS[v].n}: ${tl`niveau ${S.up[v]}`}`, UPS[v].d[S.up[v]] + (maat() > m ? '. ' + tl('Je winkelzaal is nu ook dieper.') : '')]); return 1; }, bouw(v) { bouwKijk = 1; bouwBlad(v); return 1; }, bouwkijk(v) { bouwKijk = +v[0]; bouwBlad(v.slice(2)); return 1; }, verbouw(v) { filmBouw(v); return 1; }, inst() { tab = 'inst'; }, geluid() { return ACT.mute(); }, naarkas() { tab = 'book'; modal(''); render(); scrollTo(0, 0); return 1; },
+  upgrade(v) { const m = maat(); film(FILMKIJK[v], () => upgrade(v) && (render(true), true), () => [`${UPS[v].n}: ${tl`niveau ${S.up[v]}`}`, UPS[v].d[S.up[v]] + (maat() > m ? '. ' + tl('Je winkelzaal is nu ook dieper.') : '')]); return 1; }, bouw(v) { bouwKijk = 1; bouwBlad(v); return 1; }, bouwkijk(v) { bouwKijk = +v[0]; bouwBlad(v.slice(2)); return 1; }, verbouw(v) { filmBouw(v); return 1; }, inst() { if (home) { instVenster(); return 1; } tab = 'inst'; }, geluid() { ACT.mute(); if (!home) return; render(true); instVenster(); return 1; }, naarkas() { tab = 'book'; modal(''); render(); scrollTo(0, 0); return 1; },
   book(v) { if (book(v)) { toast(tl('Weer iets geleerd.')); sound('magic'); } }, pay(v) { payDebt(+v); sound('deal'); },
   payloan(v) { const [k, n] = v.split(':'), bouw = S.loans[k] && S.loans[k].bouw, r = payLoan(k, +n); if (r === 'af') { toast(bouw ? tl('De verbouwing is afbetaald. Je kunt weer verder bouwen!') : tl`${STORES[k].city} is nu helemaal van jou!`); sound('great'); confetti(innerWidth / 2, innerHeight * .4, 60); } else if (r) sound('deal'); },
   look(v) { const h = S.album[v]; modal(`<div class="rays${h ? '' : ' dark'}" style="--c:${RARE[rarity(v)].c}"><i></i>${pic(v, 'pop')}</div><div class="chips mid">${chip(RARE[rarity(v)].n, RARE[rarity(v)].c)}${chip(CATS[ITEMS[v].cat].n, '#fff')}</div><h1>${h ? ITEMS[v].n : tl('Nog niet ontdekt')}</h1><p>${h ? tl`${INFO[v]} Jouw beste exemplaar was ${eur(h)} waard.` : tl('Koop een echt exemplaar om dit plaatje vrij te spelen.')}</p><p class="where">${whereTo(v)}</p>${btn('close', tl('Terug'), { c: 'main wide' })}`, 'reveal'); return 1; },
   help() { modal(gidsHtml()); return 1; }, bronnen() { modal(`<h1>${tl`Makers van de geluiden`}</h1><p>${KLANKBRON}</p>${btn('close', tl('Terug'), { c: 'main wide' })}`); return 1; },
   restart() { modal(`<h1>${tl`Opnieuw beginnen?`}</h1><p>${tl`Je huidige winkel gaat verloren.`}</p><div class="row">${btn('close', tl('Doorspelen'), { c: 'main' })}${btn('fresh', tl('Nieuw spel'), { c: 'bad' })}</div>`); return 1; },
-  close() { modal(''); return 1; }, fresh() { newGame(); ikPas = null; ikBlad = 'lijf'; tab = 'shop'; amountFor = ''; reveal_ = null; loot = null; $('main').innerHTML = ''; }
+  close() { modal(''); return 1; }, fresh() { newGame(); ikPas = null; ikBlad = 'lijf'; tab = 'shop'; amountFor = ''; reveal_ = null; loot = null; $('main').innerHTML = $('home').innerHTML = ''; }
 };
 function setAmount(n) { const s = $('slide'); amount = Math.max(0, Math.min(+s.max, n)); s.value = amount; $('amt').textContent = eur(amount); hint(); }
 document.addEventListener('click', e => {

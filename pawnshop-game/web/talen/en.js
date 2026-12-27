@@ -763,6 +763,7 @@ TEKST = {
  "Staat achter de werkbank in de opslag. Tik op hem om spullen op te knappen.": "Works at the bench in the storage room. Tap him to repair items.",
  "Loopt buiten rond met flyers.": "Walks around outside with flyers.",
  "{0} betrapte een winkeldief in {1}": "{0} caught a shoplifter in {1}",
+ "Iedereen mag op elk moment bieden, jij ook. Blijft het stil, dan telt de veilingmeester: eenmaal, andermaal, verkocht.": "Everyone can bid at any moment, and so can you. If it stays quiet, the auctioneer counts: going once, going twice, sold.",
  "Hier staat nog niets.": "Nothing here yet.",
  "Uit je opslag": "From your storage",
  "Plek voor kanonnen, harnassen en ander groot spul": "Room for cannons, armour and other large items",

@@ -60,6 +60,7 @@ const GIDS = () => [
     tl('Je betaalt elke week loon. Is er geen geld, dan vertrekken ze.')]],
   ['plane', tl('Veilingen'), [
     tl('Veilingen gaan open als de schuld bij meneer Krook is afgelost. In vier zalen bied je tegen drie rivalen, één zaal per dag.'),
+    tl('Iedereen mag op elk moment bieden, jij ook. Blijft het stil, dan telt de veilingmeester: eenmaal, andermaal, verkocht.'),
     tl('In een dichte tas kun je tegen betaling eerst kijken.'),
     weekRegel()]],
   ['tools', tl('Opgravingen'), [

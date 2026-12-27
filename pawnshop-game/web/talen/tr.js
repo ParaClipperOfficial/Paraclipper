@@ -763,6 +763,7 @@ TEKST = {
  "Staat achter de werkbank in de opslag. Tik op hem om spullen op te knappen.": "Depodaki tamir tezgâhında durur. Eşya onarmak için ona dokun.",
  "Loopt buiten rond met flyers.": "Dışarıda el ilanlarıyla dolaşır.",
  "{0} betrapte een winkeldief in {1}": "{0}, {1} şehrinde bir hırsızı yakaladı",
+ "Iedereen mag op elk moment bieden, jij ook. Blijft het stil, dan telt de veilingmeester: eenmaal, andermaal, verkocht.": "Herkes istediği an teklif verebilir, sen de. Sessizlik olursa müzayedeci sayar: satıyorum, satıyorum, sattım.",
  "Hier staat nog niets.": "Burada henüz bir şey yok.",
  "Uit je opslag": "Depondan",
  "Plek voor kanonnen, harnassen en ander groot spul": "Toplar, zırhlar ve diğer büyük parçalar için yer",

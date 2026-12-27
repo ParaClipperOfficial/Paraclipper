@@ -763,6 +763,7 @@ TEKST = {
  "Staat achter de werkbank in de opslag. Tik op hem om spullen op te knappen.": "Steht an der Werkbank im Lager. Tippe auf ihn, um Sachen aufzuarbeiten.",
  "Loopt buiten rond met flyers.": "Läuft draußen mit Flyern herum.",
  "{0} betrapte een winkeldief in {1}": "{0} hat in {1} einen Ladendieb erwischt",
+ "Iedereen mag op elk moment bieden, jij ook. Blijft het stil, dan telt de veilingmeester: eenmaal, andermaal, verkocht.": "Alle dürfen jederzeit bieten, du auch. Bleibt es still, zählt der Auktionator: zum Ersten, zum Zweiten, verkauft.",
  "Hier staat nog niets.": "Hier steht noch nichts.",
  "Uit je opslag": "Aus deinem Lager",
  "Plek voor kanonnen, harnassen en ander groot spul": "Platz für Kanonen, Rüstungen und andere große Stücke",

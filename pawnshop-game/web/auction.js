@@ -40,11 +40,12 @@ function enterAir(h) {
 }
 const nextBid = () => { const a = S.auc; if (a.who === null) return a.start; let n = nice(a.bid * 1.13); if (n <= a.bid) n = a.bid + (a.bid < 100 ? 5 : a.bid < 1000 ? 10 : 50); return n; };
 const airRoom = () => bulky() < storeCap();
-/** Eén tel van de veilingmeester. Geeft terug wat er gebeurde. */
-function airTick() {
-  const a = S.auc; if (!a || a.done) return; const n = nextBid(), can = a.riv.map((r, i) => i).filter(i => i !== a.who && a.riv[i].max >= n);
-  if (can.length && R() < .74) { const i = pick(can); a.bid = n; a.who = i; a.riv[i].last = n; a.calls = 0; return 'raise'; }
-  a.calls++; if (a.calls < 3) return 'call';
+/** Welke rivaal nu wil bieden: iemand die niet al bovenaan staat en het nog kan betalen, of niemand. */
+function airWil() { const a = S.auc, n = nextBid(), can = a.riv.map((r, i) => i).filter(i => i !== a.who && a.riv[i].max >= n); return can.length && R() < .74 ? pick(can) : null; }
+function airRaise(i) { const a = S.auc, n = nextBid(); a.bid = n; a.who = i; a.riv[i].last = n; a.calls = 0; return 'raise'; }
+/** De veilingmeester telt verder: eenmaal, andermaal, verkocht. Geeft terug wat er gebeurde. */
+function airTel() {
+  const a = S.auc; if (!a || a.done) return; a.calls++; if (a.calls < 3) return 'call';
   const l = a.lots[a.i];
   if (a.who === 'ik') {
     S.cash -= a.bid; S.today.out += a.bid; S.stat.bought += l.items.length; const v = lotValue(l);
@@ -53,6 +54,8 @@ function airTick() {
   } else a.done = a.who === null ? 'none' : 'lost';
   return a.done;
 }
+/** Eén ronde: iemand biedt, of de veilingmeester telt door. */
+function airTick() { const a = S.auc; if (!a || a.done) return; const i = airWil(); return i === null ? airTel() : airRaise(i); }
 function airBid() { const a = S.auc, n = nextBid(); if (a.done || a.who === 'ik' || S.cash < n || !airRoom()) return; a.bid = n; a.who = 'ik'; a.calls = 0; return true; }
 /** Tegen betaling eerst in een dichte tas kijken. Echt of nep zie je zo niet. */
 const BAGPEEP = { rugzak: 45, koffer: 80, kist: 250 };
@@ -93,7 +96,7 @@ function hangar() {
   return `<section class="stage" id="hstage">${hallSvg(hallNow())}<div class="bubble"><b>${tl`Veilingmeester`}</b><span id="call"></span></div><div id="stamp"></div></section><section class="panel hangar">
     <div class="title"><h2>${bag ? bag.n : D(it).n}</h2>${bag ? chip(l.open ? tl('Geopend') : tl('Inhoud onbekend'), '#d8cfe6') : chips(it)}<span class="lotnr">${tl`kavel ${a.i + 1} van ${a.lots.length}`}</span></div>
     ${bag && l.open ? `<div class="inhoud">${l.items.map(i => `<div>${pic(i.id)}<b>${D(i).n}</b><span>${CONDS[i.cond].n}</span></div>`).join('')}</div>` : `<p class="info">${bag ? bag.t : INFO[it.id]}</p>`}
-    <div class="bidders">${[0, 1, 2].map(rival).map((r, i) => `<div id="r-${i}">${bust(r, 1)}<b>${r.name.split(' ').pop()}</b><span></span></div>`).join('')}<div id="r-ik">${pic(S.use.cat ? 'zakhorloge' : 'ring')}<b>${tl`Jij`}</b><span></span></div></div>
+    <div class="bidders">${[0, 1, 2].map(rival).map((r, i) => `<div id="r-${i}">${bust(r, 1)}<b>${r.name.split(' ').pop()}</b><span></span></div>`).join('')}<div id="r-ik">${ikPlaat(S.ik, 1)}<b>${tl`Jij`}</b><span></span></div></div>
     <div class="cards"><div class="ask"><span>${tl`Hoogste bod`}</span><b id="hbid"></b></div><div class="est"><span>${tl`Jij schat`}</span><b class="small">${g ? `${eur(g[0])} – ${eur(g[1])}` : tl('geen idee')}</b></div></div>
     <div id="tijd" aria-hidden="true"></div><p class="warn" id="hwarn"></p><div id="live" class="row">${btn('airbid', '', { c: 'main' })}${btn('airpass', tl('Laat maar gaan'), { c: 'alt' })}</div>${bag && !l.open ? btn('airpeep', icon('peep') + `<span>${tl`Kijk erin voor ${eur(BAGPEEP[l.kind])}`}</span>`, { c: 'wide kijk', off: S.cash < BAGPEEP[l.kind] }) : ''}<div id="after" hidden>${btn('airnext', a.i + 1 < a.lots.length ? tl('Volgende kavel') : tl('Terug naar de winkel'), { c: 'main wide' })}</div></section>`;
 }
@@ -114,16 +117,19 @@ function settled() {
   stamp(a.done === 'won' ? tl('GEWONNEN') : a.done === 'lost' ? tl('WEG!') : tl('NIET VERKOCHT'), a.done === 'won'); bar(); save();
   if (a.done === 'won') { const l = a.lots[a.i]; setTimeout(() => { if (S.auc !== a) return; if (BAGS[l.kind]) loot = { t: tl('Dit zat erin:'), ids: l.items.map(i => i.uid), paid: a.bid }; else reveal_ = l.items[0].uid; phase(); }, calm ? 0 : 900); }
 }
+/** Hoe snel een rivaal reageert. Op jouw bod meteen; onderling nemen ze iets meer tijd, zodat jij ertussen kunt komen. */
+const reactie = () => { const a = S.auc; return a.who === null ? rnd(2500, 5000) : a.who === 'ik' ? rnd(700, 2300) : rnd(1700, 3300); };
 /** Hoe lang het stil blijft voor de veilingmeester verdergaat. Ruim genoeg om te kijken, te rekenen en te bieden. */
 const bedenktijd = () => { const a = S.auc; return a.calls ? 4000 : a.who === null ? 7000 : a.who === 'ik' ? rnd(2600, 3800) : rnd(3400, 4800); };
 function runAuction() {
   clearTimeout(aucTimer); if (!S.auc || tab !== 'hangar') return; paintAuction(); if (S.auc.done) return;
-  const ms = bedenktijd(), k = $('tijd'); if (k) k.innerHTML = `<i style="animation-duration:${Math.round(ms)}ms"></i>`;
+  // de balk loopt naar de volgende tel van de veilingmeester; wie wil bieden, wacht daar niet op
+  const ms = bedenktijd(), wie = airWil(), k = $('tijd'); if (k) k.innerHTML = `<i style="animation-duration:${Math.round(ms)}ms"></i>`;
   aucTimer = setTimeout(() => {
     if (tab !== 'hangar' || !S.auc || S.auc.done) return; if (document.hidden || !$('modal').hidden) return runAuction();
-    const e = airTick(); if (e === 'raise') sound('count'); else if (e === 'call') sound('tap');
+    if (wie !== null) { airRaise(wie); sound('count'); } else if (airTel() === 'call') sound('tap');
     if (S.auc.done) { paintAuction(); if (S.auc.done !== 'none') sound('hamer'); settled(); } else { save(); runAuction(); }
-  }, ms);
+  }, wie === null ? ms : Math.min(reactie(), ms * .85));
 }
 function lootHtml() {
   const its = loot.ids.map(id => S.stock.find(i => i.uid === id)).filter(Boolean), sum = its.reduce((a, i) => a + worth(i), 0), win = sum - loot.paid;

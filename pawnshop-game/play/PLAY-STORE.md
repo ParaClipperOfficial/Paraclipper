@@ -4,6 +4,9 @@
 - `android/build/pawnshop.aab`: het bestand om te uploaden (gemaakt door `android/build.sh`, voor Android 16 / API 36).
 - `pawnshop/privacy.html` (https://paraclipperofficial.github.io/Paraclipper/pawnshop/privacy.html): privacyverklaring in 8 talen. Dezelfde tekst staat in het spel bij Instellingen, Privacy.
 - `pawnshop/delete-account.html` (https://paraclipperofficial.github.io/Paraclipper/pawnshop/delete-account.html): account verwijderen zonder het spel.
+- `play/winkel/`: het icoon (`icoon-512.png`) en de brede afbeelding (`breed-1024x500.jpg`), gelijk voor alle talen.
+- `play/teksten.js`: naam, korte en lange beschrijving in 8 talen. `node play/teksten.js <map>` controleert de lengte en schrijft ze als losse bestanden weg.
+- `play/winkelfotos.js`: acht schermfoto's per taal (1080x1920), rechtstreeks uit het spel. `node play/winkelfotos.js <map> [taal,taal]`. De foto's zelf staan niet in deze map.
 
 De website toont de map `pawnshop/` van de tak `main`; zet wijzigingen daar dus ook neer.
 

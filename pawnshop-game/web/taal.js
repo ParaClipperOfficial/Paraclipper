@@ -16,7 +16,7 @@ const tl = (s, ...v) => {
   return v.length ? t.replace(/\{(\d)\}/g, (m, i) => v[i]) : t;
 };
 const upper = s => s.toLocaleUpperCase(LANG), esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const setLang = v => { window.name = JSON.stringify({ lommerd: { 'lommerd-taal': v, 'lommerd-naam': zaak, 'lommerd-save': JSON.stringify(S) } }); location.reload(); };
+const setLang = v => { window.name = JSON.stringify({ lommerd: { 'lommerd-taal': v, 'lommerd-naam': zaak, 'lommerd-save': JSON.stringify(S), 'lommerd-account': stored('lommerd-account') } }); location.reload(); };
 
 /* ---------- de naam van jouw zaak ---------- */
 const NAMEMAX = 18;

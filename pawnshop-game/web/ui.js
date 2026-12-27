@@ -375,7 +375,7 @@ function ledger() {
 /** Een brede regel met een icoon ervoor; rechts wat er nu gekozen is. */
 const instRij = (a, i, n, nu = '', c = '') => btn(a, icon(i) + `<span>${n}</span>${nu ? `<small>${nu}</small>` : ''}`, { c });
 /** Alles wat niet met geld te maken heeft: geluid, taal, naam, uitleg en opnieuw beginnen. Op de voorpagina staat het in een venster. */
-const instLijst = () => `<div class="instel">${instRij('geluid', muted ? 'off' : 'on', tl('Geluid'), muted ? tl('uit') : tl('aan'))}${instRij('talen', 'wereld', tl('Taal'), LANGS[LANG])}${!home || S.phase !== 'intro' ? instRij('naam', 'shop', tl('Naam van je zaak'), esc(myShop())) : ''}${instRij('help', 'vraag', tl('Speluitleg'))}${instRij('bronnen', 'noot', tl('Makers van de geluiden'))}${!home || S.phase !== 'intro' ? instRij('restart', 'opnieuw', tl('Nieuw spel beginnen'), '', 'weg') : ''}</div>`;
+const instLijst = () => `<div class="instel">${instRij('geluid', muted ? 'off' : 'on', tl('Geluid'), muted ? tl('uit') : tl('aan'))}${instRij('acc', 'team', tl('Account'), accIn() ? esc(ACC.naam || ACC.email) : tl('gast'))}${instRij('talen', 'wereld', tl('Taal'), LANGS[LANG])}${!home || S.phase !== 'intro' ? instRij('naam', 'shop', tl('Naam van je zaak'), esc(myShop())) : ''}${instRij('help', 'vraag', tl('Speluitleg'))}${instRij('bronnen', 'noot', tl('Makers van de geluiden'))}${!home || S.phase !== 'intro' ? instRij('restart', 'opnieuw', tl('Nieuw spel beginnen'), '', 'weg') : ''}</div>`;
 const instVenster = () => modal(`<h1>${tl`Instellingen`}</h1>${instLijst()}${btn('close', tl('Terug'), { c: 'main wide' })}`);
 const instellingen = () => `<section class="page"><h1>${tl`Instellingen`}</h1><div class="snel">${btn('naarkas', tl('Terug naar het kasboek'))}</div>
     ${instLijst()}</section>`;
@@ -403,6 +403,7 @@ function phase() {
   else if (S.tip) h = `<h1>${tl`Beheerders voor je winkels`}</h1><p>${tl`Vanaf nu runt een beheerder elke winkel waar jij niet bent. Hij koopt en verkoopt daar echte spullen. Zonder beheerder is een winkel dicht en verdient hij niets.`}</p>${btn('tip', tl('Kies beheerders'), { c: 'main wide' })}`;
   else if (loot) { h = lootHtml(); cls = 'lootbox'; }
   else if (it) { h = revealHtml(it); cls = 'reveal'; }
+  if (accWacht()) { if (!document.querySelector('#modal .acckies')) accKeuze(); return; }
   if (h === modalKey && !$('modal').hidden === !!h) return;
   const rol = document.querySelector('#modal .sheet'), y = cls === 'ikmaker' && $('modal').className === cls && rol ? [rol.scrollTop, document.activeElement.id] : null;
   modal(h, cls); if (y) { const n = document.querySelector('#modal .sheet'); n.scrollTop = y[0]; if (y[1] && $(y[1])) $(y[1]).focus({ preventScroll: true }); }
@@ -435,7 +436,7 @@ function title() {
   const e = $('home'); e.hidden = !home; $('app').inert = home || !$('modal').hidden;
   if (!home) { e.innerHTML = ''; return; } if (e.innerHTML) return;
   const old = S.phase !== 'intro';
-  e.innerHTML = `${titleSvg()}<b class="logo">${GAME.replace(' ', '<br>')}</b>${titelBol}${btn('inst', icon('tandwiel') + `<span>${tl('Instellingen')}</span>`, { c: 'instknop' })}${btn('talen', LANGS[LANG], { c: 'taalknop' })}<div class="start"><p>${tl`Koop laag. Verkoop hoog. Trap er niet in.`}</p>${btn('play', old ? tl`Verder op dag ${S.day}` : tl('Spelen'), { c: 'main wide' })}</div>`; titelBolStart();
+  e.innerHTML = `${titleSvg()}<b class="logo">${GAME.replace(' ', '<br>')}</b>${titelBol}${btn('inst', icon('tandwiel') + `<span>${tl('Instellingen')}</span>`, { c: 'instknop' })}${btn('talen', LANGS[LANG], { c: 'taalknop' })}<div class="start"><p>${tl`Koop laag. Verkoop hoog. Trap er niet in.`}</p>${btn('play', old ? tl`Verder op dag ${S.day}` : ACC ? tl('Spelen') : tl('Speel als gast'), { c: 'main wide' })}${accHome()}</div>`; titelBolStart();
 }
 function render(keep) {
   parkAll();
@@ -463,6 +464,7 @@ function finish() {
   else { stamp(c.t === 'swap' ? tl('GERUILD') : tl('GEKOCHT'), true); const id = c.it.uid, s = S; setTimeout(() => { if (S === s && S.c === c) { reveal_ = id; phase(); } }, calm ? 0 : 750); }
 }
 const ACT = {
+  ...ACCACT,
   wereld(v) { wereldOpen(v); return 1; }, wwinkel(v) { wereldDicht(); home = false; return ACT.store(v); }, wgraaf(v) { wereldDicht(); if (home) { home = false; render(); } graafVraag(v); return 1; },
   posterkijk(v) { posterKijk(v); return 1; }, posterplek(v) { posterPlekKeus(+v); return 1; }, posterkoop(v) { if (!posterKoop(v)) return; sound('great'); render(true); posterKijk(v); return 1; },
   posterop(v) { const [i, k] = v.split(':'); posterHang(+i, k); modal(''); sound('drop'); toast(`${POSTERS[k].n}: ${low(POSTERPLEK[i].n)}`); render(true); return 1; }, posterweg(v) { posterHang(+v); modal(''); sound('drop'); render(true); return 1; }, postershop() { modal(''); tab = 'style'; shopBlad = 'stijl'; kind = 'poster'; render(); return 1; },
@@ -497,7 +499,7 @@ const ACT = {
   graafga(v) { const van = S.at; if (!graafStart(v, plan.team, plan.begin)) return; modal(''); save(); reis(van, v).then(() => { tab = 'graaf'; sound('bell'); render(); }); return 1; },
   graafhuis() { const u = graafThuis(); if (!u) return; tab = 'shop'; look = 'buiten'; save(); reis(u.site, S.at).then(() => { if (u.ids.length) loot = { t: tl('Dit bracht je mee:'), ids: u.ids, paid: u.paid }; render(); }); return 1; },
   unpack(v) { const it = byId(v), paid = it.paid; loot = { t: tl('Uit het pakje...'), ids: openPack(it).map(i => i.uid), paid }; open = null; }, unloot() { loot = null; },
-  play() { if (!shopNamed()) { askName(); return 1; } home = false; sound('bell'); }, naam() { askName(); return 1; }, naamok() { setName(); return 1; }, talen() { langMenu(); return 1; }, taal(v) { save(); setLang(v); return 1; }, mute() { muted = !muted; try { localStorage.setItem('lommerd-stil', muted ? '1' : ''); } catch (e) { /* mag ontbreken */ } }, tab(v) { tab = v; shopBlad = 'stijl'; albumZoek = ''; if (v === 'stock' && !showcase().length && storage().length) blad = 'opslag'; open = null; },
+  play() { accGast(); if (!shopNamed()) { askName(); return 1; } home = false; sound('bell'); }, naam() { askName(); return 1; }, naamok() { setName(); return 1; }, talen() { langMenu(); return 1; }, taal(v) { save(); setLang(v); return 1; }, mute() { muted = !muted; try { localStorage.setItem('lommerd-stil', muted ? '1' : ''); } catch (e) { /* mag ontbreken */ } }, tab(v) { tab = v; shopBlad = 'stijl'; albumZoek = ''; if (v === 'stock' && !showcase().length && storage().length) blad = 'opslag'; open = null; },
   next() {
     const go = () => { nextCustomer(); if (S.c) deurbel(); render(); };
     if (S.c && !S.c.mee) mobLeave(S.c.p);
@@ -555,6 +557,7 @@ function start(d) {
   render();
 }
 if (window.claude && claude.hot && claude.hot.ready) claude.hot.ready(start); else start();
+accStart();
 
 /* Vegen over de winkel wisselt van aanzicht; Enter werkt op spullen in de winkel. */
 let swipe = null;

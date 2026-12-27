@@ -5,7 +5,7 @@ import android.os.Bundle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
-/** Toont de meegeleverde game. Er is geen internettoegang nodig. */
+/** Toont de meegeleverde game. Internet is alleen nodig om in te loggen en online te bewaren. */
 public final class MainActivity extends Activity {
     private WebView web;
 

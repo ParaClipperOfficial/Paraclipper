@@ -24,6 +24,7 @@ prijs niet weet, richt je etalage in, verbouw je winkels en los de schuld op tij
   - `items8.js`: 90 vondsten die alleen bij opgravingen bestaan. `SITELAAG` zegt welke 20 stukken bij welke vindplaats en laag (1 tot en met 8) horen; `VONDSTPLEK` is de omgekeerde lijst. Beeld: `spul-opgraving3.webp`
   - Archeologen (`ARCHEO`), eerlijke kansen (`kansDiep`) en het bonnetje na een reis (`bonHtml`) staan ook in `graven.js`. `closeDay` geeft elke regel een soort mee (`winkel`, `loon`), zodat het bonnetje per winkel kan optellen
   - Beheerders verdelen: `moveBoss` ruilt twee beheerders, `bossVerdeel` zet de besten in de duurste winkels (`staff.js`)
+  - Wat een beheerder per nacht mag uitgeven: `S.limiet[winkel]`, met een schuifknop (`limietHtml` in `ui.js`); niets ingesteld is `BOSSDEEL` van de kas
   - `echt.js` en `img/`: de gerenderde 3D-beelden en hoe ze aan de spullen hangen
   - `people.js` en `scene.js`: klanten, toonbank en titelscherm; `ui.js`: schermen, bediening en effecten
   - `film.js`: het filmpje bij een uitbreiding, met je winkel ervoor en erna

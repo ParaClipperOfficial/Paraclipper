@@ -54,7 +54,7 @@ const STORES = {
   venetie: { n: tl('Bottega del Canale'), city: tl('Venetië'), cost: 270000, cats: ['kunst', 'sieraad', 'drank'], hot: ['venetie', 'glasvogel', 'marmerhand', 'medaillon', 'gouddukaat', 'viool', 'barnsteen'], t: tl('Maskers, glas en natte voeten bij hoogwater.') },
   istanbul: { n: tl('Grote Bazaar 77'), city: tl('Istanbul'), cost: 370000, cats: ['munt', 'sieraad', 'antiek', 'mode'], hot: ['goudendolk', 'olielamp', 'keizermunt', 'smaragd', 'mozaiek', 'saffier', 'sabel'], t: tl('Vierduizend kraampjes, en die van jou is de beste.') },
   athene: { n: tl('De Blauwe Zuil'), city: tl('Athene'), cost: 490000, cats: ['artefact', 'munt', 'boek'], hot: ['uilmunt', 'marmerhand', 'potscherf', 'romlamp', 'drietand', 'goudmasker', 'goudappel'], t: tl('Onder elke straat ligt nog een oudere straat.') },
-  mumbai: { n: tl('Olifant en Edelsteen'), city: tl('Mumbai'), cost: 640000, cats: ['sieraad', 'elektro', 'film'], hot: ['robijnoor', 'smaragd', 'saffier', 'oorringen', 'filmcamera', 'filmprijs', 'scooter'], t: tl('Kleuren, juwelen en filmsterren.') },
+  mumbai: { n: 'Maharaja Mahal', city: tl('Mumbai'), cost: 640000, cats: ['sieraad', 'elektro', 'film'], hot: ['robijnoor', 'smaragd', 'saffier', 'oorringen', 'filmcamera', 'filmprijs', 'scooter'], t: tl('Kleuren, juwelen en filmsterren.') },
   sydney: { n: tl('Down Under Pawn'), city: tl('Sydney'), cost: 820000, cats: ['spul', 'bagage', 'vlieg', 'fossiel'], hot: ['boemerang', 'surf', 'snorkel', 'haaientand', 'schelpketting', 'parels', 'a_jeep', 'bbq'], t: tl('Surfplanken, parels en altijd zand op de vloer.') },
   rio: { n: tl('Casa do Carnaval'), city: tl('Rio de Janeiro'), cost: 1050000, cats: ['muziek', 'spul', 'sport'], hot: ['bongos', 'tamboerijn', 'shirt', 'wereldbeker', 'smaragd', 'accordeon', 'drumstel', 'a_busje'], t: tl('Samba in de zaal en voetbal op de stoep.') },
   lasvegas: { n: tl('Lucky Seven Pawn'), city: tl('Las Vegas'), cost: 1400000, cats: ['horloge', 'auto', 'legende', 'film'], hot: ['diamantuur', 'tourbillon', 'pophandschoen', 'a_limo', 'a_hotrod', 'flipperkast', 'trouwjurk', 'neon', 'goochelkoffer'], t: tl('Wie vannacht verloor, staat morgen bij jou.') }
@@ -120,7 +120,7 @@ function loseStore(k) {
   if (S.at === k) goTo('thuis');
   for (const it of branch(k).stock) { it.shown = false; delete it.by; delete it.plek; S.stock.push(it); }
   for (const p of S.pawns) if (p.at === k) p.at = S.at;
-  delete S.branch[k]; delete S.boss[k]; delete S.loans[k]; delete S.bouw[k]; S.stores = S.stores.filter(s => s !== k); parkAll(); rep(-10);
+  delete S.branch[k]; delete S.boss[k]; delete S.loans[k]; delete S.bouw[k]; if (S.limiet) delete S.limiet[k]; S.stores = S.stores.filter(s => s !== k); parkAll(); rep(-10);
 }
 /** 's Nachts: op de laatste dag haalt de bank het restant zelf uit je kas. Is dat er niet, dan ben je de winkel kwijt. */
 function loansDue(add) {

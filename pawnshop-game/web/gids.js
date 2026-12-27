@@ -58,6 +58,7 @@ const GIDS = () => [
     tl('Tik in de opslag op de werkbank om spullen op te knappen. Met een restaurateur kan dat vaker en voor de halve prijs.'),
     tl('In een winkel met een beheerder helpt je personeel ook mee: betere keuring, meer klanten, opgeknapte spullen en minder dieven.'),
     tl('Een beheerder koopt en verkoopt voor jou in een andere winkel. Je kiest zelf wie waar staat. Neem je een winkel over, dan past die beheerder op de winkel die jij verlaat.'),
+    tl`Met de schuifknop stel je per winkel in hoeveel een beheerder elke nacht mag uitgeven. Kies je niets, dan is dat ${BOSSDEEL * 100}% van je kas plus de verkoop van die nacht. Bij een eigen limiet blijft er altijd genoeg over voor de huur, en voor lonen en schulden die dan betaald moeten worden.`,
     tl('Je betaalt elke week loon. Is er geen geld, dan vertrekken ze.')]],
   ['plane', tl('Veilingen'), [
     tl('Veilingen gaan open als de schuld bij meneer Krook is afgelost. In vier zalen bied je tegen drie rivalen, één zaal per dag.'),

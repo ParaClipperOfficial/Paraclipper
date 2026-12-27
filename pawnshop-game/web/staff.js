@@ -110,20 +110,28 @@ function bossDeal(M, pot) {
   }
   if (!c.done) c.ask <= lim ? offer(c.ask) : refuse();
 }
+/** Hoeveel een beheerder per nacht mag uitgeven. Zelf ingesteld per winkel (S.limiet), anders undefined: dan een deel van de kas plus wat hij die nacht verkoopt. */
+const BOSSDEEL = .1, limiet = k => (S.limiet || {})[k];
+function zetLimiet(k, n) { (S.limiet = S.limiet || {})[k] = Math.max(0, Math.round(n)); }
+/** Wat er in kas moet blijven bij een eigen limiet: de volgende huur en alle lonen en schulden die deze nacht betaald moeten worden. */
+const reserve = () => { const d = S.day + 1; return rent() + S.stores.reduce((a, w) => a + Object.keys(STAFF).reduce((b, s) => b + (ploeg(w)[s] <= d ? STAFF[s].pay : 0), 0), 0) + Object.values(S.boss).reduce((a, b) => a + (b.due <= d ? BOSSES[b.who].pay : 0), 0) + Object.values(S.loans).reduce((a, l) => a + (l.due <= d ? l.left : 0), 0); };
+/** De schuifknop loopt van niets tot de hele kas. Onderaan gaat hij in kleine stappen, bovenaan in grote. */
+const limietTop = k => Math.max(1000, S.cash, limiet(k) || 0), limietRond = n => { const s = n < 1e3 ? 10 : n < 1e4 ? 100 : n < 1e5 ? 500 : 1e3; return Math.floor(n / s + .5) * s; };
+const limietVan = (stand, top) => stand >= 100 ? Math.floor(top) : Math.min(top, limietRond(top * (stand / 100) ** 2)), limietStand = (n, top) => Math.sqrt(Math.max(0, n) / top) * 100;
 /** Een hele werkdag van een beheerder, 's avonds afgerekend. Kennis, reputatie en gezichten van jouw winkel blijven buiten schot. */
 function bossDay(k, add, M = bossOf(k)) {
   const B = branch(k), cash = S.cash, { at, stock, c, left, first, seen, door, rep: r, know, today } = S, log = { b: 0, s: 0, win: 0 };
-  let pot = Math.max(0, cash * .1); if (hired('expert', k)) M = { ...M, oog: Math.max(.98, M.oog) };
+  const vast = M === bossOf(k) ? limiet(k) : null; let pot = Math.max(0, vast == null ? cash * BOSSDEEL : Math.min(vast, cash - reserve())); if (hired('expert', k)) M = { ...M, oog: Math.max(.98, M.oog) };
   // alleen wat de beheerder zelf kocht of kreeg gaat in de etalage; wat jij in de opslag legde blijft daar
   const shelve = () => { for (const it of [...S.stock]) if (it.by && !it.shown) { if (it.fake) reportFake(it); else show(it, true); } };
   Object.assign(S, { at: k, stock: B.stock, left: 99, first: false, seen: B.seen || [], know: { ...know }, today: { in: 0, out: 0 } });
   for (let i = 0; i < M.cust + (M.F.nr ? stad('cust') + staffCust('promo') : 0); i++) {
-    shelve(); newCustomer(); const q = S.cash, d = S.c; bossDeal(M, pot); pot += S.cash - q;
+    shelve(); newCustomer(); const q = S.cash, d = S.c; bossDeal(M, pot); pot += vast == null ? S.cash - q : Math.min(0, S.cash - q);
     if (d.done !== 'deal') continue;
     if (d.t === 'buy') { log.s++; log.win += d.win; } else { log.b++; d.it.by = 1; }
   }
   // een restaurateur knapt op wat de beheerder zelf kocht
-  if (M.F.nr && hired('klus')) for (const it of S.stock.filter(i => i.by && teKlussen(i)).slice(0, 3)) { const p = repairCost(it); if (S.cash > p * 4) { S.cash -= p; it.paid += p; it.cond++; } }
+  if (M.F.nr && hired('klus')) for (const it of S.stock.filter(i => i.by && teKlussen(i)).slice(0, 3)) { const p = repairCost(it); if (S.cash > p * 4 && (vast == null || p <= pot)) { S.cash -= p; pot -= p; it.paid += p; it.cond++; } }
   shelve(); B.stock = S.stock; B.seen = S.seen; B.log = log; const win = S.cash - cash;
   Object.assign(S, { at, stock, c, left, first, seen, door, rep: r, know, today, cash });
   add(tl`${STORES[k].city}, ${M.F.name}: ${log.b} gekocht, ${log.s} verkocht`, win, 'winkel', { w: k, b: log.b, s: log.s, wie: M.F.name });

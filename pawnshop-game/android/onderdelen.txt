@@ -74,4 +74,5 @@ https://api.nuget.org/v3-flatcontainer/xamarin.kotlinx.serialization.core.jvm/1.
 https://api.nuget.org/v3-flatcontainer/microsoft.android.sdk.linux/36.1.69/microsoft.android.sdk.linux.36.1.69.nupkg aa472c17f607e53deec932381869bceaa1da766d5bedd54f1962737e1c17eb77 tools/r8.jar r8.jar
 https://api.nuget.org/v3-flatcontainer/microsoft.android.sdk.linux/36.1.69/microsoft.android.sdk.linux.36.1.69.nupkg aa472c17f607e53deec932381869bceaa1da766d5bedd54f1962737e1c17eb77 tools/manifestmerger.jar manifestmerger.jar
 https://api.nuget.org/v3-flatcontainer/microsoft.android.sdk.linux/36.1.69/microsoft.android.sdk.linux.36.1.69.nupkg aa472c17f607e53deec932381869bceaa1da766d5bedd54f1962737e1c17eb77 tools/Linux/aapt2 aapt2
-https://repo1.maven.org/maven2/org/robolectric/android-all/15-robolectric-13954326/android-all-15-robolectric-13954326.jar e17105f6c432357e6bb278a527f8e848d01fc56ccee01be77725bea23d871990 - android.jar
+https://api.nuget.org/v3-flatcontainer/microsoft.android.sdk.linux/36.1.69/microsoft.android.sdk.linux.36.1.69.nupkg aa472c17f607e53deec932381869bceaa1da766d5bedd54f1962737e1c17eb77 tools/bundletool.jar bundletool.jar
+https://repo1.maven.org/maven2/org/robolectric/android-all/16-robolectric-13921718/android-all-16-robolectric-13921718.jar 8b74a0a137330658d2f33f0dc715d42734f74ba8b2d7014fc2e95aa40d3f682d - android16.jar

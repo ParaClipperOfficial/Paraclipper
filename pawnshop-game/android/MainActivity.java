@@ -1,11 +1,15 @@
 package com.paraclipper.lommerd;
 
 import android.app.Activity;
+import android.graphics.Insets;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
+import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.widget.FrameLayout;
 
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
@@ -34,7 +38,19 @@ public final class MainActivity extends Activity {
         settings.setTextZoom(100);
         // De webview laadt alleen de eigen bestanden van de app, dus alleen het spel zelf kan hierbij.
         web.addJavascriptInterface(new Toestel(), "Toestel");
-        setContentView(web);
+        FrameLayout vak = new FrameLayout(this);
+        vak.setBackgroundColor(0xFF1C1230);
+        vak.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        // Vanaf Android 15 loopt een app door tot achter de balken en het toetsenbord. Het spel blijft ertussen.
+        if (Build.VERSION.SDK_INT >= 35) {
+            getWindow().setNavigationBarContrastEnforced(false);
+            vak.setOnApplyWindowInsetsListener((v, in) -> {
+                Insets r = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                v.setPadding(r.left, r.top, r.right, r.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
+        setContentView(vak);
         web.loadUrl("file:///android_asset/index.html");
     }
 

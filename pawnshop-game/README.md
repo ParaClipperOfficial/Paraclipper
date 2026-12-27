@@ -54,7 +54,8 @@ prijs niet weet, richt je etalage in, verbouw je winkels en los de schuld op tij
   - `verf.py`: maakt van elke kamer één beeld met een doorzichtige muur (`-verf.webp`), waar het spel elke kleur uit `WALLS` achter legt. Eerst de maskers: `MASKER=1 python3 rooms.py <map> zaal:parijs:4.0 …`
   - `pak.py`: verkleint alles naar webp in `web/img`
 - Inloggen met Google: `MainActivity` opent het Google-venster via Credential Manager en geeft het bewijs terug aan `googleKlaar` in `account.js`. De onderdelen daarvoor staan vast in `android/onderdelen.txt` (met sha256) en worden door `build.sh` opgehaald. In Firebase moeten Google als inlogmethode aanstaan en de Android-app `com.paraclipper.lommerd` met de SHA-1 van de sleutel zijn toegevoegd; een andere sleutel (ook die van Google Play) moet er dus bij
-- `android/`: Android-schil. `./build.sh` maakt `android/build/lommerd.apk`
+- `play/`: spullen voor de Play Store. `node play/pagina.mjs` maakt `pawnshop/privacy.html` en `pawnshop/delete-account.html` in de hoofdmap; de tekst komt uit `web/privacy.js`. Zie `play/PLAY-STORE.md`
+- `android/`: Android-schil. `./build.sh` maakt `android/build/lommerd.apk` en `android/build/pawnshop.aab` (Play Store)
 
 De lichamen van de klanten zijn gebaseerd op MakeHuman/MPFB2 (CC0). Lettertypen: Lilita One en Nunito, SIL Open Font License 1.1.
 

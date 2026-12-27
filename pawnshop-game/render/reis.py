@@ -1,7 +1,7 @@
 # De auto, het vliegtuig en de boot voor de reisanimatie, de kassa op de toonbank en het hek met de slagboom voor de parkeerplaats.
 # Gebruik: python3 reis.py <uitmap> [namen]     (maten in meters, de neus wijst naar -x)
 import sys, os, math
-HIER = os.path.dirname(os.path.abspath(__file__)); NAMEN = sys.argv[2].split(',') if len(sys.argv) > 2 else ['auto', 'vliegtuig', 'boot', 'poort'] + [f'kassa-{i}{a}' for i in range(15) for a in ('', 'a')]
+HIER = os.path.dirname(os.path.abspath(__file__)); NAMEN = sys.argv[2].split(',') if len(sys.argv) > 2 else ['auto', 'vliegtuig', 'boot', 'poort'] + [f'kassa-{i}{a}' for i in range(15) for a in ('', 'a')] + [f'werkbank-{i}' for i in range(3)]
 exec(compile(open(HIER + '/autos.py').read().split('\nids = sys.argv')[0], 'autos.py', 'exec'))
 def ring(x, r, zc, k=1.): return (x, r * k, zc - r, zc + r)
 def rond(st, m, n=32):
@@ -46,7 +46,7 @@ def boot():
     both(lambda s: (reling(-9.1, 11.7, s * 2.7, 4.95), reling(-7.7, 9.9, s * 2.45, 6.4))); both(lambda s: [tube([(x, s * (y + .0), z), (x, s * y, z + .7)], .025, st) for x, y, z in ((-14.4, .5, 4.4), (-13, 1.15, 4.15), (-11.6, 1.75, 3.95), (-10, 2.2, 3.8))]); both(lambda s: tube([(-15.2, 0, 5.25), (-14.4, s * .5, 5.1), (-13, s * 1.15, 4.85), (-11.6, s * 1.75, 4.65), (-10, s * 2.2, 4.5), (-8.8, s * 2.4, 4.45)], .03, st))
     both(lambda s: [(rond([(x - 1.1, .02, .02, 7.0), (x - .7, .34, .3, 7.), (x + .7, .34, .3, 7.), (x + 1.1, .02, .02, 7.)], mat('sloep', '#e8742a', .4)).__setattr__('location', (0, s * 2.35, .0))) for x in (6.5 - 9.5, 2.5, 8.5)]); tube([(-4.6, 0, 7.7), (-4.6, 0, 11.)], .07, wit); tube([(-4.6, -.9, 9.8), (-4.6, .9, 9.8)], .05, wit); tube([(-4.6, 0, 11.), (13.1, 0, 4.4)], .015, zw); tube([(-4.6, 0, 11.), (-15.3, 0, 5.3)], .015, zw)
     return dict(az=-112, el=9, D=100, mik=(-1, 0, 4.6), licht=8)
-exec(compile(open(HIER + '/kassa.py').read(), 'kassa.py', 'exec'))
+exec(compile(open(HIER + '/kassa.py').read(), 'kassa.py', 'exec')); exec(compile(open(HIER + '/werkbank.py').read(), 'werkbank.py', 'exec'))
 def poort():
     ij = mat('ijzer', '#20262b', .4, .7); st = mat('paal', '#33393f', .4, .7); wit = mat('wit', '#f2efe6', .35, 0, .5); rood = mat('rood', '#c4242a', .35, 0, .5); geel = mat('kast', '#e0b13a', .35, 0, .5); lamp = mat('lampje', '#ff5a3a', .2, 0, 0, 2.5); bk = mat('blok', '#5d5a57', .8); goud = mat('goud', '#c9973a', .3, 1.)
     def hek(x0, x1):
@@ -62,7 +62,7 @@ DRAAI = 180 + 38
 for id in NAMEN:
     for a in (bpy.data.objects, bpy.data.meshes, bpy.data.curves, bpy.data.materials, bpy.data.lights, bpy.data.cameras, bpy.data.worlds):
         for o in list(a): a.remove(o)
-    M.clear(); q = kassa(int(id[6:].rstrip('a')), id[-1] == 'a') if id[:5] == 'kassa' else globals()[id](); L = q['licht']
+    M.clear(); q = kassa(int(id[6:].rstrip('a')), id[-1] == 'a') if id[:5] == 'kassa' else werkbank(int(id[-1])) if id[:4] == 'werk' else globals()[id](); L = q['licht']
     if id[:5] == 'kassa' and id[-1] == 'a':  # schuin omdraaien: de achterkant naar de klant in het gangpad, de toetsen naar de speler
         from mathutils import Matrix
         bpy.context.view_layer.update()

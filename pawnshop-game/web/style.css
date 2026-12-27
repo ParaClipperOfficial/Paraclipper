@@ -319,3 +319,5 @@ article b,.ask b,.est b,.sheet h1,.title h2{overflow-wrap:break-word;hyphens:aut
 /* In een lang venster blijft Terug onderin staan */
 .sheet>#b-close.main.wide:last-child{position:sticky;bottom:-8px;z-index:2;box-shadow:0 14px 0 8px #fff,0 -6px 10px 4px #fff}
 @media(max-width:359px){.snel{gap:6px}.snel button{padding:8px 10px;font-size:14px}}
+.overgang{position:absolute;inset:0;pointer-events:none;animation:dageraad 1.6s ease-in-out forwards}.overgang svg{width:100%;height:100%}@keyframes dageraad{to{opacity:0}}
+.klusser{display:flex;align-items:center;gap:12px;text-align:left}.klusser .archkop{width:64px;height:64px;flex:none}.klusser p{margin:0}.klusser+p{margin-top:12px}

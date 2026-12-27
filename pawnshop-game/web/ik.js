@@ -33,11 +33,11 @@ function ikLagen(o, achter, heel) {
 /** Een plaatje van het poppetje; kop = alleen hoofd en schouders. */
 const ikPlaat = (o, kop) => { const y = o.g === 'm' ? 0 : 92; return `<svg viewBox="${kop ? o.hoed ? `50 ${y + 20} 320 330` : `90 ${y + 100} 240 260` : `0 ${y} 420 ${1260 - y}`}" aria-hidden="true">${ikLagen(o)}</svg>`; };
 /** Aan de toonbank kijk je over je eigen schouder mee naar de klant; je kunt jezelf daar ook verbergen. */
-const ikRug = () => `<g class="ikbalie" id="ikbalie"${S.ik.weg ? ' visibility="hidden"' : ''} transform="translate(${334 - 210 * .62} ${S.ik.g === 'm' ? 74 : 30}) scale(.62)" pointer-events="none"><g class="breathe">${ikLagen(S.ik, 1)}</g></g>`;
+const ikRug = () => `<g class="ikbalie" id="ikbalie"${S.ik.weg ? ' visibility="hidden"' : ''} transform="translate(${(hired('expert') ? 324 : 334) - 210 * .62} ${S.ik.g === 'm' ? 74 : 30}) scale(.62)" pointer-events="none"><g class="breathe">${ikLagen(S.ik, 1)}</g></g>`;
 /** In de winkelzaal sta je recht achter de kassa, op een vlonder zodat je er bovenuit komt; cm = 180 of 168, net als de klanten. De houten balie die er daarna overheen komt, verbergt je benen. */
 const ikZaal = () => {
   const m = S.ik.g === 'm', cm = m ? 180 : 168, top = m ? 175 : 267, k = 4 / 1.45, sc = k * cm / 300 * 100 / (1240 - top), r = n => n.toFixed(1);
-  return `<g id="ikzaal" pointer-events="none"><g transform="translate(6 ${r(138 + (52 - 9) * k)}) scale(${sc.toFixed(4)}) translate(-210 -1240)"><g class="breathe">${ikLagen(S.ik)}</g></g></g>`;
+  return veraZaal() + `<g id="ikzaal" pointer-events="none"><g transform="translate(6 ${r(138 + (52 - 9) * k)}) scale(${sc.toFixed(4)}) translate(-210 -1240)"><g class="breathe">${ikLagen(S.ik)}</g></g></g>`;
 };
 const ikOog = () => `<button type="button" id="ikoog" data-a="ikoog" aria-pressed="${!S.ik.weg}" aria-label="${S.ik.weg ? tl('Laat mij zien aan de toonbank') : tl('Verberg mij aan de toonbank')}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.500-7 8-7s8 2 8 7"/>${S.ik.weg ? '<path d="M3 3l18 18"/>' : ''}</svg></button>`;
 

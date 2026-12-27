@@ -145,8 +145,29 @@ def masker():
         if e.type == 'EMISSION': e.inputs[0].default_value = (1, 1, 1, 1) if m.name in MUUR else (0, 0, 0, 1)
         n.links.new(e.outputs[0], o.inputs['Surface'])
         for l in list(o.inputs['Displacement'].links): n.links.remove(l)
+LICHT = os.environ.get('LICHT', '')  # nacht = maanlicht met brandende lampen en ramen, dag = zon op een plek die normaal 's avonds open is
+RUIT = {'#1c2a38', '#23323e', '#1a2a34', '#2a3a3a', '#2a3038'}  # ramen die overdag donker zijn
+def ander_licht(kind, name):
+    """Zet dezelfde scene in een ander licht. Kleine lampen en alles wat gloeit blijft branden; de zon en de grote vullampen worden maanlicht."""
+    for o in bpy.data.objects:
+        if o.type != 'LIGHT': continue
+        l = o.data; groot = l.type == 'SUN' or max(l.size, l.size_y) >= 2
+        if groot and kind == 'nacht': l.energy *= .16 if name.startswith('uit-') else .08; l.color = (.5, .66, 1)
+        elif groot: l.energy *= 1.6 if l.type != 'SUN' else 3; l.color = (1, .94, .84)
+    if kind == 'nacht':
+        ver = name.startswith('uit-'); aan = surf('glow', '#ffcf87', e=1.5); rnd = random.Random(name); ruit = {m.name for k, m in MATS.items() if k[0] == 'gem' and k[1] in RUIT}
+        for o in list(bpy.data.objects):  # achter ongeveer de helft van de ramen brandt licht; een raam is een doos van zes vlakken
+            if o.type != 'MESH' or not o.data.materials or not o.data.materials[0] or o.data.materials[0].name not in ruit: continue
+            o.data.materials.append(aan)
+            for i in range(0, len(o.data.polygons), 6):
+                if rnd.random() < (.5 if ver else .35):
+                    for f in o.data.polygons[i:i + 6]: f.material_index = 1
+        if ver: area(200, 262, 14, 7, .6, 2600, (1, .76, .46), (200, 150, 26)); area(40, 262, 14, 3, .6, 700, (1, .8, .55), (20, 170, 26)); area(360, 262, 14, 3, .6, 700, (1, .8, .55), (380, 170, 26))
+        world((.2, .3, .62), .5 if ver else .34)
+    else: world((.62, .74, .95), .8)
 def render(name, exp=0., spp=SPP):
     flush()
+    if LICHT: ander_licht(LICHT, name); name += '-' + LICHT
     r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = spp; c.use_denoising = True; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transparent_max_bounces = 8; c.sample_clamp_indirect = 3; c.use_adaptive_sampling = True; c.adaptive_threshold = .03
     if os.environ.get('DRAAD'): r.threads_mode = 'FIXED'; r.threads = int(os.environ['DRAAD'])  # meer processen naast elkaar
     r.film_transparent = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = exp

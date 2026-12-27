@@ -1,34 +1,37 @@
-// Personeel: vier mensen die in jouw eigen winkel werken en die je per week betaalt. S.staff[k] = dag waarop het volgende weekloon betaald wordt.
+// Personeel: vier mensen die je per winkel inhuurt en per week betaalt. S.ploeg[winkel][k] = dag waarop het volgende weekloon betaald wordt.
 const STAFF = {
-  expert: { n: tl('Expert in dienst'), pay: 280, F: folk('Vera|v|1|2|knot|donker|pak|#5a3a66|#5a3a66|170|.95|bril'), t: tl('Keurt alles aan de toonbank gratis. Vervalsingen vallen meteen door de mand.'), say: [tl('Hm, dit is een echte.'), tl('Kijk eens naar dat stempeltje.'), tl('Daar trap ik niet in.')] },
-  wacht: { n: tl('Bewaker'), pay: 180, F: folk('Boris|m|1|0|pet|donker|politie|#2f3440|#23262f|194|1.25|baard'), t: tl('Houdt 4 van de 5 inbraken tegen. Elke betrapte inbreker levert je reputatie op.'), say: [tl('Ik houd alles in de gaten.'), tl('Handjes thuis, graag.'), tl('Rustig nachtje gehad, baas.')] },
-  klus: { n: tl('Restaurateur'), pay: 160, F: folk('Gijs|m|2|1|muts|grijs|tuinbroek|#5a7a9a|#d9b98a|174|1.15|snor'), t: tl('Knapt 3 spullen extra op per dag, voor de halve prijs.'), say: [tl('Even schuren en hij is als nieuw.'), tl('Wie heeft mijn schroevendraaier?')] },
-  promo: { n: tl('Reclamemaker'), pay: 200, F: folk('Kiki|v|0|0|golf|blond|sport|#e0568a|#3b3350|171|.94|koptel'), t: tl('Deelt flyers uit op straat. 2 extra klanten per dag, en elke dag 1 reputatie erbij.'), say: [tl('Kom binnen, kijken kost niks!'), tl('Mooie spullen, eerlijke prijzen!'), tl('Flyertje?')] }
+  expert: { n: tl('Expert in dienst'), pay: 280, F: folk('Vera|v|1|2|knot|donker|pak|#5a3a66|#5a3a66|170|.95|bril'), t: tl('Keurt alles aan de toonbank gratis. Vervalsingen vallen meteen door de mand.'), waar: tl('Staat naast jou achter de toonbank.'), say: [tl('Hm, dit is een echte.'), tl('Kijk eens naar dat stempeltje.'), tl('Daar trap ik niet in.')] },
+  wacht: { n: tl('Bewaker'), pay: 180, F: folk('Boris|m|1|0|pet|donker|politie|#2f3440|#23262f|194|1.25|baard'), t: tl('Houdt 4 van de 5 inbraken tegen. Elke betrapte inbreker levert je reputatie op.'), waar: tl('Staat in de winkelzaal, ook als je dicht bent.'), say: [tl('Ik houd alles in de gaten.'), tl('Handjes thuis, graag.'), tl('Rustig nachtje gehad, baas.')] },
+  klus: { n: tl('Restaurateur'), pay: 160, F: folk('Gijs|m|2|1|muts|grijs|tuinbroek|#5a7a9a|#d9b98a|174|1.15|snor'), t: tl('Knapt 3 spullen extra op per dag, voor de halve prijs.'), waar: tl('Staat achter de werkbank in de opslag. Tik op hem om spullen op te knappen.'), say: [tl('Even schuren en hij is als nieuw.'), tl('Wie heeft mijn schroevendraaier?')] },
+  promo: { n: tl('Reclamemaker'), pay: 200, F: folk('Kiki|v|0|0|golf|blond|sport|#e0568a|#3b3350|171|.94|koptel'), t: tl('Deelt flyers uit op straat. 2 extra klanten per dag, en elke dag 1 reputatie erbij.'), waar: tl('Loopt buiten rond met flyers.'), say: [tl('Kom binnen, kijken kost niks!'), tl('Mooie spullen, eerlijke prijzen!'), tl('Flyertje?')] }
 };
 Object.values(STAFF).forEach((s, i) => s.F.nr = 52 + i);
-const hired = k => !!(S.staff && S.staff[k]), staffName = k => STAFF[k].F.name;
+/** Het personeel van een winkel; zonder k van de winkel waar jij staat. */
+const ploeg = (w = S.at) => S.ploeg[w] = S.ploeg[w] || {}, hired = (k, w) => !!ploeg(w)[k], staffName = k => STAFF[k].F.name;
 /** Hoeveel klanten er per dag langskomen. */
 const custMax = () => 5 + S.up.bord + PANDEN[S.pand].cust + stad('cust') + staffCust('promo') + kracht('tijger') + plus('klant');
 const staffCust = k => k === 'promo' && hired(k) ? 2 : 0;
 /** De eerste week betaal je vooraf. */
 function hire(k) {
   const s = STAFF[k]; if (hired(k) || S.cash < s.pay) return;
-  S.cash -= s.pay; S.today.out += s.pay; S.staff[k] = S.day + 7; S.left += staffCust(k); return true;
+  S.cash -= s.pay; S.today.out += s.pay; ploeg()[k] = S.day + 7; S.left += staffCust(k); return true;
 }
-function fire(k) { delete S.staff[k]; }
+function fire(k, w) { delete ploeg(w)[k]; }
 /** 's Nachts: wie een week gewerkt heeft krijgt loon. Zonder geld vertrekt iemand. */
 function payroll(add) {
-  for (const k in STAFF) if (hired(k) && S.staff[k] <= S.day) {
-    const s = STAFF[k];
-    if (S.cash >= s.pay) { add(tl`Weekloon ${staffName(k)}, ${low(s.n)}`, -s.pay, 'loon'); S.staff[k] = S.day + 7; }
-    else { fire(k); rep(-2); add(tl`${staffName(k)} is vertrokken: er was geen geld voor het weekloon`, 0, 'loon'); }
+  for (const w of S.stores) for (const k in STAFF) if (hired(k, w) && ploeg(w)[k] <= S.day) {
+    const s = STAFF[k], waar = S.stores.length > 1 ? ` (${storeName(w)})` : '';
+    if (S.cash >= s.pay) { add(tl`Weekloon ${staffName(k)}, ${low(s.n)}` + waar, -s.pay, 'loon'); ploeg(w)[k] = S.day + 7; }
+    else { fire(k, w); rep(-2); add(tl`${staffName(k)} is vertrokken: er was geen geld voor het weekloon` + waar, 0, 'loon'); }
   }
   for (const k in S.boss) if (S.boss[k].due <= S.day) {
     const M = BOSSES[S.boss[k].who];
     if (S.cash >= M.pay) { add(tl`Weekloon ${M.F.name}, ${low(M.n)}`, -M.pay, 'loon'); S.boss[k].due = S.day + 7; }
     else { delete S.boss[k]; rep(-2); add(tl`${M.F.name} is vertrokken: er was geen geld voor het weekloon`, 0, 'loon'); }
   }
-  if (hired('promo')) rep(1);
+  for (const w of S.stores) if (hired('promo', w)) rep(1);
+  // waar een beheerder staat, let de bewaker op winkeldieven
+  for (const w of S.stores) if (w !== S.at && S.boss[w] && hired('wacht', w) && R() < .1) { rep(2); add(tl`${staffName('wacht')} betrapte een winkeldief in ${STORES[w].city}`); }
 }
 /** Aangifte van een vervalsing: aan de toonbank of uit je eigen voorraad. */
 function reportFake(it) {
@@ -110,15 +113,17 @@ function bossDeal(M, pot) {
 /** Een hele werkdag van een beheerder, 's avonds afgerekend. Kennis, reputatie en gezichten van jouw winkel blijven buiten schot. */
 function bossDay(k, add, M = bossOf(k)) {
   const B = branch(k), cash = S.cash, { at, stock, c, left, first, seen, door, rep: r, know, today } = S, log = { b: 0, s: 0, win: 0 };
-  let pot = Math.max(0, cash * .1);
+  let pot = Math.max(0, cash * .1); if (hired('expert', k)) M = { ...M, oog: Math.max(.98, M.oog) };
   // alleen wat de beheerder zelf kocht of kreeg gaat in de etalage; wat jij in de opslag legde blijft daar
   const shelve = () => { for (const it of [...S.stock]) if (it.by && !it.shown) { if (it.fake) reportFake(it); else show(it, true); } };
   Object.assign(S, { at: k, stock: B.stock, left: 99, first: false, seen: B.seen || [], know: { ...know }, today: { in: 0, out: 0 } });
-  for (let i = 0; i < M.cust + (M.F.nr ? stad('cust') : 0); i++) {
+  for (let i = 0; i < M.cust + (M.F.nr ? stad('cust') + staffCust('promo') : 0); i++) {
     shelve(); newCustomer(); const q = S.cash, d = S.c; bossDeal(M, pot); pot += S.cash - q;
     if (d.done !== 'deal') continue;
     if (d.t === 'buy') { log.s++; log.win += d.win; } else { log.b++; d.it.by = 1; }
   }
+  // een restaurateur knapt op wat de beheerder zelf kocht
+  if (M.F.nr && hired('klus')) for (const it of S.stock.filter(i => i.by && teKlussen(i)).slice(0, 3)) { const p = repairCost(it); if (S.cash > p * 4) { S.cash -= p; it.paid += p; it.cond++; } }
   shelve(); B.stock = S.stock; B.seen = S.seen; B.log = log; const win = S.cash - cash;
   Object.assign(S, { at, stock, c, left, first, seen, door, rep: r, know, today, cash });
   add(tl`${STORES[k].city}, ${M.F.name}: ${log.b} gekocht, ${log.s} verkocht`, win, 'winkel', { w: k, b: log.b, s: log.s, wie: M.F.name });

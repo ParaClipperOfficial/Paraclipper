@@ -13,6 +13,7 @@ X = {k: f'{B}/{v}' for k, v in dict(
     open='x/minetest-mod-homedecor/usr/share/games/minetest/mods/homedecor/homedecor_doors_and_gates/sounds/homedecor_door_open.ogg', dicht='x/minetest-mod-homedecor/usr/share/games/minetest/mods/homedecor/homedecor_doors_and_gates/sounds/homedecor_door_close.ogg',
     **{f'weg{i}': f'x/game-sound-effects/package/public/sounds/freesound/traffic-{i}.mp3' for i in (1, 2, 4, 5)}, fietsbel='x/game-sound-effects/package/public/sounds/opengameart/bicycle_bell-1.mp3',
     claxon1='x/sumo-tools/usr/share/sumo/tools/game/sounds/car_horn1.wav', claxon2='x/sumo-tools/usr/share/sumo/tools/game/sounds/car_horn2.wav').items()}
+G = 'x/game-sound-effects/package/public/sounds/freesound/'; X.update({k: f'{B}/{v}' for k, v in dict(uil1=G + 'owl-1.mp3', uil2=G + 'owl-2.mp3', uil3=G + 'owl-3.mp3', huil=G + 'wolf_howl-2.mp3', kikker='x/widelands-data/usr/share/games/widelands/data/sound/animals/frog.ogg').items()})  # avondgeluiden
 MOTOR = {'motoren': ('Low2', 'High2', 'Low3', 'High1', 'Low2', 'High1')}  # korte opnames van auto's, na elkaar geplakt zodat je geen herhaling hoort
 X.update({'m' + n: f'{B}/x/lincity-ng-data/usr/share/lincity-ng/sounds/Trafic{n}.wav' for n in ('Low2', 'Low3', 'High1', 'High2')})
 def lees(k, tempo=1.):
@@ -62,6 +63,11 @@ PLEK = {  # alleen de rustige ondergrond (rms in dB). Wat opvalt komt los langs,
     'cairo': ([W('weg2', 2, -37), ('menigte', 0, -41, 150)], []),
     'newyork': ([W('weg2', 0, -33), W('weg1', 5, -36), ('menigte', 8, -48, 200)], []),
     'hal': ([('menigte', 0, -31, 150)], []),
+    # 's avonds, als de winkel dicht is: krekels, een terras verderop, de zee, of een stad die bijna slaapt
+    'nachtland': ([('krekels', 0, -37, 1500, 7000)], []),
+    'nachtstad': ([W('weg1', 8, -42, 1600), ('krekels', 12, -49, 1800, 7000)], []),
+    'nachtcafe': ([('cafe', 0, -38, 150, 3200), W('weg1', 3, -46, 1600)], []),
+    'nachtzee': ([('golven', 6, -36), ('krekels', 20, -50, 1800, 7000)], []),
 }
 def voorval():
     """Losse gebeurtenissen op straat. Het spel kiest er af en toe een, met steeds een andere pauze ertussen."""
@@ -105,8 +111,9 @@ def los():
     k['hamster'] = na(('muis', 0, 1.35, 0, .9)); k['chinchilla'] = na(('konijn', 0, 1.2, 0, 1.1)); k['koala'] = na(('koala', 0, 1, 0, 1.9)); k['schildpad'] = na(('hap3', 0, .9, 0, .9), ('hap4', .95, .9, 0, .8))
     m = lang(hoog(lees('cafe'), 150), 15 * SR + F * SR); f = F * SR; u = np.sin(np.linspace(0, np.pi / 2, f)); m[:f] = m[:f] * u + m[-f:] * u[::-1]; k['geroezemoes'] = af(m[:15 * SR], -4, -27)
     return k
-for naam in WIL or [*PLEK, 'los', 'voorval']:
+for naam in WIL or [*PLEK, 'los', 'voorval', 'nacht']:
     if naam == 'los': d = {k: schrijf(k, a, 40) for k, a in los().items()}
     elif naam == 'voorval': d = {k: schrijf(k, a, 56 if a.ndim == 2 else 40) for k, a in voorval().items()}
+    elif naam == 'nacht': n = lambda a, p: a / np.abs(a).max() * db(p); d = {k: schrijf(k, n(fade(hoog(lees(b), 120)[int(van * SR):int(tot * SR)], .03, u), p), 40) for k, b, van, tot, u, p in (('uil1', 'uil1', 0, 5, .8, -14), ('uil2', 'uil2', 0, 3, .5, -14), ('uil3', 'uil3', 0, 5, .8, -14), ('huil', 'huil', 0, 5, 1., -16), ('kikker', 'kikker', 0, 3.6, .4, -14))}
     else: d = {naam: schrijf(naam, af(lus(*PLEK[naam])[:, 0], -4), 64)}  # mono: links en rechts met een klein tijdverschil klinkt op een telefoon (en na het inpakken) waterig
     open(f'{OUT}/{naam}.js', 'w').write('Object.assign(KLANK, {' + ', '.join(f"{k}: ['{b}', {s:.4f}]" for k, (b, s) in d.items()) + '});\n'); print(naam, os.path.getsize(f'{OUT}/{naam}.js') // 1024, 'kB')

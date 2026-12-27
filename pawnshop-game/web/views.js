@@ -31,8 +31,8 @@ function blader(d) {
 const shopName = () => upper(myShop());
 /** Lucht, uitzicht en houtkleur van de plek of het gekozen thema. */
 function decor() {
-  const T = THEMES[using('th')], L = place(), far = away(), own = far || using('th') === 'klassiek', prog = 1 - S.left / custMax(), k = SKY[Math.max(0, Math.min(3, Math.floor(prog * 3.99)))];
-  return { T, far, wood: own ? L.wood : [T.top[1], T.top[2]], sky: far && L.night ? ['#241a4d', '#8a3f86'] : far ? k : T.sky || k, k, view: far ? S.at : T.view };
+  const T = THEMES[using('th')], L = place(), far = away(), own = far || using('th') === 'klassiek', { k, sky } = luchtNu();
+  return { T, far, wood: own ? L.wood : [T.top[1], T.top[2]], sky, k, view: far ? S.at : T.view };
 }
 /* ---------- de gerenderde winkels: elk beeld past precies op de tekeneenheden (zie render/) ---------- */
 const skinOf = (th = using('th')) => away() ? S.at : th === 'klassiek' ? HOMES[S.pand].n : th, verfNu = (th = using('th')) => away() || th === S.use.th ? verfVan() : th === 'klassiek' ? S.wall : 'eigen', paintOf = () => verfNu() === 'eigen' ? '' : '-verf';
@@ -41,12 +41,12 @@ const verf = (gat, k = verfNu()) => k === 'eigen' ? '' : `<path d="M-130 -210H53
 const shot = (n, extra = '') => `<image href="img/${n}.webp" x="-130" y="-210" width="660" height="540" preserveAspectRatio="none"${extra}/>`;
 const DARK = '<rect x="-1500" y="-1200" width="3400" height="2400" fill="#17120f"/>', soft = '<radialGradient id="schaduw"><stop stop-color="#000" stop-opacity=".62"/><stop offset=".6" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>', shade = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#schaduw)"/>`;
 /** Het uitzicht: onscherp, zoals achter glas. */
-const scenery = (view, k, n = stadFase()) => `<image href="img/uit-${view || 'stad' + Math.max(0, SKY.indexOf(k))}${fnaam(n)}.webp" x="-20" y="-6" width="440" height="302" preserveAspectRatio="none"/>`;
+const scenery = (view, k, n = stadFase(), licht = view ? lichtNaam() : '') => `<image href="img/uit-${view || 'stad' + Math.max(0, SKY.indexOf(k))}${fnaam(n)}${licht}.webp" x="-20" y="-6" width="440" height="302" preserveAspectRatio="none"/>`;
 const signText = (x, y, w, size, name) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="url(#bladgoud)" style="font-family:Lilita,sans-serif">${esc(name)}</text>`;
 const goldDef = '<linearGradient id="bladgoud" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff1c4"/><stop offset=".45" stop-color="#e2b04a"/><stop offset=".55" stop-color="#b98526"/><stop offset="1" stop-color="#f3d27c"/></linearGradient>';
 const plaqueDef = '<linearGradient id="bord" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3a2a1e"/><stop offset="1" stop-color="#1d130c"/></linearGradient><linearGradient id="kaartje" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffdf6"/><stop offset="1" stop-color="#e6dcc6"/></linearGradient>';
 const grad = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-const outsideView = (d, box) => `<svg x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" viewBox="122 50 156 200" preserveAspectRatio="xMidYMax slice"><rect x="0" y="-100" width="400" height="500" fill="url(#vsky)"/>${scenery(d.view, d.k)}</svg>`;
+const outsideView = (d, box) => `<svg x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" viewBox="122 50 156 200" preserveAspectRatio="xMidYMax slice"><rect x="0" y="-100" width="400" height="500" fill="url(#vsky)"/>${hemel(122, 40, 156, 120, [.75, .2], 8)}${scenery(d.view, d.k)}</svg>`;
 /** Deze stukken zijn naar rechts getekend. Op het podium, rechts in de zaal, kijken ze gespiegeld de winkel in en niet naar de muur. */
 const ANDERSOM = new Set(['kanon', 'telescoop', 'n_telescoop', 'n_schoteltje', 'step', 'kruiwagen', 'v_draak', 'sp_hobbel', 'fi_haai', 'fo_skelet', 'x_newyork3', 'n_bierfiets', 'n_teleurdraai', 'n_piratenkist']);
 const kunst = it => it.shown && ANDERSOM.has(it.id) ? `<g transform="translate(100 0) scale(-1 1)">${D(it).art}</g>` : D(it).art;
@@ -192,13 +192,13 @@ function magazijnSvg() {
   const its = storage().filter(i => !D(i).card), show = its.slice(vel * VEL.magazijn, (vel + 1) * VEL.magazijn), spots = []; for (const y of [102, 182, 262]) for (const x of [26, 88, 150, 212]) spots.push([x, y]);
   return viewBoxed(tl('Je opslagkamer'), '', DARK + shot(opslagBeeld()) +
     '<rect class="plek" data-plek="opslag:0" x="18" y="26" width="260" height="242" rx="5"/>' + spots.map(([x, y], i) => vel * VEL.magazijn + i < storeCap() && !show[i] ? `<rect x="${x + 2}" y="${y - 52}" width="52" height="50" rx="4" fill="#ffffff0d" stroke="#ffffff45" stroke-dasharray="5 4" pointer-events="none"/>` : show[i] ? shade(x + 28, y, 28, 4) + tapItem(show[i], x, y - 58, 60) : '').join('') +
-    re(300, 246, 70, 18, 'url(#kaartje)', 2) + `<text x="335" y="259" text-anchor="middle" font-size="12" font-weight="800" fill="#2a2018">${tl`${S.pawns.length} in pand`}</text>` + '<g id="mob"></g>' +
-    (hired('klus') ? `<g transform="translate(284 306) scale(1.32)">${shade(0, 0, 14, 3)}${human(STAFF.klus.F, 'v')}</g>` : '') + (its.length ? '' : re(36, 128, 222, 32, '#000000a0', 6) + `<text x="147" y="150" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${tl`Hier ligt nog niets van jou`}</text>`));
+    re(300, 134, 70, 18, 'url(#kaartje)', 2) + `<text x="335" y="147" text-anchor="middle" font-size="12" font-weight="800" fill="#2a2018">${tl`${S.pawns.length} in pand`}</text>` + '<g id="mob"></g>' +
+    werkbankSvg() + (its.length ? '' : re(36, 128, 222, 32, '#000000a0', 6) + `<text x="147" y="150" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${tl`Hier ligt nog niets van jou`}</text>`));
 }
 
 /* ---------- de voorgevel ---------- */
 /** De stad links en rechts achter het gebouw. */
-const achterGevel = (view, k, n) => [-406, 366].map(x => `<svg x="${x}" y="-150" width="440" height="446" viewBox="-20 -10 440 306" preserveAspectRatio="xMidYMax slice">${scenery(view, k, n)}</svg>`).join('');
+const achterGevel = (view, k, n, licht) => [-406, 366].map(x => `<svg x="${x}" y="-150" width="440" height="446" viewBox="-20 -10 440 306" preserveAspectRatio="xMidYMax slice">${scenery(view, k, n, licht)}</svg>`).join('');
 /** Buiten kijk je van verder weg, zodat je het hele gebouw ziet, met het dak en de zijvleugels. */
 const GEVELVAK = [-116, -122, 632, 446];
 function buitenSvg() {
@@ -206,11 +206,11 @@ function buitenSvg() {
   // het raam heeft twee planken: wat in de vitrine hoger ligt staat hier boven, van links naar rechts in dezelfde volgorde
   const boven = eerst.length > 3 ? eerst.slice(0, eerst.length - 3) : [], links = a => a.sort((p, q) => kol(p) - kol(q)), its = [...links(eerst.slice(boven.length)), ...links(boven)];
   return viewBoxed(tl('Je winkel van buiten'), grad('vsky', d.sky[0], d.sky[1]) + grad('straat', '#00000000', '#00000066'),
-    `<rect x="-1500" y="-1200" width="3400" height="1800" fill="url(#vsky)"/>` + achterGevel(d.view, d.k) + re(-1500, 288, 3400, 900, '#4a474c') + shot('gevel-' + skinOf() + fnaam()) +
+    `<rect x="-1500" y="-1200" width="3400" height="1800" fill="url(#vsky)"/>` + hemel(-116, -122, 632, 260, [.9, .2], 17) + achterGevel(d.view, d.k) + re(-1500, 288, 3400, 900, '#4a474c') + shot('gevel-' + skinOf() + fnaam() + lichtNaam()) +
     its.map((it, i) => (k => shade(77 + i % 3 * 66, i < 3 ? 250 : 166, k * .5, 4) + tapItem(it, 77 + i % 3 * 66 - k / 2, (i < 3 ? 252 : 167) - k, k))(Math.min(i < 3 ? 66 : 60, 62 * relOf(it, 26)))).join('') + (its.length ? '' : re(74, 196, 138, 28, '#000000a0', 5) + `<text x="143" y="215" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">${tl`Lege etalage`}</text>`) +
     `<g pointer-events="none">${re(40, 92, 206, 158, '#cfe8f512') + pt('M60 92H96L50 250H40V170Z', '#ffffff24') + pt('M150 92H166L120 250H104Z', '#ffffff1a')}</g><rect class="sDicht" x="40" y="92" width="206" height="158" fill="#0c0814a0" pointer-events="none"/><rect class="sDicht" x="267" y="92" width="91" height="196" fill="#0c0814a0" pointer-events="none"/>` +
     `<g id="leafR">${pt('M267 93H357V288H267ZM276 106V222H348V106Z', 'url(#deur)').replace('/>', ' fill-rule="evenodd"/>') + re(276, 106, 72, 116, '#dff1fa1c') + pt('M280 210L330 106H344L284 222H276Z', '#ffffff1c') + re(276, 232, 72, 44, '#00000022', 1) + openSign(289, 146, 46) + ci(273, 236, 3, '#d8b264')}</g>` +
-    signText(200, 55, Math.min(280, name.length * 19), 26, name).replace('<text', '<text stroke="#2c1a0c" stroke-width="4" stroke-linejoin="round" paint-order="stroke"') + `<g id="mob"></g>`).replace('</defs>', grad('deur', d.wood[0], d.wood[1]) + '</defs>').replace('12 4 376 322', GEVELVAK.join(' '));
+    signText(200, 55, Math.min(280, name.length * 19), 26, name).replace('<text', '<text stroke="#2c1a0c" stroke-width="4" stroke-linejoin="round" paint-order="stroke"') + `<g id="mob"></g>` + schemer(150, 420)).replace('</defs>', grad('deur', d.wood[0], d.wood[1]) + '</defs>').replace('12 4 376 322', GEVELVAK.join(' '));
 }
 /* ---------- de muur met schilderijen, instrumenten en wapens ---------- */
 /** Drie kolommen onder de drie lampen. Elke lijst heeft de vorm van wat erin hangt; de winkelzaal gebruikt dezelfde maten. */
@@ -272,9 +272,9 @@ function parkeerSvg() {
   // in de garage staat alles op de rand van de vloer; vakken die je nog niet hebt, zijn afgezet met een lint
   const boven = vs.filter(v => v.r === 3).map(v => { const it = op(v); return leeg('parkeer', v.i, v.x - 32, v.y - 37, 64, 38) + (it ? (m => parkeerItem(it, v.x, v.y - m * .03, m, priceCard(it, v.x, v.y - 7, 45)))(garageMaat(it)) : ''); }).join('') +
     Array.from({ length: n * 5 - garage() }, (_, j) => { const i = garage() + j, x = GARAGE.x + GARAGE.pw * (i % 5), y = GARAGE.y - GARAGE.h * Math.floor(i / 5); return `<g pointer-events="none">${re(x - 32, y - 15, 64, 5, '#f2ece0')}${[-28, -14, 0, 14].map(q => re(x + q, y - 15, 7, 5, '#c9362c')).join('')}</g>`; }).join('');
-  const lucht = `<rect x="-1500" y="-1200" width="3400" height="1800" fill="url(#vsky)"/><svg x="-150" y="${-130 - 40 * n}" width="700" height="330" viewBox="-20 -10 440 230" preserveAspectRatio="xMidYMid slice">${scenery(d.view, d.k)}</svg>` + re(-1500, 200, 3400, 900, '#4a474c') + shot('parkeer-' + skin + lotNaam()) + boven;
+  const lucht = `<rect x="-1500" y="-1200" width="3400" height="1800" fill="url(#vsky)"/><svg x="-150" y="${-130 - 40 * n}" width="700" height="330" viewBox="-20 -10 440 230" preserveAspectRatio="xMidYMid slice">${hemel(-20, -10, 440, 130, [.86, .2], 11)}${scenery(d.view, d.k)}</svg>` + re(-1500, 200, 3400, 900, '#4a474c') + shot('parkeer-' + skin + lotNaam() + lichtNaam()) + boven;
   if (c) { const m = 268 * Math.min(1, Math.max(.6, (cmOf(bezig || { id: 'fiets' }) / 420) ** .5)); return viewBoxed(tl('Je parkeerplaats'), grad('vsky', d.sky[0], d.sky[1]), lucht + `<g opacity=".95">${rij(2)}</g>` + `<g id="thing">${bezig ? `<g class="drop">${shade(256, 312, m * .47, m * .07)}<svg x="${256 - m / 2}" y="${318 - m * .9}" width="${m}" height="${m}" viewBox="-6 -6 112 112" class="item">${D(bezig).art}</svg></g>` : ''}</g><g transform="translate(72 320) scale(1.300)"><g id="who"></g></g>`, top); }
-  return viewBoxed(tl('Je parkeerplaats'), grad('vsky', d.sky[0], d.sky[1]), lucht + streep + [2, 1, 0].map(r => `<g id="mobr${r + 1}"></g>${rij(r)}`).join('') + hekSvg() + `<g id="mob"></g>` +
+  return viewBoxed(tl('Je parkeerplaats'), grad('vsky', d.sky[0], d.sky[1]), lucht + streep + [2, 1, 0].map(r => `<g id="mobr${r + 1}"></g>${rij(r)}`).join('') + hekSvg() + `<g id="mob"></g>` + schemer(200, 420) +
     (its.length ? '' : bordje(tl`Hier staan je auto's en andere grote dingen`, 240, 280)), top);
 }
 /** Het hek met de slagboom, tussen de parkeerplaats en de stoep. */

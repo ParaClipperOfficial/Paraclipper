@@ -14,3 +14,4 @@ for k in $F; do for n in n1 n2 n3; do add gevel:$k:$n; add parkeer:$k:$n; case $
 T=(); for j in "${J[@]}"; do IFS=: read -r v k a b <<<"$j"; case $a in 4) a=4.0;; esac; n="$v-$k${a:+-$a}${b:+-$b}"; [ -f "$O/$n.png" ] || T+=("$j"); done
 echo "${#J[@]} beelden, nog ${#T[@]}"; N=8; for ((i = 0; i < ${#T[@]}; i += N)); do python3 -W ignore rooms.py "$O" "${T[@]:i:N}" | grep -c Saved; done
 # de stad op de achtergrond groeit mee: python3 uitzichten.py <map> haven-n1,haven-n2,haven-n3 (alle steden, thema's en stad0 tot stad3) en dan python3 pakuit.py <map>
+# avond en dag: ./licht.sh <map> en dan python3 paklicht.py <map>

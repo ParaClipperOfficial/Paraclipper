@@ -155,7 +155,7 @@ function upgradeSave() {
   if (!S.vak) { S.vak = 1; for (const st of [S.stock, ...Object.values(S.branch || {}).map(b => b.stock)]) for (const it of st) if (it.plek != null && it.shown && groepVan(it) === 'vitrine') it.plek += [0, 1, 1, -2][it.plek % 4]; }
   if (S.airNext == null) { S.airNext = 0; S.auc = null; }
   if (!S.halls) S.halls = {};
-  if (!S.staff) S.staff = {};
+  if (!S.staff) S.staff = {}; if (!S.ploeg) S.ploeg = {};
   if (!S.boss) { S.boss = {}; S.branch = {}; }
   if (S.gems == null) { S.gems = 0; S.own = { th: ['klassiek'], cat: ['rood'], fx: ['confetti'] }; S.use = { th: 'klassiek', cat: 'rood', fx: 'confetti' }; S.stores = ['thuis']; S.at = 'thuis'; }
   if (!S.inlog) S.inlog = { n: 0, d: '' };
@@ -168,6 +168,8 @@ function upgradeSave() {
   if (!S.ik.v) ikOpruimen();
   // vroeger was Sjors een hulp aan jouw toonbank; nu runt hij een van je andere winkels, of je krijgt zijn weekloon terug
   if (S.staff.hulp) { const k = unmanned()[0]; if (k) S.boss[k] = { who: 'sjors', due: S.staff.hulp }; else S.cash += BOSSES.sjors.pay; delete S.staff.hulp; }
+  // tot 11.6 liep je personeel met je mee; nu hoort iedereen bij de winkel waar jij stond
+  for (const k in S.staff) if (STAFF[k]) S.ploeg[S.at] = { ...S.ploeg[S.at], [k]: S.staff[k] }; S.staff = {};
   if (!S.verf) S.verf = {};
   if (!S.bouw) S.bouw = {};
   if (!S.loans) { S.loans = {}; for (const k in VROEGER) S.up[k] = VROEGER[k][S.up[k]] ?? S.up[k]; }

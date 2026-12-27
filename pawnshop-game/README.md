@@ -36,7 +36,9 @@ prijs niet weet, richt je etalage in, verbouw je winkels en los de schuld op tij
   - `versleep.js`: vaste plekken voor spullen, en twee seconden vasthouden om iets te verplaatsen
   - `praat.js`: wat mensen zeggen als je op ze tikt, per plek en per stad (`PRAAT`); een zin komt pas terug als de rest geweest is
   - `mob.js`: laat klanten en voorbijgangers lopen, kijken en praten; de vijftig personages staan in `FOLK` in `people.js`
-  - `staff.js`: personeel in je eigen winkel, weekloon, aangifte, en de beheerders (`BOSSES`) die je andere winkels runnen. Elke winkel heeft een eigen voorraad: `S.stock` waar jij staat, `S.branch` voor de rest
+  - `staff.js`: personeel per winkel (`S.ploeg[winkel]`), weekloon, aangifte, en de beheerders (`BOSSES`) die je andere winkels runnen. Elke winkel heeft een eigen voorraad: `S.stock` waar jij staat, `S.branch` voor de rest
+  - `ploeg.js`: waar je personeel staat (Vera achter de toonbank, Boris in de zaal, Kiki op straat, Gijs achter de werkbank), het venster van de werkbank en de bladzijde Personeel
+  - `daglicht.js`: dag en nacht. Dicht = avond, open = licht; in `NACHTSTAD` andersom. Beelden heten dan `...-nacht` of `...-dag`; de avondgeluiden per plek staan in `STILLE_` in `geluid.js`
   - Prijzen en niveaus staan boven in `engine.js`: `UPS` (ruimtes en gereedschap), `BOOKS` (kennis), `PANDEN` (de vijftien niveaus van je eerste winkel, `S.pand`), `STADBOUW` (de vier niveaus van een winkel in een andere stad, `S.bouw`), `STORES` (vijftien winkels), `PLUS` (het eigen voordeel van elke plek) en `LOANS` (de schuld bij elke nieuwe winkel). Verbouwen gaat met `verbouw`: het kost geld, geeft een schuld en kan pas weer als die weg is; `alsIn` rekent of tekent alsof je in een andere winkel of op een ander niveau staat. De winkelzaal wordt dieper met het aantal plekken (`maat` in `places.js`)
   - `places.js`: per niveau en per stad de mensen, hun kleding en wat ze zeggen
   - `themes.js`: thema's, katten, effecten en hun prijs in diamanten. Wat een kat oplevert staat in `b` en wordt met `kat()` toegepast; `GEMS` in `engine.js` bepaalt wat je verdient
@@ -45,6 +47,8 @@ prijs niet weet, richt je etalage in, verbouw je winkels en los de schuld op tij
   - `masks.js` + `items.py`: van tekening naar 3D-voorwerp (goud, staal, hout, stof)
   - `rooms.py`, `views3d.py`, `alles.sh`: de winkels, van binnen en van buiten; `plein.py`: bomen, bankjes en spullen op elke parkeerplaats; `garage.py`: de garage erachter met 1, 2 of 3 verdiepingen, voor elke winkel een eigen ontwerp (`parkeer:cairo:n2` = twee verdiepingen; de maten staan ook in `GARAGE` in `views.js`); `uitzichten.py`: wat je door het raam ziet; `stadgroei.py`: hoe die stad meegroeit met je winkel (`haven-n1` tot `-n3`), daarna met `python3 pakuit.py <map>` naar `web/img`; `meer.py`: de tweede reeks panden en steden; `bouw.py`: wat er bij een verbouwing bijkomt (zijvleugels, garage, betere opslag en zaal), als `-n1`, `-n2` en `-n3` achter de naam van een beeld; `graf.py`: gangen en schatkamers van de opgravingen
   - `mensen.py`: klanten met gezicht, haar, kleding en loophoudingen; `klein.py`: katten, veilingmeubels
+  - `licht.sh` en `paklicht.py`: dezelfde gevels, parkeerplaatsen en steden bij avond (`LICHT=nacht`) of bij dag (`LICHT=dag`)
+  - `werkbank.py`: de drie werkbanken in de opslag en de goudstaaf (via `reis.py`)
   - `speler.py` en `kapsel.py`: alle lagen van je eigen poppetje, van voren en van achteren, met haar en hoeden (`a-` = rug tot het middel voor achter de toonbank, `b-` = rug van top tot teen voor opgravingen; daarna `vlekjes.py`); `reis.py`: auto, boot, vliegtuig, kassa's (`kassa.py`: vijftien stuks, van messing tot aanraakscherm; `kassa-0` tot `kassa-14`, met een `a` erachter de achterkant voor de klant) en het hek van de parkeerplaats
   - `verf.py`: maakt van elke kamer één beeld met een doorzichtige muur (`-verf.webp`), waar het spel elke kleur uit `WALLS` achter legt. Eerst de maskers: `MASKER=1 python3 rooms.py <map> zaal:parijs:4.0 …`
   - `pak.py`: verkleint alles naar webp in `web/img`
@@ -90,5 +94,7 @@ Alle geluiden zijn echte opnames, bijgesneden en gemengd met `render/geluid.py`.
 | Losse motoren | LinCity-NG | CC BY-SA 2.0 |
 | Hond, knabbelen (schildpad) | OpenGameArt, via npm-pakket game-sound-effects | CC0 |
 | Koala, papegaai (kraai), hamster (muis), chinchilla (konijn) | Tux Paint Stamps | GPL-2 |
+| Uil en huilende hond in de verte | Freesound (FSD50K), via npm-pakket game-sound-effects | CC0 |
+| Kikker | Widelands | GPL-2 |
 
 De auto's op de parkeerplaats komen uit `render/autos.py`: `python3 autos.py <uitmap>`.

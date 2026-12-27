@@ -39,7 +39,7 @@ add('muziek', [
 add('sieraad', [
   ['medaillon', 'Victoriaans medaillon', 620, .12, 'Met een lok haar erin. Van wie weet niemand meer.', `<path d="M14 8Q22 40 50 42Q78 40 86 8" fill="none" stroke="#e0a52e" stroke-width="5"/>` + pt('M50 92Q14 68 20 50Q28 36 50 48Q72 36 80 50Q86 68 50 92Z', '#ffd23f') + pt('M50 92Q86 68 80 50Q72 36 50 48Q64 66 50 92Z', '#e0a52e') + ci(50, 63, 8, '#c2264f') + ci(47, 60, 2.500, '#fff')],
   ['deco', 'Art-decoarmband', 1450, .2, 'Danste in 1926 een hele nacht door.', el(50, 52, 42, 34, '#cfd6e6') + el(50, 48, 30, 21, '#7a88a4') + [[14, 58], [28, 74], [50, 82], [72, 74], [86, 58]].map(([x, y], i) => pt(`M${x} ${y - 9}L${x + 8} ${y}L${x} ${y + 9}L${x - 8} ${y}Z`, i % 2 ? '#1c1230' : '#5ee6a0')).join('')],
-  ['goudbaar', 'Goudbaar', 3800, .22, 'Zwaarder dan hij eruitziet. Tenzij hij nep is.', pt('M22 40H78L96 78H4Z', '#ffd23f') + pt('M4 78H96V88H4Z', '#a8701a') + pt('M30 24H86L78 40H22Z', '#ffe99a') + pt('M78 40L86 24L100 60L96 78Z', '#e0a52e') + ln('M34 54H66M30 65H70', '#a8701a', 4)]
+  ['goudbaar', 'Goudstaaf', 3800, .22, 'Zwaarder dan hij eruitziet. Tenzij hij nep is.', pt('M22 40H78L96 78H4Z', '#ffd23f') + pt('M4 78H96V88H4Z', '#a8701a') + pt('M30 24H86L78 40H22Z', '#ffe99a') + pt('M78 40L86 24L100 60L96 78Z', '#e0a52e') + ln('M34 54H66M30 65H70', '#a8701a', 4)]
 ]);
 add('horloge', [
   ['digitaal', 'Digitaal horloge uit de jaren 80', 95, 0, 'Met rekenmachine. Jij was de koning van de klas.', re(36, 2, 28, 96, '#3b3550', 4) + re(20, 22, 60, 56, '#59617a', 8) + re(26, 28, 48, 20, '#b6e3a0', 2) + ln('M34 33V43M42 33V43M54 33V43M62 33H68V38H62V43H68', INK, 3) + [54, 63].map(y => [30, 41, 52, 63].map(x => re(x, y, 7, 6, x > 60 ? '#ff5a4f' : '#fff', 1)).join('')).join('')],

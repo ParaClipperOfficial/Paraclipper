@@ -48,8 +48,14 @@ const GIDS = () => [
     tl('Elke verbouwing en elke extra winkel geeft faam, en met meer faam komen er zeldzamere spullen langs.'),
     tl`Elke nieuwe winkel heeft een eigen schuld, die je binnen ${LOANDAYS} dagen aflost. Lukt dat niet, dan neemt de bank de winkel terug.`,
     tl('Je staat zelf altijd in één winkel. De andere zijn dicht, tenzij er een beheerder is.')]],
+  ['nacht', tl('Dag en nacht'), [
+    tl('Is je winkel dicht, dan is het buiten avond. Laat je de eerste klant binnen, dan wordt het licht. In Tokio en Las Vegas is het andersom: daar ga je open als het donker is.'),
+    tl('Na sluitingstijd is het stil op straat. Je ziet andere mensen, er rent weleens een hond voorbij en elke stad heeft zijn eigen avondgeluiden.')]],
   ['team', tl('Personeel en beheerders'), [
-    tl('Personeel helpt in de winkel waar jij staat: een expert, een bewaker, een restaurateur en een reclamemaker.'),
+    tl('Personeel huur je per winkel apart in, als je er zelf bent. Wie je ergens inhuurt, werkt alleen daar en blijft er ook als jij weggaat.'),
+    tl`${staffName('expert')} staat naast jou achter de toonbank, ${staffName('wacht')} bewaakt de winkelzaal, ${staffName('promo')} deelt op straat flyers uit en ${staffName('klus')} staat achter de werkbank.`,
+    tl('Tik in de opslag op de werkbank om spullen op te knappen. Met een restaurateur kan dat vaker en voor de halve prijs.'),
+    tl('In een winkel met een beheerder helpt je personeel ook mee: betere keuring, meer klanten, opgeknapte spullen en minder dieven.'),
     tl('Een beheerder koopt en verkoopt voor jou in een andere winkel. Je kiest zelf wie waar staat. Neem je een winkel over, dan past die beheerder op de winkel die jij verlaat.'),
     tl('Je betaalt elke week loon. Is er geen geld, dan vertrekken ze.')]],
   ['plane', tl('Veilingen'), [

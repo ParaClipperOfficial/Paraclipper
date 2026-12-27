@@ -6,6 +6,9 @@ const PRAAT = {
   groei: [tl('Wat is de winkel groot geworden!'), tl('Sinds jij hier zit, bouwen ze overal.'), tl('Die lampjes staan de buurt goed.')],
   ballon: [tl('Kijk, een luchtballon!'), tl('Ik herken de buurt bijna niet meer.')],
   vuur: [tl('Vuurwerk! Is er iemand jarig?'), tl('Een rode loper! Voor mij?')],
+  nacht: [tl('Goedenavond!'), tl('Jij bent ook nog laat op.'), tl('Wat is het stil op straat.'), tl('Kijk eens, zoveel sterren.'), tl('Ik loop nog een rondje voor het slapen.'), tl('Zag jij die hond ook rennen?'), tl('Nachtdienst. Iemand moet het doen.'), tl('Morgen kom ik terug als je open bent.')],
+  uitslapen: [tl('Overdag is het hier zo rustig.'), tl('De stad slaapt nog uit.'), tl('Vanavond ga je weer open, toch?'), tl('Wat een licht. Waar is mijn zonnebril?')],
+  flyer: [tl('Een flyer? Leuk, dank je!'), tl('Oh, daar ga ik eens kijken.'), tl('Tien procent korting? Nee? Jammer.'), tl('Dank je wel!')],
   dicht: [tl('Ben je al open?'), tl('Ik wacht wel even tot je opengaat.')],
   leeg: [tl('Je etalage is leeg! Alles verkocht?')],
   expert: [tl('Mag ik mijn loep even terug?'), tl('Vervalsers worden steeds slimmer. Ik ook.'), tl('Dit is minstens honderd jaar oud.'), tl('Altijd eerst de achterkant bekijken.')],
@@ -38,5 +41,7 @@ function praatHier(waar) {
   const f = stadFase(), hier = PRAAT[S.at] || [], groei = [...(f ? PRAAT.groei : []), ...(f > 1 ? PRAAT.ballon : []), ...(f > 2 ? PRAAT.vuur : [])];
   if (waar === 'zaal') return [...(talk('chat') || []), ...CHAT, ...PRAAT.zaal, ...hier, ...(f ? PRAAT.groei.slice(0, 1) : [])];
   if (waar === 'parkeer' && lot().length) return [...CHAT3, ...PRAAT.auto, ...(f ? PRAAT.groei.slice(1) : [])];
-  return [...(talk('chat2') || []), ...CHAT2, ...PRAAT.straat, ...hier, ...groei, ...(isOpen() ? [] : PRAAT.dicht), ...(opPlek('vitrine').length ? [] : PRAAT.leeg)];
+  const overdag = [tl('Goedemorgen!'), tl('Lekker weertje, hè?')], straat = donker() ? CHAT2.filter(z => !overdag.includes(z)) : CHAT2;
+  if (!isOpen()) return [...(donker() ? PRAAT.nacht : PRAAT.uitslapen), ...PRAAT.dicht, ...hier, ...(opPlek('vitrine').length ? [] : PRAAT.leeg)];
+  return [...(talk('chat2') || []), ...straat, ...PRAAT.straat, ...hier, ...groei, ...(opPlek('vitrine').length ? [] : PRAAT.leeg)];
 }

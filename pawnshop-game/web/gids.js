@@ -84,6 +84,7 @@ const GIDS = () => [
     tl('Posters koop je ook in de shop. Elke winkel heeft vijf posterplekken: achter de kassa, twee rechts bij de vitrine en aan elke kant van de deur een. Tik in de winkelzaal op zo\'n plek om een poster op te hangen.'),
     tl`Elk dier heeft een eigen voordeel en gaat tot niveau ${DIERTOP}. Er helpt één dier tegelijk.`,
     tl('Je maakt ook je eigen poppetje, met kleding en hoeden.'),
+    tl`De naam van je zaak kies je als je een nieuw spel begint. Wijzigen kan één keer per maand gratis. Vaker kost ${NAAMPRIJS} diamanten.`,
     tl('Begin je opnieuw, dan houd je je diamanten, stijl, dieren en poppetje.')]]
 ];
 const weekRegel = () => tl`Per week zijn ${WEEKGRATIS} veilingen en ${WEEKGRATIS} opgravingen gratis. Daarna kost elke keer diamanten: eerst ${WEEKSTAP}, oplopend tot ${WEEKTOP}. Op maandag begin je weer opnieuw.`;

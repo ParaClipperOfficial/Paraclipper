@@ -411,15 +411,23 @@ function phase() {
   if (cls === 'reveal') setTimeout(() => { const e = $('count'); if (!e) return; const w = worth(it); tween(e, 0, w, 900, () => { const v = $('verdict'); if (!v) return; v.classList.add('on'); if (w > it.paid) { sound('great'); confetti(innerWidth / 2, innerHeight * .3, w > it.paid * 1.8 ? 60 : 26); buzz(40); } else sound('gone'); }); }, calm ? 0 : 450);
 }
 /** De speler geeft zijn eigen zaak een naam. Die komt op de gevel, het titelscherm en het bord in de zaal. */
-function askName() {
-  modal(`<h1>${tl`Hoe heet jouw pandjeshuis?`}</h1><p>${tl`Deze naam komt op je gevel te staan.`}</p><div class="gevelbord"><b id="naambord">${esc(upper(myShop()))}</b></div><input id="naam" type="text" maxlength="${NAMEMAX}" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="${tl`Naam van je zaak`}" value="${esc(zaak)}">${btn('naamok', tl('Zet op de gevel'), { c: 'main wide' })}${shopNamed() ? btn('close', tl('Terug'), { c: 'alt wide' }) : ''}`, 'naamvenster');
-  const e = $('naam'); fitName(); e.focus(); e.select();
+/** Je naam wijzigen is één keer per maand gratis; daartussen kost het diamanten. S.naamDag is de laatste gratis keuze. */
+const NAAMPRIJS = 25;
+function naamVrij() {
+  if (!shopNamed() || !S.naamDag) return null; if (S.naamDag > vandaag()) S.naamDag = vandaag(); // de klok van de telefoon is teruggezet
+  const [j, m, d] = S.naamDag.split('-').map(Number), v = new Date(j, m, Math.min(d, new Date(j, m + 1, 0).getDate())); return datumTekst(v) > vandaag() ? v : null;
+}
+function askName(oud = zaak) {
+  const v = naamVrij(), mis = v ? NAAMPRIJS - S.gems : 0;
+  modal(`<h1>${tl`Hoe heet jouw pandjeshuis?`}</h1><p>${v ? tl`Vanaf ${v.toLocaleDateString(LANG, { day: 'numeric', month: 'long' })} kun je de naam weer gratis wijzigen. Eerder kost het ${NAAMPRIJS} diamanten.` : tl`Deze naam komt op je gevel te staan. Daarna kun je hem één keer per maand gratis wijzigen. Vaker kost ${NAAMPRIJS} diamanten.`}</p><div class="gevelbord"><b id="naambord">${esc(upper(oud || myShop()))}</b></div><input id="naam" type="text" maxlength="${NAMEMAX}" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="${tl`Naam van je zaak`}" value="${esc(oud)}">${v ? gemMis(mis) + btn('naamok', tl`Wijzig voor ${gemTekst(NAAMPRIJS)}`, { c: 'main wide', off: mis > 0 }) : btn('naamok', tl('Zet op de gevel'), { c: 'main wide' })}${shopNamed() ? btn('close', tl('Terug'), { c: 'alt wide' }) : ''}`, 'naamvenster');
+  const e = $('naam'); fitName(); if (mis <= 0) { e.focus(); e.select(); }
 }
 /** Brede letters krimpen op het voorbeeldbord, zodat de hele naam zichtbaar blijft. */
 function fitName() { const b = $('naambord'); b.style.fontSize = ''; const k = b.clientWidth / b.scrollWidth; if (k < 1) b.style.fontSize = `${parseFloat(getComputedStyle(b).fontSize) * k * .97}px`; }
 function setName() {
   const e = $('naam'), n = cleanName(e.value); if (!n) { e.classList.remove('mis'); void e.offsetWidth; e.classList.add('mis'); e.focus(); return; }
-  const had = shopNamed(); saveName(n); modal(''); $('home').innerHTML = ''; if (home && !had) home = false; // wie de naam op de voorpagina wijzigt, blijft daar
+  const had = shopNamed(); if (n !== zaak) { if (naamVrij()) { if (S.gems < NAAMPRIJS) return; S.gems -= NAAMPRIJS; } else S.naamDag = vandaag(); }
+  saveName(n); modal(''); $('home').innerHTML = ''; if (home && !had) home = false; // wie de naam op de voorpagina wijzigt, blijft daar
   sound('bell'); render(true);
 }
 const langMenu = () => modal(`<h1>${tl`Kies je taal`}</h1><div class="talen">${Object.entries(LANGS).map(([k, n]) => btn('taal', n, { v: k, c: k === LANG ? 'main' : 'alt' })).join('')}</div>${btn('close', tl('Terug'), { c: 'wide' })}`);
@@ -467,7 +475,7 @@ const ACT = {
   ikoog() { S.ik.weg = S.ik.weg ? 0 : 1; sound('tap'); toast(S.ik.weg ? tl('Je poppetje is nu verborgen aan de toonbank.') : tl('Je poppetje staat nu aan de toonbank.')); render(true); return 1; }, ik(v) { ikKies(v); sound('tap'); render(true); return 1; }, ikblad(v) { ikBlad = v; render(true); const r = document.querySelector('#modal .sheet'); if (r) r.scrollTop = 0; return 1; }, ikklaar() { if (ikBewaar()) { sound('great'); toast(tl('Je poppetje staat achter de toonbank.')); if (kind === 'ik' && tab === 'style') tab = 'shop'; look = 'zaal'; } }, ikkoop() { if (ikKoop()) { sound('great'); confetti(innerWidth / 2, innerHeight * .4, 40); toast(tl('Je poppetje staat achter de toonbank.')); } render(true); return 1; },
   inlog() { const p = inlogPak(); if (p) { sound('great'); confetti(innerWidth / 2, innerHeight * .35, 40); toast(tl`Diamanten erbij: ${p}`); } },
   blad(v) { blad = v; open = null; }, group(v) { group = v; }, leaf(v) { leaf[group] = v; }, cities() { return openLeaf('plek', 'winkels'); }, team() { return openLeaf('team', 'personeel'); },
-  shopblad(v) { shopBlad = v; }, diamant() { modal(''); tab = 'style'; shopBlad = 'diamant'; },
+  shopblad(v) { shopBlad = v; }, diamant() { modal(''); home = false; tab = 'style'; shopBlad = 'diamant'; },
   naar(v) { return openLeaf(...v.split(':')); },
   tip() { S.tip = 0; return openLeaf('team', 'beheerders'); },
   bosspick(v) { const M = bossOf(v), l = bossRang().filter(b => b.who !== (S.boss[v] || {}).who); modal(`<h1>${tl`Wie runt ${esc(storeName(v))}?`}</h1>${M ? `<p>${tl`Nu staat ${M.F.name} hier. Kies iemand anders, dan ruilen ze van winkel.`}</p>` : ''}${l.length ? `<h2>${tl`Al in dienst`}</h2><div class="archs">${l.map(b => `<button type="button" class="arch" data-a="bossto" data-v="${b.who}:${v}">${kopKlein(BOSSES[b.who].F)}<span><b>${BOSSES[b.who].F.name}, ${low(BOSSES[b.who].n)}</b><small>${tl`Runt ${esc(storeName(postOf(b.who)))}.`} ${tl`${BOSSES[b.who].cust} klanten per dag`}</small></span></button>`).join('')}</div>` : M ? `<p>${tl`Je hebt nog geen andere beheerder om mee te ruilen.`}</p>` : ''}${M ? '' : `<h2>${tl`Nieuw inhuren`}</h2><p>${tl`De eerste week betaal je meteen.`}</p><div class="panden">${bossCards(v) || `<p>${tl`Alle beheerders hebben al een winkel.`}</p>`}</div>`}${btn('close', tl('Terug'), { c: 'alt wide' })}`, 'keus'); return 1; },
@@ -522,7 +530,7 @@ const ACT = {
   look(v) { const h = S.album[v]; modal(`<div class="rays${h ? '' : ' dark'}" style="--c:${RARE[rarity(v)].c}"><i></i>${pic(v, 'pop')}</div><div class="chips mid">${chip(RARE[rarity(v)].n, RARE[rarity(v)].c)}${chip(CATS[ITEMS[v].cat].n, '#fff')}</div><h1>${h ? ITEMS[v].n : tl('Nog niet ontdekt')}</h1><p>${h ? tl`${INFO[v]} Jouw beste exemplaar was ${eur(h)} waard.` : tl('Koop een echt exemplaar om dit plaatje vrij te spelen.')}</p><p class="where">${whereTo(v)}</p>${btn('close', tl('Terug'), { c: 'main wide' })}`, 'reveal'); return 1; },
   help() { modal(gidsHtml()); return 1; }, bronnen() { modal(`<h1>${tl`Makers van de geluiden`}</h1><p>${KLANKBRON}</p>${btn('close', tl('Terug'), { c: 'main wide' })}`); return 1; },
   restart() { modal(`<h1>${tl`Opnieuw beginnen?`}</h1><p>${tl`Je huidige winkel gaat verloren.`}</p><div class="row">${btn('close', tl('Doorspelen'), { c: 'main' })}${btn('fresh', tl('Nieuw spel'), { c: 'bad' })}</div>`); return 1; },
-  close() { modal(''); return 1; }, fresh() { newGame(); ikPas = null; ikBlad = 'lijf'; tab = 'shop'; amountFor = ''; reveal_ = null; loot = null; $('main').innerHTML = $('home').innerHTML = ''; }
+  close() { modal(''); return 1; }, fresh() { newGame(); ikPas = null; ikBlad = 'lijf'; tab = 'shop'; amountFor = ''; reveal_ = null; loot = null; $('main').innerHTML = $('home').innerHTML = ''; const oud = zaak; saveName(''); home = true; modal(''); render(); askName(oud); return 1; } // een nieuw spel begint met een naam kiezen
 };
 function setAmount(n) { const s = $('slide'); amount = Math.max(0, Math.min(+s.max, n)); s.value = amount; $('amt').textContent = eur(amount); hint(); }
 document.addEventListener('click', e => {

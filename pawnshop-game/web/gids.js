@@ -65,6 +65,7 @@ const GIDS = () => [
   ['album', tl('Album en museumkast'), [
     tl`Er zijn ${Object.keys(ITEMS).length} verschillende spullen, van gewoon tot legendarisch. Elk echt stuk dat je krijgt, komt in je album.`,
     tl('Bij 10 en 25 stuks van een soort, en bij een volle soort, krijg je geld en diamanten.'),
+    tl('In het album staan de soorten op alfabet. Met het zoekveld vind je een spul of een hele soort. Wat je nog niet hebt, blijft een schaduw met vraagtekens.'),
     tl('Bij spullen die in het museum mogen, staat museumstuk. Tik erop en je ziet de knop voor je museumkast. In de museumkast zelf zie je ook wat er nu in kan.'),
     tl`Zet echte artefacten en opgravingen in je museumkast. Elk stuk laat alle kopers meer betalen, tot ${MUSEUMMAX} stuks.`]],
   ['', tl('Diamanten, dieren en stijl'), [

@@ -333,11 +333,31 @@ function peek(k) {
 }
 /** Welke soorten in het album opengeklapt zijn; blijft bewaard in het spel. */
 const openSoort = () => S.soorten || [];
-function album() {
+/** Soorten op alfabet; binnen een soort eerst wat je hebt op alfabet, daarna wat je nog mist. */
+const opNaam = (a, b) => a.localeCompare(b, LANG), soortenAZ = () => Object.entries(CATS).sort((a, b) => opNaam(a[1].n, b[1].n));
+const plakAZ = ids => [...ids.filter(i => S.album[i]).sort((a, b) => opNaam(ITEMS[a].n, ITEMS[b].n)), ...ids.filter(i => !S.album[i])];
+const plakkers = ids => `<div class="stickers">${plakAZ(ids).map(i => `<button type="button" id="al-${i}" data-a="look" data-v="${i}" class="${S.album[i] ? 'has' : ''}" style="--c:${RARE[rarity(i)].c}">${pic(i)}<span>${S.album[i] ? ITEMS[i].n : '???'}</span></button>`).join('')}</div>`;
+let albumZoek = '';
+/** Zonder hoofdletters en accenten, zodat 'poezie' ook 'Poëzie' vindt. */
+const kaal = t => t.toLocaleLowerCase(LANG).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+function albumLijst() {
+  const w = kaal(albumZoek).split(/\s+/).filter(Boolean), past = t => w.every(q => kaal(t).includes(q));
+  const teller = ids => `<small>${ids.filter(i => S.album[i]).length}/${ids.length}</small>`;
+  if (w.length) {
+    const l = soortenAZ().map(([k, c]) => [k, c, past(c.n) ? BYCAT[k] : BYCAT[k].filter(i => past(ITEMS[i].n))]).filter(q => q[2].length);
+    return l.length ? l.map(([k, c, ids], j) => `<section class="page set s${j % 4}"><h2 class="zoekkop"><span>${c.n}</span>${teller(ids)}</h2>${plakkers(ids)}</section>`).join('') : `<section class="page"><p>${tl('Niets gevonden. Probeer een ander woord.')}</p></section>`;
+  }
   const alles = openSoort().length === Object.keys(CATS).length;
-  const all = Object.keys(ITEMS), n = all.filter(i => S.album[i]).length;
-  return `<section class="page"><h1>${tl`Album`} <small>${n}/${all.length}</small></h1><p>${tl`Elk echt stuk dat je koopt komt in je album. Bij ${10} stuks van een soort krijg je ${eur(SOORTBONUS[10][0])}, bij ${25} stuks ${eur(SOORTBONUS[25][0])}. Een volle soort levert ${eur(SETBONUS)} op.`}</p>${btn('soorten', alles ? tl('Alles inklappen') : tl('Alles openklappen'), { v: alles ? '' : 'alle', c: 'alt' })}</section>${Object.entries(CATS).map(([k, c], j) => { const ids = BYCAT[k], have = ids.filter(i => S.album[i]).length; const op = openSoort().includes(k); return `<section class="page set s${j % 4}${op ? '' : ' klein'}"><h2><button type="button" class="klap" id="so-${k}" data-a="soort" data-v="${k}" aria-expanded="${op}"><span>${c.n}</span><small>${have}/${ids.length}</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>${op ? `<div class="stickers">${ids.map(i => `<button type="button" id="al-${i}" data-a="look" data-v="${i}" class="${S.album[i] ? 'has' : ''}" style="--c:${RARE[rarity(i)].c}">${pic(i)}<span>${S.album[i] ? ITEMS[i].n : '???'}</span></button>`).join('')}</div>` : ''}</section>`; }).join('')}`;
+  return `<section class="page allesknop">${btn('soorten', alles ? tl('Alles inklappen') : tl('Alles openklappen'), { v: alles ? '' : 'alle', c: 'alt' })}</section>${soortenAZ().map(([k, c], j) => { const ids = BYCAT[k], op = openSoort().includes(k); return `<section class="page set s${j % 4}${op ? '' : ' klein'}"><h2><button type="button" class="klap" id="so-${k}" data-a="soort" data-v="${k}" aria-expanded="${op}"><span>${c.n}</span>${teller(ids)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>${op ? plakkers(ids) : ''}</section>`; }).join('')}`;
 }
+function album() {
+  const all = Object.keys(ITEMS), n = all.filter(i => S.album[i]).length;
+  return `<section class="page"><h1>${tl`Album`} <small>${n}/${all.length}</small></h1><p>${tl`Elk echt stuk dat je koopt komt in je album. Bij ${10} stuks van een soort krijg je ${eur(SOORTBONUS[10][0])}, bij ${25} stuks ${eur(SOORTBONUS[25][0])}. Een volle soort levert ${eur(SETBONUS)} op.`}</p></section>
+    <div class="zoekbalk" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13M15.500 15.500L20 20" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg><input id="zoek" type="text" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="${tl('Zoek in je album')}" aria-label="${tl('Zoek in je album')}" value="${esc(albumZoek)}"><button type="button" id="zoekweg" data-a="zoekweg" aria-label="${tl('Wissen')}"${albumZoek ? '' : ' hidden'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+    <div id="albumlijst" aria-live="off">${albumLijst()}</div>`;
+}
+/** Alleen de lijst verversen, zodat het toetsenbord open blijft terwijl je typt. */
+function zoekAlbum(t) { albumZoek = t; $('zoekweg').hidden = !t; $('albumlijst').innerHTML = albumLijst(); const m = $('main'), b = document.querySelector('.zoekbalk'), top = b.previousElementSibling.offsetHeight; if (t || m.scrollTop > top) m.scrollTop = top; }
 /** De schuld van een winkel in een andere stad. */
 /** Voorbeeld van de geverfde zaal, zonder mensen en spullen. */
 const verfSvg = (k = verfNu()) => { const z = zaalDiep(), x = 200 - 100 / z, y = 138 - 68 / z, g = [x, y, 200 / z, (FL + 17) * 4 / z]; return `<svg viewBox="20 -30 360 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${tl`Kleur van de winkel`}">${DARK}<rect x="${x}" y="${y}" width="${g[2]}" height="${g[3]}" fill="#bfe3ee"/>${verf(g, k)}${shot(`zaal-${skinOf()}-${z.toFixed(1)}${fnaam()}${k === 'eigen' ? '' : '-verf'}`)}</svg>`; };
@@ -426,6 +446,7 @@ function finish() {
 }
 const ACT = {
   wereld(v) { wereldOpen(v); return 1; }, wwinkel(v) { wereldDicht(); home = false; return ACT.store(v); }, wgraaf(v) { wereldDicht(); if (home) { home = false; render(); } graafVraag(v); return 1; },
+  zoekweg() { $('zoek').value = ''; zoekAlbum(''); $('zoek').focus({ preventScroll: true }); return 1; },
   soort(v) { const o = openSoort(); S.soorten = o.includes(v) ? o.filter(k => k !== v) : [...o, v]; sound('tap'); render(true); return 1; }, soorten(v) { S.soorten = v ? Object.keys(CATS) : []; sound('tap'); render(true); return 1; },
   kind(v) { kind = v; ikPas = null; }, sterker(v) { if (!dierBeter(v)) return; toast(tl`${STYLES.cat[v].n} is nu niveau ${dierNiv(v)}!`); sound('great'); confetti(innerWidth / 2, innerHeight * .4, 40); render(true); peek(v); dierRoept(v, .9); return 1; }, peek(v) { peek(v); return 1; }, wear(v) { const had = S.own[kind].includes(v); if (style(kind, v)) { modal(''); toast(tl`${STYLES[kind][v].n} staat klaar!`); sound(had ? 'magic' : 'great'); if (kind === 'cat') setTimeout(() => dierRoept(v, .9), 500); if (!had) confetti(innerWidth / 2, innerHeight * .4, 40); if (kind === 'th') tab = 'shop'; } },
   store(v) { naReis = ''; const had = S.stores.includes(v), van = S.at, vrij = (S.boss[v] || {}).who; if (!store(v)) return; tab = 'shop'; const op = reis(van, v); render(); op.then(() => { const M = bossOf(van); if (vrij && M && S.stores.length > 2) { sound('bell'); modal(`<h1>${tl`Jij staat nu zelf in ${esc(storeName(v))}`}</h1><p>${tl`${M.F.name} werkte hier en heeft een nieuwe winkel nodig. Waar moet ${M.F.name} heen?`}</p>${bossWaar(vrij, winkelRang())}`, 'keus'); return; } toast(M ? tl`${M.F.name} past nu op ${storeName(van)}.` : had ? tl`Welkom terug in: ${STORES[v].city}.` : tl`${STORES[v].n} is van jou!`); sound(had ? 'bell' : 'great'); if (!had) confetti(innerWidth / 2, innerHeight * .4, 60); bouwNaReis(); }); return 1; }, bouwreis(v) { modal(''); ACT.store(v); naReis = v; return 1; },
@@ -455,7 +476,7 @@ const ACT = {
   graafga(v) { const van = S.at; if (!graafStart(v, plan.team, plan.begin)) return; modal(''); save(); reis(van, v).then(() => { tab = 'graaf'; sound('bell'); render(); }); return 1; },
   graafhuis() { const u = graafThuis(); if (!u) return; tab = 'shop'; look = 'buiten'; save(); reis(u.site, S.at).then(() => { if (u.ids.length) loot = { t: tl('Dit bracht je mee:'), ids: u.ids, paid: u.paid }; render(); }); return 1; },
   unpack(v) { const it = byId(v), paid = it.paid; loot = { t: tl('Uit het pakje...'), ids: openPack(it).map(i => i.uid), paid }; open = null; }, unloot() { loot = null; },
-  play() { if (!shopNamed()) { askName(); return 1; } home = false; sound('bell'); }, naam() { askName(); return 1; }, naamok() { setName(); return 1; }, talen() { langMenu(); return 1; }, taal(v) { save(); setLang(v); return 1; }, mute() { muted = !muted; try { localStorage.setItem('lommerd-stil', muted ? '1' : ''); } catch (e) { /* mag ontbreken */ } }, tab(v) { tab = v; shopBlad = 'stijl'; if (v === 'stock' && !showcase().length && storage().length) blad = 'opslag'; open = null; },
+  play() { if (!shopNamed()) { askName(); return 1; } home = false; sound('bell'); }, naam() { askName(); return 1; }, naamok() { setName(); return 1; }, talen() { langMenu(); return 1; }, taal(v) { save(); setLang(v); return 1; }, mute() { muted = !muted; try { localStorage.setItem('lommerd-stil', muted ? '1' : ''); } catch (e) { /* mag ontbreken */ } }, tab(v) { tab = v; shopBlad = 'stijl'; albumZoek = ''; if (v === 'stock' && !showcase().length && storage().length) blad = 'opslag'; open = null; },
   next() {
     const go = () => { nextCustomer(); if (S.c) deurbel(); render(); };
     if (S.c && !S.c.mee) mobLeave(S.c.p);
@@ -500,7 +521,8 @@ document.addEventListener('click', e => {
   render(['open', 'repair', 'show', 'hide', 'tagup', 'tagdown', 'paint', 'auction', 'upgrade', 'book', 'museum', 'pay', 'payloan', 'mute', 'dump'].includes(a));
   if (S.c && S.c === c && S.c.done && !was) finish();
 });
-document.addEventListener('input', e => { if (e.target.id === 'naam') { $('naambord').textContent = upper(cleanName(e.target.value) || tl('Pandjeshuis')); fitName(); } if (e.target.id === 'slide') { amount = +e.target.value; $('amt').textContent = eur(amount); hint(); } });
+document.addEventListener('keydown', e => { if (e.target.id === 'zoek' && e.key === 'Enter') e.target.blur(); });
+document.addEventListener('input', e => { if (e.target.id === 'naam') { $('naambord').textContent = upper(cleanName(e.target.value) || tl('Pandjeshuis')); fitName(); } if (e.target.id === 'zoek') zoekAlbum(e.target.value); if (e.target.id === 'slide') { amount = +e.target.value; $('amt').textContent = eur(amount); hint(); } });
 function start(d) {
   let old = d && d.S; if (old) { tab = d.tab; muted = d.muted; home = !!d.home; }
   if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* geen opgeslagen spel */ }

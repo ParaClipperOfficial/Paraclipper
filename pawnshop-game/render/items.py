@@ -6,8 +6,8 @@ from scipy import ndimage as nd
 SRC, OUT = sys.argv[1:3]; ids = sys.argv[3].split(',') if len(sys.argv) > 3 and sys.argv[3] else sorted(f[:-5] for f in os.listdir(SRC) if f.endswith('.json'))
 N, G, SIZE, SPP = 384, 260, 288, 20
 Image.MAX_IMAGE_PIXELS = None
-METAL = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende', 'muziek', 'kunst', 'gereed', 'vlieg', 'spul', 'elektro', 'bagage', 'opgraving', 'speel', 'sport', 'film', 'mode', 'drank', 'ruimte', 'boek', 'stad', 'wonder'}
-GOLDCAT = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende', 'muziek', 'kunst', 'opgraving', 'sport', 'film', 'mode', 'drank', 'ruimte', 'boek', 'stad', 'wonder'}
+METAL = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende', 'muziek', 'kunst', 'gereed', 'vlieg', 'spul', 'elektro', 'bagage', 'opgraving', 'speel', 'sport', 'film', 'mode', 'drank', 'ruimte', 'boek', 'stad', 'wonder', 'zee'}
+GOLDCAT = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende', 'muziek', 'kunst', 'opgraving', 'sport', 'film', 'mode', 'drank', 'ruimte', 'boek', 'stad', 'wonder', 'zee'}
 LEATHER = {'horloge', 'sieraad', 'bagage', 'vlieg', 'mode', 'boek'}; CLOTH = {'shirt', 'sok', 'teddy', 'trouwjurk', 'pophandschoen', 'mascotte', 'zwemvest', 'jack', 'nekkussen', 'gordel', 'parachute', 'pet', 'bandje', 'mo_sjaal', 'mo_kimono', 'mo_keizer', 'mo_showpak', 'mo_tiarabruid', 'st_fiets', 'fi_vampier', 'fi_jurk', 'fi_hoed', 'fi_mummie', 'fi_pruik', 'sp_beer1903', 'sp_aapje', 'ru_pak', 'ru_vlag', 'ru_parachute', 'ru_embleem', 'x_istanbul2', 'x_londen2', 'x_lasvegas1'}
 FLAT = {'affiche', 'contract', 'honkbal', 'postzegel', 'vkaart', 'graffiti', 'booster', 'lp', 'kaart', 'spuugzakje', 'labelvlucht', 'mozaiek', 'shirt', 'reisgids', 'fi_poster', 'fi_kaartje', 'fi_schrijf', 'bo_ansicht', 'bo_toneel', 'ru_kaart', 'x_cairo1', 'r_mozaiek', 'wo_kaart'}
 PEOPLE = {'kabouter', 'poes', 'teddy', 'mascotte', 'e_buste', 'sp_pop', 'sp_matroes', 'x_haven3', 'fi_pruik', 'x_tokio1', 'e_shabti'}
@@ -30,6 +30,9 @@ NOGOLD |= {'x_athene4', 'n_geel'}; HIDE |= {'x_sydney4'}; CLEAR = {'n_cognac', '
 STONE |= set('gs_bal gs_vuur gs_kalender gs_kompas gm_kalender gm_vleermuis gr_venus gr_lampje gs_schaaltje gm_mais gm_vaas gj_urn gj_ratel gv_drakenei gm_bal ge_sfinx'.split()); FLAT |= {'gr_dolfijn', 'gm_boek', 'gz_kaart'}; PEOPLE |= {'gj_slinger'}
 NOGOLD |= set('gs_gewei gs_hond gr_olifant gm_inkt gv_schaats gs_barnsteen gs_vuur gm_mais gj_ratel gm_vaas gj_papegaai gr_lampje gs_schaaltje gj_urn gm_boek gj_kano gj_kompas gj_pijl ge_sfinx gj_schild'.split()); COPPER |= {'gz_helm', 'gj_toren'}; HIDE |= {'gj_kompas', 'gm_bal'}; CLEAR |= {'gs_kristal', 'gm_schedel'}
 WARM += tuple('gr_ gv_schaats gs_gewei gs_hond gs_schaaltje gs_kroonherder gs_dolk gj_ gm_ ge_ gz_'.split())
+# de containervondsten van items9.js
+STONE |= {'co_moai', 'co_boeddha', 'co_ijsbeer'}; CLOTH |= {'co_koffie', 'co_vlieger', 'co_tapijt', 'co_duik'}; PEOPLE |= {'co_voetbal'}; COPPER |= {'co_espresso', 'co_gong', 'co_bel', 'co_duik'}; WARM += ('co_',)
+NOGOLD |= set('co_vlieger co_sinaas co_giraf co_koi co_slang co_pauw co_koffie co_fris co_tiki co_schild co_leeuw co_mate co_scherm'.split())
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 def rgb(h):
     h = h.lstrip('#'); h = ''.join(x * 2 for x in h) if len(h) == 3 else h[:6]; return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])

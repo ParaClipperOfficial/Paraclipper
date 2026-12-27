@@ -64,10 +64,22 @@ const GIDS = () => [
     tl('Veilingen gaan open als de schuld bij meneer Krook is afgelost. In vier zalen bied je tegen drie rivalen, één zaal per dag.'),
     tl('Iedereen mag op elk moment bieden, jij ook. Blijft het stil, dan telt de veilingmeester: eenmaal, andermaal, verkocht.'),
     tl('In een dichte tas kun je tegen betaling eerst kijken.'),
+    tl('Zelf iets verkopen? Tik bij je spullen op Naar de veiling. Je kiest een laagste prijs: hoe lager, hoe meer bieders. Haalt het die prijs niet, dan krijg je het terug.'),
+    tl`In de zaal prijs je het zelf aan. Elke zin werkt één keer, en alleen bij bieders die daar gevoelig voor zijn. De zaal kost ${VEILKOST * 100}% van de waarde. Vannacht laten veilen is gratis, maar brengt meestal iets minder op.`,
+    weekRegel()]],
+  ['hangslot', tl('Vrijspelen'), [
+    tl('Winkels, veilingzalen, havens en vindplaatsen speel je vrij. Op elke kaart die nog dicht is, zie je welke doelen je moet halen en hoe ver je bent.'),
+    tl('Doelen zijn bijvoorbeeld: genoeg spullen verkopen, winkels bezitten, je schuld aflossen, veilingen winnen of diep genoeg graven.'),
+    tl('Alle doelen op een rij vind je bij Uitbreiden, onder Op pad. Wat je hebt vrijgespeeld, blijft altijd open.')]],
+  ['doos', tl('Containers in de haven'), [
+    tl`In vier havens worden hele containers geveild: ${Object.values(HAVENS).map(h => h.n).join(', ')}. Je vindt ze bij Uitbreiden, onder Op pad. Per bezoek zijn er ${KAVELS} containers.`,
+    tl`Knip het slot door en kijk naar binnen. Ongeveer de helft zie je staan, de rest zit in kisten of onder een zeil. De heftruck zet er tegen betaling hoogstens ${HEFTRUCKS} open.`,
+    tl('Je biedt op alles tegelijk. Win je, dan laad je uit en kies je wat er meegaat. De rest verkoop je meteen op de kade voor de helft van de waarde.'),
+    tl`In containers zitten ${BYCAT.zee.length} spullen die je nergens anders vindt. Soms staat er een auto in; die gaat alleen mee als er plek is op je parkeerplaats.`,
     weekRegel()]],
   ['tools', tl('Opgravingen'), [
     tl`Een vindplaats heeft ${LAGEN} lagen. Kies steeds een gang; het percentage is precies je kans. Een misser kost een touw. Zijn je touwen op, dan ga je naar huis met alles wat je vond.`,
-    tl`In laag ${SCHATLAAG} ligt de schatkamer, in laag ${LAGEN} het bijzonderste stuk. Haal je laag ${OPENLAAG}, dan gaat de volgende vindplaats open.`,
+    tl`In laag ${SCHATLAAG} ligt de schatkamer, in laag ${LAGEN} het bijzonderste stuk. Haal je laag ${OPENLAAG}, dan komt de volgende vindplaats dichterbij.`,
     tl`Met training en hoogstens ${TEAMMAX} archeologen wordt je kans groter. Trainen doe je bij Verbeteren, je archeologen staan bij Team.`,
     tl('Een reis duurt een paar dagen. Met personeel blijft je winkel open. Na afloop zie je op een bonnetje wat er thuis gebeurde.'),
     weekRegel()]],
@@ -90,5 +102,5 @@ const GIDS = () => [
     tl`De naam van je zaak kies je als je een nieuw spel begint. Wijzigen kan één keer per maand gratis. Vaker kost ${NAAMPRIJS} diamanten.`,
     tl('Begin je opnieuw, dan houd je je diamanten, stijl, dieren en poppetje.')]]
 ];
-const weekRegel = () => tl`Per week zijn ${WEEKGRATIS} veilingen en ${WEEKGRATIS} opgravingen gratis. Daarna kost elke keer diamanten: eerst ${WEEKSTAP}, oplopend tot ${WEEKTOP}. Op maandag begin je weer opnieuw.`;
+const weekRegel = () => tl`Per week zijn ${WEEKGRATIS} veilingen, ${WEEKGRATIS} containerveilingen en ${WEEKGRATIS} opgravingen gratis. Daarna kost elke keer diamanten: eerst ${WEEKSTAP}, oplopend tot ${WEEKTOP}. Op maandag begin je weer opnieuw.`;
 const gidsHtml = () => `<div class="gids"><h1>${tl`Zo speel je`}</h1><p>${tl`Tik op een onderwerp om het te openen.`}</p>${GIDS().map(([i, t, r], n) => `<details${n ? '' : ' open'}><summary>${i ? icon(i) : GEM}<b>${t}</b></summary><ul>${r.map(x => `<li>${x}</li>`).join('')}</ul></details>`).join('')}<div class="vast">${btn('close', tl('Terug naar de winkel'), { c: 'main wide' })}</div></div>`;

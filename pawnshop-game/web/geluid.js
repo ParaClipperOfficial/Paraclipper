@@ -31,7 +31,7 @@ function speel(naam, { v = 1, toon = 1, over = 0, kant = 0, nog = 0, hz = 0 } = 
 /** Geluiden bij wat je doet: [opname, sterkte, toonhoogte, wachten]. */
 const DOE = {
   tap: [['tik', .6]], drop: [['neer', .8]], pak: [['neer', .5, 1.35]], deal: [['kassa', .55]], gone: [['weg', .6]], count: [['munt', .3]], magic: [['ting', .7]],
-  great: [['kassa', .6], ['munt', .45, 1, .5], ['munt', .4, 1.08, .72], ['munt', .3, .94, .98]], hamer: [['hamer', .8]], deur: [['deur', .8], ['dicht', .7, 1, .95]]
+  great: [['kassa', .6], ['munt', .45, 1, .5], ['munt', .4, 1.08, .72], ['munt', .3, .94, .98]], hamer: [['hamer', .8]], schip: [['scheepsbel', .8]], knip: [['tik', .8, .7], ['neer', .8, 1.5, .12], ['deur', .8, .8, .3]], deur: [['deur', .8], ['dicht', .7, 1, .95]]
 };
 let laatst = {};
 function sound(soort) {
@@ -40,8 +40,9 @@ function sound(soort) {
 }
 
 /* ---------- de sfeer van een plek ---------- */
+const opKade = () => tab === 'hangar' && inHaven();
 /** Elk pand, elke stad en elk gekocht thema heeft een eigen straat. */
-const plek = () => S.at !== 'thuis' ? S.at : using('th') !== 'klassiek' && GROND[using('th')] ? using('th') : 'pand' + S.pand;
+const plek = () => opKade() ? 'haven' : S.at !== 'thuis' ? S.at : using('th') !== 'klassiek' && GROND[using('th')] ? using('th') : 'pand' + S.pand;
 /* Plekken zonder eigen ondergrond lenen er een; wat er langskomt is wel overal anders. */
 const GROND = { pand5: 'pand3', west: 'cairo', jungle: 'pand0', snoep: 'parijs', zee: 'haven', spook: 'pand0', kerst: 'pand3', neon: 'tokio', ruimte: 'hal',
   pand6: 'pand0', pand7: 'hal', pand8: 'haven', pand9: 'pand3', pand10: 'pand2', pand11: 'pand3', pand12: 'pand0', pand13: 'pand0', pand14: 'newyork', londen: 'pand4', berlijn: 'newyork', venetie: 'haven', istanbul: 'cairo', athene: 'parijs', mumbai: 'cairo', sydney: 'haven', rio: 'parijs', lasvegas: 'newyork' }, grond = () => GROND[plek()] || plek();
@@ -113,8 +114,8 @@ function voorval(waar, eerste) {
 /** Zet het juiste geluid aan bij wat je nu ziet. Wordt na elke tekenronde aangeroepen. */
 function sfeer() {
   try {
-    const hal = tab === 'hangar'; if (tab === 'graaf' && !muted) { const s = straat; straat = null; uitLus(s); for (const k in binnen) uitLus(binnen[k]); binnen = {}; sNu = null; clearTimeout(voorvalT); return; }
-    const buiten = tab === 'shop' && (look === 'buiten' || look === 'parkeer');
+    const kade = opKade(), hal = tab === 'hangar' && !kade || tab === 'veil'; if (tab === 'graaf' && !muted) { const s = straat; straat = null; uitLus(s); for (const k in binnen) uitLus(binnen[k]); binnen = {}; sNu = null; clearTimeout(voorvalT); return; }
+    const buiten = kade || tab === 'shop' && (look === 'buiten' || look === 'parkeer');
     // op straat is altijd leven; in een gesloten winkel is niemand, dus daar is het stil
     if (muted || home || slaapt || !hal && !buiten && !isOpen()) { const s = straat; straat = null; uitLus(s); for (const k in binnen) uitLus(binnen[k]); binnen = {}; sNu = null; clearTimeout(voorvalT); return; }
     soundCtx(); losse(); if (!sBus) { sBus = audio.createGain(); sBus.gain.value = .9; sBus.connect(audio.destination); }

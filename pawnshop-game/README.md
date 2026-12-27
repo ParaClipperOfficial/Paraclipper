@@ -22,6 +22,10 @@ prijs niet weet, richt je etalage in, verbouw je winkels en los de schuld op tij
   - `gids.js`: de speluitleg (Kasboek, dan Instellingen, of vanaf de voorpagina), per onderwerp. **Werk deze bij elke wijziging aan de regels of elk nieuw onderdeel bij**, in alle acht talen. Getallen komen uit de constanten van het spel. De makers van de geluiden (`KLANKBRON`, verplicht door de licenties) staan bij Instellingen
   - De weeklimiet staat in `inlog.js`: `WEEKGRATIS` opgravingen en veilingen per echte week (maandag tot en met zondag) zijn gratis, daarna kost elke keer diamanten (`weekPrijs`)
   - `items8.js`: 90 vondsten die alleen bij opgravingen bestaan. `SITELAAG` zegt welke 20 stukken bij welke vindplaats en laag (1 tot en met 8) horen; `VONDSTPLEK` is de omgekeerde lijst. Beeld: `spul-opgraving3.webp`
+  - `items9.js`: 40 containervondsten uit de hele wereld (soort `zee`, alleen in containers) en 10 voertuigen. Beeld: `spul-zee.webp` en `spul-auto2.webp`
+  - `haven.js`: de containerveiling in vier havens (Rotterdam, Kaapstad, Singapore, New York): inhoud, heftruck, bieden op het geheel en uitladen (meenemen of op de kade verkopen voor de helft). `KISTVORM` en `HM` horen bij de beelden uit `render/haven.py` en `render/veilzaal.py`
+  - `veil.js`: de zaal waar je zelf iets laat veilen: laagste prijs, bieders met een eigen smaak, aanprijzen, verkocht of terug
+  - `vrij.js`: vrijspelen. `DOELEN` zegt per plek (`g:` opgraving, `h:` veilingzaal, `v:` haven, `w:` winkel, `z:` eigen zaal) welke doelen nodig zijn; wat open is staat in `S.vrij` en blijft open. Spellen van voor 12.7 houden wat ze al hadden (`vrijOud`)
   - Archeologen (`ARCHEO`), eerlijke kansen (`kansDiep`) en het bonnetje na een reis (`bonHtml`) staan ook in `graven.js`. `closeDay` geeft elke regel een soort mee (`winkel`, `loon`), zodat het bonnetje per winkel kan optellen
   - Beheerders verdelen: `moveBoss` ruilt twee beheerders, `bossVerdeel` zet de besten in de duurste winkels (`staff.js`)
   - Wat een beheerder per nacht mag uitgeven: `S.limiet[winkel]`, met een schuifknop (`limietHtml` in `ui.js`); niets ingesteld is `BOSSDEEL` van de kas
@@ -102,4 +106,6 @@ Alle geluiden zijn echte opnames, bijgesneden en gemengd met `render/geluid.py`.
 | Uil en huilende hond in de verte | Freesound (FSD50K), via npm-pakket game-sound-effects | CC0 |
 | Kikker | Widelands | GPL-2 |
 
-De auto's op de parkeerplaats komen uit `render/autos.py`: `python3 autos.py <uitmap>`.
+De auto's op de parkeerplaats komen uit `render/autos.py`: `python3 autos.py <uitmap>`. Met `NEUS=1` ervoor maakt het `neus-<id>.png`: dezelfde auto recht van voren, zoals hij in een zeecontainer staat (`zeil` is een auto onder een dekzeil).
+
+De havens komen uit `render/haven.py <uitmap> <haven>-<open|dicht>,…` en de veilingzaal met de kisten uit `render/veilzaal.py <uitmap> zaal,zuil,doos,krat,zeil,kist`.

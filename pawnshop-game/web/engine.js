@@ -135,7 +135,7 @@ function loansDue(add) {
 /** Koopt een winkel, of reist ernaartoe als hij al van jou is. */
 function store(k) {
   if (S.c && !S.c.done) return; const s = STORES[k];
-  if (!S.stores.includes(k)) { const m = kost(s.cost); if (S.cash < m) return; S.cash -= m; S.today.out += m; const n = nextLoan(k); S.loans[k] = { left: n, total: n, due: S.day + LOANDAYS }; S.stores.push(k); gem(GEMS.winkel); rep(5); }
+  if (!S.stores.includes(k)) { const m = kost(s.cost); if (S.cash < m || !isVrij('w:' + k)) return; S.cash -= m; S.today.out += m; const n = nextLoan(k); S.loans[k] = { left: n, total: n, due: S.day + LOANDAYS }; S.stores.push(k); gem(GEMS.winkel); rep(5); }
   goTo(k); S.c = null; return true;
 }
 /** Stijl kopen met diamanten, of omwisselen als je hem al hebt. */
@@ -154,12 +154,12 @@ function upgradeSave() {
   // tot 8.1 telden de vakken in de vitrine gewoon van links naar rechts; alles blijft staan waar het stond
   if (!S.vak) { S.vak = 1; for (const st of [S.stock, ...Object.values(S.branch || {}).map(b => b.stock)]) for (const it of st) if (it.plek != null && it.shown && groepVan(it) === 'vitrine') it.plek += [0, 1, 1, -2][it.plek % 4]; }
   if (S.airNext == null) { S.airNext = 0; S.auc = null; }
-  if (!S.halls) S.halls = {};
+  if (!S.halls) S.halls = {}; if (S.portNext == null) S.portNext = 0;
   if (!S.staff) S.staff = {}; if (!S.ploeg) S.ploeg = {};
   if (!S.boss) { S.boss = {}; S.branch = {}; }
   if (S.gems == null) { S.gems = 0; S.own = { th: ['klassiek'], cat: ['rood'], fx: ['confetti'] }; S.use = { th: 'klassiek', cat: 'rood', fx: 'confetti' }; S.stores = ['thuis']; S.at = 'thuis'; }
   if (!S.inlog) S.inlog = { n: 0, d: '' };
-  if (!S.week) S.week = { w: '', graaf: 0, lucht: 0 };
+  if (!S.week) S.week = { w: '', graaf: 0, lucht: 0, haven: 0 };
   if (!S.dier) S.dier = {};
   if (!S.own.ik) S.own.ik = [];
   if (!S.own.poster) S.own.poster = [];
@@ -173,6 +173,7 @@ function upgradeSave() {
   if (!S.verf) S.verf = {};
   if (!S.bouw) S.bouw = {};
   if (!S.loans) { S.loans = {}; for (const k in VROEGER) S.up[k] = VROEGER[k][S.up[k]] ?? S.up[k]; }
+  if (!S.vrij) vrijOud(); if (!S.vrijNieuw) S.vrijNieuw = [];
   if (S.tip == null) S.tip = S.stores.length > 1 && !S.phase.startsWith('intro') ? 1 : 0;
 }
 const WALLS = { groen: { n: tl('Zeegroen'), c: '#4fae9e', gems: 0 }, wijn: { n: tl('Wijnrood'), c: '#a83f55', gems: 30 }, paars: { n: tl('Pruimpaars'), c: '#7d6bbd', gems: 30 }, oker: { n: tl('Okergeel'), c: '#dda347', gems: 30 }, room: { n: tl('Roomwit'), c: '#f3ead6', gems: 45 }, zand: { n: tl('Zandbeige'), c: '#d3b88f', gems: 45 }, hemel: { n: tl('Hemelsblauw'), c: '#86bfe0', gems: 60 }, munt: { n: tl('Mintgroen'), c: '#a5dcbd', gems: 60 }, zalm: { n: tl('Zalmroze'), c: '#f0a08c', gems: 60 }, bos: { n: tl('Bosgroen'), c: '#3d7a4a', gems: 80 }, nacht: { n: tl('Nachtblauw'), c: '#34548f', gems: 80 }, roest: { n: tl('Roestoranje'), c: '#d06f35', gems: 80 }, choco: { n: tl('Chocoladebruin'), c: '#80563c', gems: 100 }, lavendel: { n: tl('Lavendel'), c: '#bba6e6', gems: 100 }, antraciet: { n: tl('Antraciet'), c: '#5a616b', gems: 130 }, fuchsia: { n: tl('Fuchsia'), c: '#d64f96', gems: 130 }, zon: { n: tl('Zonnegeel'), c: '#f6cf4a', gems: 160 }, goud: { n: tl('Bladgoud'), c: '#d9a72e', gems: 300 } };
@@ -230,7 +231,7 @@ const tagPrice = it => nice(looks(it) * it.tag);
 /** De deur gaat open bij de eerste klant van de dag en weer dicht bij sluitingstijd. */
 const isOpen = () => !!S.c || S.phase === 'open' && S.door === S.day;
 /* Echte grootte in centimeters. Die bepaalt waar iets staat: achter de toonbank, in de vitrine of buiten. */
-const CM = { cat: { sieraad: 4, horloge: 6, munt: 3, kaart: 9, schilderij: 70, kunst: 50, antiek: 34, elektro: 30, muziek: 70, gereed: 36, spul: 32, artefact: 14, opgraving: 24, wapen: 95, speel: 24, sport: 30, film: 30, mode: 30, drank: 28, ruimte: 40, boek: 26, fossiel: 20, stad: 30, wonder: 30, vlieg: 60, bagage: 60, legende: 18 },
+const CM = { cat: { sieraad: 4, horloge: 6, munt: 3, kaart: 9, schilderij: 70, kunst: 50, antiek: 34, elektro: 30, muziek: 70, gereed: 36, spul: 32, artefact: 14, opgraving: 24, wapen: 95, zee: 60, speel: 24, sport: 30, film: 30, mode: 30, drank: 28, ruimte: 40, boek: 26, fossiel: 20, stad: 30, wonder: 30, vlieg: 60, bagage: 60, legende: 18 },
   fiets: 175, skateboard: 80, koffiemolen: 22, sneakers: 30, step: 105, lavalamp: 38, shirt: 72, rooster: 27, stofzuiger: 95, kettingzaag: 75, naaimachine: 42, detector: 125, laskap: 32, aambeeld: 50, camera: 14, koptelefoon: 20, gettoblaster: 48, telefoon: 14, handheld: 13, vrbril: 22, robot: 40, laptop: 36, arcade: 172, bandrecorder: 42,
   gitaar: 100, egitaar: 100, gitaar59: 100, viool: 60, trompet: 48, platenspeler: 44, synth: 92, lp: 31, accordeon: 44, drumstel: 150, saxofoon: 68, versterker: 58, parels: 14, ketting: 14, diadeem: 15, goudbaar: 9, klok: 36, theepot: 24, olielamp: 32, telescoop: 110, grammofoon: 60, vaas: 38, beeld: 55, affiche: 85, graffiti: 90, neon: 80, ballonhond: 45,
   masker: 34, helm: 32, kaart: 60, meteoriet: 12, tand: 11, kattenbeeld: 19, scarabee: 6, duel: 34, kanon: 150, trolley: 58, raampje: 45, vliegkap: 30, meter: 10, jack: 74, zwartedoos: 42, propeller: 180, stoel: 120, staartvin: 170, motor: 185, cockpit: 180, pet: 28, vertrekbord: 130, bagageband: 185,
@@ -280,7 +281,7 @@ function newGame() {
   // je diamanten, gekochte stijl en kleuren, poppetje en inlogdagen zijn van jou en niet van de winkel: die gaan mee naar een nieuw spel
   const mijn = S && S.own ? { gems: S.gems, walls: S.walls || ['groen'], own: S.own, poster: S.poster || {}, use: S.use, dier: S.dier || {}, inlog: S.inlog, week: S.week, ik: S.ik && { ...S.ik, klaar: 0 }, stores: ['thuis'], at: 'thuis' } : {};
   S = { v: SAVE_VERSION, day: 1, cash: 750, debt: DEBT, rep: 50, stock: [], pawns: [], know: { spul: 2 }, up: { vitrine: 0, vloer: 0, toonbank: 0, opslag: 0, kluis: 0, thee: 0, zaal: 0, loep: 0, bank: 0, slot: 0, bord: 0, parkeer: 0 }, loans: {},
-    ev: EVENTS[0], left: 5, c: null, phase: 'intro', order: null, museum: [], album: {}, setDone: null, pand: 0, wall: 'groen', walls: ['groen'], later: [], repairs: 0, uid: 1, report: [], won: false, first: true,
+    ev: EVENTS[0], left: 5, c: null, phase: 'intro', order: null, museum: [], album: {}, setDone: null, vrij: [], vrijNieuw: [], pand: 0, wall: 'groen', walls: ['groen'], later: [], repairs: 0, uid: 1, report: [], won: false, first: true,
     today: { in: 0, out: 0 }, stat: { bought: 0, sold: 0, profit: 0, best: 0, bestN: '' }, ...mijn };
   upgradeSave();
 }
@@ -413,7 +414,7 @@ function askOrigin() {
   c.note = shady ? tl('Dat klinkt niet zuiver. Misschien is het gestolen.') : tl('Klinkt als een eerlijk verhaal.');
   const line = c.say; tire(1); if (!c.done) c.say = line;
 }
-const expertCost = it => ({ spul: 15, elektro: 25, muziek: 40, sieraad: 45, antiek: 40, kunst: 60, artefact: 90, opgraving: 120, kaart: 20, schilderij: 80, vlieg: 100, gereed: 15, horloge: 70, munt: 50, wapen: 60, bagage: 15, legende: 400, auto: 90, speel: 20, sport: 25, film: 70, mode: 40, drank: 40, ruimte: 80, boek: 45, fossiel: 70, stad: 50, wonder: 2500 })[D(it).cat];
+const expertCost = it => ({ spul: 15, elektro: 25, muziek: 40, sieraad: 45, antiek: 40, kunst: 60, artefact: 90, opgraving: 120, kaart: 20, schilderij: 80, vlieg: 100, gereed: 15, horloge: 70, munt: 50, wapen: 60, bagage: 15, legende: 400, auto: 90, speel: 20, sport: 25, film: 70, mode: 40, drank: 40, ruimte: 80, boek: 45, fossiel: 70, stad: 50, zee: 60, wonder: 2500 })[D(it).cat];
 const expertFee = it => hired('expert') ? 0 : expertCost(it);
 function expert(it) {
   const cost = expertFee(it); if (it.exp || S.cash < cost) return;
@@ -492,7 +493,7 @@ const extraKeer = () => S.extra && S.extra.d === S.day ? S.extra.n : 0, extraPri
 function extraKlanten() { const c = extraPrijs(); if (!c || S.left > 0 || S.c || S.phase !== 'open' || S.gems < c) return false; S.gems -= c; S.extra = { d: S.day, n: extraKeer() + 1 }; S.left = EXTRAKLANT; return true; }
 function closeDay() {
   const out = [], add = (t, m = 0, k = '', x) => { out.push({ t, m, k, ...x }); S.cash += m; }; // k en x: waar de regel op het bonnetje van een opgraving hoort
-  S.c = null; S.auc = null;
+  havenOp(); S.c = null; S.auc = null; S.veil = null;
   add(tl('Omzet vandaag'), 0); out[0].m = S.today.in; out.push({ t: tl('Uitgaven vandaag'), m: -S.today.out });
   add(tl('Huur en stroom'), -rent());
   for (const l of S.later) {

@@ -1,4 +1,4 @@
-// De luchthaven: vier veilingzalen waar je live biedt tegen drie rivalen. Komt vrij als de schuld is afgelost.
+// De luchthaven: vier veilingzalen waar je live biedt tegen drie rivalen. Welke zaal open is, staat in vrij.js.
 const RIVALS = [{ name: tl('Baron Bas'), seed: 311 }, { name: tl('Mevrouw Vogel'), seed: 9042 }, { name: tl('Kees Schroot'), seed: 77123 }, { name: tl('Tante Truus'), seed: 5120 }, { name: tl('Dokter Goud'), seed: 8803 }, { name: tl('Lady Pearl'), seed: 60017 }];
 /** wait = dagen tot de zaal weer open is, riv = wie er meebieden. */
 const HALLS = {
@@ -7,10 +7,10 @@ const HALLS = {
   douane: { n: tl('Douanedepot'), t: tl('In beslag genomen luxe: horloges, goud, kunst en wapens. Pas op, er zit nep tussen.'), fee: 400, wait: 3, riv: [2, 4, 0], face: 1377, pod: ['#3f8f63', '#fff3d6'] },
   top: { n: tl('Topstukkenzaal'), t: tl('Wereldberoemde vondsten. Neem veel geld mee.'), fee: 1500, wait: 5, riv: [5, 4, 0], face: 27182, pod: ['#8f1639', '#ffd23f'] }
 };
-const airOpen = () => S.debt <= 0;
-const airReady = h => airOpen() && !S.auc && S.day >= S.airNext && S.day >= (S.halls[h] || 0);
+const airOpen = () => Object.keys(HALLS).some(h => isVrij('h:' + h));
+const airReady = h => isVrij('h:' + h) && !S.auc && S.day >= S.airNext && S.day >= (S.halls[h] || 0);
 const lotValue = l => l.items.reduce((a, i) => a + worth(i), 0);
-const hallNow = () => S.auc.hall || 'hangar', rival = i => RIVALS[HALLS[hallNow()].riv[i]];
+const hallNow = () => S.auc.hall || 'hangar', rival = i => RIVALS[(HALLS[hallNow()] || HAVENS[hallNow()]).riv[i]];
 const BAGS = { rugzak: { n: tl('Verloren rugzak'), c: [2, 2], t: tl('Er zitten 2 dingen in.') }, koffer: { n: tl('Verloren koffer'), c: [2, 3], t: tl('Nooit opgehaald van de bagageband. Er zitten 2 of 3 dingen in.') }, kist: { n: tl('Vergeten vrachtkist'), c: [4, 5], t: tl('Stond jaren in een loods. Er zitten 4 of 5 dingen in.') } };
 /** Wat er in een tas zit: vaak iets gewoons, soms iets dat niemand had verwacht. */
 function bagItem(kind) {
@@ -19,9 +19,10 @@ function bagItem(kind) {
   const it = makeItem(id); it.stolen = false; return it;
 }
 function newLot(l) {
-  let idea = BAGS[l.kind] ? lotValue(l) : looks(l.items[0]); // aan het bieden kun je niet zien of iets nep is
+  let idea = l.kind !== 'stuk' ? lotValue(l) : looks(l.items[0]); // aan het bieden kun je niet zien of iets nep is
   // Bij een dichte tas weten de rivalen ook niet alles: zij gaan half af op wat er gemiddeld in zit.
   if (BAGS[l.kind]) { const u = S.uid; let avg = 0; for (let i = 0; i < 60; i++) avg += worth(bagItem(l.kind)) / 60; S.uid = u; idea = idea * .35 + avg * l.items.length * .65; }
+  if (l.kind === 'container') idea = kistIdee(l) * .72;
   S.auc.riv = [0, 1, 2].map(() => ({ max: idea * rnd(.45, 1), last: 0 })); S.auc.start = nice(idea * rnd(.22, .36)); Object.assign(S.auc, { bid: 0, who: null, calls: 0, done: null });
 }
 function enterAir(h) {
@@ -39,7 +40,7 @@ function enterAir(h) {
   S.auc = { hall: h, lots, i: 0 }; newLot(lots[0]); return true;
 }
 const nextBid = () => { const a = S.auc; if (a.who === null) return a.start; let n = nice(a.bid * 1.13); if (n <= a.bid) n = a.bid + (a.bid < 100 ? 5 : a.bid < 1000 ? 10 : 50); return n; };
-const airRoom = () => bulky() < storeCap();
+const airRoom = () => inHaven() || bulky() < storeCap(); // in de haven kan alles ook meteen op de kade weg
 /** Welke rivaal nu wil bieden: iemand die niet al bovenaan staat en het nog kan betalen, of niemand. */
 function airWil() { const a = S.auc, n = nextBid(), can = a.riv.map((r, i) => i).filter(i => i !== a.who && a.riv[i].max >= n); return can.length && R() < .74 ? pick(can) : null; }
 function airRaise(i) { const a = S.auc, n = nextBid(); a.bid = n; a.who = i; a.riv[i].last = n; a.calls = 0; return 'raise'; }
@@ -48,8 +49,9 @@ function airTel() {
   const a = S.auc; if (!a || a.done) return; a.calls++; if (a.calls < 3) return 'call';
   const l = a.lots[a.i];
   if (a.who === 'ik') {
-    S.cash -= a.bid; S.today.out += a.bid; S.stat.bought += l.items.length; const v = lotValue(l);
-    for (const it of l.items) { it.paid = l.items.length > 1 ? Math.round(a.bid * worth(it) / v) : a.bid; reveal(it); S.stock.push(it); learn(D(it).cat); }
+    S.cash -= a.bid; S.today.out += a.bid; S.stat.bought += l.items.length; const teller = l.kind === 'container' ? 'cont' : 'air'; S.stat[teller] = (S.stat[teller] || 0) + 1; const v = lotValue(l);
+    for (const it of l.items) { it.paid = l.items.length > 1 ? Math.round(a.bid * worth(it) / v) : a.bid; reveal(it); if (l.kind !== 'container') S.stock.push(it); learn(D(it).cat); }
+    if (l.kind === 'container') { l.prijs = a.bid; uitladen(l); } // eerst uitladen, zie haven.js
     a.done = 'won';
   } else a.done = a.who === null ? 'none' : 'lost';
   return a.done;
@@ -63,7 +65,7 @@ function airPeep() { const a = S.auc, l = a.lots[a.i], k = BAGPEEP[l.kind]; if (
 /** Jouw schatting van alles wat er in de open tas zit. */
 const bagGuess = l => l.items.map(guess).reduce((a, g) => [a[0] + g[0], a[1] + g[1]], [0, 0]).map(nice);
 function airPass() { let n = 0; while (S.auc.who !== 'ik' && !S.auc.done && n++ < 400) airTick(); }
-function airNext() { const a = S.auc; if (!a.done) return; if (++a.i >= a.lots.length) { S.auc = null; return; } newLot(a.lots[a.i]); }
+function airNext(over) { const a = S.auc; if (!a.done && !(over && inHaven() && !kavel().live)) return; if (a.done === 'won' && inHaven() && !kavel().weg) return; /* eerst uitladen */ if (++a.i >= a.lots.length) { S.auc = null; return; } newLot(a.lots[a.i]); }
 /** Boosterpakje: drie kaarten, de laatste met de beste kans op iets zeldzaams. */
 const ODDS = [[.9567, .04, .003, .0003], [.9567, .04, .003, .0003], [.8236, .16, .015, .0014]];
 function openPack(it) {
@@ -92,6 +94,7 @@ function hallSvg(h, id = '') {
 }
 const CALLS = [tl('Wie biedt meer?'), tl('Eenmaal...'), tl('Andermaal...')];
 function hangar() {
+  if (inHaven()) return havenScherm();
   const a = S.auc, l = a.lots[a.i], bag = BAGS[l.kind], it = l.items[0], g = bag ? l.open ? bagGuess(l) : null : guess(it);
   return `<section class="stage" id="hstage">${hallSvg(hallNow())}<div class="bubble"><b>${tl`Veilingmeester`}</b><span id="call"></span></div><div id="stamp"></div></section><section class="panel hangar">
     <div class="title"><h2>${bag ? bag.n : D(it).n}</h2>${bag ? chip(l.open ? tl('Geopend') : tl('Inhoud onbekend'), '#d8cfe6') : chips(it)}<span class="lotnr">${tl`kavel ${a.i + 1} van ${a.lots.length}`}</span></div>
@@ -103,26 +106,26 @@ function hangar() {
 /** Werkt alleen teksten bij, zodat een tik op een knop nooit verloren gaat. */
 function paintAuction() {
   const a = S.auc; if (!a || !$('hbid')) return; const n = nextBid(), mine = a.who === 'ik', l = a.lots[a.i];
-  if (!$('lot').innerHTML) $('lot').innerHTML = `<g class="drop"><svg x="70" y="186" width="112" height="112" viewBox="-6 -6 112 112">${lotArt(l)}</svg></g>`;
+  if ($('lot') && !$('lot').innerHTML) $('lot').innerHTML = `<g class="drop"><svg x="70" y="186" width="112" height="112" viewBox="-6 -6 112 112">${lotArt(l)}</svg></g>`;
   $('hbid').textContent = a.bid ? eur(a.bid) : tl('nog geen');
   a.riv.forEach((r, i) => { const e = $('r-' + i); e.className = a.who === i ? 'lead' : a.riv[i].max < n && !a.done ? 'out' : ''; e.lastElementChild.textContent = a.who === i ? eur(a.bid) : a.riv[i].last ? eur(a.riv[i].last) : ''; });
   $('r-ik').className = mine ? 'lead' : ''; $('r-ik').lastElementChild.textContent = mine ? eur(a.bid) : '';
   $('call').textContent = a.done === 'won' ? tl`Verkocht aan jou voor ${eur(a.bid)}!` : a.done === 'lost' ? tl`Verkocht aan ${rival(a.who).name} voor ${eur(a.bid)}!` : a.done ? tl('Geen biedingen. Volgende!') : a.calls ? CALLS[a.calls] : a.who === null ? tl`Wie opent met ${eur(a.start)}?` : mine ? tl`${eur(a.bid)} van de pandjesbaas!` : tl`${eur(a.bid)} van ${rival(a.who).name}!`;
   const b = $('b-airbid'), off = mine || S.cash < n || !airRoom(); b.disabled = off; b.textContent = mine ? tl('Jij staat bovenaan') : tl`Bied ${eur(n)}`;
   $('b-airpass').disabled = mine; $('hwarn').textContent = a.done || mine ? '' : !airRoom() ? tl('Je opslagkamer is vol. Maak eerst ruimte.') : S.cash < n ? tl('Je hebt niet genoeg geld voor dit bod.') : '';
-  $('live').hidden = $('tijd').hidden = !!a.done; if ($('b-airpeep')) $('b-airpeep').hidden = !!a.done; $('after').hidden = !a.done;
+  $('live').hidden = $('tijd').hidden = !!a.done; if ($('b-airpeep')) $('b-airpeep').hidden = !!a.done; $('after').hidden = !a.done; if (a.done === 'won' && l.kind === 'container') $('b-airnext').textContent = tl('Uitladen');
 }
 function settled() {
   const a = S.auc; if (!a || !a.done) return; const g = $('gavel'); if (g) g.classList.add('hit'); sound(a.done === 'won' ? 'deal' : 'drop'); buzz(40);
   stamp(a.done === 'won' ? tl('GEWONNEN') : a.done === 'lost' ? tl('WEG!') : tl('NIET VERKOCHT'), a.done === 'won'); bar(); save();
-  if (a.done === 'won') { const l = a.lots[a.i]; setTimeout(() => { if (S.auc !== a) return; if (BAGS[l.kind]) loot = { t: tl('Dit zat erin:'), ids: l.items.map(i => i.uid), paid: a.bid }; else reveal_ = l.items[0].uid; phase(); }, calm ? 0 : 900); }
+  if (a.done === 'won') { const l = a.lots[a.i]; setTimeout(() => { if (S.auc !== a) return; if (l.kind === 'container') { if (tab !== 'hangar') return; l.net = 1; render(); l.net = 0; sound('great'); if (lotValue(l) > a.bid) confetti(innerWidth / 2, innerHeight * .3, 60); return; } if (BAGS[l.kind]) loot = { t: tl('Dit zat erin:'), ids: l.items.map(i => i.uid), paid: a.bid }; else reveal_ = l.items[0].uid; phase(); }, calm ? 0 : l.kind === 'container' ? 1300 : 900); }
 }
 /** Hoe snel een rivaal reageert. Op jouw bod meteen; onderling nemen ze iets meer tijd, zodat jij ertussen kunt komen. */
 const reactie = () => { const a = S.auc; return a.who === null ? rnd(2500, 5000) : a.who === 'ik' ? rnd(700, 2300) : rnd(1700, 3300); };
 /** Hoe lang het stil blijft voor de veilingmeester verdergaat. Ruim genoeg om te kijken, te rekenen en te bieden. */
 const bedenktijd = () => { const a = S.auc; return a.calls ? 4000 : a.who === null ? 7000 : a.who === 'ik' ? rnd(2600, 3800) : rnd(3400, 4800); };
 function runAuction() {
-  clearTimeout(aucTimer); if (!S.auc || tab !== 'hangar') return; paintAuction(); if (S.auc.done) return;
+  clearTimeout(aucTimer); if (!S.auc || tab !== 'hangar' || inHaven() && (!kavel().live || kavel().mee)) return; paintAuction(); if (S.auc.done) return;
   // de balk loopt naar de volgende tel van de veilingmeester; wie wil bieden, wacht daar niet op
   const ms = bedenktijd(), wie = airWil(), k = $('tijd'); if (k) k.innerHTML = `<i style="animation-duration:${Math.round(ms)}ms"></i>`;
   aucTimer = setTimeout(() => {
@@ -137,4 +140,4 @@ function lootHtml() {
 }
 /** De gratis veilingen van deze week zijn op: eerst vragen, want diamanten geef je niet per ongeluk uit. */
 const luchtVraag = h => modal(`<h1>${HALLS[h].n}</h1>${weekBlok('lucht')}<div class="row">${btn('close', tl('Toch niet'), { c: 'alt' })}${btn('airga', tl`Entree ${eur(HALLS[h].fee)} en ${gemTekst(weekPrijs('lucht'))}`, { v: h, c: 'main', off: S.cash < HALLS[h].fee || !weekMag('lucht') })}</div>`, 'keus');
-const airCard = () => `<section class="page air" id="air"><h1>${tl`Veilingen`}${airOpen() ? ' ' + weekTeller('lucht') : ''}</h1><p>${tl`Op de luchthaven blijft van alles achter en dat wordt geveild. In vier zalen bied je live tegen drie rivalen. Je kunt één zaal per dag bezoeken.`}</p>${airOpen() ? '' : `<p><b>${tl`Nog op slot.`}</b> ${tl`Los eerst je hele schuld af, dan krijg je een uitnodiging.`}</p>`}${airOpen() ? weekTekst('lucht') : ''}<div class="panden halls">${Object.entries(HALLS).map(([h, H]) => { const back = Math.max(S.airNext, S.halls[h] || 0), here = S.auc && hallNow() === h; return `<div><span class="hallpic">${hallSvg(h, '-' + h)}</span><div><b>${H.n}</b><p>${H.t}</p>${!airOpen() ? `<span class="maxed">${tl`Op slot`}</span>` : here ? btn('air', tl('Terug naar de veiling'), { v: h, c: 'main' }) : S.auc ? `<span class="maxed">${tl`Je bent nu in een andere zaal`}</span>` : airReady(h) ? btn('air', weekPrijs('lucht') ? tl`Entree ${eur(H.fee)} en ${gemTekst(weekPrijs('lucht'))}` : tl`Entree ${eur(H.fee)}`, { v: h, c: 'main', off: S.cash < H.fee }) : `<span class="maxed">${tl`Weer open op dag ${back}`}</span>`}</div></div>`; }).join('')}</div></section>`;
+const airCard = () => `<section class="page air" id="air"><h1>${tl`Veilingen`}${airOpen() ? ' ' + weekTeller('lucht') : ''}</h1><p>${tl`Op de luchthaven blijft van alles achter en dat wordt geveild. In vier zalen bied je live tegen drie rivalen. Je kunt één zaal per dag bezoeken.`}</p>${airOpen() ? weekTekst('lucht') : ''}<div class="panden halls">${Object.entries(HALLS).map(([h, H]) => { const back = Math.max(S.airNext, S.halls[h] || 0), here = S.auc && hallNow() === h; return `<div><span class="hallpic">${hallSvg(h, '-' + h)}</span><div><b>${H.n}</b><p>${H.t}</p>${!isVrij('h:' + h) ? slotHtml('h:' + h) : here ? btn('air', tl('Terug naar de veiling'), { v: h, c: 'main' }) : S.auc ? `<span class="maxed">${tl`Je bent nu in een andere zaal`}</span>` : airReady(h) ? btn('air', weekPrijs('lucht') ? tl`Entree ${eur(H.fee)} en ${gemTekst(weekPrijs('lucht'))}` : tl`Entree ${eur(H.fee)}`, { v: h, c: 'main', off: S.cash < H.fee }) : `<span class="maxed">${tl`Weer open op dag ${back}`}</span>`}</div></div>`; }).join('')}</div></section>`;

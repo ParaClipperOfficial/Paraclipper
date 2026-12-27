@@ -48,7 +48,7 @@ function titelBolStart() {
 
 let WB = null;
 /** Hoe het er met een plek voor staat: hier, eigen, koop (genoeg geld), duur, graven of dicht. */
-const plekStaat = k => SITES[k] ? siteOpen(k) ? 'graven' : 'dicht' : S.phase !== 'intro' && k === S.at ? 'hier' : S.stores.includes(k) ? 'eigen' : S.cash >= kost(STORES[k].cost) ? 'koop' : 'duur';
+const plekStaat = k => SITES[k] ? siteOpen(k) ? 'graven' : 'dicht' : S.phase !== 'intro' && k === S.at ? 'hier' : S.stores.includes(k) ? 'eigen' : !isVrij('w:' + k) ? 'dicht' : S.cash >= kost(STORES[k].cost) ? 'koop' : 'duur';
 const PINICOON = { winkel: 'M4 10L5.500 5H18.500L20 10M5 10V19H19V10M9 19V14H14V19M4 10H20', graven: 'M5 19L14 10M11 5C15 5 19 9 19 13M9 7L17 15', slot: 'M6 11H18V19H6ZM8.500 11V8A3.500 3.500 0 0 1 15.500 8V11' };
 const speldTeken = k => { const s = plekStaat(k); return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PINICOON[s === 'dicht' ? 'slot' : SITES[k] ? 'graven' : 'winkel']}" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></svg>`; };
 const oordNaam = k => k === 'thuis' ? tl('Thuis') : SITES[k] ? SITES[k].n : STORES[k].city;
@@ -56,7 +56,7 @@ function wereldKaart() {
   const k = WB.k, s = plekStaat(k), P = oord(k), speelt = S.phase === 'open' && !S.auc && !graaf().run, bezig = S.c && !S.c.done, voorraad = k === S.at ? S.stock : S.branch[k] ? S.branch[k].stock : [];
   const kop = { hier: tl('Hier sta je nu'), eigen: tl('Van jou'), koop: tl('Te koop'), duur: tl('Te koop'), graven: tl('Opgraving'), dicht: tl('Op slot') }[s]; let tekst = P.t, knop = '';
   if (SITES[k]) {
-    const alles = siteVondsten(k); tekst += `<br><b>${s === 'dicht' ? tl`Op slot. Haal eerst laag ${OPENLAAG} van: ${SITES[P.na].n}.` : tl`${dagenTekst(k, [])} weg. Gevonden: ${alles.filter(v => S.album[v]).length} van ${alles.length}. Diepste laag: ${graaf().best[k] || 0} van ${LAGEN}.`}</b>`;
+    const alles = siteVondsten(k); tekst += `<br><b>${s === 'dicht' ? '' : tl`${dagenTekst(k, [])} weg. Gevonden: ${alles.filter(v => S.album[v]).length} van ${alles.length}. Diepste laag: ${graaf().best[k] || 0} van ${LAGEN}.`}</b>`;
     if (s === 'graven' && speelt) knop = btn('wgraaf', tl`Reis voor ${eur(P.fee)}`, { v: k, c: 'main wide', off: bezig || S.cash < P.fee });
   } else {
     const uniek = Object.keys(STADVAN).filter(i => STADVAN[i] === k), eigen = s === 'hier' || s === 'eigen';
@@ -65,11 +65,11 @@ function wereldKaart() {
     if (uniek.length) tekst += `<br>${tl`Alleen hier te vinden: ${uniek.filter(i => S.album[i]).length} van ${uniek.length} gevonden.`}`;
     if (S.loans[k]) tekst += `<br><b class="rood">${tl`Schuld: ${eur(S.loans[k].left)}, ${days(S.loans[k].due - S.day)}`}</b>`;
     if (!eigen) tekst += `<br>${tl`Plus ${eur(nextLoan(k))} schuld, af te lossen in ${LOANDAYS} dagen.`}`;
-    if (speelt && s !== 'hier') knop = btn('wwinkel', eigen ? tl('Ga hierheen') : tl`Koop voor ${eur(kost(P.cost))}`, { v: k, c: 'main wide', off: bezig || s === 'duur' });
+    if (speelt && s !== 'hier' && s !== 'dicht') knop = btn('wwinkel', eigen ? tl('Ga hierheen') : tl`Koop voor ${eur(kost(P.cost))}`, { v: k, c: 'main wide', off: bezig || s === 'duur' });
     else if (!eigen) tekst += `<br><b>${tl`Prijs: ${eur(kost(P.cost))}`}</b>`;
   }
   if (knop && bezig) tekst += `<br><b>${tl`Help eerst je klant, dan kun je reizen.`}</b>`;
-  return `<div class="wkop"><button type="button" data-w="vorige" aria-label="${tl`Vorige`}">‹</button><div><small class="${s}">${kop}</small><b>${k === 'thuis' ? esc(myShop()) : P.n}</b>${SITES[k] || k === 'thuis' ? '' : `<span>${P.city}</span>`}</div><button type="button" data-w="volgende" aria-label="${tl`Volgende`}">›</button></div><p>${tekst}</p>${knop}`;
+  return `<div class="wkop"><button type="button" data-w="vorige" aria-label="${tl`Vorige`}">‹</button><div><small class="${s}">${kop}</small><b>${k === 'thuis' ? esc(myShop()) : P.n}</b>${SITES[k] || k === 'thuis' ? '' : `<span>${P.city}</span>`}</div><button type="button" data-w="volgende" aria-label="${tl`Volgende`}">›</button></div><p>${tekst}</p>${s === 'dicht' ? slotHtml((SITES[k] ? 'g:' : 'w:') + k) : knop}`;
 }
 /** Vliegt naar een plek toe en laat zien wat daar is. */
 function wereldKies(k, zoom) {

@@ -226,7 +226,7 @@ const pct = n => n.toLocaleString(LANG, { maximumFractionDigits: 1 });
 /** Hoe vaak iets zeldzaams langskomt, nu en na de volgende stap. */
 const fameHtml = () => { const f = Math.min(FAMEMAX, fame()), now = odds(), next = odds(f + 1); return `<div class="fame"><p><b>${tl`Faam ${f} van ${FAMEMAX}`}</b> ${tl`Elke verbouwing en elke winkel in een andere stad geeft 1 faam. Hoe meer faam, hoe vaker klanten iets zeldzaams meebrengen.`}</p>${RARE.map((r, i) => `<div><span>${r.n}</span><i><u style="width:${Math.max(2, now[i])}%;background:${r.c}"></u></i><em>${pct(now[i])}%${f < FAMEMAX && i > 1 ? ` <small>→ ${pct(next[i])}%</small>` : ''}</em></div>`).join('')}</div>`; };
 /** Waar je iets het vaakst tegenkomt. */
-const whereTo = id => { const c = ITEMS[id].cat; if (STADVAN[id]) return tl`Alleen te vinden in jouw winkel in ${STORES[STADVAN[id]].city}.`; if (c === 'wonder') return tl('Uiterst zeldzaam. Duikt pas op als je schuldenvrij bent en genoeg geld in kas hebt.'); if (c === 'opgraving') { const [k, l] = VONDSTPLEK[id]; return tl`Alleen op te graven bij: ${SITES[k].n}, laag ${l}. Nooit in een winkel te koop.`; } if (AIRONLY.includes(c) && c !== 'bagage') return tl('Alleen op de luchthaven.'); const p = [...Object.values(STORES).filter(s => s.cats.includes(c) || (s.hot || []).includes(id)).map(s => s.city), ...PANDEN.flatMap((q, i) => q.cats.includes(c) ? [tl`thuis (niveau ${i + 1})`] : [])]; return `${p.length ? tl`Kom je het vaakst tegen in: ${p.join(', ')}.` : tl('Duikt overal zelden op.')}${c === 'bagage' ? tl(' En op de luchthaven.') : c === 'legende' ? tl(' Verschijnt pas als je schuld is afgelost.') : ''}`; };
+const whereTo = id => { const c = ITEMS[id].cat; if (STADVAN[id]) return tl`Alleen te vinden in jouw winkel in ${STORES[STADVAN[id]].city}.`; if (c === 'wonder') return tl('Uiterst zeldzaam. Duikt pas op als je schuldenvrij bent en genoeg geld in kas hebt.'); if (c === 'opgraving') { const [k, l] = VONDSTPLEK[id]; return tl`Alleen op te graven bij: ${SITES[k].n}, laag ${l}. Nooit in een winkel te koop.`; } if (AIRONLY.includes(c) && c !== 'bagage') return c === 'zee' ? tl('Alleen in containers bij de haven.') : tl('Alleen op de luchthaven.'); const p = [...Object.values(STORES).filter(s => s.cats.includes(c) || (s.hot || []).includes(id)).map(s => s.city), ...PANDEN.flatMap((q, i) => q.cats.includes(c) ? [tl`thuis (niveau ${i + 1})`] : [])]; return `${p.length ? tl`Kom je het vaakst tegen in: ${p.join(', ')}.` : tl('Duikt overal zelden op.')}${c === 'bagage' ? tl(' En op de luchthaven.') : c === 'legende' ? tl(' Verschijnt pas als je schuld is afgelost.') : ''}`; };
 const personCard = (F, n, t, on, foot) => `<div class="${on ? 'on' : ''}"><svg viewBox="92 36 216 200" aria-hidden="true">${face({ F }, on ? 2 : 1)}</svg><div><b>${F.name}, ${low(n)}</b><p>${t}</p>${foot}</div></div>`;
 const wage = (pay, due) => tl`Loon ${eur(pay)}, ${days(Math.max(1, due - S.day))}`;
 /** De beheerders voor je andere winkels. Met een winkel (k) erbij: kiezen wie daar gaat staan. */
@@ -279,12 +279,12 @@ const MENU = {
   plek: { n: tl('Locaties'), i: 'shop', b: { winkels: tl('Winkels') } },
   team: { n: tl('Team'), i: 'team', b: { personeel: tl('Personeel'), beheerders: tl('Beheerders'), archeologen: tl('Archeologen') } },
   beter: { n: tl('Verbeteren'), i: 'tools', b: { ruimtes: tl('Ruimtes'), training: tl('Training'), gereedschap: tl('Gereedschap'), kennis: tl('Kennis') } },
-  lucht: { n: tl('Op pad'), i: 'kompas', b: { lucht: tl('Veilingen'), graven: tl('Opgravingen') } }
+  lucht: { n: tl('Op pad'), i: 'kompas', b: { doelen: tl('Doelen'), lucht: tl('Veilingen'), haven: tl('Containers'), graven: tl('Opgravingen') } }
 };
 let group = 'plek'; const leaf = { plek: 'winkels', team: 'personeel', beter: 'ruimtes', lucht: 'lucht' };
 const openLeaf = (g, b) => { tab = 'up'; group = g; if (b) leaf[g] = b; modal(''); render(); return 1; };
 const LEAF = {
-  winkels: () => `<section class="page cities" id="cities"><h1>${tl`Winkels`} <small>${S.stores.length}/${Object.keys(STORES).length}</small></h1><p>${tl`Koop winkels in andere steden en verbouw ze steeds groter. Elke winkel en elke verbouwing brengt een eigen schuld mee. Is die afgelost, dan kun je daar verder bouwen.`}</p>${btn('wereld', `${icon('wereld')} ${tl('Bekijk op de wereldbol')}`, { c: 'main wide wknop' })}${S.c && !S.c.done ? `<p class="fine">${tl`Help eerst je klant, dan kun je reizen.`}</p>` : ''}<div class="panden">${Object.entries(STORES).map(([k, s]) => { const own = S.stores.includes(k), here = S.at === k, wait = S.c && !S.c.done; return `<div class="${here ? 'on' : ''}${own ? ' eigen' : ''}">${cityPic(k)}<div><b>${k === 'thuis' ? esc(myShop()) : s.n}</b><p>${s.city}. ${s.t}${s.cats.length ? ` <b class="spot">${tl`Vooral ${catList(s.cats)}`}</b>` : ''}${k === 'thuis' ? plusHtml(HOMES[S.pand].n) : plusHtml(k)}</p>${own ? nivBlok(k) : ''}${here ? `<span class="maxed">${tl`Hier sta je nu`}</span>` : (own ? branchHtml(k) : '') + btn('store', own ? tl('Ga hierheen') : tl`Koop voor ${eur(kost(s.cost))}`, { v: k, c: own ? 'alt' : 'main', off: wait || !own && S.cash < kost(s.cost) })}${S.loans[k] ? `<p class="warn">${tl`Schuld: ${eur(S.loans[k].left)}, ${days(S.loans[k].due - S.day)}`}</p>` : own ? '' : `<p>${tl`Plus ${eur(nextLoan(k))} schuld, af te lossen in ${LOANDAYS} dagen.`}</p>`}</div></div>`; }).join('')}</div>${fameHtml()}</section>`,
+  winkels: () => `<section class="page cities" id="cities"><h1>${tl`Winkels`} <small>${S.stores.length}/${Object.keys(STORES).length}</small></h1><p>${tl`Koop winkels in andere steden en verbouw ze steeds groter. Elke winkel en elke verbouwing brengt een eigen schuld mee. Is die afgelost, dan kun je daar verder bouwen.`}</p>${btn('wereld', `${icon('wereld')} ${tl('Bekijk op de wereldbol')}`, { c: 'main wide wknop' })}${S.c && !S.c.done ? `<p class="fine">${tl`Help eerst je klant, dan kun je reizen.`}</p>` : ''}<div class="panden">${Object.entries(STORES).map(([k, s]) => { const own = S.stores.includes(k), here = S.at === k, wait = S.c && !S.c.done; return `<div class="${here ? 'on' : ''}${own ? ' eigen' : ''}">${cityPic(k)}<div><b>${k === 'thuis' ? esc(myShop()) : s.n}</b><p>${s.city}. ${s.t}${s.cats.length ? ` <b class="spot">${tl`Vooral ${catList(s.cats)}`}</b>` : ''}${k === 'thuis' ? plusHtml(HOMES[S.pand].n) : plusHtml(k)}</p>${own ? nivBlok(k) : ''}${here ? `<span class="maxed">${tl`Hier sta je nu`}</span>` : (own ? branchHtml(k) : '') + (!own && !isVrij('w:' + k) ? slotHtml('w:' + k) : btn('store', own ? tl('Ga hierheen') : tl`Koop voor ${eur(kost(s.cost))}`, { v: k, c: own ? 'alt' : 'main', off: wait || !own && S.cash < kost(s.cost) }))}${S.loans[k] ? `<p class="warn">${tl`Schuld: ${eur(S.loans[k].left)}, ${days(S.loans[k].due - S.day)}`}</p>` : own || !isVrij('w:' + k) ? '' : `<p>${tl`Plus ${eur(nextLoan(k))} schuld, af te lossen in ${LOANDAYS} dagen.`}</p>`}</div></div>`; }).join('')}</div>${fameHtml()}</section>`,
   personeel: () => ploegPage(),
   beheerders: () => bossPage(),
   ruimtes: () => `<section class="page rooms"><h1>${tl`Ruimtes`}</h1><div class="list">${ROOMS.map(upRow).join('')}</div></section>`,
@@ -292,6 +292,8 @@ const LEAF = {
   kennis: () => `<section class="page paint"><h1>${tl`Kennis`}</h1><p>${tl`Hoe meer je weet, hoe scherper je schat en hoe sneller je nep herkent. Je leert van elke deal, of uit een vakboek.`}</p>
     <div class="list">${Object.entries(CATS).map(([k, c]) => { const l = level(k); return `<div><p><b>${c.n}</b>${dots(l, KNOWMAX)}<span>${[tl('Je weet er niets van'), tl('Je kent de basis'), tl('Je bent ervaren'), tl('Je bent een expert'), tl('Handelaren vragen jou om raad'), tl('Musea bellen je op'), tl('Niemand weet er meer van dan jij')][l]}</span></p>${l >= KNOWMAX ? `<span class="maxed">${tl`compleet`}</span>` : btn('book', eur(bookCost(k)), { v: k, c: 'alt', off: S.cash < bookCost(k) })}</div>`; }).join('')}</div></section>`,
   lucht: () => airCard(),
+  haven: () => portPage(),
+  doelen: () => doelPage(),
   graven: () => graafPage(),
   training: () => trainPage(),
   archeologen: () => archPage()
@@ -409,11 +411,13 @@ function phase() {
   else if (S.tip) h = `<h1>${tl`Beheerders voor je winkels`}</h1><p>${tl`Vanaf nu runt een beheerder elke winkel waar jij niet bent. Hij koopt en verkoopt daar echte spullen. Zonder beheerder is een winkel dicht en verdient hij niets.`}</p>${btn('tip', tl('Kies beheerders'), { c: 'main wide' })}`;
   else if (loot) { h = lootHtml(); cls = 'lootbox'; }
   else if (it) { h = revealHtml(it); cls = 'reveal'; }
+  else if (vrijRust()) { h = vrijHtml(S.vrijNieuw[0]); cls = 'reveal vrij'; }
   if (accWacht()) { if (!document.querySelector('#modal .acckies')) accKeuze(); return; }
   if (h === modalKey && !$('modal').hidden === !!h) return;
   const rol = document.querySelector('#modal .sheet'), y = cls === 'ikmaker' && $('modal').className === cls && rol ? [rol.scrollTop, document.activeElement.id] : null;
   modal(h, cls); if (y) { const n = document.querySelector('#modal .sheet'); n.scrollTop = y[0]; if (y[1] && $(y[1])) $(y[1]).focus({ preventScroll: true }); }
   if (S.phase === 'won' && h) { confetti(innerWidth / 2, innerHeight * .35, 60); sound('great'); }
+  if (cls === 'reveal vrij') { sound('great'); confetti(innerWidth / 2, innerHeight * .3, 40); }
   if (cls === 'lootbox') { sound('great'); setTimeout(() => confetti(innerWidth / 2, innerHeight * .35, 30), calm ? 0 : 900); }
   if (cls === 'reveal') setTimeout(() => { const e = $('count'); if (!e) return; const w = worth(it); tween(e, 0, w, 900, () => { const v = $('verdict'); if (!v) return; v.classList.add('on'); if (w > it.paid) { sound('great'); confetti(innerWidth / 2, innerHeight * .3, w > it.paid * 1.8 ? 60 : 26); buzz(40); } else sound('gone'); }); }, calm ? 0 : 450);
 }
@@ -445,14 +449,16 @@ function title() {
   e.innerHTML = `${titleSvg()}<b class="logo">${GAME.replace(' ', '<br>')}</b>${titelBol}${btn('inst', icon('tandwiel') + `<span>${tl('Instellingen')}</span>`, { c: 'instknop' })}${btn('talen', LANGS[LANG], { c: 'taalknop' })}<div class="start"><p>${tl`Koop laag. Verkoop hoog. Trap er niet in.`}</p>${btn('play', old ? tl`Verder op dag ${S.day}` : ACC ? tl('Spelen') : tl('Speel als gast'), { c: 'main wide' })}${accHome()}</div>`; titelBolStart();
 }
 function render(keep) {
-  parkAll();
+  parkAll(); vrijKijk();
   if (tab === 'hangar' && !S.auc) tab = 'shop'; if (graaf().run) tab = 'graaf'; else if (tab === 'graaf') tab = 'shop';
+  // een lopende veiling van je eigen spullen loopt eerst af; alleen kijken mag je afbreken
+  if (S.veil && !veilItem()) S.veil = null; if (S.veil && S.veil.fase !== 'voor') tab = 'veil'; else if (tab !== 'veil') S.veil = null; if (tab === 'veil' && !S.veil) tab = 'stock';
   const m = $('main'), y = m.scrollTop, f = document.activeElement && document.activeElement.id;
   bar(); m.className = tab + (page !== tab ? ' slide' : ''); page = tab;
-  if (tab === 'shop') { if (!$('stage')) m.innerHTML = ''; shop(); } else m.innerHTML = { stock, up: ups, album, book: ledger, inst: instellingen, style: styleShop, hangar, graaf: graafScherm }[tab]();
+  if (tab === 'shop') { if (!$('stage')) m.innerHTML = ''; shop(); } else m.innerHTML = { stock, up: ups, album, book: ledger, inst: instellingen, style: styleShop, hangar, veil: veilScherm, graaf: graafScherm }[tab]();
   if (!keep) m.scrollTop = 0; else { m.classList.add('still'); m.scrollTop = y; }
-  $('nav').style.display = tab === 'graaf' ? 'none' : ''; title(); phase(); if (f && S.phase === 'open' && $(f) && $('modal').hidden) $(f).focus({ preventScroll: true });
-  if (tab === 'hangar') runAuction(); if (tab === 'graaf') zandKlaar();
+  $('nav').style.display = tab === 'graaf' || tab === 'veil' ? 'none' : ''; title(); phase(); if (f && S.phase === 'open' && $(f) && $('modal').hidden) $(f).focus({ preventScroll: true });
+  if (tab === 'hangar') runAuction(); if (tab === 'veil') runVeil(); if (tab === 'graaf') zandKlaar();
   if (tab === 'shop') readyViews();
   if (S.setDone) { const q = S.setDone; if (q.cat) toast(tl`${CATS[q.cat].n}: ${q.half ? tl`${q.half} stuks` : tl('compleet')}! Bonus: ${eur(q.b)} en ${q.g} diamanten.`); S.setDone = null; }
   sfeer(); save(); if (window.claude && claude.hot && claude.hot.snapshot) claude.hot.snapshot(() => ({ S, tab, muted, home }));
@@ -500,7 +506,12 @@ const ACT = {
   fire(v) { modal(`<h1>${tl`${staffName(v)} ontslaan?`}</h1><p>${tl`Het weekloon dat je al betaald hebt, krijg je niet terug.`}</p><div class="row">${btn('close', tl('Toch niet'), { c: 'main' })}${btn('fired', tl('Ontslaan'), { v, c: 'bad' })}</div>`); return 1; }, fired(v) { fire(v); modal(''); toast(tl`${staffName(v)} pakt de jas en vertrekt.`); },
   fake() { reportFake(); }, report(v) { const n = D(byId(v)).n; reportFake(byId(v)); open = null; toast(tl`Aangifte gedaan van: ${n}. Reputatie +3.`); sound('magic'); },
   dump(v) { const n = D(byId(v)).n; toast(tl`${n} verkocht aan de opkoper voor ${eur(dump(byId(v)))}.`); sound('deal'); open = null; },
-  port() { if (S.auc) { tab = 'hangar'; return; } return openLeaf('lucht'); }, airpeep() { if (airPeep()) sound('magic'); }, air(v) { if (!S.auc && weekPrijs('lucht') && airReady(v)) { luchtVraag(v); return 1; } return ACT.airga(v); }, airga(v) { if (!S.auc && !enterAir(v)) return; modal(''); tab = 'hangar'; sound('bell'); }, airbid() { if (airBid()) { sound('magic'); clearInterval(aucTimer); runAuction(); bar(); save(); } return 1; }, airpass() { airPass(); clearInterval(aucTimer); paintAuction(); settled(); return 1; }, airnext() { airNext(); if (!S.auc) tab = 'shop'; },
+  port() { if (S.auc) { tab = 'hangar'; return; } return openLeaf('lucht'); }, portin(v) { if (weekPrijs('haven') && portReady(v)) { havenVraag(v); return 1; } return ACT.portga(v); }, portga(v) { if (!enterHaven(v)) return; modal(''); tab = 'hangar'; sound('schip'); },
+  knip() { const l = kavel(); if (l.open) return; l.open = 1; l.net = 1; sound('knip'); buzz(30); render(true); l.net = 0; return 1; }, heftruck(v) { if (heftruck(+v)) { sound('drop'); buzz(20); } else if (S.cash < heftPrijs()) toast(tl('Zoveel geld heb je niet.')); }, havenstart() { kavel().live = 1; sound('bell'); },
+  loswissel(v) { if (losWissel(v) === 'vol') toast(isBig(kavel().items.find(q => q.uid === +v)) ? tl('Je parkeerplaats is vol. Zet eerst een andere auto op de kade.') : tl('Je opslag is vol. Zet eerst iets anders op de kade.')); }, losklaar() { const s = losAf(kavel()); sound('deal'); if (s) toast(tl`Op de kade verkocht voor ${eur(s)}.`); airNext(); if (!S.auc) tab = 'stock'; },
+  vrijdicht() { S.vrijNieuw = []; }, vrijga(v) { S.vrijNieuw = []; if (v[0] === 'z') { tab = 'stock'; return; } return openLeaf(...vrijPlek[v[0]]); },
+  veilstart() { if (!veilStart()) return; sound('bell'); }, veilnacht() { const it = veilItem(); S.veil = null; tab = 'stock'; auction(it); toast(tl`${D(it).n} gaat vannacht onder de hamer.`); }, veilterug() { S.veil = null; tab = 'stock'; }, veildicht() { S.veil = null; tab = 'stock'; open = null; }, veilsnel() { veilSnel(); veilAf(); return 1; },
+  veilzeg(v) { if (veilPrijs(v)) { sound('magic'); runVeil(); save(); } return 1; }, airpeep() { if (airPeep()) sound('magic'); }, air(v) { if (!S.auc && weekPrijs('lucht') && airReady(v)) { luchtVraag(v); return 1; } return ACT.airga(v); }, airga(v) { if (!S.auc && !enterAir(v)) return; modal(''); tab = 'hangar'; sound('bell'); }, airbid() { if (airBid()) { sound('magic'); clearInterval(aucTimer); runAuction(); bar(); save(); } return 1; }, airpass() { airPass(); clearInterval(aucTimer); paintAuction(); settled(); return 1; }, airnext(v) { airNext(v === 'over'); if (!S.auc) tab = 'shop'; },
   graafles(v) { if (train(v)) { sound('magic'); toast(tl`${KUNDE[v].n} is nu niveau ${graaf().kunde[v]}.`); } }, graafvraag(v) { graafVraag(v); return 1; }, graafteam(v) { graafTeam(v); sound('tap'); return 1; }, graafbegin(v) { plan.begin = +v; graafVraag(plan.k); sound('tap'); return 1; }, graafboek(v) { graafBoek(v); return 1; }, graafbon() { modal(bonHtml(graaf().bon) + btn('close', tl('Terug'), { c: 'main wide' }), 'news'); return 1; }, graafkies(v) { graafLoop(+v); return 1; }, graafveeg() { graafSchoon(); return 1; }, graafdoor() { graafVerder(); sound('tap'); },
   graafga(v) { const van = S.at; if (!graafStart(v, plan.team, plan.begin)) return; modal(''); save(); reis(van, v).then(() => { tab = 'graaf'; sound('bell'); render(); }); return 1; },
   graafhuis() { const u = graafThuis(); if (!u) return; tab = 'shop'; look = 'buiten'; save(); reis(u.site, S.at).then(() => { if (u.ids.length) loot = { t: tl('Dit bracht je mee:'), ids: u.ids, paid: u.paid }; render(); }); return 1; },
@@ -529,7 +540,7 @@ const ACT = {
   mee() { S.c.mee = 1; look = 'parkeer'; vel = 0; sound('deur'); },
   show(v) { const it = byId(v); if (show(it, true) && tab === 'shop' && look in KAST) { zetels(KAST[look]); vel = velVan(look, it.plek); } if (it.shown && tab === 'stock') toast(`${D(it).n}: ${low(PLEKBLAD[bladVan(it)][1])}`); open = null; sound('drop'); }, hide(v) { show(byId(v), false); open = null; },
   tagup(v) { byId(v).tag += .1; }, tagdown(v) { byId(v).tag -= .1; }, paint(v) { paint(v); }, verfkijk(v) { verfKijk(v); return 1; }, verfkoop(v) { if (!paint(v)) return; modal(''); sound('great'); toast(WALLS[v].n); render(true); return 1; },
-  auction(v) { const it = byId(v); auction(it); toast(tl`${D(it).n} gaat vannacht onder de hamer.`); },
+  auction(v) { const it = byId(v); if (it.fake) { toast(tl('Een vervalsing komt de veilingzaal niet in.')); return 1; } if (!isVrij('z:zaal')) { auction(it); toast(tl`${D(it).n} gaat vannacht onder de hamer.`); return; } veilOpen(it); tab = 'veil'; },
   museum(v) { toast(toMuseum(byId(v)) ? tl('Een pronkstuk in je museumkast!') : tl('De curator ziet het meteen: dit is nep.')); },
   deliver(v) { const p = S.order.pay; if (deliver(byId(v))) { toast(tl`De verzamelaar betaalt ${eur(p)}!`); sound('great'); confetti(innerWidth / 2, innerHeight / 2); } else toast(tl('Nep! De verzamelaar loopt boos weg.')); },
   upgrade(v) { const m = maat(); film(FILMKIJK[v], () => upgrade(v) && (render(true), true), () => [`${UPS[v].n}: ${tl`niveau ${S.up[v]}`}`, UPS[v].d[S.up[v]] + (maat() > m ? '. ' + tl('Je winkelzaal is nu ook dieper.') : '')]); return 1; }, bouw(v) { bouwKijk = 1; bouwBlad(v); return 1; }, bouwkijk(v) { bouwKijk = +v[0]; bouwBlad(v.slice(2)); return 1; }, verbouw(v) { filmBouw(v); return 1; }, inst() { if (home) { instVenster(); return 1; } tab = 'inst'; }, geluid() { ACT.mute(); if (!home) return; render(true); instVenster(); return 1; }, naarkas() { tab = 'book'; modal(''); render(); scrollTo(0, 0); return 1; },
@@ -547,12 +558,12 @@ document.addEventListener('click', e => {
   if (S.c && tab === 'shop' && look !== werkplek() && !['view', 'kat', 'kijk', 'terug', 'goto', 'hoi', 'team', 'cities', 'wereld', 'tab', 'mute', 'inc', 'dec'].includes(b.dataset.a)) { look = werkplek(); vel = 0; shop(); }
   const was = S.c && S.c.done, c = S.c, a = b.dataset.a; sound('tap');
   if (ACT[a](b.dataset.v)) return;
-  render(['open', 'repair', 'show', 'hide', 'tagup', 'tagdown', 'paint', 'auction', 'upgrade', 'book', 'museum', 'pay', 'payloan', 'mute', 'geluid', 'dump'].includes(a));
+  render(['open', 'repair', 'show', 'hide', 'tagup', 'tagdown', 'paint', 'heftruck', 'loswissel', 'upgrade', 'book', 'museum', 'pay', 'payloan', 'mute', 'geluid', 'dump'].includes(a));
   if (S.c && S.c === c && S.c.done && !was) finish();
 });
 document.addEventListener('keydown', e => { if (e.target.id === 'zoek' && e.key === 'Enter') e.target.blur(); });
-document.addEventListener('input', e => { if (e.target.id === 'naam') { $('naambord').textContent = upper(cleanName(e.target.value) || tl('Pandjeshuis')); fitName(); } if (e.target.id === 'zoek') zoekAlbum(e.target.value); if (e.target.id === 'slide') { amount = +e.target.value; $('amt').textContent = eur(amount); hint(); } if (e.target.dataset.limiet) limietSchuif(e.target); });
-document.addEventListener('change', e => { if (e.target.dataset.limiet) { limietSchuif(e.target); sound('tap'); save(); } });
+document.addEventListener('input', e => { if (e.target.id === 'naam') { $('naambord').textContent = upper(cleanName(e.target.value) || tl('Pandjeshuis')); fitName(); } if (e.target.id === 'zoek') zoekAlbum(e.target.value); if (e.target.id === 'slide') { amount = +e.target.value; $('amt').textContent = eur(amount); hint(); } if (e.target.dataset.limiet) limietSchuif(e.target); if (e.target.dataset.veil) veilSchuif(e.target); });
+document.addEventListener('change', e => { if (e.target.dataset.veil) { sound('tap'); save(); } if (e.target.dataset.limiet) { limietSchuif(e.target); sound('tap'); save(); } });
 function start(d) {
   let old = d && d.S; if (old) { tab = d.tab; muted = d.muted; home = !!d.home; }
   if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* geen opgeslagen spel */ }

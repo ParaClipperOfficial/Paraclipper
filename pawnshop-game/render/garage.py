@@ -1,4 +1,4 @@
-# De garage achter de parkeerplaats: 1, 2 of 3 verdiepingen met elk vijf open vakken. De spullen van de speler zet het spel er zelf in (GARAGE in views.js).
+# De garage die op de plek van de parkeerplaats komt: beneden de in- en uitrit, daarboven 2 tot 5 verdiepingen met elk vijf open vakken. De spullen van de speler zet het spel er zelf in (GARAGE in views.js).
 # Elke winkel heeft een eigen ontwerp: boog (vorm van de vakken), zuil, band (de vloerrand), kroon (wat er op het dak staat) en licht.
 import math, random
 V0, VH, X0, PW, VAK = 64, 46, 15, 74, 5  # op het scherm: vloer van verdieping 1, hoogte per verdieping, linkerrand, breedte per vak
@@ -15,9 +15,10 @@ ONTWERP = {
     'snoep': P('rond', '#fff2f7', '#6fc4b2', 'snoep', '#d93a6c', '#fff0d8'), 'zee': P('rond', '#c98e4a', '#e07a6a', 'schelp', '#e8a0a8', '#a8f0ff'), 'spook': P('spits', '#2f2347', '#1f1830', 'spook', '#2a2440', '#ff9a3d'), 'kerst': P('rond', '#1c6343', '#d9b45a', 'sneeuw', '#6a3a26', '#ffd088'),
     'neon': P('recht', '#1f1548', '#33d8ff', 'neon', '#ff2f92', '#c86aff'), 'ruimte': P('rond', '#c8d0e4', '#5cc8ff', 'ruimte', '#9aa3ba', '#bfe6ff'),
 }
+VOOR = 106  # zoveel lager op het scherm dan de achtermuur van het open terrein: de garage staat vooraan, direct achter de stoep
 def garage(n, key, back, Z, g, m, fac, dark):
     box, tube, lathe, ball, area, surf, mesh = (g[k] for k in 'box tube lathe ball area surf mesh'.split()); O = ONTWERP[key]; B = back - .3; s = B / Z
-    x = lambda a: 200 + (a - 200) * s; y = lambda a: 60 + (a - 60) * s; rnd = random.Random(key); glow = lambda c, e=6.: surf('glow', c, e=e); ijzer = surf('steel', '#22262c')
+    x = lambda a: 200 + (a - 200) * s; y = lambda a: 60 + (a + VOOR - 60) * s; rnd = random.Random(key); glow = lambda c, e=6.: surf('glow', c, e=e); ijzer = surf('steel', '#22262c')
     def doos(a, b, c, d, z0, z1, mt, bev=.01): box(x(a), x(b), y(c), y(d), B + z0, B + z1, mt, bev)
     def buis(pts, r, mt, z=0.): tube([(x(p[0]), y(p[1]), B + (p[2] if len(p) > 2 else z)) for p in pts], r * s, mt)
     def draai(a, b, z, prof, mt, k=28): lathe(x(a), y(b), B + z, [(max(.05, r * s), h * s) for r, h in prof], mt, k)
@@ -29,14 +30,41 @@ def garage(n, key, back, Z, g, m, fac, dark):
     goud = surf('gold', '#d9a93b'); wit = surf('plaster', '#f2ece0'); bin_ = surf('plaster', '#4a4458' if dark else '#b8a88e'); beton = surf('plaster', '#5a5568' if dark else '#a89c8a'); X1 = X0 + PW * VAK; lamp = tuple(int(O['licht'][i:i + 2], 16) / 255 for i in (1, 3, 5)); lamp = tuple(c ** 1.6 for c in lamp)
     top = V0 - n * VH
     boog = {'recht': lambda t: 0, 'rond': lambda t: 11 * (1 - math.sqrt(max(0, 1 - (2 * t - 1) ** 2))), 'spits': lambda t: 15 * abs(2 * t - 1) ** 1.5, 'ogief': lambda t: 13 * (abs(2 * t - 1) ** .75 if abs(2 * t - 1) < .35 else .455 + .545 * ((abs(2 * t - 1) - .35) / .65) ** 2.4), 'schuin': lambda t: max(0, 9 - 40 * min(t, 1 - t))}[O['boog']]
-    # de begane grond: muur van de winkel, met in het midden de ingang
-    doos(X0 - 5, 163, V0, 168, 0, .35, m, 0); doos(237, X1 + 5, V0, 168, 0, .35, m, 0); doos(163, 237, V0, 92, 0, .35, m, 0); doos(158, 242, 60, 168, 2.6, 2.7, bin_, 0); area(x(200), y(98), B + 1.4, 1.4, 1., 90, lamp, (x(200), y(166), B + 1.2)); doos(158, 163.5, 90, 168, -.06, .1, zuil); doos(236.5, 242, 90, 168, -.06, .1, zuil); doos(158, 242, 87, 93, -.08, .1, band)
-    for i in range(6): doos(170, 230, 160 - i * 9, 169, .8 + i * .3, 1.12 + i * .3, beton, 0)  # de oprit
-    for i in range(7): doos(166 + i * 10, 176 + i * 10, 136, 139, -.1, -.06, surf('enamel', '#c9362c' if i % 2 else '#f2ece0'), 0)
-    doos(162, 167, 130, 168, -.16, -.04, surf('enamel', '#e2b31c')); doos(191, 209, 71.5, 89, -.14, 0, surf('enamel', '#1f4f9a'), .03); w = glow('#ffffff', 5.); buis([(197, 86, -.17), (197, 74.500, -.17), (201, 74.500, -.17), (203.500, 76, -.17), (203.500, 79, -.17), (201, 80.500, -.17), (197, 80.500, -.17)], 1., w)
-    for a in (89, 311):  # zijvensters op de begane grond, in de vorm van de vakken
-        doos(a - 27, a + 27, 84, 132, -.05, .02, zuil); doos(a - 23, a + 23, 88, 128, -.07, -.04, glow(O['licht'], .8 if not dark else 1.2), 0); [doos(q - .8, q + .8, 88, 128, -.1, -.06, zuil, 0) for q in (a - 8, a + 8)]; doos(a - 23, a + 23, 107, 108.6, -.1, -.06, zuil, 0); doos(a - 30, a + 30, 130, 134, -.14, .02, band)
-        if O['boog'] != 'recht': [doos(a - 23 + i * 4.6, a - 18.4 + i * 4.6, 87, 88 + boog((i + .5) / 10), -.09, -.03, zuil, 0) for i in range(10)]
+    # de begane grond, zoals bij een echte garage: in het midden een brede in- en uitrit met een hellingbaan, links en rechts open vakken met roosters voor frisse lucht
+    u = g['U']; asfalt = surf('plaster', '#2a2933' if dark else '#38393c'); lijn = surf('plaster', '#f6f4ec'); geel = surf('enamel', '#e9b51e'); zwart = surf('enamel', '#1b1c1f'); rood = surf('enamel', '#c9362c'); blauw = surf('enamel', '#1f4f9a'); staal = surf('steel', '#8b9197'); A0, A1, AT = 128, 272, 100
+    def tekst(t, a, b, h, z, mt):
+        import bpy; c = bpy.data.curves.new('t', 'FONT'); c.body = t; c.size = h * s * u * 1.35; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.extrude = .004; o = bpy.data.objects.new('t', c); c.materials.append(mt); bpy.context.scene.collection.objects.link(o); o.location = (x(a) * u, B + z, -y(b) * u); o.rotation_euler = (math.pi / 2, 0, 0)
+    for a0, a1, c0, c1 in ((X0 - 5, 22, V0, 168), (118, A0, V0, 168), (22, 118, V0 + 1, 90), (22, 118, 151, 168)):
+        for q0, q1 in ((a0, a1), (400 - a1, 400 - a0)): doos(q0, q1, c0, c1, 0, .35, m, 0)
+    doos(A0, A1, V0, AT, 0, .35, m, 0); doos(X0 - 5, X1 + 5, V0, 168, 5.6, 5.7, bin_, 0); doos(X0 - 4, X1 + 4, V0 + 2, V0 + 5, .36, 5.6, beton, 0); [doos(a, a + 3, V0, 168, .3, 5.6, bin_, 0) for a in (X0 - 5, X1 + 2)]
+    # de hellingbaan: glad asfalt dat rustig omhoog loopt, met pijlen en een geel-zwarte rand
+    H = lambda a, t: (a, 168 - 30 * t, .15 + 5.2 * t)
+    def baan(pts, mt, op=.0): mesh([(x(a) * u, B + z, -y(b) * u + op) for a, b, z in pts], [tuple(range(len(pts)))], mt, 0)
+    baan([H(A0 + 3, 0), H(A1 - 3, 0), H(A1 - 3, 1), H(A0 + 3, 1)], asfalt)
+    for a in (A0 + 5, A1 - 6.5): baan([H(a, 0), H(a + 1.5, 0), H(a + 1.5, 1), H(a, 1)], lijn, .012)
+    for c, op in ((164, 1), (236, 0)):  # links omhoog naar binnen, rechts naar buiten
+        P_ = [(-2.2, .1), (2.2, .1), (2.2, .38), (6.5, .38), (0, .68), (-6.5, .38), (-2.2, .38)]; baan([H(c + dx, t if op else .78 - t) for dx, t in (P_ if op else P_[::-1])], lijn, .014)
+    for r in range(6): doos(195, 205, 162.5 - r * .001, 168, .1 + r * .28, .38 + r * .28, geel if r % 2 else zwart, 0)  # het eilandje tussen de rijstroken
+    for a in (A0 + 1.5, A1 - 1.5): [doos(a - 1.8, a + 1.8, 168 - (i + 1) * 5, 168 - i * 5, -.05, .06, geel if i % 2 else zwart, 0) for i in range(5)]
+    # kaartjesautomaat en slagboom per rijstrook
+    for c, kant in ((199, -1), (201, 1)):
+        q = c + kant * 3; doos(q - 2.6, q + 2.6, 143, 163, .15, .4, geel, .02); doos(q - 1.6, q + 1.6, 146, 150, .12, .16, zwart, 0); doos(q - 1.2, q + 1.2, 153, 154.2, .12, .16, lijn, 0)
+        n_ = 9; e0, e1 = q + kant * 2, (A0 + 6 if kant < 0 else A1 - 6); [doos(min(e0 + (e1 - e0) * i / n_, e0 + (e1 - e0) * (i + 1) / n_), max(e0 + (e1 - e0) * i / n_, e0 + (e1 - e0) * (i + 1) / n_), 147, 149.4, .02, .07, rood if i % 2 else lijn, 0) for i in range(n_)]
+    # hoogtebalk aan kettingen en de borden erboven
+    for c, w in ((164, 28), (236, 28)):
+        [buis([(c + d, AT, .1), (c + d, 108, .1)], .35, staal) for d in (-22, 22)]; [doos(c - w + i * w / 4, c - w + (i + 1) * w / 4, 108, 111.5, .05, .15, rood if i % 2 else lijn, 0) for i in range(8)]
+        doos(c - 11, c + 11, 105.6, 113.4, -.02, .05, lijn, .01); tekst('2,10 m', c, 109.5, 4.2, -.03, zwart)
+    doos(A0 - 4, A1 + 4, AT - 3, AT, -.1, .3, band); [doos(a - 3, a + 3, AT, 168, -.07, .3, zuil) for a in (A0 - 1, A1 + 1)]
+    doos(189, 211, 70, 92, -.14, 0, blauw, .03); w = glow('#ffffff', 4.); tekst('P', 200, 81, 16, -.16, w)
+    doos(155, 173, 80, 94, -.1, 0, surf('enamel', '#1f7a45'), .02); buis([(164, 91.5, -.13), (164, 83.5, -.13)], 1., w); buis([(160.5, 86.5, -.13), (164, 82.8, -.13), (167.500, 86.5, -.13)], 1., w)
+    draai_ = [(236 + 7.6 * math.cos(i * math.pi / 14), 87 + 7.6 * math.sin(i * math.pi / 14)) for i in range(28)]; vlak(draai_, -.1, rood, .1); doos(230.6, 241.4, 85.4, 88.6, -.14, -.1, lijn, 0)
+    area(x(164), y(AT + 4), B + 2.2, 2., 1.6, 26, lamp, (x(164), y(160), B + 2.4)); area(x(236), y(AT + 4), B + 2.2, 2., 1.6, 26, lamp, (x(236), y(160), B + 2.4)); [doos(c - 12, c + 12, V0 + 5, V0 + 7, zz, zz + .25, glow(O['licht'], 7.), 0) for c in (164, 236) for zz in (1.6, 3.8)]
+    # de open vakken opzij: lamellen, met de verlichte garage erachter
+    for a in (70, 330):
+        doos(a - 50, a + 50, 87, 90, -.06, .2, zuil); doos(a - 52, a + 52, 151, 154.5, -.1, .3, band); [doos(q - 2.4, q + 2.4, 88, 152, -.04, .3, zuil, .01) for q in (a - 48, a, a + 48)]
+        for i in range(9): yy = 95 + i * 6.4; mesh([(x(a + e * 47) * u, B + zz, -y(yy + dy) * u) for zz, dy in ((.1, 0), (.24, -2.6), (.26, -2.2), (.12, .5)) for e in (-1, 1)], [(0, 1, 3, 2), (2, 3, 5, 4), (4, 5, 7, 6), (6, 7, 1, 0)], staal, 0)
+        if O['boog'] != 'recht': [doos(a + e - 22.800 + 45.6 * k_ / 20, a + e - 22.800 + 45.6 * (k_ + 1) / 20, 89, 90 + boog((k_ + .5) / 20) * .8, -.03, .2, zuil, 0) for e in (-24, 24) for k_ in range(20)]
+        area(x(a), y(80), B + 1.6, 2.6, 1.2, 55, lamp, (x(a), y(150), B + 2.4)); doos(a - 30, a + 30, V0 + 5, V0 + 7, 2., 2.25, glow(O['licht'], 6.), 0)
     doos(X0 - 5, X1 + 5, top, V0, 3.1, 3.2, bin_, 0); [doos(a, a + 4, top, 168, .2, 3.2, bin_, 0) for a in (X0 - 5, X1 + 1)]
     for f in range(n):
         v = V0 - f * VH; d = v - VH + 6  # vloer en onderkant van de balk erboven
@@ -47,6 +75,9 @@ def garage(n, key, back, Z, g, m, fac, dark):
             if O['boog'] != 'recht': [doos(a + (b - a) * j / 24, a + (b - a) * (j + 1) / 24, d, d + 1 + boog((j + .5) / 24), -.03, .22, m if O['boog'] != 'schuin' else zuil, 0) for j in range(24)]
             c = (a + b) / 2; doos(c - 14, c + 14, d + 1, d + 2.6, 1.1, 1.3, glow(O['licht'], 7.), 0)
         area(x(200), y(d + 3), B + 1., 7.6, 1.2, 150 if not dark else 190, lamp, (x(200), y(v), B + 1.5)); area(x(200), y(d + 3), B + 2.2, 7.6, .5, 60, lamp, (x(200), y(v - 14), B + 3.1))
+        r0, r1 = (X0 + PW + 6, X1 - PW - 6) if f % 2 else (X1 - PW - 6, X0 + PW + 6)  # achterin loopt de hellingbaan naar de volgende verdieping
+        if f < n - 1: mesh([(x(q) * u, B + zz, -y(b) * u) for zz in (2.62, 3.05) for q, b in ((r0, v), (r1, d + 4), (r1, d + 8), (r0, v + 1))], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], beton, 0); buis([(r0, v - 5, 2.6), (r1, d - 1, 2.6)], .55, geel)
+        doos(X0 + PW - 4.2, X0 + PW + 4.2, d + 5, d + 14, -.14, -.08, blauw, .01); tekst(str(f + 1), X0 + PW, d + 9.5, 6.4, -.16, w)
         if f: doos(X0 - 7, X1 + 7, v + 6, v + 7.4, -.13, -.08, glow(O['licht'], 3.5), 0)
     L, R, T = X0 - 8, X1 + 8, top
     doos(L, R, T, T + 6, -.2, .3, band); doos(L + 3, R - 3, T, T + 6, .3, 3.2, beton, 0); doos(L + 2, R - 2, T - 5, T, -.12, 3.2, m, 0); doos(L, R, T - 7, T - 5, -.16, 3.2, zuil)

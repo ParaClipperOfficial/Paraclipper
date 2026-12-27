@@ -16,7 +16,7 @@ const KASSAKAST = 6, glasVan = v => v ? 10 * v + KASSAKAST : 0, velVan = (l, p) 
 const LIJST = () => ['gracht', 'veilinghuis', 'warenhuis', 'paleis', 'parijs', 'kerst', 'theater', 'bibliotheek', 'sterrenwacht', 'londen', 'wolkenkrabber', 'bank', 'lasvegas', 'mumbai', 'venetie'].includes(skinOf()) ? ['#d9ab4c', '#8a6420'] : decor().wood;
 /** Een muurvel is één wand van de winkelzaal: het eerste de linker, het tweede de rechter, en dan weer verder naar achter. */
 const perVel = l => l === 'muur' ? Math.min(VEL.muur, zetels('muur') / 2) : VEL[l];
-const velNaam = l => { const n = vellen(l); return l !== 'muur' ? LOOKS[l] + (n > 1 ? ` ${vel + 1}/${n}` : '') : (vel % 2 ? tl('Rechtermuur') : tl('Linkermuur')) + (n > 2 ? ` ${(vel >> 1) + 1}/${n >> 1}` : ''); };
+const velNaam = l => { const n = vellen(l); return l !== 'muur' ? (l === 'parkeer' && heeftGarage() ? tl('Garage') : LOOKS[l]) + (n > 1 ? ` ${vel + 1}/${n}` : '') : (vel % 2 ? tl('Rechtermuur') : tl('Linkermuur')) + (n > 2 ? ` ${(vel >> 1) + 1}/${n >> 1}` : ''); };
 /** Zo staan de plekken in de vitrine: kolommen en planken per vel. De winkelzaal gebruikt dezelfde indeling. */
 const vitrineVorm = () => { const alle = zetels('vitrine'), veel = Math.min(VEL.vitrine, alle), cols = veel > 4 ? 4 : 2; return { alle, cols, rows: Math.ceil(veel / cols) }; };
 /** Elke rij vult zich van buiten naar binnen, zodat een uitbreiding links en rechts evenveel ruimte geeft. */
@@ -252,15 +252,15 @@ function vloerSvg() {
 /* ---------- de parkeerplaats naast de winkel ---------- */
 /** Drie rijen op de grond, van voor naar achter. k = hoe groot iets daar lijkt, n = hoeveel er naast elkaar passen. */
 const RIJEN = [{ y: 269, k: 1, n: 3 }, { y: 227, k: .8, n: 3 }, { y: 198, k: .66, n: 4 }];
-/** De garage erachter: per verdieping vijf vakken van 74 breed en 46 hoog, precies zoals in render/garage.py. */
-const GARAGE = { x: 52, y: 64, pw: 74, h: 46, k: .507 };
-/** Waar elk vak op het scherm zit. Plek 0 tot en met 9 is de grond, vanaf plek 10 staat het in de garage. */
+/** De garage die op dezelfde plek komt: beneden de inrit, daarboven per verdieping vijf vakken van 74 breed en 46 hoog, precies zoals in render/garage.py. */
+const GARAGE = { x: 52, y: 170, pw: 74, h: 46, k: .507 };
+/** Waar elk vak op het scherm zit. Alles staat op het open terrein, of alles staat in de garage. */
 const vakken = () => {
   const uit = []; for (let r = 0, i = 0, n = losVak(); i < n; r++) { const R = RIJEN[r], in_ = Math.min(R.n, n - i); for (let c = 0; c < in_; c++, i++) uit.push({ i, r, y: R.y, k: R.k, x: 200 + (c - (in_ - 1) / 2) * 122 * R.k }); }
-  for (let j = 0; j < garage(); j++) uit.push({ i: LOSMAX + j, r: 3, y: GARAGE.y - GARAGE.h * Math.floor(j / 5), k: GARAGE.k, x: GARAGE.x + GARAGE.pw * (j % 5) }); return uit;
+  for (let j = 0; j < garage(); j++) uit.push({ i: j, r: 3, y: GARAGE.y - GARAGE.h * Math.floor(j / 5), k: GARAGE.k, x: GARAGE.x + GARAGE.pw * (j % 5) }); return uit;
 };
 /** Hoe ver het beeld omhoog moet om de hele garage te zien. */
-const LOTTOP = [4, -42, -88, -134], lotHoog = () => 326 - LOTTOP[verdiepingen()];
+const LOTTOP = [4, 4, 4, -28, -74, -120], lotHoog = () => 326 - LOTTOP[verdiepingen()];
 const lotMaat = it => 122 * Math.min(1.12, Math.max(.52, (cmOf(it) / 460) ** .6)), garageMaat = it => Math.min(lotMaat(it) * GARAGE.k, D(it).cat === 'auto' ? 61 : 45);
 /** De auto staat met zijn wielen op de grond: onder in het plaatje zit nog wat lucht. */
 const parkeerItem = (it, x, y, s, extra = '') => shade(x, y - s * .02, s * .47, s * .07) + tapItem(it, x - s / 2, y - s * .9, s, extra);
@@ -272,12 +272,12 @@ function parkeerSvg() {
   // in de garage staat alles op de rand van de vloer; vakken die je nog niet hebt, zijn afgezet met een lint
   const boven = vs.filter(v => v.r === 3).map(v => { const it = op(v); return leeg('parkeer', v.i, v.x - 32, v.y - 37, 64, 38) + (it ? (m => parkeerItem(it, v.x, v.y - m * .03, m, priceCard(it, v.x, v.y - 7, 45)))(garageMaat(it)) : ''); }).join('') +
     Array.from({ length: n * 5 - garage() }, (_, j) => { const i = garage() + j, x = GARAGE.x + GARAGE.pw * (i % 5), y = GARAGE.y - GARAGE.h * Math.floor(i / 5); return `<g pointer-events="none">${re(x - 32, y - 15, 64, 5, '#f2ece0')}${[-28, -14, 0, 14].map(q => re(x + q, y - 15, 7, 5, '#c9362c')).join('')}</g>`; }).join('');
-  const lucht = `<rect x="-1500" y="-1200" width="3400" height="1800" fill="url(#vsky)"/><svg x="-150" y="${-130 - 40 * n}" width="700" height="330" viewBox="-20 -10 440 230" preserveAspectRatio="xMidYMid slice">${hemel(-20, -10, 440, 130, [.86, .2], 11)}${scenery(d.view, d.k)}</svg>` + re(-1500, 200, 3400, 900, '#4a474c') + shot('parkeer-' + skin + lotNaam() + lichtNaam()) + boven;
+  const lucht = `<rect x="-1500" y="-1200" width="3400" height="1800" fill="url(#vsky)"/><svg x="-150" y="${-130 - 34 * Math.max(0, n - 2)}" width="700" height="330" viewBox="-20 -10 440 230" preserveAspectRatio="xMidYMid slice">${hemel(-20, -10, 440, 130, [.86, .2], 11)}${scenery(d.view, d.k)}</svg>` + re(-1500, 200, 3400, 900, '#4a474c') + shot('parkeer-' + skin + lotNaam() + lichtNaam()) + boven;
   if (c) { const m = 268 * Math.min(1, Math.max(.6, (cmOf(bezig || { id: 'fiets' }) / 420) ** .5)); return viewBoxed(tl('Je parkeerplaats'), grad('vsky', d.sky[0], d.sky[1]), lucht + `<g opacity=".95">${rij(2)}</g>` + `<g id="thing">${bezig ? `<g class="drop">${shade(256, 312, m * .47, m * .07)}<svg x="${256 - m / 2}" y="${318 - m * .9}" width="${m}" height="${m}" viewBox="-6 -6 112 112" class="item">${D(bezig).art}</svg></g>` : ''}</g><g transform="translate(72 320) scale(1.300)"><g id="who"></g></g>`, top); }
-  return viewBoxed(tl('Je parkeerplaats'), grad('vsky', d.sky[0], d.sky[1]), lucht + streep + [2, 1, 0].map(r => `<g id="mobr${r + 1}"></g>${rij(r)}`).join('') + hekSvg() + `<g id="mob"></g>` + schemer(200, 420) +
-    (its.length ? '' : bordje(tl`Hier staan je auto's en andere grote dingen`, 240, 280)), top);
+  return viewBoxed(tl('Je parkeerplaats'), grad('vsky', d.sky[0], d.sky[1]), lucht + streep + [2, 1, 0].map(r => `<g id="mobr${r + 1}"></g>${rij(r)}`).join('') + (n ? '' : hekSvg()) + `<g id="mob"></g>` + schemer(200, 420) +
+    (its.length ? '' : bordje(tl`Hier staan je auto's en andere grote dingen`, n ? 126 : 240, 280)), top);
 }
-/** Het hek met de slagboom, tussen de parkeerplaats en de stoep. */
+/** Het hek met de slagboom, tussen het open terrein en de stoep; een garage heeft zijn eigen slagbomen. */
 const hekSvg = () => `<g pointer-events="none">${[-448, 448, 0].map(x => `<image href="img/poort.webp" x="${x - 52}" y="258" width="504" height="36"/>`).join('')}</g>`;
 const VIEW = { glas: glasSvg, muur: muurSvg, vloer: vloerSvg, parkeer: parkeerSvg, zaal: roomSvg, vitrine: vitrineSvg, magazijn: magazijnSvg, buiten: buitenSvg };
 const viewNav = look => { const ks = look in KAST ? Object.keys(KAST) : kijkjes(); return `<div class="views${look === werkplek() && S.c ? ' slim' : ''}">${btn('view', '‹', { v: 'prev' })}<span><b>${velNaam(look)}</b><i>${ks.map(k => `<u class="${k === look ? 'on' : ''}"></u>`).join('')}</i></span>${btn('view', '›', { v: 'next' })}</div>`; };

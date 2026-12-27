@@ -1,4 +1,4 @@
-// De speluitleg onder Kasboek. Getallen komen uit het spel zelf, dus die kloppen altijd.
+// De speluitleg, onder Kasboek en dan Instellingen. Getallen komen uit het spel zelf, dus die kloppen altijd.
 // Verandert er iets aan de regels of komt er iets bij? Werk dan hier het hoofdstuk bij, plus de vertalingen in talen/.
 /** Elk hoofdstuk: [icoon, titel, regels]. */
 const GIDS = () => [
@@ -7,7 +7,8 @@ const GIDS = () => [
     tl('Ben je te laat of raakt je kas te ver onder nul, dan is het spel voorbij.'),
     tl('Is de schuld weg, dan speel je gewoon door: met meer winkels, een voller album en veilingen op de luchthaven.'),
     tl('Onder Uitbreiden vind je Op pad. Daar haal je bijzondere spullen: je biedt op de veilingen van de luchthaven of je gaat zelf opgraven.'),
-    tl('Elke nacht betaal je huur. In de krant lees je elke ochtend welke spullen die dag meer of minder waard zijn.')]],
+    tl('Elke nacht betaal je huur. In de krant lees je elke ochtend welke spullen die dag meer of minder waard zijn.'),
+    tl('Onder Kasboek vind je ook de Instellingen: geluid, taal, de naam van je zaak, deze uitleg en opnieuw beginnen.')]],
   ['peep', tl('Kopen'), [
     tl('Een klant noemt zijn prijs. Bied lager en kom langzaam bij elkaar. Elk bod kost geduld. Is dat op, dan loopt de klant weg.'),
     tl('Met de loep zie je de staat, en soms of iets nep is. De expert weet het zeker, maar kost geld.'),
@@ -33,7 +34,7 @@ const GIDS = () => [
     tl('Kleine spullen liggen in de glazen toonbank en grotere in de vitrine. Schilderijen hangen aan de muur, grote stukken staan op de showvloer en auto\'s op de parkeerplaats.'),
     tl('Bij Spullen zie je bovenaan alles in je winkel, met per plek hoeveel er staat en hoeveel er past. Opslag, kluis en museumkast staan er apart onder.'),
     tl('Zwaarden, gitaren en kleding hangen ook aan de muur. De lijst krijgt de vorm van wat erin hangt: breed voor een zwaard, hoog voor een cape.'),
-    tl('Op de parkeerplaats passen tien auto\'s. Daarna gaan ze de garage in, met vijf vakken op elke verdieping. Hij wordt hoger door te verbouwen en door bij Uitbreiden meer parkeerplekken te kopen, tot drie verdiepingen.'),
+    tl('Je begint met een open parkeerplaats voor hoogstens tien auto\'s. Verbouw je de winkel of heb je meer plek nodig, dan komt daar een garage te staan. Alle auto\'s verhuizen mee naar binnen. Elke verdieping heeft vijf vakken, en er kunnen vijf verdiepingen op.'),
     tl`Tik op een kast om dichterbij te kijken. Houd een stuk ${VASTHOUDEN / 1000} seconden vast om het te verplaatsen.`,
     tl('Onder Uitbreiden en dan Verbeteren koop je meer plekken, een betere loep en een alarm. Voor de hoogste niveaus moet je eerste winkel groot genoeg zijn.'),
     tl('Met kennis schat je prijzen beter. Je leert door te handelen of door boeken te kopen.')]],

@@ -6,8 +6,8 @@ const inGroep = g => showcase().filter(i => groepVan(i) === g);
 /** Geeft alles in een groep een eigen plek en onthoudt die. */
 function zetels(g) {
   const its = inGroep(g), n = its.length, los = [];
-  const ruim = Math.max(n, g === 'parkeer' ? LOSMAX + garage() : g === 'balie' ? balieCap() : g === 'vloer' ? vloerCap() : g === 'vitrine' ? showCap() : Math.max(muurCap(), Math.ceil(n / (n > 18 ? 18 : 6)) * (n > 18 ? 18 : 6)));
-  const vol = Array(ruim).fill(0); if (g === 'parkeer') vol.fill(1, losVak(), LOSMAX); // op de grond is nog niet alles vrij; de garage begint altijd bij plek 10
+  const ruim = Math.max(n, g === 'parkeer' ? lotCap() : g === 'balie' ? balieCap() : g === 'vloer' ? vloerCap() : g === 'vitrine' ? showCap() : Math.max(muurCap(), Math.ceil(n / (n > 18 ? 18 : 6)) * (n > 18 ? 18 : 6)));
+  const vol = Array(ruim).fill(0);
   for (const i of its) i.plek != null && i.plek < ruim && !vol[i.plek] ? vol[i.plek] = 1 : los.push(i);
   for (const i of bySize(los)) { const p = vol.indexOf(0); i.plek = p < 0 ? vol.length : p; vol[i.plek] = 1; }
   return ruim;

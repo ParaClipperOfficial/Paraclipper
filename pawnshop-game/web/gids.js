@@ -69,10 +69,11 @@ const GIDS = () => [
     tl('Bij spullen die in het museum mogen, staat museumstuk. Tik erop en je ziet de knop voor je museumkast. In de museumkast zelf zie je ook wat er nu in kan.'),
     tl`Zet echte artefacten en opgravingen in je museumkast. Elk stuk laat alle kopers meer betalen, tot ${MUSEUMMAX} stuks.`]],
   ['', tl('Diamanten, dieren en stijl'), [
-    tl`Elke dag dat je inlogt krijg je diamanten, telkens eentje meer. Dag ${INLOGDAGEN} geeft er ${INLOGTOP}.`,
+    tl`Elke dag dat je inlogt krijg je 1 of 2 diamanten, elke zevende dag ${INLOGWEEK}. Dag ${INLOGDAGEN} geeft er ${INLOGTOP}.`,
+    tl`Is de dag voorbij? Voor diamanten komen er nog ${EXTRAKLANT} klanten, hoogstens ${EXTRAPRIJS.length} keer per dag. Elke keer wordt het duurder.`,
     tl('Je krijgt ze ook voor een nieuwe winkel, een afgeloste schuld, je album en de schatkamers.'),
     tl('Tik bovenin op Shop. Daar style je je winkel met thema\'s, kleuren, effecten en huisdieren, en zie je hoe je aan diamanten komt.'),
-    tl('Posters koop je ook in de shop. Elke winkel heeft drie posterplekken: achter de kassa en twee rechts bij de vitrine. Tik in de winkelzaal op zo\'n plek om een poster op te hangen.'),
+    tl('Posters koop je ook in de shop. Elke winkel heeft vijf posterplekken: achter de kassa, twee rechts bij de vitrine en aan elke kant van de deur een. Tik in de winkelzaal op zo\'n plek om een poster op te hangen.'),
     tl`Elk dier heeft een eigen voordeel en gaat tot niveau ${DIERTOP}. Er helpt één dier tegelijk.`,
     tl('Je maakt ook je eigen poppetje, met kleding en hoeden.'),
     tl('Begin je opnieuw, dan houd je je diamanten, stijl, dieren en poppetje.')]]

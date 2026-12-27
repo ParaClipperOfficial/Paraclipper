@@ -313,3 +313,9 @@ article b,.ask b,.est b,.sheet h1,.title h2{overflow-wrap:break-word;hyphens:aut
 .lijstje{display:grid;place-items:center;box-sizing:border-box;width:min(66px,100%);aspect-ratio:2/3;border:4px solid #1c1715;background:#cbbd9f;box-shadow:0 3px 7px #0005;overflow:hidden}.lijstje:has(b){border:2px dashed #7a6a55;background:none;box-shadow:none}.lijstje b{font:400 28px/1 Lilita,sans-serif;color:#6b5a45}.lijstje img{display:block;width:100%;height:100%;object-fit:cover}.lijstje.on{outline:4px solid var(--hot)}
 .posterbeeld{width:min(62vw,240px);margin:0 auto 14px;border:8px solid #1c1715;box-shadow:0 8px 20px #0007}.posterbeeld.klein{width:min(34vw,130px);border-width:5px}.posterbeeld img{display:block;width:100%}.wares.poster.klein{margin:10px 0 14px}
 .wares.poster button{display:flex;flex-direction:column;justify-content:flex-start}.wares.poster .cost{margin-top:auto}@media(max-width:359px){.seg button{font-size:13px;padding-inline:2px}}
+.badt+.mis{margin:0 0 10px}
+/* Snelknoppen: korte knoppen direct onder een paginatitel, zodat je er niet voor naar beneden hoeft */
+.snel{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}.snel button{min-height:44px;padding:8px 14px;border-radius:14px;background:var(--cream);font-size:15px;font-weight:800;line-height:1.1;box-shadow:0 2px 0 #0002}.snel .weg{color:#a3182c}
+/* In een lang venster blijft Terug onderin staan */
+.sheet>#b-close.main.wide:last-child{position:sticky;bottom:-8px;z-index:2;box-shadow:0 14px 0 8px #fff,0 -6px 10px 4px #fff}
+@media(max-width:359px){.snel{gap:6px}.snel button{padding:8px 10px;font-size:14px}}

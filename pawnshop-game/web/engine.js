@@ -108,7 +108,7 @@ const odds = (f = fame()) => f <= FAMEKNIK ? ODDS_LOW.map((a, i) => a + (ODDS_HI
 /** De kat die nu in de winkel zit, geeft een voordeel. */
 const kost = n => kracht('koning') ? nice(n * (1 - kracht('koning') / 100)) : n;
 /** Diamanten zijn schaars: je krijgt ze alleen voor grote mijlpalen. */
-const GEMS = { half: 2, veel: 4, soort: 15, winkel: 5, lening: 5, schuld: 10, graf: 3 };
+const GEMS = { half: 2, veel: 3, soort: 8, winkel: 3, lening: 2, schuld: 10, graf: 2 };
 const gem = n => { S.gems += n; };
 /** Elke nieuwe winkel brengt een eigen schuld mee, en elke volgende is hoger. */
 const LOANS = [10000, 17500, 30000, 50000, 80000, 110000, 150000, 200000, 260000, 330000, 410000, 500000, 600000, 750000], LOANDAYS = 30, nextLoan = k => LOANS[Object.keys(STORES).indexOf(k) - 1]; // hoort bij de winkel zelf: hoe duurder de stad, hoe hoger de schuld
@@ -173,7 +173,7 @@ function upgradeSave() {
   if (!S.loans) { S.loans = {}; for (const k in VROEGER) S.up[k] = VROEGER[k][S.up[k]] ?? S.up[k]; }
   if (S.tip == null) S.tip = S.stores.length > 1 && !S.phase.startsWith('intro') ? 1 : 0;
 }
-const WALLS = { groen: { n: tl('Zeegroen'), c: '#4fae9e', gems: 0 }, wijn: { n: tl('Wijnrood'), c: '#a83f55', gems: 15 }, paars: { n: tl('Pruimpaars'), c: '#7d6bbd', gems: 15 }, oker: { n: tl('Okergeel'), c: '#dda347', gems: 15 }, room: { n: tl('Roomwit'), c: '#f3ead6', gems: 25 }, zand: { n: tl('Zandbeige'), c: '#d3b88f', gems: 25 }, hemel: { n: tl('Hemelsblauw'), c: '#86bfe0', gems: 35 }, munt: { n: tl('Mintgroen'), c: '#a5dcbd', gems: 35 }, zalm: { n: tl('Zalmroze'), c: '#f0a08c', gems: 35 }, bos: { n: tl('Bosgroen'), c: '#3d7a4a', gems: 45 }, nacht: { n: tl('Nachtblauw'), c: '#34548f', gems: 45 }, roest: { n: tl('Roestoranje'), c: '#d06f35', gems: 45 }, choco: { n: tl('Chocoladebruin'), c: '#80563c', gems: 60 }, lavendel: { n: tl('Lavendel'), c: '#bba6e6', gems: 60 }, antraciet: { n: tl('Antraciet'), c: '#5a616b', gems: 80 }, fuchsia: { n: tl('Fuchsia'), c: '#d64f96', gems: 80 }, zon: { n: tl('Zonnegeel'), c: '#f6cf4a', gems: 100 }, goud: { n: tl('Bladgoud'), c: '#d9a72e', gems: 200 } };
+const WALLS = { groen: { n: tl('Zeegroen'), c: '#4fae9e', gems: 0 }, wijn: { n: tl('Wijnrood'), c: '#a83f55', gems: 30 }, paars: { n: tl('Pruimpaars'), c: '#7d6bbd', gems: 30 }, oker: { n: tl('Okergeel'), c: '#dda347', gems: 30 }, room: { n: tl('Roomwit'), c: '#f3ead6', gems: 45 }, zand: { n: tl('Zandbeige'), c: '#d3b88f', gems: 45 }, hemel: { n: tl('Hemelsblauw'), c: '#86bfe0', gems: 60 }, munt: { n: tl('Mintgroen'), c: '#a5dcbd', gems: 60 }, zalm: { n: tl('Zalmroze'), c: '#f0a08c', gems: 60 }, bos: { n: tl('Bosgroen'), c: '#3d7a4a', gems: 80 }, nacht: { n: tl('Nachtblauw'), c: '#34548f', gems: 80 }, roest: { n: tl('Roestoranje'), c: '#d06f35', gems: 80 }, choco: { n: tl('Chocoladebruin'), c: '#80563c', gems: 100 }, lavendel: { n: tl('Lavendel'), c: '#bba6e6', gems: 100 }, antraciet: { n: tl('Antraciet'), c: '#5a616b', gems: 130 }, fuchsia: { n: tl('Fuchsia'), c: '#d64f96', gems: 130 }, zon: { n: tl('Zonnegeel'), c: '#f6cf4a', gems: 160 }, goud: { n: tl('Bladgoud'), c: '#d9a72e', gems: 300 } };
 /** Elke plek heeft een eigen muurkleur. 'eigen' is de kleur waarmee een stad of thema begint; thuis begin je met zeegroen. */
 const verfPlek = () => S.at !== 'thuis' ? S.at : S.use.th !== 'klassiek' ? 'th-' + S.use.th : 'thuis', verfVan = (p = verfPlek()) => p === 'thuis' ? S.wall : S.verf && S.verf[p] || 'eigen';
 const EVENTS = [
@@ -484,6 +484,10 @@ function book(cat) { const k = bookCost(cat); if (level(cat) >= KNOWMAX || S.cas
 function payDebt(n) { n = Math.min(n, S.cash, S.debt); if (n <= 0) return; S.cash -= n; S.debt -= n; if (!S.debt && !S.won) { S.won = true; gem(GEMS.schuld); S.phase = 'won'; } }
 const rent = () => Math.round((Math.min(120, 20 + S.day * 2) + PANDEN[S.pand].rent) * (1 - kracht('schildpad') / 100));
 /** Nacht: huur, veiling, leningen, inbraak, en daarna de krant van morgen. */
+/** Na sluitingstijd nog wat klanten binnenlaten kost diamanten. Elke keer op dezelfde dag wordt het duurder. */
+const EXTRAKLANT = 3, EXTRAPRIJS = [10, 20, 30];
+const extraKeer = () => S.extra && S.extra.d === S.day ? S.extra.n : 0, extraPrijs = () => EXTRAPRIJS[extraKeer()] || null;
+function extraKlanten() { const c = extraPrijs(); if (!c || S.left > 0 || S.c || S.phase !== 'open' || S.gems < c) return false; S.gems -= c; S.extra = { d: S.day, n: extraKeer() + 1 }; S.left = EXTRAKLANT; return true; }
 function closeDay() {
   const out = [], add = (t, m = 0, k = '', x) => { out.push({ t, m, k, ...x }); S.cash += m; }; // k en x: waar de regel op het bonnetje van een opgraving hoort
   S.c = null; S.auc = null;

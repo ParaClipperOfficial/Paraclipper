@@ -186,7 +186,7 @@ function card(it, i) {
 const vrijVak = n => n > 0 ? `<div class="empty">${n === 1 ? tl('nog 1 plek vrij') : tl`nog ${n} plekken vrij`}</div>` : '';
 const orderHtml = o => `<div class="order">${pic(o.id)}<p><b>${tl`Gezocht: ${ITEMS[o.id].n}`}</b><br>${tl`Een verzamelaar betaalt ${eur(o.pay)}, ${days(o.due - S.day + 1)}.`}</p></div>`;
 /** Spullen: wat klanten zien staat bovenaan, met elke plek op een eigen blad. Opslag, kluis en museumkast staan er apart onder. */
-const PLEKBLAD = { vitrine: ['etalage', tl('Vitrine')], muur: ['muur', tl('Muur')], balie: ['toonbank', tl('Toonbank')], vloer: ['vloer', tl('Vloer')], parkeer: ['auto', tl('Parkeerplaats')] }, KASTBLAD = { opslag: ['doos', tl('Opslag')], kluis: ['kluis', tl('Kluis')], museum: ['museum', tl('Museumkast')] };
+const PLEKBLAD = { vitrine: ['etalage', tl('Vitrine')], balie: ['toonbank', tl('Toonbank')], muur: ['muur', tl('Muur')], vloer: ['vloer', tl('Vloer')], parkeer: ['auto', tl('Parkeerplaats')] }, KASTBLAD = { opslag: ['doos', tl('Opslag')], kluis: ['kluis', tl('Kluis')], museum: ['museum', tl('Museumkast')] };
 /** Wat er op elk blad staat, en hoeveel er past. */
 const TELBLAD = { vitrine: () => [showUse(), showCap()], muur: () => [muurUse(), muurCap()], balie: () => [balieUse(), balieCap()], vloer: () => [vloerUse(), vloerCap()], parkeer: () => [lot().length, lotCap()], opslag: () => [bulky(), storeCap()], kluis: () => [S.pawns.length], museum: () => [S.museum.length, BYCAT.artefact.length + BYCAT.opgraving.length] };
 let blad = 'vitrine';

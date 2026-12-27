@@ -23,12 +23,13 @@ done
 CP=${CP#:}
 java -cp $O/manifestmerger.jar com.android.manifmerger.Merger --main AndroidManifest.xml --libs "${MAN#:}" --remove-tools-declarations --placeholder applicationId=com.paraclipper.lommerd --out $W/AndroidManifest.xml --log ERROR
 $O/aapt2 compile --dir res -o $W/eigen.zip
-$O/aapt2 link -I $JAR --manifest $W/AndroidManifest.xml -A ../web --java $W/gen --extra-packages "${PKG#:}" --auto-add-overlay --min-sdk-version 24 --target-sdk-version 34 --no-version-vectors -o $W/raw.apk $(printf -- '-R %s ' $W/res/*.zip) -R $W/eigen.zip
+$O/aapt2 link -I $JAR --manifest $W/AndroidManifest.xml -A ../web --java $W/gen --proguard $W/manifest.pro --extra-packages "${PKG#:}" --auto-add-overlay --min-sdk-version 24 --target-sdk-version 34 --no-version-vectors -o $W/raw.apk $(printf -- '-R %s ' $W/res/*.zip) -R $W/eigen.zip
 javac -nowarn --release 11 -cp "$JAR:$CP" -d $W/classes MainActivity.java $(find $W/gen -name '*.java') 2>&1 | grep -v '^Note\|^warning\|JAVA_OPTIONS' || true
 jar cf $W/app.jar -C $W/classes .
 JDK=$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")  # de Java-basis zit niet in android.jar
-java -Xmx3g -cp $O/r8.jar com.android.tools.r8.R8 --release --min-api 24 --lib "$JDK" --lib $JAR "${PRO[@]}" --output $W/dex $W/app.jar ${CP//:/ } 2>&1 | grep -v 'JAVA_OPTIONS\|^Info in\|EnclosingMethod\|JAVA_TOOL\|^Warning: Resource' || true
+java -Xmx3g -cp $O/r8.jar com.android.tools.r8.R8 --release --min-api 24 --lib "$JDK" --lib $JAR --pg-conf $W/manifest.pro "${PRO[@]}" --output $W/dex $W/app.jar ${CP//:/ } 2>&1 | grep -v 'JAVA_OPTIONS\|^Info in\|EnclosingMethod\|JAVA_TOOL\|^Warning: Resource' || true
 [ -f $W/dex/classes.dex ]
+python3 controle.py $W/AndroidManifest.xml $W/dex/classes*.dex
 (cd $W/dex && zip -q ../raw.apk classes*.dex)
 zipalign -f 4 $W/raw.apk build/lommerd.apk
 apksigner sign --ks "$KEY" --ks-pass "pass:$PASS" build/lommerd.apk

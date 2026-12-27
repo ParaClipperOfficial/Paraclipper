@@ -171,7 +171,7 @@ function upgradeSave() {
   if (!S.loans) { S.loans = {}; for (const k in VROEGER) S.up[k] = VROEGER[k][S.up[k]] ?? S.up[k]; }
   if (S.tip == null) S.tip = S.stores.length > 1 && !S.phase.startsWith('intro') ? 1 : 0;
 }
-const WALLS = { groen: { n: tl('Zeegroen'), c: '#4fae9e', cost: 0 }, wijn: { n: tl('Wijnrood'), c: '#a83f55', cost: 150 }, paars: { n: tl('Pruimpaars'), c: '#7d6bbd', cost: 150 }, oker: { n: tl('Okergeel'), c: '#dda347', cost: 150 }, room: { n: tl('Roomwit'), c: '#f3ead6', cost: 400 }, zand: { n: tl('Zandbeige'), c: '#d3b88f', cost: 400 }, hemel: { n: tl('Hemelsblauw'), c: '#86bfe0', cost: 600 }, munt: { n: tl('Mintgroen'), c: '#a5dcbd', cost: 600 }, zalm: { n: tl('Zalmroze'), c: '#f0a08c', cost: 600 }, bos: { n: tl('Bosgroen'), c: '#3d7a4a', cost: 900 }, nacht: { n: tl('Nachtblauw'), c: '#34548f', cost: 900 }, roest: { n: tl('Roestoranje'), c: '#d06f35', cost: 900 }, choco: { n: tl('Chocoladebruin'), c: '#80563c', cost: 1200 }, lavendel: { n: tl('Lavendel'), c: '#bba6e6', cost: 1200 }, antraciet: { n: tl('Antraciet'), c: '#5a616b', cost: 1800 }, fuchsia: { n: tl('Fuchsia'), c: '#d64f96', cost: 1800 }, zon: { n: tl('Zonnegeel'), c: '#f6cf4a', cost: 2500 }, goud: { n: tl('Bladgoud'), c: '#d9a72e', cost: 10000 } };
+const WALLS = { groen: { n: tl('Zeegroen'), c: '#4fae9e', gems: 0 }, wijn: { n: tl('Wijnrood'), c: '#a83f55', gems: 15 }, paars: { n: tl('Pruimpaars'), c: '#7d6bbd', gems: 15 }, oker: { n: tl('Okergeel'), c: '#dda347', gems: 15 }, room: { n: tl('Roomwit'), c: '#f3ead6', gems: 25 }, zand: { n: tl('Zandbeige'), c: '#d3b88f', gems: 25 }, hemel: { n: tl('Hemelsblauw'), c: '#86bfe0', gems: 35 }, munt: { n: tl('Mintgroen'), c: '#a5dcbd', gems: 35 }, zalm: { n: tl('Zalmroze'), c: '#f0a08c', gems: 35 }, bos: { n: tl('Bosgroen'), c: '#3d7a4a', gems: 45 }, nacht: { n: tl('Nachtblauw'), c: '#34548f', gems: 45 }, roest: { n: tl('Roestoranje'), c: '#d06f35', gems: 45 }, choco: { n: tl('Chocoladebruin'), c: '#80563c', gems: 60 }, lavendel: { n: tl('Lavendel'), c: '#bba6e6', gems: 60 }, antraciet: { n: tl('Antraciet'), c: '#5a616b', gems: 80 }, fuchsia: { n: tl('Fuchsia'), c: '#d64f96', gems: 80 }, zon: { n: tl('Zonnegeel'), c: '#f6cf4a', gems: 100 }, goud: { n: tl('Bladgoud'), c: '#d9a72e', gems: 200 } };
 /** Elke plek heeft een eigen muurkleur. 'eigen' is de kleur waarmee een stad of thema begint; thuis begin je met zeegroen. */
 const verfPlek = () => S.at !== 'thuis' ? S.at : S.use.th !== 'klassiek' ? 'th-' + S.use.th : 'thuis', verfVan = (p = verfPlek()) => p === 'thuis' ? S.wall : S.verf && S.verf[p] || 'eigen';
 const EVENTS = [
@@ -273,8 +273,8 @@ function guess(it) {
   return [nice(mid * (1 - e)), nice(mid * (1 + e))];
 }
 function newGame() {
-  // je diamanten, gekochte stijl, poppetje en inlogdagen zijn van jou en niet van de winkel: die gaan mee naar een nieuw spel
-  const mijn = S && S.own ? { gems: S.gems, own: S.own, use: S.use, dier: S.dier || {}, inlog: S.inlog, week: S.week, ik: S.ik && { ...S.ik, klaar: 0 }, stores: ['thuis'], at: 'thuis' } : {};
+  // je diamanten, gekochte stijl en kleuren, poppetje en inlogdagen zijn van jou en niet van de winkel: die gaan mee naar een nieuw spel
+  const mijn = S && S.own ? { gems: S.gems, walls: S.walls || ['groen'], own: S.own, use: S.use, dier: S.dier || {}, inlog: S.inlog, week: S.week, ik: S.ik && { ...S.ik, klaar: 0 }, stores: ['thuis'], at: 'thuis' } : {};
   S = { v: SAVE_VERSION, day: 1, cash: 750, debt: DEBT, rep: 50, stock: [], pawns: [], know: { spul: 2 }, up: { vitrine: 0, vloer: 0, toonbank: 0, opslag: 0, kluis: 0, thee: 0, zaal: 0, loep: 0, bank: 0, slot: 0, bord: 0, parkeer: 0 }, loans: {},
     ev: EVENTS[0], left: 5, c: null, phase: 'intro', order: null, museum: [], album: {}, setDone: null, pand: 0, wall: 'groen', walls: ['groen'], later: [], repairs: 0, uid: 1, report: [], won: false, first: true,
     today: { in: 0, out: 0 }, stat: { bought: 0, sold: 0, profit: 0, best: 0, bestN: '' }, ...mijn };
@@ -476,7 +476,7 @@ function deliver(it) {
 const ruimte = (k, pand = S.pand) => ROOMS.includes(k) ? Math.min(UPS[k].cost.length, Math.ceil(UPS[k].cost.length * (pand + 2) / 7)) : UPS[k].cost.length;
 const locked = k => S.up[k] >= ruimte(k), nivVoor = k => PANDEN.findIndex((_, i) => ruimte(k, i) > S.up[k]) + 1;
 function upgrade(k) { const n = UPS[k].cost[S.up[k]], c = n && kost(n); if (n == null || locked(k) || S.cash < c) return; S.cash -= c; S.today.out += c; S.up[k]++; return true; }
-function paint(k) { const p = verfPlek(); if (k !== 'eigen' && !S.walls.includes(k)) { const c = WALLS[k].cost; if (S.cash < c) return; S.cash -= c; S.today.out += c; S.walls.push(k); } if (p === 'thuis') { if (k !== 'eigen') S.wall = k; } else S.verf[p] = k; return true; }
+function paint(k) { const p = verfPlek(); if (k !== 'eigen' && !S.walls.includes(k)) { const c = WALLS[k].gems; if (S.gems < c) return; S.gems -= c; S.walls.push(k); } if (p === 'thuis') { if (k !== 'eigen') S.wall = k; } else S.verf[p] = k; return true; }
 const BOOKS = [200, 450, 900, 2500, 6000, 14000], bookCost = cat => BOOKS[level(cat)];
 function book(cat) { const k = bookCost(cat); if (level(cat) >= KNOWMAX || S.cash < k) return; S.cash -= k; S.today.out += k; S.know[cat] = KNOW[level(cat)]; return true; }
 function payDebt(n) { n = Math.min(n, S.cash, S.debt); if (n <= 0) return; S.cash -= n; S.debt -= n; if (!S.debt && !S.won) { S.won = true; gem(GEMS.schuld); S.phase = 'won'; } }

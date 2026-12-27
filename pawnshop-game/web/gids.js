@@ -35,7 +35,7 @@ const GIDS = () => [
     tl('Zwaarden, gitaren en kleding hangen ook aan de muur. De lijst krijgt de vorm van wat erin hangt: breed voor een zwaard, hoog voor een cape.'),
     tl('Op de parkeerplaats passen tien auto\'s. Daarna gaan ze de garage in, met vijf vakken op elke verdieping. Hij wordt hoger door te verbouwen en door bij Uitbreiden meer parkeerplekken te kopen, tot drie verdiepingen.'),
     tl`Tik op een kast om dichterbij te kijken. Houd een stuk ${VASTHOUDEN / 1000} seconden vast om het te verplaatsen.`,
-    tl('Onder Uitbreiden en dan Verbeteren koop je meer plekken, een betere loep, een alarm en een andere kleur. Voor de hoogste niveaus moet je eerste winkel groot genoeg zijn.'),
+    tl('Onder Uitbreiden en dan Verbeteren koop je meer plekken, een betere loep en een alarm. Voor de hoogste niveaus moet je eerste winkel groot genoeg zijn.'),
     tl('Met kennis schat je prijzen beter. Je leert door te handelen of door boeken te kopen.')]],
   ['wereld', tl('Winkels en verbouwen'), [
     tl`Er zijn ${Object.keys(STORES).length} winkels, je eigen zaak meegeteld. Op de wereldbol zie je waar ze zitten. Elke winkel heeft een eigen voordeel en eigen spullen. In een andere stad betalen kopers 15% meer voor de specialiteit.`,
@@ -70,7 +70,7 @@ const GIDS = () => [
   ['', tl('Diamanten, dieren en stijl'), [
     tl`Elke dag dat je inlogt krijg je diamanten, telkens eentje meer. Dag ${INLOGDAGEN} geeft er ${INLOGTOP}.`,
     tl('Je krijgt ze ook voor een nieuwe winkel, een afgeloste schuld, je album en de schatkamers.'),
-    tl('Tik bovenin op Shop. Daar style je je winkel met thema\'s, effecten en huisdieren, en zie je hoe je aan diamanten komt.'),
+    tl('Tik bovenin op Shop. Daar style je je winkel met thema\'s, kleuren, effecten en huisdieren, en zie je hoe je aan diamanten komt.'),
     tl`Elk dier heeft een eigen voordeel en gaat tot niveau ${DIERTOP}. Er helpt één dier tegelijk.`,
     tl('Je maakt ook je eigen poppetje, met kleding en hoeden.'),
     tl('Begin je opnieuw, dan houd je je diamanten, stijl, dieren en poppetje.')]]

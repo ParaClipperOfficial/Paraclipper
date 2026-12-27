@@ -5,7 +5,7 @@ const WOLKSLEUTEL = 'AIzaSyBeqcOAWMJDz-NLzrtAN1aRxyHC7D44evM', WOLKPAD = 'projec
 /** Automatische tests mogen de echte spelers niet raken, tenzij ze een nagemaakte Firebase meegeven. */
 const wolkAan = !navigator.webdriver || !!window.WOLKPROEF;
 const BEWAARTIJD = 120000, NAAMREGEL = /^[A-Za-z0-9_]{3,16}$/, WWMIN = 8;
-/** Wie er speelt: { soort: 'gast' | 'mail', uid, refresh, email, naam, tijd, hash, toestel, laatst }. tijd en hash horen bij het laatste spel dat online staat. */
+/** Wie er speelt: { soort: 'gast' | 'mail', google, uid, refresh, email, naam, tijd, hash, toestel, laatst }. tijd en hash horen bij het laatste spel dat online staat. */
 let ACC = (() => { try { return JSON.parse(stored('lommerd-account')); } catch (e) { return null; } })(), accPas = null, accBezig = null, accStop = false, accFout = '', accOnline = null, accVorige = null, accLater = false;
 const accBewaar = () => store_('lommerd-account', ACC ? JSON.stringify(ACC) : '');
 const accIn = () => !!ACC && ACC.soort === 'mail';
@@ -82,13 +82,43 @@ addEventListener('online', () => accSync());
 /** Wie op spelen tikt zonder account, speelt als gast. */
 function accGast() { if (!ACC) { accNieuw({ soort: 'gast' }); accSync(); } }
 
+/* ---------- Google ---------- */
+/** Het Google-venster hoort bij Android; in een gewone browser is er dus geen Google-knop. */
+const googleKan = () => !!(window.Toestel && Toestel.google);
+let googleBelofte = null;
+/** Android roept dit aan als het Google-venster dicht is. */
+function googleKlaar(token, fout) {
+  const b = googleBelofte; googleBelofte = null; if (!b) return; if (token) return b.ja(token); console.warn(fout);
+  b.nee(new WolkFout(/NO_CREDENTIAL|NoCredential/i.test(fout) ? 'GOOGLEGEEN' : /CANCEL/i.test(fout) && !/\[\d+\]/.test(fout) ? 'GESTOPT' : 'GOOGLESTUK'));
+}
+/** Laat de speler een Google-account kiezen en geeft het bewijs van Google terug. Het nummer van ons project vragen we aan Firebase. */
+async function googleBewijs() {
+  const d = await accVraag('createAuthUri', { providerId: 'google.com', continueUri: 'https://pawnshopworldwide-c7994.firebaseapp.com/__/auth/handler' }), client = new URL(d.authUri).searchParams.get('client_id');
+  if (googleBelofte) googleBelofte.nee(new WolkFout('GESTOPT')); return new Promise((ja, nee) => { googleBelofte = { ja, nee }; Toestel.google(client); });
+}
+const googleLogin = (bewijs, meer) => accVraag('signInWithIdp', { requestUri: 'http://localhost', postBody: 'providerId=google.com&id_token=' + encodeURIComponent(bewijs), returnSecureToken: true, ...meer });
+/** Inloggen of een account maken met Google. Een gast houdt zijn plek, tenzij er al een account bij dit Google-adres hoort. */
+async function accGoogle() {
+  const bewijs = await googleBewijs(); if (accBezig) await accBezig; let d;
+  if (ACC && ACC.uid && !accIn()) try { d = await googleLogin(bewijs, { idToken: await accToken() }); } catch (e) { if (!['EMAIL_EXISTS', 'FEDERATED_USER_ID_ALREADY_LINKED', 'CREDENTIAL_ALREADY_IN_USE', 'TOKEN_EXPIRED', 'USER_NOT_FOUND', 'INVALID_REFRESH_TOKEN'].includes(e.code)) throw e; }
+  if (d && d.errorMessage || !d) d = await googleLogin(bewijs); if (d.needConfirmation || !d.idToken) throw new WolkFout('EMAIL_EXISTS');
+  await accBinnen(d, d.email || '', true);
+}
+/** Google erbij zetten als je al met een wachtwoord bent ingelogd. */
+async function accKoppel() {
+  const bewijs = await googleBewijs(), d = await googleLogin(bewijs, { idToken: await accToken() }); if (d.errorMessage) throw new WolkFout(d.errorMessage);
+  Object.assign(ACC, { google: true, refresh: d.refreshToken || ACC.refresh }); accPas = null; accBewaar(); accBlad(); toast(tl('Google is gekoppeld.'));
+}
+
 /* ---------- vensters ---------- */
 const ACCFOUT = c => ({
   NET: tl('Geen verbinding. Kijk of je internet hebt en probeer het opnieuw.'), EMAIL_EXISTS: tl('Met dit e-mailadres is al een account gemaakt. Log in, of kies een ander adres.'),
   INVALID_EMAIL: tl('Dit is geen geldig e-mailadres.'), MISSING_EMAIL: tl('Dit is geen geldig e-mailadres.'), WEAK_PASSWORD: tl`Kies een wachtwoord van minstens ${WWMIN} tekens.`, WWKORT: tl`Kies een wachtwoord van minstens ${WWMIN} tekens.`, PASSWORD_DOES_NOT_MEET_REQUIREMENTS: tl('Dit wachtwoord is te makkelijk. Gebruik letters, cijfers en tekens.'),
   INVALID_LOGIN_CREDENTIALS: tl('Dit e-mailadres of wachtwoord klopt niet.'), INVALID_PASSWORD: tl('Dit e-mailadres of wachtwoord klopt niet.'), EMAIL_NOT_FOUND: tl('Dit e-mailadres of wachtwoord klopt niet.'),
-  TOO_MANY_ATTEMPTS_TRY_LATER: tl('Te vaak geprobeerd. Wacht even en probeer het dan opnieuw.'), USER_DISABLED: tl('Dit account is geblokkeerd.'),
-  NAAMFOUT: tl('Gebruik 3 tot 16 letters, cijfers of streepjes (_), zonder spaties.'), NAAMWEG: tl('Deze gebruikersnaam is al bezet. Kies een andere.'), VERSIE: tl('Je online spel is van een nieuwere versie. Werk eerst de app bij.'), OPNIEUW: tl('Log opnieuw in om verder online te bewaren.')
+  TOO_MANY_ATTEMPTS_TRY_LATER: tl('Te vaak geprobeerd. Wacht even en probeer het dan opnieuw.'), USER_NOT_FOUND: tl('Kies het Google-account waarmee je bent ingelogd.'), USER_DISABLED: tl('Dit account is geblokkeerd.'),
+  NAAMFOUT: tl('Gebruik 3 tot 16 letters, cijfers of streepjes (_), zonder spaties.'), NAAMWEG: tl('Deze gebruikersnaam is al bezet. Kies een andere.'), VERSIE: tl('Je online spel is van een nieuwere versie. Werk eerst de app bij.'), OPNIEUW: tl('Log opnieuw in om verder online te bewaren.'),
+  GOOGLEGEEN: tl('Er staat nog geen Google-account op deze telefoon. Voeg er een toe bij de instellingen van je telefoon.'), GOOGLESTUK: tl('Inloggen met Google lukt nu niet. Probeer het later opnieuw of gebruik je e-mailadres.'), OPERATION_NOT_ALLOWED: tl('Inloggen met Google lukt nu niet. Probeer het later opnieuw of gebruik je e-mailadres.'),
+  FEDERATED_USER_ID_ALREADY_LINKED: tl('Dit Google-account hoort al bij een andere speler.'), GOOGLEANDER: tl('Kies het Google-account waarmee je bent ingelogd.')
 })[c] || tl('Er ging iets mis. Probeer het later opnieuw.');
 const accVak = (id, label, type, extra) => `<label class="accvak" for="${id}"><span>${label}</span><input id="${id}" type="${type}" ${extra}></label>`;
 const accKop = t => `<h1>${t}</h1><p class="badt" id="accfout" role="alert" hidden></p>`;
@@ -96,11 +126,13 @@ const accZeg = c => { const e = $('accfout'); if (!e) return; e.textContent = c 
 const accMailVak = () => accVak('accmail', tl('E-mailadres'), 'email', 'autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" maxlength="120"');
 const accNaamVak = () => accVak('accnaam', tl('Gebruikersnaam'), 'text', 'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="16"') + `<p class="fine">${tl('Je gebruikersnaam ligt daarna vast. De naam op je gevel kun je wel wijzigen.')}</p>`;
 const accWwVak = nieuw => accVak('accww', tl('Wachtwoord'), 'password', `autocomplete="${nieuw ? 'new' : 'current'}-password" enterkeyhint="done" maxlength="100"`);
-const accMaakBlad = () => modal(`${accKop(tl('Account maken'))}<p>${tl('Zo houd je je spel, ook op een nieuwe telefoon.')}</p>${accNaamVak()}${accMailVak()}${accWwVak(1)}<p class="fine">${tl('We bewaren je e-mailadres, gebruikersnaam en spel bij Google Firebase. Je kunt je account altijd verwijderen.')}</p>${btn('accmaak', tl('Account maken'), { c: 'main wide' })}${btn('acclogblad', tl('Ik heb al een account'), { c: 'alt wide' })}${btn('close', tl('Terug'), { c: 'alt wide' })}`, 'accvenster');
-const accLogBlad = () => modal(`${accKop(tl('Inloggen'))}${accMailVak()}${accWwVak()}${btn('acclogin', tl('Inloggen'), { c: 'main wide' })}${btn('accvergeten', tl('Wachtwoord vergeten'), { c: 'alt wide' })}${accIn() ? '' : btn('accmaakblad', tl('Account maken'), { c: 'alt wide' })}${btn('close', tl('Terug'), { c: 'alt wide' })}`, 'accvenster');
+const googleKnop = (a = 'accgoogle', t = tl('Inloggen met Google')) => googleKan() ? `<button type="button" class="googleknop" id="b-${a}" data-a="${a}"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>${t}</span></button>` : '';
+const googleBoven = () => googleKan() ? `${googleKnop()}<p class="accof"><span>${tl('of')}</span></p>` : '';
+const accMaakBlad = () => modal(`${accKop(tl('Account maken'))}<p>${tl('Zo houd je je spel, ook op een nieuwe telefoon.')}</p>${googleBoven()}${accNaamVak()}${accMailVak()}${accWwVak(1)}<p class="fine">${tl('We bewaren je e-mailadres, gebruikersnaam en spel bij Google Firebase. Je kunt je account altijd verwijderen.')}</p>${btn('accmaak', tl('Account maken'), { c: 'main wide' })}${btn('acclogblad', tl('Ik heb al een account'), { c: 'alt wide' })}${btn('close', tl('Terug'), { c: 'alt wide' })}`, 'accvenster');
+const accLogBlad = () => modal(`${accKop(tl('Inloggen'))}${googleBoven()}${accMailVak()}${accWwVak()}${btn('acclogin', tl('Inloggen'), { c: 'main wide' })}${btn('accvergeten', tl('Wachtwoord vergeten'), { c: 'alt wide' })}${accIn() ? '' : btn('accmaakblad', tl('Account maken'), { c: 'alt wide' })}${btn('close', tl('Terug'), { c: 'alt wide' })}`, 'accvenster');
 const accNaamKies = () => modal(`${accKop(tl('Kies je gebruikersnaam'))}${accNaamVak()}${btn('accnaamok', tl('Klaar'), { c: 'main wide' })}${btn('close', tl('Later'), { c: 'alt wide' })}`, 'accvenster');
 const accStand = () => accFout && accFout !== 'NET' ? `<p class="badt">${ACCFOUT(accFout)}</p>` : `<p>${ACC && ACC.laatst ? tl`Laatst online bewaard: ${new Date(ACC.laatst).toLocaleString(LANG, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}` : tl('Nog niet online bewaard. Dat gebeurt vanzelf zodra je speelt en internet hebt.')}</p>`;
-const accBlad = () => modal(accIn() ? `${accKop(tl('Account'))}<dl><div><dt>${tl('Gebruikersnaam')}</dt><dd>${ACC.naam ? esc(ACC.naam) : tl('nog geen')}</dd></div><div><dt>${tl('E-mailadres')}</dt><dd>${esc(ACC.email)}</dd></div></dl>${accStand()}${accFout === 'OPNIEUW' ? btn('acclogblad', tl('Inloggen'), { c: 'main wide' }) : ACC.naam ? '' : btn('accnaamblad', tl('Kies je gebruikersnaam'), { c: 'main wide' })}${btn('accnu', tl('Nu online bewaren'), { c: 'alt wide' })}${btn('accuit', tl('Uitloggen'), { c: 'alt wide' })}${btn('accwegblad', tl('Account verwijderen'), { c: 'alt wide weg' })}${btn('close', tl('Terug'), { c: 'main wide' })}`
+const accBlad = () => modal(accIn() ? `${accKop(tl('Account'))}<dl><div><dt>${tl('Gebruikersnaam')}</dt><dd>${ACC.naam ? esc(ACC.naam) : tl('nog geen')}</dd></div><div><dt>${tl('E-mailadres')}</dt><dd>${esc(ACC.email)}</dd></div></dl>${accStand()}${accFout === 'OPNIEUW' ? btn('acclogblad', tl('Inloggen'), { c: 'main wide' }) : ACC.naam ? '' : btn('accnaamblad', tl('Kies je gebruikersnaam'), { c: 'main wide' })}${btn('accnu', tl('Nu online bewaren'), { c: 'alt wide' })}${ACC.google ? '' : googleKnop('acckoppel', tl('Google koppelen'))}${btn('accuit', tl('Uitloggen'), { c: 'alt wide' })}${btn('accwegblad', tl('Account verwijderen'), { c: 'alt wide weg' })}${btn('close', tl('Terug'), { c: 'main wide' })}`
   : `${accKop(tl('Account'))}<p>${tl('Je speelt als gast. Verwijder je de app of neem je een nieuwe telefoon, dan ben je je spel kwijt. Met een account niet.')}</p>${accStand()}${btn('accmaakblad', tl('Account maken'), { c: 'main wide' })}${btn('acclogblad', tl('Inloggen'), { c: 'alt wide' })}${ACC && ACC.uid ? btn('accwegblad', tl('Online spel verwijderen'), { c: 'alt wide weg' }) : ''}${btn('close', tl('Terug'), { c: 'alt wide' })}`, 'accvenster');
 /** Twee verschillende spellen: de speler kiest, er gaat nooit vanzelf iets verloren. */
 function accKeuze() {
@@ -112,7 +144,7 @@ const accWacht = () => !!accOnline && accStop && !accLater;
 /** Voert een knop uit: knop op wachten, en bij een fout blijft het venster met alles erin staan. */
 async function accDoe(knop, f) {
   const b = $('b-' + knop); if (!b || b.disabled) return; if (!wolkAan) return accZeg('NET'); const t = b.innerHTML; b.disabled = true; b.textContent = tl('Even wachten...'); accZeg('');
-  try { await f(); } catch (e) { if (!e.code) console.error(e); if ($('b-' + knop)) { accZeg(e.code || 'ONBEKEND'); $('accfout').scrollIntoView({ block: 'nearest' }); } } finally { const k = $('b-' + knop); if (k === b) { b.disabled = false; b.innerHTML = t; } }
+  try { await f(); } catch (e) { if (!e.code) console.error(e); if (e.code !== 'GESTOPT' && $('b-' + knop)) { accZeg(e.code || 'ONBEKEND'); $('accfout').scrollIntoView({ block: 'nearest' }); } } finally { const k = $('b-' + knop); if (k === b) { b.disabled = false; b.innerHTML = t; } }
 }
 const accLees = id => $(id).value.trim();
 /** Legt een gebruikersnaam vast, in één keer met het spel. Daarna kan niemand anders hem nog kiezen. */
@@ -137,23 +169,34 @@ async function accMaak() {
 async function accLogin() {
   const email = accLees('accmail'), ww = $('accww').value; if (!email) throw new WolkFout('INVALID_EMAIL'); if (accBezig) await accBezig;
   const d = await accVraag('signInWithPassword', { email, password: ww, returnSecureToken: true }), zelfde = ACC && ACC.uid === d.localId;
-  if (ACC && ACC.uid && !accIn() && !zelfde) accVorige = { uid: ACC.uid, pas: await accToken().catch(() => '') };
-  if (zelfde) Object.assign(ACC, { soort: 'mail', refresh: d.refreshToken, email }); else accNieuw({ soort: 'mail', email, uid: d.localId, refresh: d.refreshToken });
-  accBewaar(); accPasIn(d); accStop = false; accFout = ''; modal(''); accThuis(); await accSync(true);
-  if (accStop) return; if (accFout) { toast(ACCFOUT(accFout)); return; } accOpruim(); if (!ACC.naam) accNaamKies(); else { sound('great'); toast(tl`Welkom terug, ${ACC.naam}!`); } accThuis();
+  await accBinnen(d, email, zelfde && !!ACC.google);
+}
+/** Verder als deze speler, na het inloggen: d is het antwoord van Firebase. */
+async function accBinnen(d, email, google) {
+  const zelfde = ACC && ACC.uid === d.localId, was = accIn();
+  if (ACC && ACC.uid && !was && !zelfde) accVorige = { uid: ACC.uid, pas: await accToken().catch(() => '') };
+  if (zelfde) Object.assign(ACC, { soort: 'mail', google, refresh: d.refreshToken, email }); else accNieuw({ soort: 'mail', google, email, uid: d.localId, refresh: d.refreshToken });
+  accBewaar(); accPasIn(d); accStop = false; accFout = ''; modal(''); accThuis();
+  try { const l = await accVraag('lookup', { idToken: accPas.t }); ACC.google = ((l.users || [])[0].providerUserInfo || []).some(p => p.providerId === 'google.com'); accBewaar(); } catch (e) { /* alleen voor de knoppen in het accountvenster */ }
+  await accSync(true);
+  if (accStop) return; if (accFout) { toast(ACCFOUT(accFout)); return; } accOpruim(); accThuis(); if (!ACC.naam) accNaamKies(); else { sound('great'); toast(tl`Welkom terug, ${ACC.naam}!`); }
 }
 /** Het losse gastspel van voor het inloggen is niet meer nodig. */
 function accOpruim() { const v = accVorige; accVorige = null; if (v && v.pas) return wolkVraag(`${WOLK.db}/${WOLKPAD}:commit`, { writes: [{ delete: wolkDoc('spelers/' + v.uid) }] }, v.pas).then(() => accVraag('delete', { idToken: v.pas })).catch(() => { /* blijft dan ongebruikt staan */ }); return Promise.resolve(); }
 const accLeeg = () => { accStop = true; ACC = null; accHerstart({ 'lommerd-save': '', 'lommerd-naam': '' }); };
 async function accWeg() {
   if (accBezig) await accBezig;
-  if (accIn()) { const d = await accVraag('signInWithPassword', { email: ACC.email, password: $('accww').value, returnSecureToken: true }); accPasIn(d); }
+  if (accIn()) { // vlak voor het wissen opnieuw bewijzen wie je bent
+    const d = ACC.google ? await googleLogin(await googleBewijs(), { autoCreate: false }) : await accVraag('signInWithPassword', { email: ACC.email, password: $('accww').value, returnSecureToken: true });
+    if (d.localId !== ACC.uid) throw new WolkFout('GOOGLEANDER'); accPasIn(d);
+  }
   accStop = true; const c = await accHaal(), naam = c && c.naam || ACC.naam, w = [{ delete: wolkDoc('spelers/' + ACC.uid) }]; if (naam) { const h = await wolkHaal('namen/' + naam.toLowerCase()); if (h && h.fields.uid.stringValue === ACC.uid) w.push({ delete: wolkDoc('namen/' + naam.toLowerCase()) }); }
   await wolkSchrijf(w); try { await accVraag('delete', { idToken: await accToken() }); } catch (e) { if (accIn()) throw e; } accLeeg();
 }
 const ACCACT = {
-  acc() { accBlad(); return 1; }, accmaakblad() { accMaakBlad(); $('accnaam').focus(); return 1; }, acclogblad() { accLogBlad(); if (ACC && ACC.email) $('accmail').value = ACC.email; $('accmail').focus(); return 1; }, accnaamblad() { accNaamKies(); $('accnaam').focus(); return 1; },
+  acc() { accBlad(); return 1; }, accmaakblad() { accMaakBlad(); if (!googleKan()) $('accnaam').focus(); return 1; }, acclogblad() { accLogBlad(); if (ACC && ACC.email) $('accmail').value = ACC.email; if (!googleKan()) $('accmail').focus(); return 1; }, accnaamblad() { accNaamKies(); $('accnaam').focus(); return 1; },
   accmaak() { accDoe('accmaak', accMaak); return 1; }, acclogin() { accDoe('acclogin', accLogin); return 1; },
+  accgoogle() { accDoe('accgoogle', accGoogle); return 1; }, acckoppel() { accDoe('acckoppel', accKoppel); return 1; },
   accvergeten() { accDoe('accvergeten', async () => { const email = accLees('accmail'); if (!/^\S+@\S+\.\S+$/.test(email)) throw new WolkFout('INVALID_EMAIL'); try { await accVraag('sendOobCode', { requestType: 'PASSWORD_RESET', email }); } catch (e) { if (e.code !== 'EMAIL_NOT_FOUND') throw e; } modal(`<h1>${tl('Kijk in je e-mail')}</h1><p>${tl`Hoort er een account bij ${esc(email)}, dan krijg je een bericht om een nieuw wachtwoord te kiezen. Kijk ook bij ongewenste e-mail.`}</p>${btn('acclogblad', tl('Inloggen'), { c: 'main wide' })}`, 'accvenster'); }); return 1; },
   accnaamok() { accDoe('accnaamok', async () => { const n = accLees('accnaam'); if (!NAAMREGEL.test(n)) throw new WolkFout('NAAMFOUT'); if (accBezig) await accBezig; await accClaim(n); modal(''); accThuis(); sound('great'); toast(tl`Welkom, ${n}! Je spel wordt nu online bewaard.`); }); return 1; },
   accnu() { accDoe('accnu', async () => { if (accStop && accOnline) { accLater = false; accKeuze(); return; } await accSync(); if (accStop) return; if (accFout) throw new WolkFout(accFout); accBlad(); toast(tl('Je spel staat online.')); }); return 1; },
@@ -161,7 +204,7 @@ const ACCACT = {
   acconline() { accDoe('acconline', async () => { await accOpruim(); accNeem(accOnline); }); return 1; },
   acclater() { accLater = true; modal(''); return 1; },
   accuit() { accDoe('accuit', async () => { if (!accStop && await accSync()) { accLeeg(); return; } modal(`<h1>${tl('Uitloggen')}</h1><p class="badt">${tl('Je laatste stukje spel staat nog niet online. Log je nu uit, dan ben je dat kwijt.')}</p>${btn('accuittoch', tl('Toch uitloggen'), { c: 'bad wide' })}${btn('acc', tl('Terug'), { c: 'main wide' })}`, 'accvenster'); }); return 1; }, accuittoch() { accLeeg(); return 1; },
-  accwegblad() { modal(`${accKop(accIn() ? tl('Account verwijderen') : tl('Online spel verwijderen'))}<p>${tl('Alles wordt gewist: je winkels, je geld en je diamanten, online en op deze telefoon. Dit kun je niet terugdraaien.')}</p>${accIn() ? accWwVak() : ''}${btn('accweg', tl('Alles verwijderen'), { c: 'bad wide' })}${btn('acc', tl('Terug'), { c: 'main wide' })}`, 'accvenster'); return 1; }, accweg() { accDoe('accweg', accWeg); return 1; }
+  accwegblad() { modal(`${accKop(accIn() ? tl('Account verwijderen') : tl('Online spel verwijderen'))}<p>${tl('Alles wordt gewist: je winkels, je geld en je diamanten, online en op deze telefoon. Dit kun je niet terugdraaien.')}</p>${accIn() && !ACC.google ? accWwVak() : ''}${btn('accweg', tl('Alles verwijderen'), { c: 'bad wide' })}${btn('acc', tl('Terug'), { c: 'main wide' })}`, 'accvenster'); return 1; }, accweg() { accDoe('accweg', accWeg); return 1; }
 };
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.closest || !e.target.closest('.accvak')) return; e.preventDefault(); const v = [...document.querySelectorAll('.accvak input')], n = v[v.indexOf(e.target) + 1]; if (n) n.focus(); else { const b = document.querySelector('#modal .main:not([data-a=close]):not([data-a=acc]),#modal .bad'); if (b) b.click(); } });
 /** Onder de startknop op de voorpagina. */

@@ -85,7 +85,7 @@ const GIDS = () => [
     tl`Elk dier heeft een eigen voordeel en gaat tot niveau ${DIERTOP}. Er helpt één dier tegelijk.`,
     tl('Je maakt ook je eigen poppetje, met kleding en hoeden.'),
     tl('Het spel werkt ook zonder internet. Als gast of met een account wordt je spel ook online bewaard, zodra er internet is.'),
-    tl('Met een account ga je op een nieuwe telefoon verder waar je was. Je maakt het op de voorpagina of bij Instellingen. Je gebruikersnaam kies je één keer.'),
+    tl('Met een account ga je op een nieuwe telefoon verder waar je was. Je maakt het op de voorpagina of bij Instellingen, met Google of met je e-mailadres. Je gebruikersnaam kies je één keer.'),
     tl`De naam van je zaak kies je als je een nieuw spel begint. Wijzigen kan één keer per maand gratis. Vaker kost ${NAAMPRIJS} diamanten.`,
     tl('Begin je opnieuw, dan houd je je diamanten, stijl, dieren en poppetje.')]]
 ];

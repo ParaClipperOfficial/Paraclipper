@@ -31,19 +31,20 @@ def garage(n, key, back, Z, g, m, fac, dark):
     top = V0 - n * VH
     boog = {'recht': lambda t: 0, 'rond': lambda t: 11 * (1 - math.sqrt(max(0, 1 - (2 * t - 1) ** 2))), 'spits': lambda t: 15 * abs(2 * t - 1) ** 1.5, 'ogief': lambda t: 13 * (abs(2 * t - 1) ** .75 if abs(2 * t - 1) < .35 else .455 + .545 * ((abs(2 * t - 1) - .35) / .65) ** 2.4), 'schuin': lambda t: max(0, 9 - 40 * min(t, 1 - t))}[O['boog']]
     # de begane grond, zoals bij een echte garage: in het midden een brede in- en uitrit met een hellingbaan, links en rechts open vakken met roosters voor frisse lucht
-    u = g['U']; asfalt = surf('plaster', '#2a2933' if dark else '#38393c'); lijn = surf('plaster', '#f6f4ec'); geel = surf('enamel', '#e9b51e'); zwart = surf('enamel', '#1b1c1f'); rood = surf('enamel', '#c9362c'); blauw = surf('enamel', '#1f4f9a'); staal = surf('steel', '#8b9197'); A0, A1, AT = 128, 272, 100
+    u = g['U']; asfalt = surf('plaster', '#33323d' if dark else '#4a4b4f'); lijn = surf('plaster', '#f6f4ec'); geel = surf('enamel', '#e9b51e'); zwart = surf('enamel', '#1b1c1f'); rood = surf('enamel', '#c9362c'); blauw = surf('enamel', '#1f4f9a'); staal = surf('steel', '#8b9197'); A0, A1, AT = 128, 272, 100
     def tekst(t, a, b, h, z, mt):
         import bpy; c = bpy.data.curves.new('t', 'FONT'); c.body = t; c.size = h * s * u * 1.35; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.extrude = .004; o = bpy.data.objects.new('t', c); c.materials.append(mt); bpy.context.scene.collection.objects.link(o); o.location = (x(a) * u, B + z, -y(b) * u); o.rotation_euler = (math.pi / 2, 0, 0)
-    for a0, a1, c0, c1 in ((X0 - 5, 22, V0, 168), (118, A0, V0, 168), (22, 118, V0 + 1, 90), (22, 118, 151, 168)):
+    for a0, a1, c0, c1 in ((X0 - 5, 22, V0 + 2, 168), (118, A0, V0 + 2, 168), (22, 118, V0 + 2, 90), (22, 118, 151, 168)):
         for q0, q1 in ((a0, a1), (400 - a1, 400 - a0)): doos(q0, q1, c0, c1, 0, .35, m, 0)
-    doos(A0, A1, V0, AT, 0, .35, m, 0); doos(X0 - 5, X1 + 5, V0, 168, 5.6, 5.7, bin_, 0); doos(X0 - 4, X1 + 4, V0 + 2, V0 + 5, .36, 5.6, beton, 0); [doos(a, a + 3, V0, 168, .3, 5.6, bin_, 0) for a in (X0 - 5, X1 + 2)]
+    doos(A0, A1, V0 + 2, AT, 0, .35, m, 0); doos(X0 - 4, X1 + 4, V0 + 2, 168, 5.6, 5.7, bin_, 0); doos(X0 - 4, X1 + 4, V0 + 2, V0 + 5, .36, 5.6, beton, 0); [doos(a, a + 3, V0 + 2, 168, .3, 5.6, bin_, 0) for a in (X0 - 5, X1 + 2)]
     # de hellingbaan: glad asfalt dat rustig omhoog loopt, met pijlen en een geel-zwarte rand
-    H = lambda a, t: (a, 168 - 30 * t, .15 + 5.2 * t)
+    H = lambda a, t: (a, 168 - 11 * t, .15 + 5.2 * t)
     def baan(pts, mt, op=.0): mesh([(x(a) * u, B + z, -y(b) * u + op) for a, b, z in pts], [tuple(range(len(pts)))], mt, 0)
     baan([H(A0 + 3, 0), H(A1 - 3, 0), H(A1 - 3, 1), H(A0 + 3, 1)], asfalt)
     for a in (A0 + 5, A1 - 6.5): baan([H(a, 0), H(a + 1.5, 0), H(a + 1.5, 1), H(a, 1)], lijn, .012)
     for c, op in ((164, 1), (236, 0)):  # links omhoog naar binnen, rechts naar buiten
-        P_ = [(-2.2, .1), (2.2, .1), (2.2, .38), (6.5, .38), (0, .68), (-6.5, .38), (-2.2, .38)]; baan([H(c + dx, t if op else .78 - t) for dx, t in (P_ if op else P_[::-1])], lijn, .014)
+        P_ = [(-2.6, .17), (2.6, .17), (2.6, .27), (8, .27), (0, .4), (-8, .27), (-2.6, .27)]; baan([H(c + dx, t if op else .57 - t) for dx, t in (P_ if op else P_[::-1])], lijn, .014)
+    for i in range(4): baan([H(199, .3 + i * .18), H(201, .3 + i * .18), H(201, .4 + i * .18), H(199, .4 + i * .18)], lijn, .014)  # streepjes tussen de rijstroken
     for r in range(6): doos(195, 205, 162.5 - r * .001, 168, .1 + r * .28, .38 + r * .28, geel if r % 2 else zwart, 0)  # het eilandje tussen de rijstroken
     for a in (A0 + 1.5, A1 - 1.5): [doos(a - 1.8, a + 1.8, 168 - (i + 1) * 5, 168 - i * 5, -.05, .06, geel if i % 2 else zwart, 0) for i in range(5)]
     # kaartjesautomaat en slagboom per rijstrook
@@ -89,7 +90,7 @@ def garage(n, key, back, Z, g, m, fac, dark):
     if k == 'trapgevel':
         for a in (76, 200, 324):
             for i in range(5): doos(a - 30 + i * 6, a + 30 - i * 6, T - 7 * (i + 1), T - 7 * i, .1, .6, m, 0); doos(a - 31 + i * 6, a + 31 - i * 6, T - 7 * (i + 1) - 1.4, T - 7 * (i + 1), .04, .66, zuil)
-            doos(a - 5, a + 5, T - 21, T - 8, .03, .1, glow(O['licht'], 1.2), 0); doos(a - 1, a + 1, T - 21, T - 8, .01, .08, zuil, 0)
+            doos(a - 6, a + 6, T - 21, T - 8, .05, .1, zwart, 0); [doos(a - 7, a + 7, T - 21 + i * 3, T - 19.6 + i * 3, .0, .08, zuil, 0) for i in range(5)]  # ventilatierooster
     elif k == 'fronton':
         fronton(104, 32, surf('marblew', O['dak']), band); draai(200, T - 12, -.08, [(8, 0), (6, .5)], goud); bol(200, T - 12, -.02, 7, goud); [draai(a, T, .3, [(4, 0), (6, 3), (3, 6), (7, 12), (7, 15), (.1, 15)], goud if key != 'athene' else surf('enamel', '#c96a3c')) for a in (L + 10, 72, 328, R - 10)]; bol(200, T - 37, .1, 3.4, goud)
         if key == 'athene': [draai(a, T, 1.2, half(18, 18), surf('enamel', '#2a63a5')) for a in (46, 354)]
@@ -130,7 +131,7 @@ def garage(n, key, back, Z, g, m, fac, dark):
         y_ = surf('enamel', '#e0b020'); [buis([(q, T, .6), (q, T - 44, .6)], 1.4, y_) for q in (344, 354)]; [buis([(344, T - i * 9, .55), (354, T - i * 9 - 9, .55)], .7, y_) for i in range(5)]; [buis([(376, T - 44 - e, .6), (190, T - 44 - e, .6)], 1.2, y_) for e in (0, 7)]; [buis([(376 - i * 10, T - 44 - (i % 2) * 7, .55), (366 - i * 10, T - 44 - ((i + 1) % 2) * 7, .55)], .6, y_) for i in range(18)]; buis([(216, T - 44, .6), (216, T - 26, .6)], .5, ijzer); doos(200, 232, T - 26, T - 15, .4, 1., surf('metal', '#a5432a', None, 'xz')); doos(362, 376, T - 42, T - 32, .4, .9, ijzer)
     elif k == 'mansarde':
         dk = surf('steel', O['dak']); vlak([(L, T), (R, T), (R - 12, T - 26), (L + 12, T - 26)], .05, dk, 1.8); doos(L + 10, R - 10, T - 29, T - 26, 0, 1.9, goud)
-        for a in (52, 126, 200, 274, 348): doos(a - 9, a + 9, T - 18, T, -.06, .5, wit); draai(a, T - 18, .2, half(11, 6), dk); doos(a - 6, a + 6, T - 16, T - 2, -.09, -.04, glow(O['licht'], 1.6), 0); doos(a - .7, a + .7, T - 16, T - 2, -.12, -.06, wit, 0)
+        for a in (52, 126, 200, 274, 348): doos(a - 9, a + 9, T - 18, T, -.06, .5, wit); draai(a, T - 18, .2, half(11, 6), dk); doos(a - 6, a + 6, T - 16, T - 2, -.09, -.04, zwart, 0); [doos(a - 6, a + 6, T - 15.5 + i * 2.8, T - 14.1 + i * 2.8, -.13, -.07, staal, 0) for i in range(5)]  # ventilatieroosters
         [doos(a - 6, a + 6, T - 42, T - 28, .6, 1.2, m) or [draai(a + e, T - 42, .9, [(1.6, 0), (1.6, 5), (.1, 5)], surf('plaster', '#b5653c')) for e in (-3, 3)] for a in (90, 312)]; buis([(200 + e * 9, T - 29, .7) for e in (-1,)] + [(200 - 3, T - 44, .7), (200, T - 58, .7)], .9, ijzer); buis([(209, T - 29, .7), (203, T - 44, .7), (200, T - 58, .7)], .9, ijzer); buis([(194, T - 38, .7), (206, T - 38, .7)], .8, ijzer); buis([(196, T - 46, .7), (204, T - 46, .7)], .8, ijzer)
     elif k == 'pagode':
         dk = surf('enamel', O['dak'])

@@ -97,7 +97,7 @@ const GIDS = () => [
     tl('Posters koop je ook in de shop. Elke winkel heeft vijf posterplekken: achter de kassa, twee rechts bij de vitrine en aan elke kant van de deur een. Tik in de winkelzaal op zo\'n plek om een poster op te hangen.'),
     tl`Elk dier heeft een eigen voordeel en gaat tot niveau ${DIERTOP}. Er helpt één dier tegelijk.`,
     tl('Je maakt ook je eigen poppetje, met kleding en hoeden.'),
-    tl('Het spel werkt ook zonder internet. Als gast of met een account wordt je spel ook online bewaard, zodra er internet is.'),
+    tl('Je spel wordt vanzelf bewaard: op je telefoon na elke stap, en online zodra er internet is. Spelen kan ook zonder internet.'),
     tl('Met een account ga je op een nieuwe telefoon verder waar je was. Je maakt het op de voorpagina of bij Instellingen, met Google of met je e-mailadres. Je gebruikersnaam kies je één keer.'),
     tl`De naam van je zaak kies je als je een nieuw spel begint. Wijzigen kan één keer per maand gratis. Vaker kost ${NAAMPRIJS} diamanten.`,
     tl('Elke gevelnaam en elke gebruikersnaam is van één speler. Kies je een andere gevelnaam, dan komt je oude weer vrij.'),

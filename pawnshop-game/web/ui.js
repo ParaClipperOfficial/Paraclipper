@@ -380,11 +380,11 @@ function nachtBon() {
     for (const k in STAFF) if (hired(k, w)) { week += STAFF[k].pay; if (ploeg(w)[k] <= morgen) loon.push([`${staffName(k)}, ${low(STAFF[k].n)}`, STAFF[k].pay, w]); }
     if (S.boss[w]) { const M = bossOf(w); week += M.pay; if (S.boss[w].due <= morgen) loon.push([`${M.F.name}, ${low(M.n)}`, M.pay, w]); }
   }
-  const som = l => l.reduce((a, x) => a + x[1], 0), kop = (t, m) => `<h3>${t}<span>${m ? eur(-m) : ''}</span></h3>`, totaal = reserve();
+  const kop = t => `<h3>${t}</h3>`, totaal = reserve();
   return `<div class="bon nacht"><header><b>${esc(myShop())}</b><span>${tl('Vannacht te betalen')}, ${tl`dag ${S.day}`}</span></header>
-  ${kop(tl('Huur en stroom'), rent())}<dl>${S.stores.map(k => bonRij(esc(storeName(k)), -huur(k), STORES[k].city || '')).join('')}</dl>
-  ${kop(tl('Medewerkers'), som(loon))}${loon.length ? `<dl>${loon.map(([t, m, w]) => bonRij(t, -m, S.stores.length > 1 ? esc(storeName(w)) : '')).join('')}</dl>` : `<p>${tl('Vannacht is er geen loondag.')}</p>`}${week ? `<p>${tl`Alle lonen samen: ${eur(week)} per week.`}</p>` : ''}
-  ${schuld.length ? `${kop(tl('Schulden'), som(schuld.map(k => [0, S.loans[k].left])))}<dl>${schuld.map(k => bonRij(schuldNaam(k), -S.loans[k].left)).join('')}</dl>` : ''}
+  ${kop(tl('Huur en stroom'))}<dl>${S.stores.map(k => bonRij(esc(storeName(k)), -huur(k), STORES[k].city || '')).join('')}</dl>
+  ${kop(tl('Medewerkers'))}${loon.length ? `<dl>${loon.map(([t, m, w]) => bonRij(t, -m, S.stores.length > 1 ? esc(storeName(w)) : '')).join('')}</dl>` : `<p>${tl('Vannacht is er geen loondag.')}</p>`}${week ? `<p>${tl`Alle lonen samen: ${eur(week)} per week.`}</p>` : ''}
+  ${schuld.length ? `${kop(tl('Schulden'))}<dl>${schuld.map(k => bonRij(schuldNaam(k), -S.loans[k].left)).join('')}</dl>` : ''}
   <dl class="tot">${bonRij(tl('Totaal vannacht'), -totaal)}</dl>${S.cash < totaal ? `<p class="badt">${tl('Er zit nu te weinig in je kas.')}</p>` : ''}</div>`;
 }
 function ledger() {

@@ -236,8 +236,19 @@ const bossCards = k => Object.entries(BOSSES).filter(([w]) => !k || !postOf(w)).
 /** De schuifknop voor wat een beheerder per nacht mag uitgeven. Hij werkt zonder opnieuw te tekenen, zie de luisteraars onderaan. */
 const limietZin = k => { const n = limiet(k); return n == null ? tl`Nu ${BOSSDEEL * 100}% van je kas. Schuif om zelf een limiet te kiezen.` : n ? tl('Meer koopt deze beheerder niet in.') : tl('Koopt niets in, verkoopt alleen.'); };
 const limietNu = k => limiet(k) ?? Math.max(0, Math.round(S.cash * BOSSDEEL));
-const limietHtml = k => { const top = limietTop(k); return `<div class="limiet"><p>${tl('Mag per nacht uitgeven:')} <b>${eur(limietNu(k))}</b></p><div class="scale"><input type="range" data-limiet="${k}" data-top="${top}" min="0" max="100" step=".5" value="${limietStand(limietNu(k), top).toFixed(1)}" aria-label="${tl('Mag per nacht uitgeven:')} ${esc(storeName(k))}"></div><small>${limietZin(k)}</small></div>`; };
+const limietHtml = k => { const top = limietTop(k); const los = limietLos === k; return `<div class="limiet${los ? ' los' : ''}" data-slot="${k}"><p>${tl('Mag per nacht uitgeven:')} <b>${eur(limietNu(k))}</b></p><div class="scale"><input type="range"${los ? '' : ' disabled'} data-limiet="${k}" data-top="${top}" min="0" max="100" step=".5" value="${limietStand(limietNu(k), top).toFixed(1)}" aria-label="${tl('Mag per nacht uitgeven:')} ${esc(storeName(k))}"></div><small>${limietZin(k)}</small><small class="slotzin">${slotZin(los)}</small></div>`; };
 function limietSchuif(e) { const k = e.dataset.limiet, d = e.closest('.limiet'); zetLimiet(k, limietVan(+e.value, +e.dataset.top)); d.querySelector('b').textContent = eur(limiet(k)); d.querySelector('small').textContent = limietZin(k); }
+/** De schuif zit op slot, zodat je hem niet per ongeluk verzet. Twee keer tikken maakt hem los; even later gaat hij vanzelf weer dicht. */
+let limietLos = null, slotKlok = 0, slotTik = { k: null, t: 0 };
+const slotZin = los => los ? tl('Je kunt nu schuiven. Daarna gaat hij vanzelf op slot.') : tl('Op slot. Tik twee keer om te schuiven.');
+function slotZet(k, ms) {
+  clearTimeout(slotKlok); limietLos = k; if (k) slotKlok = setTimeout(slotZet, ms, null);
+  document.querySelectorAll('.limiet').forEach(d => { const los = d.dataset.slot === k; if (d.classList.contains('los') === los) return; d.classList.toggle('los', los); d.querySelector('input').disabled = !los; d.querySelector('.slotzin').textContent = slotZin(los); });
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest && e.target.closest('.limiet .scale'), k = s && s.parentNode.dataset.slot; if (!k || k === limietLos) { slotTik.k = null; return; }
+  if (slotTik.k === k && e.timeStamp - slotTik.t < 500) { slotTik.k = null; slotZet(k, 6000); sound('tap'); } else slotTik = { k, t: e.timeStamp };
+});
 /** Wie waar staat, met de duurste winkel bovenaan. Per winkel kies je zelf wie er komt. */
 const bossRooster = () => `<h2>${tl`Wie staat waar?`}</h2><p>${tl`Kies per winkel zelf je beheerder. Staat er al iemand, dan ruilen ze van plek.`}</p>${Object.keys(S.boss).length && S.stores.length > 2 ? btn('bossbest', tl('Zet de besten in de duurste winkels'), { c: 'alt wide' }) : ''}<div class="archs rooster">${winkelRang().map(k => { const M = bossOf(k); return `<div class="arch${M ? '' : ' leeg'}">${M ? kopKlein(M.F) : '<i class="archkop">?</i>'}<span><b>${esc(storeName(k))}</b><small>${k === 'thuis' ? '' : `${STORES[k].city}. `}${M ? `${M.F.name}, ${low(M.n)}` : tl('Dicht: er is geen beheerder.')}</small></span>${btn('bosspick', M ? tl('Wissel') : tl('Kies'), { v: k, c: M ? 'alt' : 'main' })}${M ? limietHtml(k) : ''}</div>`; }).join('')}<div class="arch ik"><i class="archkop">★</i><span><b>${esc(storeName(S.at))}</b><small>${tl`Hier sta jij zelf.`}</small></span></div></div><h2>${tl`Alle beheerders`}</h2>`;
 /** Een rij knoppen met winkels voor een beheerder, met wie er nu staat. */
@@ -581,8 +592,8 @@ document.addEventListener('click', e => {
   if (S.c && S.c === c && S.c.done && !was) finish();
 });
 document.addEventListener('keydown', e => { if (e.target.id === 'zoek' && e.key === 'Enter') e.target.blur(); });
-document.addEventListener('input', e => { if (e.target.id === 'naam') { $('naambord').textContent = upper(cleanName(e.target.value) || tl('Pandjeshuis')); fitName(); } if (e.target.id === 'zoek') zoekAlbum(e.target.value); if (e.target.id === 'slide') { amount = +e.target.value; $('amt').textContent = eur(amount); hint(); } if (e.target.dataset.limiet) limietSchuif(e.target); if (e.target.dataset.veil) veilSchuif(e.target); });
-document.addEventListener('change', e => { if (e.target.dataset.veil) { sound('tap'); save(); } if (e.target.dataset.limiet) { limietSchuif(e.target); sound('tap'); save(); } });
+document.addEventListener('input', e => { if (e.target.id === 'naam') { $('naambord').textContent = upper(cleanName(e.target.value) || tl('Pandjeshuis')); fitName(); } if (e.target.id === 'zoek') zoekAlbum(e.target.value); if (e.target.id === 'slide') { amount = +e.target.value; $('amt').textContent = eur(amount); hint(); } if (e.target.dataset.limiet) { clearTimeout(slotKlok); limietSchuif(e.target); } if (e.target.dataset.veil) veilSchuif(e.target); });
+document.addEventListener('change', e => { if (e.target.dataset.veil) { sound('tap'); save(); } if (e.target.dataset.limiet) { limietSchuif(e.target); slotZet(e.target.dataset.limiet, 3000); sound('tap'); save(); } });
 function start(d) {
   let old = d && d.S; if (old) { tab = d.tab; muted = d.muted; home = !!d.home; }
   if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* geen opgeslagen spel */ }

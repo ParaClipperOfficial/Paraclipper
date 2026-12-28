@@ -354,3 +354,4 @@ article b,.ask b,.est b,.sheet h1,.title h2{overflow-wrap:break-word;hyphens:aut
 .vrij .vrijlijst{justify-content:center;font-size:14px;margin:0 0 10px}
 .hangar .cards .small{font-size:16px;line-height:1.45}@media(max-width:374px){.hangar .cards .small{font-size:14px;letter-spacing:-.3px}}@media(max-width:340px){.hangar .cards .small{font-size:12.5px}}
 .bon.nacht{margin-bottom:18px}.bon.nacht .tot{margin-bottom:0}
+.limiet .scale{touch-action:manipulation;cursor:pointer}.limiet input:disabled{pointer-events:none;filter:grayscale(1) brightness(1.15)}.limiet.los .slotzin{color:#0d6b49;opacity:1}

@@ -100,6 +100,7 @@ const GIDS = () => [
     tl('Het spel werkt ook zonder internet. Als gast of met een account wordt je spel ook online bewaard, zodra er internet is.'),
     tl('Met een account ga je op een nieuwe telefoon verder waar je was. Je maakt het op de voorpagina of bij Instellingen, met Google of met je e-mailadres. Je gebruikersnaam kies je één keer.'),
     tl`De naam van je zaak kies je als je een nieuw spel begint. Wijzigen kan één keer per maand gratis. Vaker kost ${NAAMPRIJS} diamanten.`,
+    tl('Elke gevelnaam en elke gebruikersnaam is van één speler. Kies je een andere gevelnaam, dan komt je oude weer vrij.'),
     tl('Begin je opnieuw, dan houd je je diamanten, stijl, dieren en poppetje.')]]
 ];
 const weekRegel = () => tl`Per week zijn ${WEEKGRATIS} veilingen, ${WEEKGRATIS} containerveilingen en ${WEEKGRATIS} opgravingen gratis. Daarna kost elke keer diamanten: eerst ${WEEKSTAP}, oplopend tot ${WEEKTOP}. Op maandag begin je weer opnieuw.`;

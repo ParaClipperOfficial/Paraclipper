@@ -1,5 +1,6 @@
 // Beveiliging van de online opslag. Plakken in Firebase: Firestore Database > Rules > Publish.
 // Iedereen kan alleen bij zijn eigen spel. Een gebruikersnaam is uniek en verandert nooit.
+// Een gevelnaam is ook uniek: kiest de speler een andere, dan komt de oude in dezelfde stap weer vrij.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
@@ -7,16 +8,22 @@ service cloud.firestore {
     function speler(uid) { return /databases/$(db)/documents/spelers/$(uid); }
     function geldig() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['spel', 'toestel', 'naam']) && d.spel is string && d.spel.size() < 900000 && d.toestel is string && d.toestel.size() < 40;
+      return d.keys().hasOnly(['spel', 'toestel', 'naam', 'gevel']) && d.spel is string && d.spel.size() < 900000 && d.toestel is string && d.toestel.size() < 40;
     }
     function naamVanMij(uid) {
       let d = request.resource.data;
       return !('naam' in d) || (d.naam is string && getAfter(/databases/$(db)/documents/namen/$(d.naam.lower())).data.uid == uid);
     }
+    function gevelPad(g) { return /databases/$(db)/documents/gevels/$(g); }
+    function gevelKlopt(uid, oud) {
+      let g = request.resource.data.get('gevel', '');
+      return g == oud || (g is string && (g == '' || getAfter(gevelPad(g)).data.uid == uid) && (oud == '' || !existsAfter(gevelPad(oud))));
+    }
     match /spelers/{uid} {
       allow get, delete: if ik(uid);
-      allow create: if ik(uid) && geldig() && naamVanMij(uid);
-      allow update: if ik(uid) && geldig() && ('naam' in resource.data ? request.resource.data.get('naam', '') == resource.data.naam : naamVanMij(uid));
+      allow create: if ik(uid) && geldig() && naamVanMij(uid) && gevelKlopt(uid, '');
+      allow update: if ik(uid) && geldig() && ('naam' in resource.data ? request.resource.data.get('naam', '') == resource.data.naam : naamVanMij(uid))
+        && gevelKlopt(uid, resource.data.get('gevel', ''));
     }
     match /namen/{naam} {
       allow get: if request.auth != null;
@@ -24,6 +31,12 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid']) && ik(request.resource.data.uid) && naam.matches('^[a-z0-9_]{3,16}$')
         && getAfter(speler(request.auth.uid)).data.naam.lower() == naam;
       allow delete: if ik(resource.data.uid) && !existsAfter(speler(request.auth.uid));
+    }
+    match /gevels/{gevel} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['uid']) && ik(request.resource.data.uid)
+        && gevel.size() <= 200 && getAfter(speler(request.auth.uid)).data.gevel == gevel;
+      allow delete: if ik(resource.data.uid) && (!existsAfter(speler(request.auth.uid)) || getAfter(speler(request.auth.uid)).data.get('gevel', '') != gevel);
     }
   }
 }

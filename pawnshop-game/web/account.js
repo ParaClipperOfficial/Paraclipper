@@ -34,12 +34,37 @@ const wolkDoc = p => `${WOLKPAD}/${p}`;
 async function wolkHaal(p) { try { return await wolkVraag(`${WOLK.db}/${wolkDoc(p)}`, null, await accToken()); } catch (e) { if (e.code === 'NOT_FOUND') return null; throw e; } }
 const wolkSchrijf = async writes => wolkVraag(`${WOLK.db}/${WOLKPAD}:commit`, { writes }, await accToken());
 /** Het spel dat online staat, of null. */
-async function accHaal() { const d = await wolkHaal('spelers/' + ACC.uid); if (!d) return null; const f = d.fields; return { tijd: d.updateTime, spel: f.spel.stringValue, toestel: f.toestel.stringValue, naam: (f.naam || {}).stringValue || '' }; }
+async function accHaal() { const d = await wolkHaal('spelers/' + ACC.uid); ACC.gevel = d && d.fields.gevel ? d.fields.gevel.stringValue : ''; if (!d) return null; const f = d.fields; return { tijd: d.updateTime, spel: f.spel.stringValue, toestel: f.toestel.stringValue, naam: (f.naam || {}).stringValue || '' }; }
 const accVeld = spel => ({ spel: { stringValue: spel }, toestel: { stringValue: ACC.toestel } });
 const accVoorwaarde = tijd => tijd ? { updateTime: tijd } : { exists: false };
 async function accZet(spel, tijd) {
   const r = await wolkSchrijf([{ update: { name: wolkDoc('spelers/' + ACC.uid), fields: accVeld(spel) }, updateMask: { fieldPaths: ['spel', 'toestel'] }, currentDocument: accVoorwaarde(tijd) }]);
   Object.assign(ACC, { tijd: r.writeResults[0].updateTime, hash: accHash(spel), laatst: Date.now() }); accBewaar();
+}
+
+/* ---------- de naam op de gevel: elke naam is van één speler ---------- */
+/** Hoofdletters, spaties, accenten en leestekens tellen niet mee: "Dub's Pawn" en "dubspawn" zijn dezelfde naam. */
+function gevelSleutel(n) { const k = n.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/ı/g, 'i').replace(/[^\p{L}\p{N}]/gu, ''); return k || 'teken-' + [...n].map(c => c.codePointAt(0).toString(16)).join('-'); }
+/** gevelBezet: een ander had de naam eerder, dus deze speler moet een nieuwe kiezen. gevelUit: de regels in Firebase kennen gevelnamen nog niet. */
+let gevelBezet = false, gevelUit = false;
+/** Legt de naam vast en geeft de vorige vrij, in één stap. Geeft GEVELWEG als hij van een ander is. */
+async function gevelClaim(naam) {
+  const k = gevelSleutel(naam), oud = ACC.gevel || '', pad = q => 'gevels/' + encodeURIComponent(q); if (k === oud) return; const van = d => d ? d.fields.uid.stringValue : '';
+  const had = van(await wolkHaal(pad(k))); if (had && had !== ACC.uid) throw new WolkFout('GEVELWEG'); const vorige = oud && van(await wolkHaal(pad(oud))) === ACC.uid; let r;
+  try { r = await wolkSchrijf([...(had ? [] : [{ update: { name: wolkDoc('gevels/' + k), fields: { uid: { stringValue: ACC.uid } } }, currentDocument: { exists: false } }]), ...(vorige ? [{ delete: wolkDoc('gevels/' + oud) }] : []), { update: { name: wolkDoc('spelers/' + ACC.uid), fields: { gevel: { stringValue: k } } }, updateMask: { fieldPaths: ['gevel'] }, currentDocument: accVoorwaarde(ACC.tijd) }]); }
+  catch (e) { const nu = van(await wolkHaal(pad(k))); if (nu && nu !== ACC.uid) throw new WolkFout('GEVELWEG'); throw e; }
+  Object.assign(ACC, { gevel: k, tijd: r.writeResults[r.writeResults.length - 1].updateTime }); accBewaar();
+}
+/** Hoort bij elke bewaarronde: een naam die zonder internet of in een oudere versie gekozen is, wordt alsnog vastgelegd. */
+async function gevelBij() {
+  if (!zaak || gevelUit || gevelBezet || accStop || accVorige || !ACC.tijd || gevelSleutel(zaak) === ACC.gevel) return; const naam = zaak;
+  try { await gevelClaim(naam); } catch (e) { if (e.code === 'GEVELWEG') { if (zaak === naam) { gevelBezet = true; S.naamDag = ''; phase(); } } else if (e.code === 'PERMISSION_DENIED') gevelUit = true; else if (!e.code) console.error(e); }
+}
+/** Mag deze naam? Zonder internet wel, voorlopig: dan kijkt gevelBij later. Een trage verbinding houdt niemand langer dan een paar tellen op. */
+async function gevelVrij(naam) {
+  if (!wolkAan || !ACC || gevelUit) return true;
+  const kijk = (async () => { if (accBezig) await accBezig; if (!ACC.uid || !ACC.tijd) await accSync(); if (accStop || !ACC.tijd) return true; await gevelClaim(naam); return true; })();
+  try { return await Promise.race([kijk, new Promise(ja => setTimeout(ja, 7000, true))]); } catch (e) { if (e.code === 'PERMISSION_DENIED') gevelUit = true; return e.code !== 'GEVELWEG'; }
 }
 
 /* ---------- bewaren ---------- */
@@ -67,7 +92,7 @@ function accSync(eerst) {
       if (!ACC.uid) { const d = await accVraag('signUp', { returnSecureToken: true }); Object.assign(ACC, { uid: d.localId, refresh: d.refreshToken }); accPasIn(d); accBewaar(); }
       if (eerst || !ACC.tijd) { const c = await accHaal(); if (c && c.tijd !== ACC.tijd) { await accVergelijk(c, eerst); accFout = ''; return !accStop; } if (!c) ACC.tijd = ''; else if (c.naam) ACC.naam = c.naam; }
       const spel = accSpel(); if (accHash(spel) !== ACC.hash || !ACC.tijd) try { await accZet(spel, ACC.tijd); } catch (e) { if (!['FAILED_PRECONDITION', 'ALREADY_EXISTS', 'ABORTED', 'NOT_FOUND'].includes(e.code)) throw e; const c = await accHaal(); if (c) await accVergelijk(c); else await accZet(spel, ''); }
-      accFout = ''; return !accStop;
+      accFout = ''; await gevelBij(); return !accStop;
     } catch (e) {
       accFout = e.code || 'ONBEKEND'; if (!e.code) console.error(e);
       if (['TOKEN_EXPIRED', 'USER_NOT_FOUND', 'INVALID_REFRESH_TOKEN', 'USER_DISABLED'].includes(accFout)) { accPas = null; if (!accIn()) { accNieuw({ soort: 'gast' }); } else accFout = 'OPNIEUW'; }
@@ -174,15 +199,15 @@ async function accLogin() {
 /** Verder als deze speler, na het inloggen: d is het antwoord van Firebase. */
 async function accBinnen(d, email, google) {
   const zelfde = ACC && ACC.uid === d.localId, was = accIn();
-  if (ACC && ACC.uid && !was && !zelfde) accVorige = { uid: ACC.uid, pas: await accToken().catch(() => '') };
+  if (ACC && ACC.uid && !was && !zelfde) accVorige = { uid: ACC.uid, gevel: ACC.gevel, pas: await accToken().catch(() => '') };
   if (zelfde) Object.assign(ACC, { soort: 'mail', google, refresh: d.refreshToken, email }); else accNieuw({ soort: 'mail', google, email, uid: d.localId, refresh: d.refreshToken });
   accBewaar(); accPasIn(d); accStop = false; accFout = ''; modal(''); accThuis();
   try { const l = await accVraag('lookup', { idToken: accPas.t }); ACC.google = ((l.users || [])[0].providerUserInfo || []).some(p => p.providerId === 'google.com'); accBewaar(); } catch (e) { /* alleen voor de knoppen in het accountvenster */ }
   await accSync(true);
-  if (accStop) return; if (accFout) { toast(ACCFOUT(accFout)); return; } accOpruim(); accThuis(); if (!ACC.naam) accNaamKies(); else { sound('great'); toast(tl`Welkom terug, ${ACC.naam}!`); }
+  if (accStop) return; if (accFout) { toast(ACCFOUT(accFout)); return; } accOpruim().then(() => accSync()); accThuis(); if (!ACC.naam) accNaamKies(); else { sound('great'); toast(tl`Welkom terug, ${ACC.naam}!`); }
 }
 /** Het losse gastspel van voor het inloggen is niet meer nodig. */
-function accOpruim() { const v = accVorige; accVorige = null; if (v && v.pas) return wolkVraag(`${WOLK.db}/${WOLKPAD}:commit`, { writes: [{ delete: wolkDoc('spelers/' + v.uid) }] }, v.pas).then(() => accVraag('delete', { idToken: v.pas })).catch(() => { /* blijft dan ongebruikt staan */ }); return Promise.resolve(); }
+function accOpruim() { const v = accVorige; accVorige = null; if (v && v.pas) return wolkVraag(`${WOLK.db}/${WOLKPAD}:commit`, { writes: [{ delete: wolkDoc('spelers/' + v.uid) }, ...(v.gevel ? [{ delete: wolkDoc('gevels/' + v.gevel) }] : [])] }, v.pas).then(() => accVraag('delete', { idToken: v.pas })).catch(() => { /* blijft dan ongebruikt staan */ }); return Promise.resolve(); }
 const accLeeg = () => { accStop = true; ACC = null; accHerstart({ 'lommerd-save': '', 'lommerd-naam': '' }); };
 async function accWeg() {
   if (accBezig) await accBezig;
@@ -191,6 +216,7 @@ async function accWeg() {
     if (d.localId !== ACC.uid) throw new WolkFout('GOOGLEANDER'); accPasIn(d);
   }
   accStop = true; const c = await accHaal(), naam = c && c.naam || ACC.naam, w = [{ delete: wolkDoc('spelers/' + ACC.uid) }]; if (naam) { const h = await wolkHaal('namen/' + naam.toLowerCase()); if (h && h.fields.uid.stringValue === ACC.uid) w.push({ delete: wolkDoc('namen/' + naam.toLowerCase()) }); }
+  if (ACC.gevel) { const h = await wolkHaal('gevels/' + encodeURIComponent(ACC.gevel)); if (h && h.fields.uid.stringValue === ACC.uid) w.push({ delete: wolkDoc('gevels/' + ACC.gevel) }); }
   await wolkSchrijf(w); try { await accVraag('delete', { idToken: await accToken() }); } catch (e) { if (accIn()) throw e; } accLeeg();
 }
 const ACCACT = {
@@ -200,7 +226,7 @@ const ACCACT = {
   accvergeten() { accDoe('accvergeten', async () => { const email = accLees('accmail'); if (!/^\S+@\S+\.\S+$/.test(email)) throw new WolkFout('INVALID_EMAIL'); try { await accVraag('sendOobCode', { requestType: 'PASSWORD_RESET', email }); } catch (e) { if (e.code !== 'EMAIL_NOT_FOUND') throw e; } modal(`<h1>${tl('Kijk in je e-mail')}</h1><p>${tl`Hoort er een account bij ${esc(email)}, dan krijg je een bericht om een nieuw wachtwoord te kiezen. Kijk ook bij ongewenste e-mail.`}</p>${btn('acclogblad', tl('Inloggen'), { c: 'main wide' })}`, 'accvenster'); }); return 1; },
   accnaamok() { accDoe('accnaamok', async () => { const n = accLees('accnaam'); if (!NAAMREGEL.test(n)) throw new WolkFout('NAAMFOUT'); if (accBezig) await accBezig; await accClaim(n); modal(''); accThuis(); sound('great'); toast(tl`Welkom, ${n}! Je spel wordt nu online bewaard.`); }); return 1; },
   accnu() { accDoe('accnu', async () => { if (accStop && accOnline) { accLater = false; accKeuze(); return; } await accSync(); if (accStop) return; if (accFout) throw new WolkFout(accFout); accBlad(); toast(tl('Je spel staat online.')); }); return 1; },
-  acchier() { accDoe('acchier', async () => { await accZet(accSpel(), accOnline.tijd); accOnline = null; accStop = false; accOpruim(); modal(''); accThuis(); if (!ACC.naam) accNaamKies(); else toast(tl('Je spel staat online.')); }); return 1; },
+  acchier() { accDoe('acchier', async () => { await accZet(accSpel(), accOnline.tijd); accOnline = null; accStop = false; accOpruim().then(() => accSync()); modal(''); accThuis(); if (!ACC.naam) accNaamKies(); else toast(tl('Je spel staat online.')); }); return 1; },
   acconline() { accDoe('acconline', async () => { await accOpruim(); accNeem(accOnline); }); return 1; },
   acclater() { accLater = true; modal(''); return 1; },
   accuit() { accDoe('accuit', async () => { if (!accStop && await accSync()) { accLeeg(); return; } modal(`<h1>${tl('Uitloggen')}</h1><p class="badt">${tl('Je laatste stukje spel staat nog niet online. Log je nu uit, dan ben je dat kwijt.')}</p>${btn('accuittoch', tl('Toch uitloggen'), { c: 'bad wide' })}${btn('acc', tl('Terug'), { c: 'main wide' })}`, 'accvenster'); }); return 1; }, accuittoch() { accLeeg(); return 1; },

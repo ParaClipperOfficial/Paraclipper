@@ -6,7 +6,7 @@ prijs niet weet, richt je etalage in, verbouw je winkels en los de schuld op tij
 - `web/`: de game zelf (gewone HTML, CSS en JavaScript; open `index.html`)
   - `taal.js`: naam van de game (`GAME`), de taalkeuze, de vertaalfunctie `tl` en de naam die de speler zijn zaak geeft
   - `talen/`: de vertalingen Engels, Duits, Frans, Spaans, Portugees, Italiaans en Turks; de Nederlandse tekst is de sleutel
-  - `engine.js`: spelregels, prijzen en balans
+  - `engine.js`: spelregels, prijzen en balans; de huur per stad staat in `STADHUUR`
   - `items.js`: alle spullen met tekening, basisprijs en kans op vervalsing
   - `muurmaat.js`: de vorm en draaiing van alles wat aan de muur hangt; een nieuw muurstuk hoort hier een regel te krijgen
   - `posters.js`: de 45 posters en de vijf posterplekken per winkel; de beelden maak je met `render/posters.js` en daarna `render/posters.py`

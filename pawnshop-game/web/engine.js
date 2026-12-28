@@ -485,7 +485,16 @@ function paint(k) { const p = verfPlek(); if (k !== 'eigen' && !S.walls.includes
 const BOOKS = [200, 450, 900, 2500, 6000, 14000], bookCost = cat => BOOKS[level(cat)];
 function book(cat) { const k = bookCost(cat); if (level(cat) >= KNOWMAX || S.cash < k) return; S.cash -= k; S.today.out += k; S.know[cat] = KNOW[level(cat)]; return true; }
 function payDebt(n) { n = Math.min(n, S.cash, S.debt); if (n <= 0) return; S.cash -= n; S.debt -= n; if (!S.debt && !S.won) { S.won = true; gem(GEMS.schuld); S.phase = 'won'; } }
-const rent = () => Math.round((Math.min(120, 20 + S.day * 2) + PANDEN[S.pand].rent) * (1 - kracht('schildpad') / 100));
+/** Elke winkel betaalt elke nacht huur. In een andere stad hangt die af van de stad en van hoe ver je daar verbouwd hebt. */
+const STADHUUR = { haven: 40, parijs: 60, tokio: 90, cairo: 120, newyork: 180, londen: 220, berlijn: 260, venetie: 320, istanbul: 380, athene: 450, mumbai: 520, sydney: 600, rio: 700, lasvegas: 850 }, HUURNIV = .35;
+const huur = (k = S.at) => Math.round((k === 'thuis' ? Math.min(120, 20 + S.day * 2) + PANDEN[S.pand].rent : STADHUUR[k] * (1 + HUURNIV * niv(k))) * (1 - kracht('schildpad') / 100));
+const rent = () => S.stores.reduce((a, k) => a + huur(k), 0);
+/** Je eerste winkel betaalt altijd. Is er voor een stad geen geld, dan blijft die huur open en kost dat reputatie; daar ga je niet failliet aan. */
+function huurDag(add) {
+  let som = huur('thuis'), n = 1; const open = [];
+  for (const k of S.stores) if (k !== 'thuis') { if (S.cash >= som + huur(k)) { som += huur(k); n++; } else open.push(k); }
+  add(n > 1 ? tl`Huur en stroom voor ${n} winkels` : tl('Huur en stroom'), -som); for (const k of open) { add(tl`De huur in ${STORES[k].city} is niet betaald: er was te weinig geld`); rep(-2); }
+}
 /** Nacht: huur, veiling, leningen, inbraak, en daarna de krant van morgen. */
 /** Na sluitingstijd nog wat klanten binnenlaten kost diamanten. Elke keer op dezelfde dag wordt het duurder. */
 const EXTRAKLANT = 3, EXTRAPRIJS = [10, 20, 30];
@@ -495,7 +504,6 @@ function closeDay() {
   const out = [], add = (t, m = 0, k = '', x) => { out.push({ t, m, k, ...x }); S.cash += m; }; // k en x: waar de regel op het bonnetje van een opgraving hoort
   havenOp(); S.c = null; S.auc = null; S.veil = null;
   add(tl('Omzet vandaag'), 0); out[0].m = S.today.in; out.push({ t: tl('Uitgaven vandaag'), m: -S.today.out });
-  add(tl('Huur en stroom'), -rent());
   for (const l of S.later) {
     if (l.k === 'refund') { add(tl`${l.name} ontdekte dat de verkochte ${D2(l.n)} nep was en kreeg het geld terug`, -l.price); rep(-8); S.stat.profit -= l.price; }
     else if (l.it.fake) add(tl`Veiling: ${D(l.it).n} geweigerd, het is een vervalsing. Keuringskosten`, -25);
@@ -504,6 +512,7 @@ function closeDay() {
   S.later = [];
   for (const k of S.stores) if (k !== S.at) S.boss[k] ? bossDay(k, add) : add(tl`${STORES[k].city} was dicht: er is geen beheerder`, 0, 'winkel', { w: k, dicht: 1 });
   if (S.weg) eigenDag(add);
+  const na = out.length; huurDag(add); out.splice(2, 0, ...out.splice(na)); // de huur gaat na de verkoop van je beheerders, maar staat bovenaan
   S.day++;
   S.pawns = S.pawns.filter(p => {
     if (p.due > S.day) return true;

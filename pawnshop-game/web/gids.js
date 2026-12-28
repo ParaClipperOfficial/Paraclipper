@@ -7,7 +7,8 @@ const GIDS = () => [
     tl('Ben je te laat of raakt je kas te ver onder nul, dan is het spel voorbij.'),
     tl('Is de schuld weg, dan speel je gewoon door: met meer winkels, een voller album en veilingen op de luchthaven.'),
     tl('Onder Uitbreiden vind je Op pad. Daar haal je bijzondere spullen: je biedt op de veilingen van de luchthaven of je gaat zelf opgraven.'),
-    tl('Elke nacht betaal je huur. In de krant lees je elke ochtend welke spullen die dag meer of minder waard zijn.'),
+    tl('Elke nacht betaal je huur voor elke winkel die je hebt. Hoe duurder de stad en hoe groter de winkel, hoe hoger de huur. In het Kasboek zie je precies wat je vannacht betaalt.'),
+    tl('In de krant lees je elke ochtend welke spullen die dag meer of minder waard zijn.'),
     tl('Onder Kasboek vind je ook de Instellingen: geluid, taal, de naam van je zaak, deze uitleg en opnieuw beginnen.')]],
   ['peep', tl('Kopen'), [
     tl('Een klant noemt zijn prijs. Bied lager en kom langzaam bij elkaar. Elk bod kost geduld. Is dat op, dan loopt de klant weg.'),

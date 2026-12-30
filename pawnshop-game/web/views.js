@@ -120,7 +120,7 @@ function roomSvg() {
   for (let i = nV - 1; i >= 0; i--) {
     const za = vakV(i), zb = vakV(i + 1), m = (zb - za) * .04, z = (za + zb) / 2, it = groot[i], [x, y] = Q(58, FL, z - (zb - za) * .12);
     vak('vloer', i, [Q(41, FL, za + m), Q(72.5, FL, za + m), Q(72.5, 24, za + m), Q(72.5, 24, zb - m), Q(41, 24, zb - m), Q(41, FL, zb - m)]);
-    leegte.push(vloervak([Q(41, FL, za + m), Q(72.5, FL, za + m), Q(72.5, FL, zb - m), Q(41, FL, zb - m)], 1.6 / z)); if (it) vloer.push(staat(it, x, y, 4 / z / 3 * HALMAAT, 4 / z * 37));
+    leegte.push(vloervak([Q(41, FL, za + m), Q(72.5, FL, za + m), Q(72.5, FL, zb - m), Q(41, FL, zb - m)], 1.6 / z)); if (it) vloer.push(staat(it, x, y, 4 / z / 3 * HALMAAT, 4 / z * 34));
   }
   /* Klein spul in de glazen toonbank links: twee planken, van voor naar achter, vijf naast elkaar per vel. */
   const klein = op('balie'), nK = zetels('balie'), PLANK = 22.8, zE = ce - .06, bakken = cells(144, 200 / (ce - .1), vellen('glas') * 5), bak = [], kassakast = [], bakKassa = [];
@@ -260,7 +260,7 @@ function vloerSvg() {
   VLOERPLEK.forEach((x, i) => {
     if (v0 + i >= alle) return; const it = its.find(q => q.plek === v0 + i), P = (q, y) => [f1(200 + (x + q - 200) * (y - 100) / 146), y];
     onder += vloervak([P(-46, 226), P(46, 226), P(46, 255), P(-46, 255)], 1.3) + leeg('vloer', v0 + i, x - 47, 90, 94, 185);
-    if (it) { body += staat(it, x, 249, .76, 112); prijs += `<g pointer-events="none">${priceCard(it, x, 254, 56)}</g>`; }
+    if (it) { body += staat(it, x, 249, .76, 102); prijs += `<g pointer-events="none">${priceCard(it, x, 254, 56)}</g>`; }
   });
   return viewBoxed(tl('Je showvloer'), '', DARK + shot(`vloer-${skinOf()}`) + onder + body + prijs + (its.length ? '' : bordje(tl`Plek voor kanonnen, harnassen en ander groot spul`, 120, 320, 13)));
 }

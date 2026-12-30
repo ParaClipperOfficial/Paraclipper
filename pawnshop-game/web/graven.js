@@ -33,7 +33,19 @@ const ARCHEO = {
   linde: { n: tl('Professor'), nr: 356, deel: .28, soort: 'alles', plus: 7, F: folk('Linde|m|2|1|zij|wit|vest|#7a5a34|#3a3a46|178|1.04|bril+snor'), t: tl('Weet van alles iets. 7% meer kans in elke gang.') }
 };
 for (const k in ARCHEO) ARCHEO[k].F.nr = ARCHEO[k].nr;
-const archPrijs = (k, site) => nice(Math.max(60, SITES[site].fee * ARCHEO[k].deel)), teamPrijs = (team, site) => team.reduce((a, k) => a + archPrijs(k, site), 0);
+/** Uitrusting koop je één keer en geldt voor elke reis daarna. prijs = wat elk niveau kost, per = wat een niveau oplevert. */
+const UITRUST = {
+  touw: { n: tl('Extra touw'), prijs: [20000, 150000], per: 1, t: tl('Je mag per niveau een keer vaker missen.') },
+  lamp: { n: tl('Mijnlampen'), prijs: [2500, 8000, 25000, 70000, 160000], per: 3, t: tl`Per niveau ${3}% meer kans vanaf laag ${SCHATLAAG}.` },
+  zeef: { n: tl('Fijne zeef'), prijs: [3500, 12000, 35000, 90000, 200000], per: 6, t: tl`Per niveau ${6}% kans op een extra vondst in dezelfde laag.` },
+  kist: { n: tl('Kisten met stro'), prijs: [3000, 10000, 30000, 80000, 180000], per: 12, t: tl`Per niveau ${12}% kans dat een vondst in betere staat is, en dus meer waard.` },
+  reis: { n: tl('Reisbureau'), prijs: [1500, 5000, 15000, 40000, 90000], per: 4, t: tl`Per niveau ${4}% korting op elke reis.` },
+  tent: { n: tl('Grotere tent'), prijs: [120000], per: 1, t: tl('Er kan een derde archeoloog mee.') }
+};
+const uitNiv = k => (graaf().uit || {})[k] || 0, uitPlus = k => uitNiv(k) * UITRUST[k].per;
+function koopUit(k) { const G = graaf(), n = uitNiv(k), c = UITRUST[k].prijs[n]; if (c == null || G.run || S.cash < c) return; S.cash -= c; S.today.out += c; (G.uit = G.uit || {})[k] = n + 1; return true; }
+const teamMax = () => TEAMMAX + uitPlus('tent'), reisSom = k => nice(SITES[k].fee * (1 - uitPlus('reis') / 100));
+const archPrijs = (k, site) => nice(Math.max(60, reisSom(site) * ARCHEO[k].deel)), teamPrijs = (team, site) => team.reduce((a, k) => a + archPrijs(k, site), 0);
 function graaf() {
   const G = S.graaf = S.graaf || { kunde: { graven: 0, speuren: 0, klimmen: 0 }, les: 0, run: null, best: {}, top: {}, keer: 0 };
   if (!G.stat) { G.stat = { n: 0, p: 0, ok: 0 }; G.diep = {}; if (G.run) Object.assign(G.run, { team: [], pech: 0, van: S.day, kas: S.cash + SITES[G.run.site].fee, kost: 0 }); }
@@ -41,7 +53,7 @@ function graaf() {
 }
 const siteOpen = k => isVrij('g:' + k);
 /** De kans die op een gang staat. Precies dit getal wordt gebruikt bij het trekken; elke misser maakt de volgende gang makkelijker. */
-const graafKans = (site, laag, zwaar, soort, team = [], pech = 0) => Math.max(10, Math.min(95, SITES[site].kans - LAAGMIN * (laag - 1) + ZWAAR[zwaar].p + KUNDEPLUS * graaf().kunde[soort] + PECHPLUS * pech + team.reduce((a, k) => a + (['alles', soort].includes(ARCHEO[k].soort) ? ARCHEO[k].plus : 0), 0)));
+const graafKans = (site, laag, zwaar, soort, team = [], pech = 0) => Math.max(10, Math.min(95, SITES[site].kans - LAAGMIN * (laag - 1) + (laag >= SCHATLAAG ? uitPlus('lamp') : 0) + ZWAAR[zwaar].p + KUNDEPLUS * graaf().kunde[soort] + PECHPLUS * pech + team.reduce((a, k) => a + (['alles', soort].includes(ARCHEO[k].soort) ? ARCHEO[k].plus : 0), 0)));
 /** Na een misser lukt de veilige gang altijd: zo gaat het nooit twee keer achter elkaar mis, tenzij je zelf voor meer risico kiest. */
 const gangKans = (site, laag, z, soort, team, pech) => pech && !z ? 100 : graafKans(site, laag, z, soort, team, pech);
 /** Drie gangen: altijd een veilige, een gewone en een riskante, in een willekeurige volgorde en elk van een andere soort. */
@@ -53,18 +65,18 @@ function kansDiep(site, begin, team) {
   for (let l = begin; l <= LAGEN; l++) { const na = []; for (let m = 0; m < touw; m++) { let hier = staat[m] || 0; for (let q = m, pech = 0; q < touw; q++, pech++) { const p = beste(l, pech); na[q] = (na[q] || 0) + hier * p; hier *= 1 - p; } } staat = na; uit[l] = na.reduce((a, b) => a + b, 0); }
   return uit;
 }
-const graafTouw = team => TOUWEN + team.reduce((a, k) => a + (ARCHEO[k].touw || 0), 0);
+const graafTouw = team => TOUWEN + uitPlus('touw') + team.reduce((a, k) => a + (ARCHEO[k].touw || 0), 0);
 /** Hoeveel dagen je weg bent als je tot deze laag graaft. */
 const graafDagen = (site, laag, team = []) => Math.max(1, SITES[site].dagen + DAGLAAG.filter(l => laag >= l).length - team.filter(k => ARCHEO[k].dag).length);
 function train(k) { const G = graaf(), l = G.kunde[k]; if (l >= KUNDEMAX || G.les >= S.day || S.cash < LESPRIJS[l]) return; S.cash -= LESPRIJS[l]; S.today.out += LESPRIJS[l]; G.kunde[k]++; G.les = S.day; return true; }
 const graafMag = () => S.phase === 'open' && !S.auc && !(S.c && !S.c.done);
 function graafStart(k, team = [], begin = 1) {
-  const G = graaf(), P = SITES[k]; if (G.run || !P || !siteOpen(k) || !graafMag() || team.length > TEAMMAX) return;
-  if (begin !== 1 && !(begin === SCHATLAAG && (G.best[k] || 0) >= SCHATLAAG)) return; const loon = teamPrijs(team, k), kas = S.cash; if (S.cash < P.fee + loon || !weekMag('graaf')) return;
-  weekTel('graaf');  S.cash -= P.fee + loon; S.today.out += P.fee + loon; S.c = null; G.keer++;
-  G.run = { site: k, laag: begin, touw: graafTouw(team), tas: [], team, pech: 0, van: S.day, kas, kost: loon, gang: graafGangen(k, begin, team, 0), stap: 'kies' }; return true;
+  const G = graaf(), P = SITES[k]; if (G.run || !P || !siteOpen(k) || !graafMag() || team.length > teamMax()) return;
+  if (begin !== 1 && !(begin === SCHATLAAG && (G.best[k] || 0) >= SCHATLAAG)) return; const loon = teamPrijs(team, k), kas = S.cash, som = reisSom(k); if (S.cash < som + loon || !weekMag('graaf')) return;
+  weekTel('graaf');  S.cash -= som + loon; S.today.out += som + loon; S.c = null; G.keer++;
+  G.run = { site: k, som, laag: begin, touw: graafTouw(team), tas: [], team, pech: 0, van: S.day, kas, kost: loon, gang: graafGangen(k, begin, team, 0), stap: 'kies' }; return true;
 }
-function graafVondst(id) { const it = makeItem(id); it.fake = it.stolen = false; it.insp = true; return it; }
+function graafVondst(id) { const it = makeItem(id); if (it.cond < CONDS.length - 1 && R() * 100 < uitPlus('kist')) it.cond++; it.fake = it.stolen = false; it.insp = true; return it; }
 /** Pakt iets uit een laag: nooit twee keer hetzelfde op één reis, en het liefst iets wat nog niet in je album staat. */
 function graafPak(r, laag) {
   const mee = new Set(r.tas.map(i => i.id)), vrij = l => SITELAAG[r.site][l - 1].filter(i => !mee.has(i)); let l = laag, V = vrij(l); while (!V.length && l > 1) V = vrij(--l); if (!V.length) V = SITELAAG[r.site][laag - 1];
@@ -77,7 +89,7 @@ function graafKies(i) {
     G.stat.ok++; r.pech = 0; G.best[r.site] = Math.max(G.best[r.site] || 0, r.laag); const kamer = r.laag === SCHATLAAG || r.laag === LAGEN;
     // klein = deze laag of een laag hoger, groot = een laag dieper; in een schatkamer levert de grote schat iets extra op
     const laag = kamer ? r.laag : g.z === 0 && R() < .5 ? Math.max(1, r.laag - 1) : g.z === 2 && r.laag + 1 !== SCHATLAAG && r.laag + 1 !== LAGEN ? r.laag + 1 : r.laag, it = graafPak(r, laag);
-    if (g.z === 2 && laag === r.laag || r.team.some(k => R() < (ARCHEO[k].dubbel || 0))) r.extra = graafPak(r, Math.max(1, r.laag - (kamer ? 1 : 0))).uid;
+    if (g.z === 2 && laag === r.laag || r.team.some(k => R() < (ARCHEO[k].dubbel || 0)) || R() * 100 < uitPlus('zeef')) r.extra = graafPak(r, Math.max(1, r.laag - (kamer ? 1 : 0))).uid;
     r.nieuw = it.uid; r.stap = kamer ? 'schat' : 'vondst'; r.schoon = 0;
     const T = r.laag === LAGEN ? G.diep : G.top; if (kamer && !T[r.site]) { T[r.site] = S.day; r.gem = GEMS.graf; gem(GEMS.graf); }
   } else { r.touw--; r.pech++; r.nieuw = null; r.stap = 'mis'; }
@@ -87,11 +99,11 @@ function graafVerder() { const r = graaf().run; if (!r || !r.touw || !['vondst',
 /** Naar huis: de vondsten gaan mee en elke dag dat je weg was wordt afgesloten, met alles wat er die dag in je winkels gebeurde. */
 function graafThuis() {
   const G = graaf(), r = G.run; if (!r) return; if (!r.tas.length) graafPak(r, 1); // nooit met lege handen
-  const P = SITES[r.site], n = r.tas.length, dagen = [], som = r.tas.reduce((a, i) => a + worth(i), 0), N = graafDagen(r.site, r.laag, r.team); G.run = null;
-  const bonus = S.cash; for (const it of r.tas) { it.paid = Math.round((P.fee + r.kost) / n); it.exp = true; reveal(it); S.stock.push(it); learn('opgraving'); } S.stat.bought += n; G.bon = { bonus: S.cash - bonus };
+  const fee = r.som ?? SITES[r.site].fee, n = r.tas.length, dagen = [], som = r.tas.reduce((a, i) => a + worth(i), 0), N = graafDagen(r.site, r.laag, r.team); G.run = null;
+  const bonus = S.cash; for (const it of r.tas) { it.paid = Math.round((fee + r.kost) / n); it.exp = true; reveal(it); S.stock.push(it); learn('opgraving'); } S.stat.bought += n; G.bon = { bonus: S.cash - bonus };
   S.weg = 1; for (let d = 0; d < N; d++) { const voor = S.cash; closeDay(); const l = S.report.slice(2), extra = S.cash - voor - l.reduce((a, x) => a + x.m, 0); if (Math.abs(extra) > .01) l.push({ t: tl('Bonus voor je album'), m: extra }); dagen.push(l); if (S.phase !== 'news') break; } delete S.weg;
-  Object.assign(G.bon, { site: r.site, laag: r.laag, van: r.van, dagen, fee: P.fee, team: r.team.map(k => [k, archPrijs(k, r.site)]), n, som: nice(som), kas: r.kas, thuis: S.cash }); G.nieuwBon = S.phase === 'news';
-  return { site: r.site, ids: r.tas.map(i => i.uid), paid: P.fee + r.kost };
+  Object.assign(G.bon, { site: r.site, laag: r.laag, van: r.van, dagen, fee, team: r.team.map(k => [k, archPrijs(k, r.site)]), n, som: nice(som), kas: r.kas, thuis: S.cash }); G.nieuwBon = S.phase === 'news';
+  return { site: r.site, ids: r.tas.map(i => i.uid), paid: fee + r.kost };
 }
 /* ---------- het bonnetje ---------- */
 const bonRij = (t, m, klein = '') => `<div><dt>${t}${klein ? `<small>${klein}</small>` : ''}</dt><dd class="${m < 0 ? 'badt' : ''}">${m ? eur(m) : ''}</dd></div>`;
@@ -112,6 +124,8 @@ function bonHtml(B) {
 /* ---------- beeld ---------- */
 const GANGX = [66, 200, 334], kansKleur = p => p >= 65 ? 'goed' : p >= 40 ? 'midden' : 'slecht';
 const SOORTICON = { graven: 'M4 20L14 10M12 4L20 12L17 15L9 7ZM3 21L6 18', speuren: 'M10 4A6 6 0 1 0 10 16A6 6 0 1 0 10 4M14.5 14.5L21 21', klimmen: 'M8 2V22M16 2V22M8 6H16M8 12H16M8 18H16' };
+const UITICON = { touw: 'M12 4A7 7 0 1 0 12 18A7 7 0 1 0 12 4M12 8A3 3 0 1 0 12 14A3 3 0 1 0 12 8M17 16L21 21', lamp: 'M9 3H15M12 3V6M7 9L9 6H15L17 9V17H7ZM6 21H18M12 10V14', zeef: 'M3 8H21L18 15H6ZM8 8V15M12 8V15M16 8V15M8 19V20M12 18V21M16 19V20', kist: 'M3 9H21V20H3ZM3 14H21M7 9L9 4M12 9V4M17 9L15 4', reis: 'M3 7L9 4L15 7L21 4V17L15 20L9 17L3 20ZM9 4V17M15 7V20', tent: 'M12 4L22 20H2ZM12 11L16 20H8Z' };
+const uitIcon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${UITICON[k]}" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 const soortIcon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SOORTICON[k]}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 const siteBeeld = (k, cls = '') => { const P = SITES[k]; return `<svg viewBox="60 10 300 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"${cls}><defs><linearGradient id="gl-${k}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${GRAAFLUCHT[k][0]}"/><stop offset="1" stop-color="${GRAAFLUCHT[k][1]}"/></linearGradient></defs><rect width="420" height="420" fill="url(#gl-${k})"/><image href="img/uit-${P.beeld}.webp" x="-60" y="-47" width="520" height="357" preserveAspectRatio="none"/></svg>`; };
 const GRAAFLUCHT = { romeins: ['#8fc4e8', '#f4e3c4'], viking: ['#7f9cb4', '#dfe6e4'], jungle: ['#7cc0b0', '#eef0c4'], stonehenge: ['#7f9fc8', '#ffd9a8'], maya: ['#6fb8e0', '#ffe6b4'], egypte: ['#79bfe6', '#ffe2ae'], verzonken: ['#0e4a6e', '#4fb0bc'] };
@@ -161,20 +175,21 @@ const dagenTekst = (k, team) => { const a = graafDagen(k, 1, team), b = graafDag
 const archRij = (k, site, aan, vol) => { const A = ARCHEO[k]; return `<${site ? `button type="button" data-a="graafteam" data-v="${k}" aria-pressed="${aan}"${vol && !aan ? ' disabled' : ''}` : 'div'} class="arch${aan ? ' aan' : ''}">${archKop(k)}<span><b>${A.F.name}, ${low(A.n)}</b><small>${A.t}</small></span><em>${site ? eur(archPrijs(k, site)) : `${Math.round(A.deel * 100)}%`}</em></${site ? 'button' : 'div'}>`; };
 function graafVraag(k) {
   if (plan.k !== k) plan = { k, team: plan.team, begin: 1 };
-  const P = SITES[k], { team, begin } = plan, prijs = P.fee + teamPrijs(team, k), extra = weekPrijs('graaf'), K = kansDiep(k, begin, team), n = graafDagen(k, LAGEN, team), diep = (graaf().best[k] || 0) >= SCHATLAAG, hoog = document.querySelector('.reisplan') ? $('modal').scrollTop : 0;
+  const P = SITES[k], { team, begin } = plan, prijs = reisSom(k) + teamPrijs(team, k), extra = weekPrijs('graaf'), K = kansDiep(k, begin, team), n = graafDagen(k, LAGEN, team), diep = (graaf().best[k] || 0) >= SCHATLAAG, hoog = document.querySelector('.reisplan') ? $('modal').scrollTop : 0;
   modal(`<div class="reisplan"><h1>${tl`Op reis naar ${P.city}?`}</h1><p>${tl`Je bent ${dagenTekst(k, team)} weg, hoe dieper hoe langer.`} ${tl('Thuis gaat alles door: beheerders, personeel, huur en leningen. Je krijgt er een bonnetje van.')} ${Object.keys(ploeg()).length ? tl('Je personeel houdt jouw winkel open.') : tl`${esc(storeName(S.at))} is dan dicht. Met personeel blijft hij open.`}</p>${graafLet(n)}${weekBlok('graaf')}
   <h2>${tl`Jouw kans om zo diep te komen`}</h2><div class="kansen">${Object.entries(K).map(([l, p]) => `<div class="${kansKleur(p * 100)}"><i><u style="height:${Math.round(p * 100)}%"></u></i><b>${Math.round(p * 100)}%</b><small>${+l === SCHATLAAG || +l === LAGEN ? '★' : ''}${l}</small></div>`).join('')}</div><p class="fine">${tl`Als je steeds de veiligste gang neemt, met ${graafTouw(team)} touwen.`}</p>
   ${diep ? `<div class="row begin">${[1, SCHATLAAG].map(l => btn('graafbegin', l === 1 ? tl('Begin bovenaan') : tl`Begin in laag ${l}`, { v: l, c: begin === l ? 'main' : 'alt' })).join('')}</div>` : ''}
-  <h2>${tl`Wie gaat er mee?`} <small>${team.length}/${TEAMMAX}</small></h2><div class="archs">${Object.keys(ARCHEO).map(a => archRij(a, k, team.includes(a), team.length >= TEAMMAX)).join('')}</div>
+  <h2>${tl`Wie gaat er mee?`} <small>${team.length}/${teamMax()}</small></h2><div class="archs">${Object.keys(ARCHEO).map(a => archRij(a, k, team.includes(a), team.length >= teamMax())).join('')}</div>
   <div class="row vast">${btn('close', tl('Toch niet'), { c: 'alt' })}${btn('graafga', extra ? tl`Vertrek voor ${eur(prijs)} en ${gemTekst(extra)}` : tl`Vertrek voor ${eur(prijs)}`, { v: k, c: 'main', off: S.cash < prijs || !weekMag('graaf') })}</div></div>`, 'keus'); $('modal').scrollTop = hoog;
 }
-function graafTeam(a) { plan.team = plan.team.includes(a) ? plan.team.filter(q => q !== a) : plan.team.length < TEAMMAX ? [...plan.team, a] : plan.team; graafVraag(plan.k); }
+function graafTeam(a) { plan.team = plan.team.includes(a) ? plan.team.filter(q => q !== a) : plan.team.length < teamMax() ? [...plan.team, a] : plan.team; graafVraag(plan.k); }
 /** Alle lagen van een vindplaats met wat er ligt. Wat je nog niet vond, zie je alleen als schaduw. */
 const graafBoek = k => modal(`<h1>${SITES[k].n}</h1><p>${tl`Alles hieronder ligt alleen op deze plek. In een winkel kom je het nooit tegen.`}</p><div class="lagen">${SITELAAG[k].map((l, i) => `<div class="${i + 1 >= DIEPLAAG ? 'diep' : ''}"><b>${i + 1 === SCHATLAAG ? `★ ${tl`Laag ${i + 1}: de schatkamer`}` : i + 1 === LAGEN ? `★ ${tl`Laag ${i + 1}: het diepste punt`}` : tl`Laag ${i + 1}`}</b><p>${l.map(id => S.album[id] ? `<span>${pic(id)}<small>${ITEMS[id].n}</small></span>` : `<span class="dicht">${pic(id)}<small>?</small></span>`).join('')}</p></div>`).join('')}</div>${btn('close', tl('Terug'), { c: 'main wide' })}`, 'keus');
 const graafPage = () => { const G = graaf(), l = Object.keys(SITES), bezig = S.c && !S.c.done, T = G.stat; return `<section class="page graven" id="graven"><h1>${tl`Opgravingen`} ${weekTeller('graaf')}</h1><div class="snel">${btn('naar', tl('Training'), { v: 'beter:training' })}${btn('naar', tl('Archeologen'), { v: 'team:archeologen' })}${G.bon ? btn('graafbon', tl('Bekijk je laatste bonnetje')) : ''}</div><p>${tl`Reis naar een vindplaats en zoek in ${LAGEN} lagen naar schatten. Elke laag heeft eigen vondsten die je nergens kunt kopen. In laag ${SCHATLAAG} ligt de schatkamer, in laag ${LAGEN} iets waar er maar één van is.`}</p>${weekTekst('graaf')}
   <h2>${tl`Eerlijke kansen`}</h2><p>${tl('Het percentage op een gang is precies je kans. Een misser kost een touw, je vondsten houd je. Na een misser staat er altijd een gang bij die zeker lukt, en je komt nooit met lege handen thuis.')}${T.n ? ` <b class="spot">${tl`Nageteld over ${T.n} gangen: beloofd ${Math.round(T.p / T.n)}%, gelukt ${Math.round(T.ok / T.n * 100)}%.`}</b>` : ''}</p>
-  <h2>${tl`Vindplaatsen`}</h2>${bezig ? `<p class="fine">${tl`Help eerst je klant, dan kun je op reis.`}</p>` : ''}<div class="panden sites">${l.map(k => { const P = SITES[k], op = siteOpen(k), alles = siteVondsten(k), had = alles.filter(v => S.album[v]).length; return `<div class="${op ? '' : 'far'}"><span class="hallpic">${siteBeeld(k)}</span><div><b>${P.n}</b><p>${P.t}<br><b class="spot">${tl`${dagenTekst(k, [])} weg. Gevonden: ${had} van ${alles.length}. Diepste laag: ${G.best[k] || 0} van ${LAGEN}.`}</b></p>${op ? btn('graafvraag', weekPrijs('graaf') ? tl`Reis voor ${eur(P.fee)} en ${gemTekst(weekPrijs('graaf'))}` : tl`Reis voor ${eur(P.fee)}`, { v: k, c: 'main', off: bezig || S.cash < P.fee }) : slotHtml('g:' + k)}${btn('graafboek', tl('Bekijk de lagen'), { v: k, c: 'alt' })}</div></div>`; }).join('')}</div></section>`; };
+  <h2>${tl`Vindplaatsen`}</h2>${bezig ? `<p class="fine">${tl`Help eerst je klant, dan kun je op reis.`}</p>` : ''}<div class="panden sites">${l.map(k => { const P = SITES[k], op = siteOpen(k), alles = siteVondsten(k), had = alles.filter(v => S.album[v]).length; return `<div class="${op ? '' : 'far'}"><span class="hallpic">${siteBeeld(k)}</span><div><b>${P.n}</b><p>${P.t}<br><b class="spot">${tl`${dagenTekst(k, [])} weg. Gevonden: ${had} van ${alles.length}. Diepste laag: ${G.best[k] || 0} van ${LAGEN}.`}</b></p>${op ? btn('graafvraag', weekPrijs('graaf') ? tl`Reis voor ${eur(reisSom(k))} en ${gemTekst(weekPrijs('graaf'))}` : tl`Reis voor ${eur(reisSom(k))}`, { v: k, c: 'main', off: bezig || S.cash < reisSom(k) }) : slotHtml('g:' + k)}${btn('graafboek', tl('Bekijk de lagen'), { v: k, c: 'alt' })}</div></div>`; }).join('')}</div></section>`; };
 /** Eigen blad onder Verbeteren. */
-const trainPage = () => { const G = graaf(); return `<section class="page rooms" id="training"><h1>${tl`Training`}</h1><div class="snel">${btn('naar', tl('Naar de opgravingen'), { v: 'lucht:graven' })}</div><p>${G.les >= S.day ? tl('Je hebt vandaag al getraind. Morgen kan het weer.') : tl('Eén les per dag. Elk niveau geeft 5% meer kans in dat soort gangen.')}</p><div class="list">${Object.entries(KUNDE).map(([k, s]) => { const n = G.kunde[k]; return `<div><i class="kunde">${soortIcon(k)}</i><p><b>${s.n}</b>${dots(n, KUNDEMAX)}<span>${s.t}</span></p>${n >= KUNDEMAX ? `<span class="maxed">${tl`compleet`}</span>` : btn('graafles', eur(LESPRIJS[n]), { v: k, c: 'alt', off: G.les >= S.day || S.cash < LESPRIJS[n] })}</div>`; }).join('')}</div></section>`; };
+const trainPage = () => { const G = graaf(); return `<section class="page rooms" id="training"><h1>${tl`Training`}</h1><div class="snel">${btn('naar', tl('Naar de opgravingen'), { v: 'lucht:graven' })}</div><p>${G.les >= S.day ? tl('Je hebt vandaag al getraind. Morgen kan het weer.') : tl('Eén les per dag. Elk niveau geeft 5% meer kans in dat soort gangen.')}</p><div class="list">${Object.entries(KUNDE).map(([k, s]) => { const n = G.kunde[k]; return `<div><i class="kunde">${soortIcon(k)}</i><p><b>${s.n}</b>${dots(n, KUNDEMAX)}<span>${s.t}</span></p>${n >= KUNDEMAX ? `<span class="maxed">${tl`compleet`}</span>` : btn('graafles', eur(LESPRIJS[n]), { v: k, c: 'alt', off: G.les >= S.day || S.cash < LESPRIJS[n] })}</div>`; }).join('')}</div>
+  <h2>${tl`Uitrusting`}</h2><p>${tl('Je koopt het één keer en neemt het mee op elke reis. Hiervoor hoef je niet te wachten tot morgen.')}</p><div class="list" id="uitrusting">${Object.entries(UITRUST).map(([k, u]) => { const n = uitNiv(k), c = u.prijs[n]; return `<div><i class="kunde">${uitIcon(k)}</i><p><b>${u.n}</b>${dots(n, u.prijs.length)}<span>${u.t}</span></p>${c == null ? `<span class="maxed">${tl`compleet`}</span>` : btn('graafuit', eur(c), { v: k, c: 'alt', off: S.cash < c })}</div>`; }).join('')}</div></section>`; };
 /** Eigen blad onder Team. */
-const archPage = () => `<section class="page team" id="archeologen"><h1>${tl`Archeologen`}</h1><div class="snel">${btn('naar', tl('Naar de opgravingen'), { v: 'lucht:graven' })}</div><p>${tl`Ieder heeft een eigen vak. Bij vertrek kies je er hoogstens ${TEAMMAX}. Ze vragen een deel van de reissom.`}</p><div class="panden">${Object.values(ARCHEO).map(A => personCard(A.F, A.n, A.t, false, `<span class="maxed">${tl`Vraagt ${Math.round(A.deel * 100)}% van de reissom`}</span>`)).join('')}</div></section>`;
+const archPage = () => `<section class="page team" id="archeologen"><h1>${tl`Archeologen`}</h1><div class="snel">${btn('naar', tl('Naar de opgravingen'), { v: 'lucht:graven' })}</div><p>${tl`Ieder heeft een eigen vak. Bij vertrek kies je er hoogstens ${teamMax()}. Ze vragen een deel van de reissom.`}</p><div class="panden">${Object.values(ARCHEO).map(A => personCard(A.F, A.n, A.t, false, `<span class="maxed">${tl`Vraagt ${Math.round(A.deel * 100)}% van de reissom`}</span>`)).join('')}</div></section>`;

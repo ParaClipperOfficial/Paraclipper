@@ -57,7 +57,7 @@ function wereldKaart() {
   const kop = { hier: tl('Hier sta je nu'), eigen: tl('Van jou'), koop: tl('Te koop'), duur: tl('Te koop'), graven: tl('Opgraving'), dicht: tl('Op slot') }[s]; let tekst = P.t, knop = '';
   if (SITES[k]) {
     const alles = siteVondsten(k); tekst += `<br><b>${s === 'dicht' ? '' : tl`${dagenTekst(k, [])} weg. Gevonden: ${alles.filter(v => S.album[v]).length} van ${alles.length}. Diepste laag: ${graaf().best[k] || 0} van ${LAGEN}.`}</b>`;
-    if (s === 'graven' && speelt) knop = btn('wgraaf', tl`Reis voor ${eur(P.fee)}`, { v: k, c: 'main wide', off: bezig || S.cash < P.fee });
+    if (s === 'graven' && speelt) knop = btn('wgraaf', tl`Reis voor ${eur(reisSom(k))}`, { v: k, c: 'main wide', off: bezig || S.cash < reisSom(k) });
   } else {
     const uniek = Object.keys(STADVAN).filter(i => STADVAN[i] === k), eigen = s === 'hier' || s === 'eigen';
     if (P.cats.length) tekst += ` <b>${tl`Vooral ${catList(P.cats)}`}.</b>`;

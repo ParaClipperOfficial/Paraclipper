@@ -26,7 +26,7 @@ prijs niet weet, richt je etalage in, verbouw je winkels en los de schuld op tij
   - `haven.js`: de containerveiling in vier havens (Rotterdam, Kaapstad, Singapore, New York): inhoud, heftruck, bieden op het geheel en uitladen (meenemen of op de kade verkopen voor de helft). `KISTVORM` en `HM` horen bij de beelden uit `render/haven.py` en `render/veilzaal.py`
   - `veil.js`: de zaal waar je zelf iets laat veilen: laagste prijs, bieders met een eigen smaak, aanprijzen, verkocht of terug
   - `vrij.js`: vrijspelen. `DOELEN` zegt per plek (`g:` opgraving, `h:` veilingzaal, `v:` haven, `w:` winkel, `z:` eigen zaal) welke doelen nodig zijn; wat open is staat in `S.vrij` en blijft open. Spellen van voor 12.7 houden wat ze al hadden (`vrijOud`)
-  - Archeologen (`ARCHEO`), eerlijke kansen (`kansDiep`) en het bonnetje na een reis (`bonHtml`) staan ook in `graven.js`. `closeDay` geeft elke regel een soort mee (`winkel`, `loon`), zodat het bonnetje per winkel kan optellen
+  - Archeologen (`ARCHEO`), uitrusting (`UITRUST`, opgeslagen in `S.graaf.uit`), eerlijke kansen (`kansDiep`) en het bonnetje na een reis (`bonHtml`) staan ook in `graven.js`. `closeDay` geeft elke regel een soort mee (`winkel`, `loon`), zodat het bonnetje per winkel kan optellen
   - Beheerders verdelen: `moveBoss` ruilt twee beheerders, `bossVerdeel` zet de besten in de duurste winkels (`staff.js`)
   - Wat een beheerder per nacht mag uitgeven: `S.limiet[winkel]`, met een schuifknop (`limietHtml` in `ui.js`); niets ingesteld is `BOSSDEEL` van de kas
   - `echt.js` en `img/`: de gerenderde 3D-beelden en hoe ze aan de spullen hangen

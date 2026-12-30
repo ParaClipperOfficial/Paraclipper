@@ -52,3 +52,11 @@ const VLOERVORM = {
   co_espresso: [1,3,97,92], co_cel: [19,6,61,95], co_scherm: [1,4,100,94], co_duik: [16,1,68,99], co_deur: [14,0,73,101], co_kroon: [8,-2,83,100], co_ijsbeer: [2,23,98,74], co_samoerai: [5,-5,89,101], co_lens: [16,6,67,93],
   co_troon: [6,0,88,99]
 };
+/** De schuine beelden voor de showvloer (render/pakschuin.py): [links, boven, breed, hoog] van het stuk, als deel van het beeld. */
+const VLOERBEELD = {
+  arcade: [.217,.133,.552,.785], bbq: [.158,.122,.680,.805], co_cel: [.230,.140,.520,.828], dinoschedel: [.145,.190,.728,.675], dr_peper: [.345,.102,.292,.795], drumstel: [.110,.255,.787,.632], e_wagen: [.168,.125,.695,.743], fi_lantaarn: [.328,.095,.338,.767],
+  fi_stoel: [.180,.140,.632,.812], flipperkast: [.160,.102,.700,.882], fo_skelet: [.122,.163,.743,.780], fo_zeemonster: [.147,.253,.720,.562], golf: [.220,.100,.613,.830], grasmaaier: [.168,.125,.757,.775], harnas: [.122,.085,.735,.843], harp: [.215,.120,.605,.755],
+  kinderwagen: [.168,.158,.713,.757], koningszwaard: [.223,.092,.570,.855], ladder: [.235,.107,.547,.810], mo_koffer: [.115,.182,.770,.748], paraplu: [.177,.175,.662,.688], piekeraar: [.230,.152,.522,.760], poppenhuis: [.145,.125,.703,.780], ru_capsule: [.160,.168,.682,.730],
+  ru_pak: [.158,.092,.667,.843], sarcofaag: [.198,.092,.595,.830], skateboard: [.172,.422,.675,.375], spinnewiel: [.150,.212,.705,.743], staandeklok: [.270,.107,.435,.818], step: [.215,.198,.588,.667], stoel: [.263,.147,.510,.743], stofzuiger: [.175,.182,.672,.665],
+  vertrekbord: [.158,.195,.710,.645], x_cairo2: [.297,.117,.535,.770], x_tokio3: [.190,.092,.620,.810]
+};

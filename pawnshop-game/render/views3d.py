@@ -54,18 +54,14 @@ def run(view, key, w, WN, g):
         if s.get('neon'): [tube([(-300, y, zz - .05), (700, y, zz - .05)], .9, surf('glow', c, e=9.)) for y, c in ((-22, s['neon'][0]), (268, s['neon'][1]))]
         for x in (80, 200, 320): tube([(x, -34, zz - .1), (x, 0, zz - .42)], 1.4, gold); lathe(x, 14, zz - .42, [(4, 14), (6, 13), (12, 0), (11, 0), (5, 11)], gold); ball(x, 11, zz - .42, 5, surf('glow', '#ffeec8', e=12.)); l = L(x, 18, zz - .42, .2, .2, 42, (1, .9, .74), (x, 230, zz))
         fill(.5); cam(); return render(name, .3)
-    if view == 'vloer':  # het podium met twee treden rechts in de zaal, recht van voren. De horizon ligt op y = 100
-        cam = lambda: g['camera'](F, X0, Y0, X1, Y1, 200, 100, (200 * u, 0, -100 * u)); z1, z2, zb = 1.12 * Z, 1.45 * Z, 1.88 * Z; wall(zb); lo = surf('cloth', '#6d1b2e' if not dark else '#2f2260'); fl = 330
-        box(-900, 1300, fl, fl + 10, 0, z1 + .2, surf(s['floor'], *s['f'], 'xy'), 0)
-        for za, y, y2 in ((z1, 285, fl), (z2, 220, 285)):
-            box(-900, 1300, y, y2, za, zb, woodx, .02); box(-900, 1300, y - 1.6, y, za + .05, zb, lo, 0); box(-900, 1300, y - 2.4, y + 5, za - .05, za + .05, trim if fancy else gold, .015)
-            n = 118 if za == z1 else 150; [box(200 + i * n + 5, 200 + i * n + n - 5, y + 13, y2 - 8, za - .035, za, surf('wood', s['wood'], None, 'xz'), .02) for i in range(-6, 6)]
-        box(-900, 1300, fl - 5, fl, z1 - .04, z1, trim, .01); box(-900, 1300, 214, 220, zb - .05, zb, trim, .01)
+    if view == 'vloer':  # de strook langs de rechtermuur van de zaal, recht van voren: gewoon vloer met een houten lambrisering. De horizon ligt op y = 100
+        cam = lambda: g['camera'](F, X0, Y0, X1, Y1, 200, 100, (200 * u, 0, -100 * u)); zb = 1.88 * Z; wall(zb); fl = 330; lat = surf('wood', s['wood'], None, 'xz')
+        box(-900, 1300, fl, fl + 10, 0, zb + .3, surf(s['floor'], *s['f'], 'xy'), 0)
+        box(-900, 1300, 0, fl, zb - .06, zb, woodx, 0); box(-900, 1300, fl - 26, fl, zb - .12, zb, woodx, .015); box(-900, 1300, -6, 6, zb - .18, zb, woodx, .015); box(-900, 1300, -9, -6, zb - .2, zb, trim if fancy else gold, .008)
+        for i in range(-5, 7): x = 200 + i * 184; box(x + 12, x + 172, 30, fl - 48, zb - .1, zb, trim if fancy else lat, .02); box(x + 17, x + 167, 35, fl - 53, zb - .13, zb, lat, .03)
         # de onderkant van de wandkast hangt erboven, net als in de zaal
-        kb = -30; box(-900, 1300, kb - 12, kb, zb - .5, zb, woodx, .03); box(-900, 1300, kb, kb + 3, zb - .46, zb - .3, surf('glow', '#ffe2b0' if s['warm'] >= 0 else '#e2f0ff', e=6.), 0); box(-900, 1300, -420, kb - 12, zb - .42, zb, woodx, 0)
-        d = surf('cloth', '#8a2440' if not dark else '#43348a'); box(-900, 1300, 10, 220, zb - .1, zb, d, 0); box(-900, 1300, 8, 14, zb - .3, zb - .12, gold, .02)
-        for i in range(-30, 110): lathe(i * 11 + 2 * math.sin(i * 1.7), 216, zb - .12, [(6.6, 0), (5, 120), (6, 204)], d, 12)
-        L(200, kb + 5, zb - .4, 9, .25, 130, wc, (200, 200, zb - .5)); L(200, -60, Z * .75, 6, 1.4, 190 if not dark else 90, wc, (200, 260, Z * 1.4)); L(200, 40, .3, 4, 2.5, 80 if not dark else 40, (1, .96, .92), (200, 240, z1)); world((.5, .5, .55), .14 if dark else .26); cam(); return render(name, .15)
+        kb = -30; box(-900, 1300, kb - 12, kb, zb - .5, zb, woodx, .03); box(-900, 1300, kb, kb + 3, zb - .46, zb - .3, surf('glow', '#ffe2b0' if s['warm'] >= 0 else '#e2f0ff', e=6.), 0); box(-900, 1300, -420, kb - 12, zb - .42, zb, woodx, 0); box(-900, 1300, kb, -8, zb - .05, zb, woodx, 0)
+        L(200, kb + 5, zb - .4, 9, .25, 130, wc, (200, 200, zb - .5)); L(200, -60, Z * .75, 6, 1.4, 330 if not dark else 150, wc, (200, 330, Z * 1.4)); L(200, 40, .3, 4, 2.5, 260 if not dark else 120, (1, .96, .92), (200, 300, Z * 1.3)); world((.5, .5, .55), .14 if dark else .26); cam(); return render(name, .15)
     if view == 'glas':  # de toonbank recht van voren: links de houten balie voor de kassa, daarnaast de glazen kast met drie lagen
         zz = Z + .62; wall(zz); D = .4; vel = surf('cloth', '#5f1830' if not dark else '#2a1c4a'); staal = trim if fancy else surf('steel', '#b8bec6')
         if s['wall'] == 'panel':

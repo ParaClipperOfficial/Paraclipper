@@ -1,10 +1,11 @@
 # Maakt van de vormen van masks.js echte 3D-voorwerpen (bolling, materiaal, licht) en rendert ze met Blender Cycles.
 # Gebruik: python3 items.py <maskermap> <uitmap> [ids]
+# SCHUIN=<json uit schuin.py> maakt van groot spul een massief stuk dat schuin naar het gangpad staat (de showvloer in de zaal)
 import sys, os, json, colorsys, math, zlib, numpy as np, bpy
 from PIL import Image
 from scipy import ndimage as nd
 SRC, OUT = sys.argv[1:3]; ids = sys.argv[3].split(',') if len(sys.argv) > 3 and sys.argv[3] else sorted(f[:-5] for f in os.listdir(SRC) if f.endswith('.json'))
-N, G, SIZE, SPP = 384, 260, 288, 20
+N, G, SIZE, SPP = 384, 260, int(os.environ.get('SIZE', 288)), 20
 Image.MAX_IMAGE_PIXELS = None
 METAL = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende', 'muziek', 'kunst', 'gereed', 'vlieg', 'spul', 'elektro', 'bagage', 'opgraving', 'speel', 'sport', 'film', 'mode', 'drank', 'ruimte', 'boek', 'stad', 'wonder', 'zee'}
 GOLDCAT = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende', 'muziek', 'kunst', 'opgraving', 'sport', 'film', 'mode', 'drank', 'ruimte', 'boek', 'stad', 'wonder', 'zee'}
@@ -133,10 +134,34 @@ def tex(name, non):
     im = bpy.data.images.new(name, N, N, float_buffer=True, alpha=False); im.colorspace_settings.name = 'Non-Color'; n = t.nodes.new('ShaderNodeTexImage'); n.image = im; n.interpolation = 'Cubic'; return im, n
 ic, nc = tex('c', 1); ip, np_ = tex('p', 1); ib, nb = tex('b', 1); sp = t.nodes.new('ShaderNodeSeparateColor'); sb = t.nodes.new('ShaderNodeSeparateColor'); bm = t.nodes.new('ShaderNodeBump'); bm.inputs['Distance'].default_value = .0016; bm.inputs['Strength'].default_value = .7
 t.links.new(nc.outputs[0], bs.inputs['Base Color']); t.links.new(np_.outputs[0], sp.inputs[0]); t.links.new(sp.outputs[0], bs.inputs['Metallic']); t.links.new(sp.outputs[1], bs.inputs['Roughness']); t.links.new(sp.outputs[2], bs.inputs['Coat Weight']); t.links.new(nb.outputs[0], sb.inputs[0]); t.links.new(sb.outputs[0], bs.inputs['Alpha']); t.links.new(sb.outputs[1], bm.inputs['Height']); t.links.new(bm.outputs[0], bs.inputs['Normal']); bs.inputs['Coat Roughness'].default_value = .08
+SCHUIN = json.load(open(os.environ['SCHUIN'])) if os.environ.get('SCHUIN') else {}
+if SCHUIN:  # langs de rand van het bolle vlak loopt een zijwand naar achteren: zo krijgt een stuk echte dikte
+    from skimage.measure import find_contours; import mathutils as ym
+    mz = bpy.data.materials.new('zij'); mz.use_nodes = True; tz = mz.node_tree; bz = tz.nodes['Principled BSDF']; bz.inputs['Roughness'].default_value = .5
+    def nz(im): n = tz.nodes.new('ShaderNodeTexImage'); n.image = im; return n
+    c_, p_ = nz(ic), nz(ip); mu = tz.nodes.new('ShaderNodeMix'); mu.data_type = 'RGBA'; mu.blend_type = 'MULTIPLY'; mu.inputs[0].default_value = 1; mu.inputs[7].default_value = (.7, .68, .66, 1); s1 = tz.nodes.new('ShaderNodeSeparateColor')
+    tz.links.new(c_.outputs[0], mu.inputs[6]); tz.links.new(mu.outputs[2], bz.inputs['Base Color']); tz.links.new(p_.outputs[0], s1.inputs[0]); tz.links.new(s1.outputs[0], bz.inputs['Metallic'])
+def zijwand(id, A):
+    for o in [o for o in bpy.data.objects if o.name.startswith('zij')]: bpy.data.objects.remove(o)
+    dik = SCHUIN[id]['dik']; V, F, UV = [], [], []; veld = np.pad(nd.gaussian_filter(A, .8), 1); xy = lambda c: np.stack([(c[:, 1] - .5) / N - .5, .5 - (c[:, 0] - .5) / N], 1)
+    for c in find_contours(veld, .55):
+        if len(c) < 12: continue
+        c = nd.gaussian_filter1d(c[:-1], 1.2, axis=0, mode='wrap')[::2]; n_ = np.stack(np.gradient(nd.gaussian_filter(veld, 2)), -1); r_ = n_[c[:, 0].astype(int), c[:, 1].astype(int)]; r_ = r_ / np.maximum(np.linalg.norm(r_, axis=1, keepdims=True), 1e-6)
+        q, kl, k, b = xy(c), xy(c + r_ * 3), len(c), len(V); bin_ = xy(c + r_ * 2)
+        for ring_, z in ((xy(c + r_ * 1.3), .012), (q, 0), (q, -dik * .92), (bin_, -dik)): V += [(*w_, z) for w_ in ring_]; UV += [tuple(w_ + .5) for w_ in kl]
+        for a in (0, k, 2 * k): F += [(b + a + i, b + a + (i + 1) % k, b + a + k + (i + 1) % k, b + a + k + i) for i in range(k)]
+    q = bpy.data.meshes.new('zij'); q.from_pydata(V, [], F); l_ = q.uv_layers.new(); vi_ = np.empty(len(q.loops), int); q.loops.foreach_get('vertex_index', vi_); l_.data.foreach_set('uv', np.array(UV)[vi_].ravel()); q.polygons.foreach_set('use_smooth', np.ones(len(q.polygons), bool)); q.materials.append(mz); o = bpy.data.objects.new('zij', q); sc.collection.objects.link(o)
+    gier, val = math.radians(SCHUIN[id].get('gier', 27)), math.radians(13); M_ = ym.Matrix.Rotation(val, 4, 'X') @ ym.Matrix.Rotation(-gier, 4, 'Y') @ ym.Matrix.Translation((0, 0, dik / 2)); ob.matrix_world = M_; o.matrix_world = M_
+    cam.location = (0, 0, 4.72 / 2 * 1.12); cam.rotation_euler = (0, 0, 0)
 def put(im, a): b = np.ones((N, N, 4), np.float32); b[..., :3] = a[::-1]; im.pixels.foreach_set(b.ravel()); im.update()
 os.makedirs(OUT, exist_ok=True)
 for id in ids:
-    H, C, M, Ro, Co, A, B = build(id); inner = nd.distance_transform_edt(A > .5) > 1; near = nd.distance_transform_edt(~inner, return_distances=False, return_indices=True)
+    H, C, M, Ro, Co, A, B = build(id)
+    if SCHUIN:
+        H = H * SCHUIN[id].get('bol', 1)
+        if SCHUIN[id].get('om'): H, C, M, Ro, Co, A, B = (a[:, ::-1].copy() for a in (H, C, M, Ro, Co, A, B))
+        zijwand(id, A)
+    inner = nd.distance_transform_edt(A > .5) > 1; near = nd.distance_transform_edt(~inner, return_distances=False, return_indices=True)
     H = np.where(A > .5, H, H[tuple(near)] * .0); C = C / np.maximum(A, .02)[..., None]; C = np.where((A > .6)[..., None], C, C[tuple(near)])
     Hs = nd.gaussian_filter(H, .9) / N; z = nd.map_coordinates(Hs, np.meshgrid(np.linspace(0, N - 1, G), np.linspace(0, N - 1, G), indexing='ij'), order=1); co = verts.copy(); co[:, 2] = z.ravel(); me.vertices.foreach_set('co', co.ravel()); me.update()
     put(ic, lin(np.clip(C, 0, 1))); put(ip, np.stack([M, Ro, Co], -1)); put(ib, np.stack([np.clip((A - .35) / .5, 0, 1), B * .5 + .5, A], -1))

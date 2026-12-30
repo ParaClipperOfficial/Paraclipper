@@ -215,11 +215,6 @@ def props(s, x, y, z, k=1.):
     elif p == 'hydrant': m = surf('enamel', '#a82a20'); lathe(x, y, z, [(.1, 0), (6, 0), (6, 2), (4.4, 2.4), (4.4, 17), (5.4, 17.4), (5.4, 19), (4.4, 20), (3, 23.6), (1, 25), (1, 26.6), (.1, 27)], m); [ball(x + a, y - 13, z, 2.4, m) for a in (-5, 5)]; ball(x, y - 12, z - 5 * U, 2.8, m)
     else: lathe(x, y, z, [(.1, 0), (4.4, 0), (5.6, 11), (5.2, 11), (4.1, 1)], surf('steel', '#8a9096')); tube([(x + 9, y, z), (x + 6, y - 40, z + .15)], .8, surf('wood', '#8a5a30')); box(x + 6, x + 12, y - 6, y, z - .06, z + .06, surf('cloth', '#b08a45'))
 
-def gordijn(X, y0, y1, z0, z1, dark):
-    """Een fluwelen doek met plooien achter het podium, aan een gouden roede."""
-    d = surf('cloth', '#4a0f20' if not dark else '#231a4a'); box(X - 1, X + 1, y0, y1, z0, z1, d, 0); z = z0; i = 0
-    while z < z1: lathe(X - 1.2, y1, z, [(1.5, 0), (1.15, (y1 - y0) * .6), (1.4, y1 - y0)], d, 10); z += .088 + .02 * math.sin(i * 1.7); i += 1
-    box(X - 3.6, X, y0 - 1.6, y0 + .4, z0, z1, surf('gold', '#c9a050'), .01)
 def zaal(key, zf, w):
     s = S[key]; zb = zf * K; nb = .5; wood = surf('wood', s['wood'], None, 'yz'); woodx = surf('wood', s['wood'], None, 'xz'); trim = surf('gold', s['trim']) if key in FANCY else surf('wood', s['trim'], None, 'yz'); wc = warm(s['warm'])
     dark = s.get('dark'); mw, mb = wallmat(s, w, 'yz'), wallmat(s, w, 'xz')
@@ -238,7 +233,7 @@ def zaal(key, zf, w):
     n = {2.9: 1, 3.4: 2, 4.0: 2, 4.8: 3, 5.8: 4}[zf]; r0, r1 = 190, W * 4 / (zf - .08); cel = [(r0 * (r1 / r0) ** (i / n), r0 * (r1 / r0) ** ((i + 1) / n)) for i in range(n)]; za, ze = W * 4 / cel[0][0] * K, W * 4 / cel[-1][1] * K
     for sd in (-1, 1):
         X = sd * W; box(X, X + sd * 3, CE, KT - 1.5, 0, zb + .1, mw, 0); box(X, X + sd * 3, KB, FL, 0, zb + .1, mw, 0); box(X, X + sd * 3, KT - 1.5, KB, 0, za + .04, mw, 0)
-        box(X + sd * 12, X + sd * 13, KT - 2, KB + 2, za, zb + .1, surf('wood', s['wood'], None, 'yz', h=1), 0); box(X - sd * 1.2, X + sd * 13, KB - .2, KB + 2.2, za, zb, wood, .01); box(X - sd * 1.2, X + sd * 13, KT - 3, KT, za, zb, wood, .01); box(X - sd * .6, X + sd * 2, KB + 2, FL, za, zb, wood, .006) if sd < 0 else gordijn(X, KB + 2, DECK, .15, zb, dark)
+        box(X + sd * 12, X + sd * 13, KT - 2, KB + 2, za, zb + .1, surf('wood', s['wood'], None, 'yz', h=1), 0); box(X - sd * 1.2, X + sd * 13, KB - .2, KB + 2.2, za, zb, wood, .01); box(X - sd * 1.2, X + sd * 13, KT - 3, KT, za, zb, wood, .01); box(X - sd * .6, X + sd * 2, KB + 2, FL, za, zb, wood, .006)
         for i, (a, b) in enumerate(cel):
             z1, z2 = W * 4 / a * K, W * 4 / b * K; [box(X - sd * 1.2, X + sd * 13, KT, KB, z, z + .05, wood, .008) for z in (z1, z2 - .05)]; m = max(1, round((z2 - z1) / .75)) if sd < 0 else 0; [box(X - sd * 1.5, X + sd * .2, KB + 7, FL - 6, z1 + (z2 - z1) * j / m + .07, z1 + (z2 - z1) * (j + 1) / m - .07, wood, .014) for j in range(m)]
             box(X + sd * 1, X + sd * 3, KT, KT + .8, z1 + .08, z2 - .08, surf('glow', '#ffe2b0' if s['warm'] >= 0 else '#e2f0ff', e=7.), 0); area(X + sd * 5, KT + 1.4, (z1 + z2) / 2, .22, z2 - z1 - .15, 5. * (z2 - z1), wc, (X + sd * 6, 60, (z1 + z2) / 2))
@@ -249,12 +244,12 @@ def zaal(key, zf, w):
             rnd = random.Random(sd + 4)
             for i in range(120): z = rnd.uniform(1., zb); ball(X - sd * rnd.uniform(0, 3), CE + rnd.random() ** 2 * 30, z, rnd.uniform(1.5, 3), surf('leaf', rnd.choice(['#2f6b33', '#3f8040', '#255a2c'])), .5)
         ce = (zf - .45) * K
-        if sd > 0:  # rechts geen toonbank maar een podium met twee treden voor groot spul
-            lo = surf('cloth', '#6d1b2e' if not dark else '#2f2260'); rnd_ = surf('gold', '#c9a050')
-            for x0, x1, y in ((41, 56, 46), (56, 73, 36)): box(x0, x1, y, FL, .2, ce, wood, .01); box(x0 + .6, x1, y - .4, y, .2, ce, lo, 0); box(x0 - .3, x0 + 1, y - .7, y + .9, .2, ce + .01, rnd_, .006); box(x0 + .6, x1, y + .2, FL, ce, ce + .012, woodx, 0)
-            z = .5
-            while z < ce - .3: box(55.4, 56, 38.2, 44.8, z, min(z + .82, ce - .08), wood, .012); z += .9
-            area(60, TOP - 8, ce / 2, .5, ce - .3, 9. * ce / 5, (1, .95, .86), (56, 46, ce / 2)); props(s, sd * 33, FL, zb - .3); continue
+        if sd > 0:  # rechts geen toonbank: daar staat groot spul gewoon op de vloer, op een rij langs de muur. De vakken tekent het spel zelf
+            # houten lambrisering over de hele muur en om de hoek tot de deur (die is nergens geverfd, dus verf.py hoeft er niet over)
+            box(X - 1, X + 1, KB + 2, FL, .1, zb, wood, 0); box(29, X, KB + 2, FL, zb - .05, zb, woodx, 0); lijst = surf('gold', '#c9a050'); box(X - 3.2, X, KB + .4, KB + 2.4, .1, zb, wood, .01); box(X - 3.5, X, KB, KB + .5, .1, zb, lijst, 0); box(29, X, KB + .4, KB + 2.4, zb - .12, zb, woodx, .01); box(X - 2.4, X, FL - 5, FL, .1, zb, wood, .01); box(29, X, FL - 5, FL, zb - .09, zb, woodx, .01)
+            z = .3
+            while z < zb - .3: box(X - 1.8, X, KB + 7, FL - 9, z, min(z + .72, zb - .1), wood, .02); z += .85
+            area(58, TOP - 8, ce / 2, .5, ce - .3, 9. * ce / 5, (1, .95, .86), (54, FL, ce / 2)); props(s, sd * 33, FL, zb - .3); continue
         # glazen toonbank: alleen kast, bodem en achterkant; het glas zelf tekent het spel
         box(sd * C, sd * (B + 1), DECK, FL, .2, ce, wood, .01); box(sd * (C - .6), sd * (C + 1), DECK - .8, DECK + 1.2, .2, ce, surf('gold', '#c9a050') if key in FANCY else surf('steel', '#a9b0b8'), .004); box(sd * (C + 1.5), sd * (B - 1.5), DECK - .5, DECK, .2, ce - .06, surf('cloth', '#5f1830' if not dark else '#2a1c4a'), .004); box(sd * (C - .4), sd * C, 49.5, FL, .2, ce, surf('steel', '#2a2624'), 0)
         z = .5

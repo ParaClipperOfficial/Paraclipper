@@ -8,7 +8,7 @@ const cat = (skin = using('cat')) => `<g class="cat">${[0, 1, 2].map(i => `<imag
 function shelfSvg() {
   const its = opPlek('vitrine'), { cols } = vitrineVorm(); let uit = '';
   for (const it of its) {
-    if (it.plek >= VEL.vitrine) continue; const c = vitrineKol(it.plek, cols), r = Math.floor(it.plek / cols), x = cols === 4 ? [35, 81, 319, 365][c] : [58, 342][c], y = [64, 131, 198][r], k = 44 * relOf(it) ** .7;
+    if (it.plek >= VEL.vitrine) continue; const c = vitrineKol(it.plek, cols), r = Math.floor(it.plek / cols), x = cols === 4 ? [35, 81, 319, 365][c] : [58, 342][c], y = [64, 131, 198][r], k = 46 * relOf(it, PLANKMAX, .5, .6);
     uit += `<g class="ware" style="animation-delay:${it.plek * .04}s">${shade(x, y - 1, 21, 3)}<svg x="${x - k / 2}" y="${y - k}" width="${k}" height="${k}" viewBox="-6 -6 112 112">${D(it).art}</svg></g>`;
   }
   return uit;

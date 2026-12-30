@@ -28,3 +28,27 @@ const MUURMAAT = {
   x_mumbai6: [0, 3, 16, 94, 68], x_sydney6: [0, 4, 4, 92, 93], x_rio5: [0, 4, 8, 92, 87], x_lasvegas4: [0, 5, 4, 90, 93], x_lasvegas6: [0, 10, 1, 86, 96], wo_spiegel: [0, 7, -6, 86, 107],
   gr_dolfijn: [0, 3, 4, 94, 93], gr_kaart: [0, 3, 14, 94, 73], gv_bijl: [63, -1, 40, 106, 53], gs_mantel: [0, 1, 22, 98, 64]
 };
+/** Hoeveel ruimte elk stuk op de showvloer in zijn eigen beeld vult: [links, boven, breed, hoog]. Samen met de echte centimeters (cmOf) geeft dat de juiste grootte naast een klant. */
+const VLOERVORM = {
+  skateboard: [6,44,88,39], step: [9,13,79,78], synth: [4,30,93,49], telescoop: [7,10,90,85], stoel: [24,8,59,83], stofzuiger: [5,10,91,84], kettingzaag: [1,16,97,74], detector: [3,8,93,83], arcade: [18,6,65,89],
+  drumstel: [3,19,94,75], saxofoon: [18,5,80,86], kanon: [1,26,94,68], vertrekbord: [3,14,94,73], paraplu: [6,10,88,85], skis: [17,0,66,101], surf: [24,6,52,89], kinderwagen: [12,8,84,88], golf: [20,1,72,94],
+  trouwjurk: [12,10,76,82], harnas: [6,-1,88,98], bbq: [10,4,80,93], poppenhuis: [8,4,83,88], designstoel: [12,7,77,90], kruiwagen: [3,29,94,66], ladder: [12,2,77,97], grasmaaier: [7,3,94,92], blaasbalg: [-2,26,101,55],
+  draaibank: [5,29,89,65], flipperkast: [9,2,85,99], harp: [13,4,76,93], jukebox: [14,4,73,91], vleugel: [6,4,88,94], spinnewiel: [3,15,92,84], staandeklok: [26,2,47,94], secretaire: [2,6,96,94], mobiel: [-1,4,102,92],
+  piekeraar: [15,7,67,90], koningszwaard: [10,-1,80,102], flamingo: [1,14,87,80], mascotte: [4,5,93,96], dinoschedel: [4,12,93,83], sarcofaag: [16,0,68,98], v_draak: [18,-1,80,99], sp_hobbel: [2,8,96,87], fi_stoel: [11,7,79,91],
+  fi_lantaarn: [31,1,38,92], fi_hoverboard: [5,31,91,63], fi_haai: [4,10,92,83], mo_koffer: [4,13,92,80], dr_peper: [33,1,33,97], ru_satelliet: [0,12,87,88], ru_parachute: [3,4,94,94], ru_pak: [10,-1,80,100],
+  ru_capsule: [8,10,85,87], ru_vlag: [3,2,93,98], fo_mammoet: [1,8,94,91], fo_zeemonster: [4,19,93,66], fo_skelet: [3,9,95,88], x_haven3: [1,1,90,98], x_parijs2: [9,0,82,99], x_tokio3: [10,1,80,96], x_cairo2: [26,3,66,94],
+  x_newyork2: [9,2,81,93], x_newyork3: [2,10,90,88], x_lasvegas2: [12,3,87,91], e_wagen: [3,4,94,93], e_troon: [11,4,79,91], e_kist: [14,0,72,99], ju_scepter: [12,-2,82,105], wo_viool: [12,3,76,96], n_hangmat: [6,11,88,90],
+  n_parasol: [4,1,93,101], n_popcorn: [13,5,74,95], n_bierfiets: [-2,24,104,62], n_teleurdraai: [2,-2,92,104], n_kermis: [11,0,78,97], n_superpc: [15,4,69,93], n_doedel: [12,-3,86,107], n_contrabas: [21,-1,58,98],
+  n_hoorn: [-2,3,94,94], n_celesta: [10,-1,80,98], n_haardplaat: [9,4,81,93], n_bidet: [4,3,93,95], n_wieg: [4,13,92,83], n_tapijtkast: [7,2,87,97], n_automaton: [20,8,73,89], n_troon: [12,-2,77,101], n_etalagepop: [26,0,49,101],
+  n_naakt: [19,3,61,97], n_paard: [18,-1,65,101], n_calen: [3,3,94,94], n_meettrap: [14,5,79,91], n_tafelzaag: [4,8,84,88], n_drukkerij: [1,12,97,83], n_stoompers: [8,6,95,91], n_heimachine: [16,-3,70,102],
+  n_hooivork: [23,-1,54,105], n_piek: [27,-2,66,108], n_hellebaard: [22,-5,68,111], n_schietstoel: [21,4,76,94], n_zeppelin: [1,8,99,70], n_supersonisch: [-6,29,106,53], n_cello: [19,-1,61,105], n_auto1: [1,19,98,73],
+  n_loopfiets: [8,9,97,79], n_poppenkast: [6,5,88,92], n_grijper: [14,4,73,93], n_schaakturk: [9,4,81,93], n_springschans: [16,-4,67,109], n_schermen: [18,1,72,94], n_polsstok: [27,-5,46,111], n_tourbeker: [30,1,38,98],
+  n_schoteltje: [19,-2,79,103], n_dinopoot: [18,-6,74,106], n_reuzenvoet: [3,25,94,72], n_toverring: [-6,-2,112,99], n_marsman: [-5,21,102,66], n_piratenkist: [4,7,102,86], n_droomjurk: [8,4,85,94], n_wijnpers: [9,0,90,101],
+  n_telescoop: [1,12,85,89], n_toiletruimte: [18,6,80,89], n_zonnepaneel: [-1,2,102,77], n_raketmotor: [7,2,87,98], n_maanwagen: [1,1,98,98], n_vleugel: [5,6,91,90], n_mammoetbaby: [4,6,94,91], x_haven5: [0,6,100,91],
+  x_parijs6: [-1,12,103,85], x_newyork6: [23,-4,53,104], x_istanbul6: [8,0,91,98], x_cairo6: [8,7,85,93], x_lasvegas5: [1,2,97,96], wo_boot: [-2,24,104,65], wo_bliksem: [0,-4,104,108], wo_poort: [12,2,77,96], gv_slee: [0,22,101,61],
+  gs_zwaard: [8,-6,87,105], gj_pijl: [1,-1,90,95], gj_kano: [0,8,101,71], gm_stoel: [-4,19,102,74], ge_boot: [-2,6,104,82], ge_waaier: [-6,-6,112,107], ge_troon: [8,2,85,96], gz_wachter: [12,-6,74,107], co_koffie: [9,12,81,85],
+  co_vlieger: [4,-2,93,92], co_tiki: [16,-2,67,99], co_pauw: [8,2,85,95], co_giraf: [28,-3,55,104], co_motor: [1,6,92,91], co_schild: [21,-4,57,109], co_olifant: [3,14,88,77], co_voetbal: [-4,10,108,88], co_moai: [18,4,64,93],
+  co_anker: [1,1,97,97], co_gong: [-1,6,102,94], co_taiko: [4,-1,93,98], co_leeuw: [0,-1,101,102], co_draak: [-1,1,101,95], co_rum: [10,5,80,91], co_boeddha: [5,-2,90,99], co_fris: [18,2,65,98], co_pomp: [23,-1,66,100],
+  co_espresso: [1,3,97,92], co_cel: [19,6,61,95], co_scherm: [1,4,100,94], co_duik: [16,1,68,99], co_deur: [14,0,73,101], co_kroon: [8,-2,83,100], co_ijsbeer: [2,23,98,74], co_samoerai: [5,-5,89,101], co_lens: [16,6,67,93],
+  co_troon: [6,0,88,99]
+};

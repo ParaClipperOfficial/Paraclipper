@@ -32,7 +32,7 @@ const GIDS = () => [
     tl('Een klant leent geld en laat iets achter in je kluis. Na een paar dagen betaalt hij terug met rente. Komt hij niet, dan is het stuk van jou.'),
     tl('Hoe meer je uitleent, hoe groter de kans dat de klant niet terugkomt. Een betere kluisruimte geeft meer rente.')]],
   ['etalage', tl('Je winkel inrichten'), [
-    tl('Kleine spullen liggen in de glazen toonbank en grotere in de vitrine. Schilderijen hangen aan de muur, grote stukken staan op de showvloer en auto\'s op de parkeerplaats.'),
+    tl('Kleine spullen liggen in de glazen toonbank en grotere in de vitrine. Schilderijen hangen aan de muur, stukken groter dan 65 centimeter staan op de showvloer en auto\'s op de parkeerplaats.'),
     tl('Bij Spullen zie je bovenaan alles in je winkel, met per plek hoeveel er staat en hoeveel er past. Opslag, kluis en museumkast staan er apart onder.'),
     tl('Zwaarden, gitaren en kleding hangen ook aan de muur. De lijst krijgt de vorm van wat erin hangt: breed voor een zwaard, hoog voor een cape.'),
     tl('Je begint met een open parkeerplaats voor hoogstens tien auto\'s. Verbouw je de winkel of heb je meer plek nodig, dan komt daar een garage te staan. Alle auto\'s verhuizen mee naar binnen. Elke verdieping heeft vijf vakken, en er kunnen vijf verdiepingen op.'),

@@ -79,7 +79,6 @@ def garage(n, key, back, Z, g, m, fac, dark):
         r0, r1 = (X0 + PW + 6, X1 - PW - 6) if f % 2 else (X1 - PW - 6, X0 + PW + 6)  # achterin loopt de hellingbaan naar de volgende verdieping
         if f < n - 1: mesh([(x(q) * u, B + zz, -y(b) * u) for zz in (2.62, 3.05) for q, b in ((r0, v), (r1, d + 4), (r1, d + 8), (r0, v + 1))], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], beton, 0); buis([(r0, v - 5, 2.6), (r1, d - 1, 2.6)], .55, geel)
         doos(X0 + PW - 4.2, X0 + PW + 4.2, d + 5, d + 14, -.14, -.08, blauw, .01); tekst(str(f + 1), X0 + PW, d + 9.5, 6.4, -.16, w)
-        if f: doos(X0 - 7, X1 + 7, v + 6, v + 7.4, -.13, -.08, glow(O['licht'], 3.5), 0)
     L, R, T = X0 - 8, X1 + 8, top
     doos(L, R, T, T + 6, -.2, .3, band); doos(L + 3, R - 3, T, T + 6, .3, 3.2, beton, 0); doos(L + 2, R - 2, T - 5, T, -.12, 3.2, m, 0); doos(L, R, T - 7, T - 5, -.16, 3.2, zuil)
     T -= 7; k = O['kroon']; half = lambda r, h, e=1.: [(r * math.cos(i * .157) ** e, h * math.sin(i * .157)) for i in range(11)]
@@ -137,12 +136,11 @@ def garage(n, key, back, Z, g, m, fac, dark):
         dk = surf('enamel', O['dak'])
         def dakje(b, w, h, hoog): vlak([(200 - w - 9, b - 7), (200 - w, b), (200 + w, b), (200 + w + 9, b - 7), (200 + w - 12, b - h * .45), (200 + w * .72, b - h), (200 - w * .72, b - h), (200 - w + 12, b - h * .45)], -.35 if hoog else -.32, dk, .9); buis([(200 - w - 9, b - 7, -.37), (200 - w, b, -.37), (200 + w, b, -.37), (200 + w + 9, b - 7, -.37)], .9, goud); [draai(200 + e * (w + 6), b + 7, -.36, [(1, 9), (3.4, 7), (4, 3.5), (3, 0), (.1, 0)], glow('#ff6a3a', 4.)) for e in (-1, 1)]
         dakje(T + 5, 196, 18, 1); doos(130, 270, T - 26, T - 8, .3, 1.4, zuil); doos(138, 262, T - 24, T - 12, .26, .3, glow('#ffd8a0', 1.5), 0); [doos(q - .8, q + .8, T - 25, T - 10, .22, .3, zuil, 0) for q in range(138, 264, 12)]; dakje(T - 24, 84, 18, 1); draai(200, T - 41, .1, [(3, 0), (2, 4), (3, 6), (1, 10), (.1, 17)], goud)
-        [buis([(L, V0 - f * VH + 8, -.2), (R, V0 - f * VH + 8, -.2)], .8, glow('#ff3d96' if f % 2 else '#2fd0ea', 9.)) for f in range(n)]
     elif k == 'cairo':
         [vlak([(q, T), (q + 12, T), (q + 12, T - 4), (q + 9, T - 4), (q + 9, T - 8), (q + 3, T - 8), (q + 3, T - 4), (q, T - 4)], .0, m, .3) for q in range(12, 380, 14) if abs(q - 194) > 36]
         draai(200, T, 1., [(30, 0), (30, 8)], m); [doos(200 + 26 * math.cos(t) - 2, 200 + 26 * math.cos(t) + 2, T - 6.5, T - 1.5, 1. - 30 * s * .011 * math.sin(t) - .04, 1.1 - 30 * s * .011 * math.sin(t), glow('#ffc878', 3.), 0) for t in (.7, 1.13, 1.57, 2., 2.44)]; draai(200, T - 8, 1., [(29 * math.cos(i * .157) ** .8, 34 * math.sin(i * .157)) for i in range(11)], dak); [buis([(200 + 29 * math.cos(t), T - 8, 1. - 29 * s * .011 * math.sin(t)), (200 + 21 * math.cos(t), T - 33, 1. - 21 * s * .011 * math.sin(t)), (200, T - 42, 1.)], .5, goud) for t in (.5, 1., 1.57, 2.1, 2.6)]; buis([(200, T - 42, 1.), (200, T - 50, 1.)], .8, goud); bol(200, T - 52, 1., 3, goud)
         for a in (34, 366): draai(a, T, .8, [(10, 0), (9, 18), (12, 20), (12, 23), (7, 23), (6, 34), (.1, 34)], m, 8); draai(a, T - 34, .8, ui(7, 13), dak)
-        [doos(X0 - 5 + i * 9.5, X0 + 2 + i * 9.5, V0 - f * VH + 1.2, V0 - f * VH + 5, -.19, -.16, goud if i % 2 else surf('china', '#e8f0e6'), 0) for f in range(n) for i in range(41)]
+        [doos(X0 - 5 + i * 9.5, X0 + 2 + i * 9.5, V0 - f * VH + 1.2, V0 - f * VH + 5, -.19, -.16, goud if i % 2 else surf('china', '#e8f0e6'), 0) for f in range(n) for i in range(40)]
     elif k == 'watertoren':
         h = surf('wood', O['dak'], None, 'yz')
         for a, q in ((90, 1.), (322, .8)): [buis([(a + e * 12 * q, T, .8 + d), (a + e * 10 * q, T - 18 * q, .8 + d)], 1., ijzer) for e in (-1, 1) for d in (-.25, .25)]; buis([(a - 11 * q, T - 3, .5), (a + 11 * q, T - 17 * q, .5)], .6, ijzer); draai(a, T - 18 * q, .8, [(15 * q, 0), (14 * q, 21 * q)], h); [draai(a, T - 18 * q - e * q, .8, [(15 * q, 0), (15 * q, 1)], ijzer) for e in (3, 10, 17)]; draai(a, T - 39 * q, .8, [(17 * q, 0), (.2, 11 * q)], surf('steel', '#5a5f66'))
@@ -162,7 +160,7 @@ def garage(n, key, back, Z, g, m, fac, dark):
     elif k == 'minaret':
         for a in (28, 372): draai(a, T, .7, [(8, 0), (7, 24), (11, 27), (11, 30), (6, 30), (5.4, 42), (.1, 42)], wit); draai(a, T - 42, .7, [(7.4, 0), (.3, 17)], surf('steel', O['dak'])); draai(a, T - 27, .7, [(11.4, 0), (11.4, 1.4)], glow('#ffce84', 5.))
         for a, r in ((108, 18), (200, 32), (292, 18)): draai(a, T, 1.3, [(r, 0), (r, 6)], m); draai(a, T - 6, 1.3, half(r, r * .82), surf('steel', O['dak'])); buis([(a, T - 5 - r * .82, 1.3), (a, T - 13 - r * .82, 1.3)], .7, goud); bol(a, T - 14 - r * .82, 1.3, 1.8, goud)
-        t_ = [surf('china', c) for c in ('#2f6f9a', '#ecdcb8', '#c23a3a')]; [doos(X0 - 5 + i * 9.5, X0 + 2 + i * 9.5, V0 - f * VH + 1.2, V0 - f * VH + 5, -.19, -.16, t_[i % 3], 0) for f in range(n) for i in range(41)]; lichtjes((36, T - 26), (168, T - 18), 8); lichtjes((232, T - 18), (364, T - 26), 8)
+        t_ = [surf('china', c) for c in ('#2f6f9a', '#ecdcb8', '#c23a3a')]; [doos(X0 - 5 + i * 9.5, X0 + 2 + i * 9.5, V0 - f * VH + 1.2, V0 - f * VH + 5, -.19, -.16, t_[i % 3], 0) for f in range(n) for i in range(40)]; lichtjes((36, T - 26), (168, T - 18), 8); lichtjes((232, T - 18), (364, T - 26), 8)
     elif k == 'uien':
         for a, r in ((44, 12), (118, 14), (200, 24), (282, 14), (356, 12)): draai(a, T, .9, [(r, 0), (r, 7), (r * 1.2, 8), (r * 1.2, 10), (.1, 10)], surf('plaster', '#c23a6a')); draai(a, T - 10, .9, ui(r, r * 1.6), goud); buis([(a, T - 10 - r * 1.55, .9), (a, T - 18 - r * 1.55, .9)], .7, goud)
         c_ = ('#ff9a3d', '#ffd24a', '#ff5a8a'); [[bol(X0 + i * PW + 8 + j * 7.25, V0 - f * VH + 8 + 4 * math.sin(j / 8 * math.pi), -.2, 2.2, surf('enamel', c_[j % 3])) for j in range(9)] for f in range(n) for i in range(VAK)]
@@ -205,4 +203,3 @@ def garage(n, key, back, Z, g, m, fac, dark):
     elif k == 'ruimte':
         draai(200, T, 1.2, [(44, 0), (44, 6)], zuil); draai(200, T - 6, 1.2, half(42, 32), surf('glass', '#a8e0ff', a=.35)); [bol(200 + e, T - 9, 1.1, 7, surf('leaf', '#4f9a5a')) for e in (-22, -8, 9, 23)]; [buis([(200 + 42 * math.cos(t), T - 6, 1.2 - 42 * s * .011 * math.sin(t)), (200 + 30 * math.cos(t), T - 29, 1.2 - 30 * s * .011 * math.sin(t)), (200, T - 38, 1.2)], .6, zuil) for t in (.3, .95, 1.57, 2.2, 2.85)]
         for a in (72, 328): buis([(a, T, .5), (a, T - 16, .5)], 1.2, zuil); draai(a, T - 18, .5, [(2, 0), (9, 4), (14, 10), (13, 10), (7, 5), (.1, 2)], wit); buis([(a, T - 18, .5), (a, T - 34, .5)], .5, zuil); bol(a, T - 34, .5, 2., glow('#ff6a5a', 9.))
-        [doos(L, R, V0 - f * VH + 2, V0 - f * VH + 3.6, -.2, -.16, glow('#5cc8ff', 8.), 0) for f in range(n + 1)]

@@ -81,6 +81,7 @@ const GIDS = () => [
     weekRegel()]],
   ['tools', tl('Opgravingen'), [
     tl`Een vindplaats heeft ${LAGEN} lagen. Kies steeds een gang; het percentage is precies je kans. Een misser kost een touw. Zijn je touwen op, dan ga je naar huis met alles wat je vond.`,
+    tl('Mislukt een gang, dan lukt de veilige gang daarna altijd. Kies je die, dan gaat het nooit twee keer achter elkaar mis.'),
     tl`In laag ${SCHATLAAG} ligt de schatkamer, in laag ${LAGEN} het bijzonderste stuk. Haal je laag ${OPENLAAG}, dan komt de volgende vindplaats dichterbij.`,
     tl`Met training en hoogstens ${TEAMMAX} archeologen wordt je kans groter. Trainen doe je bij Verbeteren, je archeologen staan bij Team.`,
     tl('Een reis duurt een paar dagen. Met personeel blijft je winkel open. Na afloop zie je op een bonnetje wat er thuis gebeurde.'),

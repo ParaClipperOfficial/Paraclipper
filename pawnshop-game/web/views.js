@@ -264,6 +264,9 @@ function vloerSvg() {
   });
   return viewBoxed(tl('Je showvloer'), '', DARK + shot(`vloer-${skinOf()}`) + onder + body + prijs + (its.length ? '' : bordje(tl`Plek voor kanonnen, harnassen en ander groot spul`, 120, 320, 13)));
 }
+/* ---------- de parkeerplaats naast de winkel ---------- */
+/** Drie rijen op de grond, van voor naar achter. k = hoe groot iets daar lijkt, n = hoeveel er naast elkaar passen. */
+const RIJEN = [{ y: 269, k: 1, n: 3 }, { y: 227, k: .8, n: 3 }, { y: 198, k: .66, n: 4 }];
 /** De garage die op dezelfde plek komt: beneden de inrit, daarboven per verdieping vijf vakken van 74 breed en 46 hoog, precies zoals in render/garage.py. */
 const GARAGE = { x: 52, y: 170, pw: 74, h: 46, k: .507 };
 /** Waar elk vak op het scherm zit. Alles staat op het open terrein, of alles staat in de garage. */

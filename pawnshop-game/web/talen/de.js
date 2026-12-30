@@ -993,6 +993,7 @@ TEKST = {
  "Uitrusting": "Ausrüstung",
  "Je koopt het één keer en neemt het mee op elke reis. Hiervoor hoef je niet te wachten tot morgen.": "Du kaufst sie einmal und nimmst sie auf jede Reise mit. Dafür musst du nicht bis morgen warten.",
  "Onder Verbeteren, bij Training, koop je ook uitrusting: touwen, lampen, een zeef, kisten, een reisbureau en een grotere tent. Die gaat voortaan met elke reis mee.": "Unter Ausbau, bei Training, kaufst du auch Ausrüstung: Seile, Lampen, ein Sieb, Kisten, ein Reisebüro und ein größeres Zelt. Sie ist ab dann auf jeder Reise dabei.",
+ "Buiten zie je in het grote raam de eerste zes stukken uit je vitrine. Heeft je winkel zijvleugels, dan staan de volgende stukken in de ramen links en rechts, vier per raam.": "Draußen zeigt das große Fenster die ersten sechs Stücke aus deiner Vitrine. Hat dein Laden Seitenflügel, stehen die nächsten Stücke in den Fenstern links und rechts, vier pro Fenster.",
  "Hier staat nog niets.": "Hier steht noch nichts.",
  "Uit je opslag": "Aus deinem Lager",
  "Plek voor kanonnen, harnassen en ander groot spul": "Platz für Kanonen, Rüstungen und andere große Stücke",

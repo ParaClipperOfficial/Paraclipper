@@ -993,6 +993,7 @@ TEKST = {
  "Uitrusting": "Equipment",
  "Je koopt het één keer en neemt het mee op elke reis. Hiervoor hoef je niet te wachten tot morgen.": "You buy it once and take it on every trip. No need to wait until tomorrow for this.",
  "Onder Verbeteren, bij Training, koop je ook uitrusting: touwen, lampen, een zeef, kisten, een reisbureau en een grotere tent. Die gaat voortaan met elke reis mee.": "Under Upgrades, at Training, you also buy equipment: ropes, lamps, a sieve, crates, a travel agency and a bigger tent. It comes along on every trip from then on.",
+ "Buiten zie je in het grote raam de eerste zes stukken uit je vitrine. Heeft je winkel zijvleugels, dan staan de volgende stukken in de ramen links en rechts, vier per raam.": "Outside, the big window shows the first six pieces from your showcase. If your shop has side wings, the next pieces appear in the windows on the left and right, four per window.",
  "Hier staat nog niets.": "Nothing here yet.",
  "Uit je opslag": "From your storage",
  "Plek voor kanonnen, harnassen en ander groot spul": "Room for cannons, armour and other large items",

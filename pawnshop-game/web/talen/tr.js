@@ -993,6 +993,7 @@ TEKST = {
  "Uitrusting": "Ekipman",
  "Je koopt het één keer en neemt het mee op elke reis. Hiervoor hoef je niet te wachten tot morgen.": "Bir kez alırsın ve her yolculuğa götürürsün. Bunun için yarını beklemen gerekmez.",
  "Onder Verbeteren, bij Training, koop je ook uitrusting: touwen, lampen, een zeef, kisten, een reisbureau en een grotere tent. Die gaat voortaan met elke reis mee.": "Geliştir altında, Eğitim bölümünde ekipman da alırsın: halatlar, lambalar, bir elek, sandıklar, seyahat acentesi ve daha büyük bir çadır. Artık her yolculukta yanındadır.",
+ "Buiten zie je in het grote raam de eerste zes stukken uit je vitrine. Heeft je winkel zijvleugels, dan staan de volgende stukken in de ramen links en rechts, vier per raam.": "Dışarıda büyük pencere camekânındaki ilk altı parçayı gösterir. Dükkânının yan kanatları varsa sonraki parçalar soldaki ve sağdaki pencerelerde durur, pencere başına dört tane.",
  "Hier staat nog niets.": "Burada henüz bir şey yok.",
  "Uit je opslag": "Depondan",
  "Plek voor kanonnen, harnassen en ander groot spul": "Toplar, zırhlar ve diğer büyük parçalar için yer",

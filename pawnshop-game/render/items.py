@@ -155,7 +155,7 @@ def zijwand(id, A):
     cam.location = (0, 0, 4.72 / 2 * 1.12); cam.rotation_euler = (0, 0, 0)
 def put(im, a): b = np.ones((N, N, 4), np.float32); b[..., :3] = a[::-1]; im.pixels.foreach_set(b.ravel()); im.update()
 os.makedirs(OUT, exist_ok=True)
-for id in ids:
+for id in ids if __name__ == '__main__' else ():
     H, C, M, Ro, Co, A, B = build(id)
     if SCHUIN:
         H = H * SCHUIN[id].get('bol', 1)

@@ -87,26 +87,30 @@ async function d3bouw(d, klaar) {
     const v = await d3vorm(it.id); if (d.uit) return; const s = maat / Math.max(v.b[2], v.b[3]), o = new T.Mesh(v.geo, v.mat), as = new T.Group(); o.scale.setScalar(s); o.position.set(-(v.b[0] + v.b[2] / 2 - .5) * s, hangt ? (v.b[1] + v.b[3] / 2 - .5) * s : (v.b[1] + v.b[3] - .5) * s, hangt ? (v.d / 2) * s : 0); as.add(o); as.position.set(x, y, z); as.rotation.y = draai; as.userData = { it, s, v }; scene.add(as); o.userData.as = as; taps.push(o);
     if (!hangt) { const q = new T.Mesh(splat, smat); q.position.y = .006; q.scale.set(v.b[2] * s * 1.25, 1, Math.max(v.d * s * 2.2, v.b[2] * s * .42)); q.renderOrder = 1; as.add(q); } return as;
   };
+  /** De echte maat van een stuk (cm uit het spel, dezelfde schaal als de mensen). Alleen wat niet in zijn vak past, wordt zo klein dat het past. */
+  const echt = async (it, hoog, breed) => { const { b } = await d3vorm(it.id), top = Math.max(b[2], b[3]); return Math.min(Math.max(cmOf(it), 5) * D3CM, hoog * top / b[3], breed * top / b[2]); };
   const werk = [];
   { // de vitrines in de zijmuren: elke kast krijgt evenveel vakken, en elk stuk staat midden in zijn vak
     const { alle, cols, rows } = vitrineVorm(), half = cols / 2, kol = Math.ceil(alle / VEL.vitrine) * half, per = Math.max(1, Math.ceil(kol / k.nv)), kast = (k.ze - k.za) / k.nv, b = (kast - .1) / per, y0 = F.KT + .2, h = (F.KB - y0) / rows, its = []; for (const it of opPlek('vitrine')) its[it.plek] = it;
     const van = j => -(k.za + Math.floor(j / per) * kast + .05 + j % per * b);
     for (const s of [-1, 1]) { const x = [s * (F.W + .2) * D3U, s * (F.W + 12) * D3U]; for (let q = 0; q < k.nv; q++) { const z = -(k.za + q * kast); for (let r = 1; r < rows; r++) doos(...x, Y(y0 + r * h) - .013, Y(y0 + r * h) + .013, z - .045, z - kast + .045, plankmat); for (let i = 1; i < per; i++) doos(...x, Y(y0), Y(F.KB), z - .05 - i * b - .012, z - .05 - i * b + .012, plankmat); } }
-    for (let i = 0; i < alle; i++) { const it = its[i]; if (!it) continue; const p = i % VEL.vitrine, r = Math.floor(p / cols), c = vitrineKol(p, cols), s = c < half ? -1 : 1, z = van(Math.floor(i / VEL.vitrine) * half + (s < 0 ? c : cols - 1 - c)) - b / 2; werk.push(() => zet(it, s * (F.W + 5.6) * D3U, Y(y0 + (r + 1) * h) + .014, z, Math.min(h * D3U * .86, b * .84) * relOf(it, PLANKMAX, .72, .5), -s * 1.42)); }
+    for (let i = 0; i < alle; i++) { const it = its[i]; if (!it) continue; const p = i % VEL.vitrine, r = Math.floor(p / cols), c = vitrineKol(p, cols), s = c < half ? -1 : 1, z = van(Math.floor(i / VEL.vitrine) * half + (s < 0 ? c : cols - 1 - c)) - b / 2; werk.push(async () => zet(it, s * (F.W + 5.6) * D3U, Y(y0 + (r + 1) * h) + .014, z, await echt(it, h * D3U * .92, b * .9), -s * 1.42)); }
   }
   { // de glazen toonbank links: twee lagen
     const its = opPlek('balie'), z0 = -1.25, z1 = diep(F.zf - .45) + .15, n = Math.max(8, Math.ceil(its.length / 2)), st_ = Math.min(.62, (z0 - z1) / n), x0 = -F.C * D3U, x1 = -F.B * D3U; doos(x0, x1, Y(F.PLANK) - .006, Y(F.PLANK), z0 + .15, z1 - .1, glas).renderOrder = 2; for (const x of [x0 - .01, x1 + .01]) doos(x - .004, x + .004, Y(F.PLANK) - .01, Y(F.PLANK) + .004, z0 + .15, z1 - .1, rand);
-    its.forEach((it, i) => { const l = i % 2, m = Math.max(.13, Math.min(.3, cmOf(it) * D3CM * 1.5)); werk.push(() => zet(it, (x0 + x1) / 2 + (l ? .02 : -.02), Y(l ? F.DECK - .5 : F.PLANK) + .004, z0 - .1 - (Math.floor(i / 2) + .5) * Math.min(st_, .5), m, 1.25)); });
+    its.forEach((it, i) => { const l = i % 2; werk.push(async () => zet(it, (x0 + x1) / 2 + (l ? .02 : -.02), Y(l ? F.DECK - .5 : F.PLANK) + .004, z0 - .1 - (Math.floor(i / 2) + .5) * Math.min(st_, .5), await echt(it, (l ? F.DECK - F.PLANK : F.PLANK - F.TOP) * D3U * .88, Math.min(st_, .5) * .9), 1.25)); });
     for (const [a, b, c, e] of [[x0 - .004, x0 + .004, Y(F.DECK), Y(F.TOP)], [x1, x0, Y(F.TOP) - .004, Y(F.TOP) + .004]]) doos(a, b, c, e, -1.06, z1 - .15, glas).renderOrder = 3; doos(x0 - .012, x0 + .012, Y(F.TOP) - .012, Y(F.TOP) + .012, -1.06, z1 - .15, rand);
   }
   { // de muur
     const its = opPlek('muur'), per = perVel('muur'), rows = per / 3, n = Math.ceil(vellen('muur') / 2), mb = (k.ze - k.za) / (n * 3), vak = Array.from({ length: n * 3 }, (_, i) => [-(k.za + i * mb), -(k.za + (i + 1) * mb)]), h = 22.5 / rows;
-    for (const it of its) { const v = Math.floor(it.plek / per), p = it.plek % per, s = v % 2 ? 1 : -1, c = p % 3, o = vak[(v >> 1) * 3 + (s < 0 ? c : 2 - c)]; if (!o) continue; const [za, zb] = o; werk.push(async () => { const w = await d3vorm(it.id), b = w.b, top = Math.max(b[2], b[3]); return zet(it, s * (F.W - .4) * D3U, Y(-57.5 + (Math.floor(p / 3) + .5) * h), (za + zb) / 2, Math.min(h * D3U * .86 / b[3], (za - zb) * .86 / b[2]) * top, -s * Math.PI / 2, 1); }); }
+    for (const it of its) { const v = Math.floor(it.plek / per), p = it.plek % per, s = v % 2 ? 1 : -1, c = p % 3, o = vak[(v >> 1) * 3 + (s < 0 ? c : 2 - c)]; if (!o) continue; const [za, zb] = o; werk.push(async () => zet(it, s * (F.W - .4) * D3U, Y(-57.5 + (Math.floor(p / 3) + .5) * h), (za + zb) / 2, await echt(it, h * D3U * .92, (za - zb) * .92), -s * Math.PI / 2, 1)); }
   }
   { // groot spul op de vloer, elk in zijn vak
-    const nV = zetels('vloer'), z = i => diep(1.28 + (F.zf - .3 - 1.28) * i / nV), its = []; for (const it of opPlek('vloer')) its[it.plek] = it;
-    for (let i = 0; i < nV; i++) { const a = z(i) - .04, b = z(i + 1) + .04, y = vloer + .004, x0 = 41 * D3U, x1 = 71 * D3U; doos(x0, x1, y, y + .002, a, a - .014, goud); doos(x0, x1, y, y + .002, b, b + .014, goud); doos(x0, x0 + .014, y, y + .002, a, b, goud); doos(x1 - .014, x1, y, y + .002, a, b, goud);
-      const it = its[i]; if (it) werk.push(() => zet(it, 56 * D3U, vloer, (a + b) / 2, Math.min(cmOf(it) * D3CM, 1.7), -.95)); }
+    const nV = zetels('vloer'), its = []; for (const it of opPlek('vloer')) its[it.plek] = it; const DR = 1.2, van = -2.9, lang = van - eind - .75, y = vloer + .004, x0 = 41 * D3U, x1 = 71 * D3U;
+    // elk vak wordt zo lang als het stuk echt nodig heeft; de rest wordt eerlijk verdeeld
+    const nodig = await Promise.all(Array.from({ length: nV }, async (_, i) => { if (!its[i]) return .5; const { b, d } = await d3vorm(its[i].id), m = cmOf(its[i]) * D3CM / Math.max(b[2], b[3]); return Math.max(.6, m * (b[2] * Math.sin(DR) + d * Math.cos(DR)) + .16); })), som = nodig.reduce((a, b) => a + b, 0), krap = Math.min(1, lang / som), rest = Math.max(0, lang - som) / nV;
+    let a = van; for (let i = 0; i < nV; i++) { const b = a - nodig[i] * krap - rest, p = a - .04, q = b + .04, it = its[i], mid = (a + b) / 2; doos(x0, x1, y, y + .002, p, p - .014, goud); doos(x0, x1, y, y + .002, q, q + .014, goud); doos(x0, x0 + .014, y, y + .002, p, q, goud); doos(x1 - .014, x1, y, y + .002, p, q, goud); a = b;
+      if (it) werk.push(() => zet(it, 56 * D3U, vloer, mid, cmOf(it) * D3CM * krap, -DR)); }
   }
   { // de posters, in een lijst, op dezelfde plekken als in het gewone spel
     const lijst = tint([24, 20, 18], 1), waar = [[-(F.W - .2) * D3U, -29, -2.35, Math.PI / 2, 1.16], [(F.W - .2) * D3U, -27, -2.75, -Math.PI / 2, 1.1], [(F.W - .2) * D3U, -27, -1.55, -Math.PI / 2, 1.1], [-50 * D3U, -34, eind + .02, 0, 1.02], [50 * D3U, -34, eind + .02, 0, 1.02]];

@@ -576,7 +576,7 @@ TEKST = {
  "Hangt aan de muur.": "Duvarda asılı.",
  "Hang aan de muur": "Duvara as",
  "De muur is vol": "Duvar dolu",
- "Zwaarden, gitaren en kleding hangen ook aan de muur. De lijst krijgt de vorm van wat erin hangt: breed voor een zwaard, hoog voor een cape.": "Kılıçlar, gitarlar ve kıyafetler de duvarda asılı durur. Çerçeve içindekinin şeklini alır: kılıç için geniş, pelerin için uzun.",
+ "Zwaarden, gitaren en kleding hangen ook aan de muur. De lijst krijgt de vorm van wat erin hangt: breed voor een zwaard, hoog voor een cape. In de 3D-winkel heeft elk stuk aan de muur een eigen vak met een prijskaartje.": "Kılıçlar, gitarlar ve kıyafetler de duvarda asılı durur. Çerçeve içindekinin şeklini alır: kılıç için geniş, pelerin için uzun. 3D dükkânda duvardaki her parçanın fiyat etiketli kendi çerçevesi vardır.",
  "Naar de opgravingen": "Kazılara git",
  "Vraagt {0}% van de reissom": "Yolculuk ücretinin %{0} kadarını ister",
  "Met training en hoogstens {0} archeologen wordt je kans groter. Trainen doe je bij Verbeteren, je archeologen staan bij Team.": "Eğitim ve en fazla {0} arkeologla şansın artar. Eğitim Geliştir altında, arkeologların Ekip altında.",

@@ -37,7 +37,7 @@ const GIDS = () => [
     tl('In de winkelzaal opent de knop 3D-winkel je zaal in 3D. Loop rond, tik op een stuk om de prijs te veranderen, en kijk bij de deur naar buiten. Klanten en personeel zie je er alleen als je winkel open is.'),
     tl('Buiten zie je in het grote raam de eerste zes stukken uit je vitrine. Heeft je winkel zijvleugels, dan staan de volgende stukken in de ramen links en rechts, vier per raam.'),
     tl('Bij Spullen zie je bovenaan alles in je winkel, met per plek hoeveel er staat en hoeveel er past. Opslag, kluis en museumkast staan er apart onder.'),
-    tl('Zwaarden, gitaren en kleding hangen ook aan de muur. De lijst krijgt de vorm van wat erin hangt: breed voor een zwaard, hoog voor een cape.'),
+    tl('Zwaarden, gitaren en kleding hangen ook aan de muur. De lijst krijgt de vorm van wat erin hangt: breed voor een zwaard, hoog voor een cape. In de 3D-winkel heeft elk stuk aan de muur een eigen vak met een prijskaartje.'),
     tl('Je begint met een open parkeerplaats voor hoogstens tien auto\'s. Verbouw je de winkel of heb je meer plek nodig, dan komt daar een garage te staan. Alle auto\'s verhuizen mee naar binnen. Elke verdieping heeft vijf vakken, en er kunnen vijf verdiepingen op.'),
     tl`Tik op een kast om dichterbij te kijken. Houd een stuk ${VASTHOUDEN / 1000} seconden vast om het te verplaatsen.`,
     tl('Onder Uitbreiden en dan Verbeteren koop je meer plekken, een betere loep en een alarm. Voor de hoogste niveaus moet je eerste winkel groot genoeg zijn.'),

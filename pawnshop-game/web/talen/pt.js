@@ -576,7 +576,7 @@ TEKST = {
  "Hangt aan de muur.": "Está pendurado na parede.",
  "Hang aan de muur": "Pendurar na parede",
  "De muur is vol": "A parede está cheia",
- "Zwaarden, gitaren en kleding hangen ook aan de muur. De lijst krijgt de vorm van wat erin hangt: breed voor een zwaard, hoog voor een cape.": "Espadas, violões e roupas também ficam pendurados na parede. A moldura toma a forma do objeto: larga para uma espada, alta para uma capa.",
+ "Zwaarden, gitaren en kleding hangen ook aan de muur. De lijst krijgt de vorm van wat erin hangt: breed voor een zwaard, hoog voor een cape. In de 3D-winkel heeft elk stuk aan de muur een eigen vak met een prijskaartje.": "Espadas, violões e roupas também ficam pendurados na parede. A moldura toma a forma do objeto: larga para uma espada, alta para uma capa. Na loja 3D, cada peça na parede tem a sua própria moldura com etiqueta de preço.",
  "Naar de opgravingen": "Ir para as escavações",
  "Vraagt {0}% van de reissom": "Pede {0}% do custo da viagem",
  "Met training en hoogstens {0} archeologen wordt je kans groter. Trainen doe je bij Verbeteren, je archeologen staan bij Team.": "Com treino e no máximo {0} arqueólogos, sua chance aumenta. O treino fica em Melhorias e seus arqueólogos em Equipe.",

@@ -81,6 +81,16 @@ async function d3vorm(id) {
   const ma = { map, roughnessMap: rm, metalnessMap: rm, roughness: 1, metalness: 1 }; v.mat = [new T.MeshStandardMaterial(ma), new T.MeshStandardMaterial({ ...ma, color: 0xf4efe9 })]; delete v.k; delete v.m; return v;
 }
 
+/** Maakt de muur vrij voor een poster: wat daar alleen als versiering hangt gaat eraf, en steekt er dan nog iets uit, dan hangt de poster zoveel verder naar voren. */
+function d3vrij(geo, x, y, z, ry, b, h) {
+  const p = geo.getAttribute('position').array, ix = geo.index.array, s = Math.sin(ry), c = Math.cos(ry), n = p.length / 3; let q = geo.userData.stuk;
+  if (!q) { const ou = new Uint32Array(n).map((_, i) => i), wie = new Map(), top = i => { while (ou[i] !== i) i = ou[i] = ou[ou[i]]; return i; }; for (let i = 0; i < n; i++) { const k = (Math.round(p[i * 3] * 1000) + 9000) * 4e9 + (Math.round(p[i * 3 + 1] * 1000) + 9000) * 6e4 + Math.round(p[i * 3 + 2] * 1000) + 3e4, w = wie.get(k); w == null ? wie.set(k, i) : ou[i] = w; } for (let i = 0; i < ix.length; i += 3) { const a = top(ix[i]); ou[top(ix[i + 1])] = a; ou[top(ix[i + 2])] = a; } q = geo.userData.stuk = ou.map((_, i) => top(i)); }
+  const doos = new Map(), plek = i => { const dx = p[i * 3] - x, dz = p[i * 3 + 2] - z; return [dx * c - dz * s, p[i * 3 + 1] - y, dx * s + dz * c]; };
+  for (let i = 0; i < n; i++) { const v = plek(i), a = doos.get(q[i]); if (!a) doos.set(q[i], [...v, ...v]); else for (let j = 0; j < 3; j++) { a[j] = Math.min(a[j], v[j]); a[j + 3] = Math.max(a[j + 3], v[j]); } }
+  const weg = new Set(); for (const [k, a] of doos) if (a[2] > .1 && a[5] < 1 && a[3] - a[0] < .05 && a[5] - a[2] < .05 && Math.abs(a[0] + a[3]) < b && a[1] < h / 2 && a[4] > h / 2 || a[2] > -.12 && a[5] < 1 && a[5] > .005 && Math.abs(a[0] + a[3]) < b && Math.abs(a[1] + a[4]) < h && a[3] - a[0] < b * 1.5 && a[4] - a[1] < h * 1.4) weg.add(k);
+  let uit = 0; for (let i = 0; i < ix.length; i += 3) { if (weg.has(q[ix[i]])) { ix[i + 1] = ix[i + 2] = ix[i]; continue; } const v = [plek(ix[i]), plek(ix[i + 1]), plek(ix[i + 2])], g = (j, f) => f(v[0][j], v[1][j], v[2][j]), d = g(2, Math.max); if (d > uit && d < .2 && g(2, Math.min) > -.1 && g(0, Math.min) < b / 2 && g(0, Math.max) > -b / 2 && g(1, Math.min) < h / 2 && g(1, Math.max) > -h / 2) uit = d; }
+  geo.index.needsUpdate = true; return uit;
+}
 async function d3bouw(d, klaar) {
   const T = THREE, k = d3kamer, F = { ...D3F, zf: k.zf }, canvas = d.el.querySelector('canvas'), gl = d.gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }), scene = d.scene = new T.Scene(), cam = d.cam = new T.PerspectiveCamera(68, 1, .05, 60);
   gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl.toneMapping = T.NoToneMapping; scene.background = new T.Color(0x140e0a); const vloer = -F.FL * D3U, HK = 1.35, HM = 2 / 3, recht = y => vloer + (y - vloer < HK ? (y - vloer) * HM : y - vloer - HK * (1 - HM)), Y = y => recht(-y * D3U), diep = z => -z * D3K_, eind = -k.zb;
@@ -148,7 +158,7 @@ async function d3bouw(d, klaar) {
   }
   { // de posters, in een lijst, op dezelfde plekken als in het gewone spel
     const lijst = tint([24, 20, 18], 1), waar = [[-(F.W - .2) * D3U, -29, -2.35, Math.PI / 2, 1.16], [(F.W - .2) * D3U, -27, -2.75, -Math.PI / 2, 1.1], [(F.W - .2) * D3U, -27, -1.55, -Math.PI / 2, 1.1], [-50 * D3U, -34, eind + .02, 0, 1.02], [50 * D3U, -34, eind + .02, 0, 1.02]];
-    for (const [i, id] of postersHier().entries()) { if (!id || !waar[i]) continue; const b = await d3img('poster-' + id).catch(() => null); if (!b) continue; const [x, y, z, ry, h] = waar[i], t = new T.Texture(b), o = new T.Group(); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; const p = new T.Mesh(new T.PlaneGeometry(h * 2 / 3, h), new T.MeshBasicMaterial({ map: t })), l = new T.Mesh(new T.BoxGeometry(h * 2 / 3 + .06, h + .06, .05), lijst); l.position.z = .025; p.position.z = .052; o.add(l, p); o.position.set(x, Y(y), z); o.rotation.y = ry; scene.add(o); }
+    for (const [i, id] of postersHier().entries()) { if (!id || !waar[i]) continue; const b = await d3img('poster-' + id).catch(() => null); if (!b) continue; const [x, y, z, ry, h] = waar[i], uit = d3vrij(geo, x, Y(y), z, ry, h * 2 / 3 + .06, h + .06), t = new T.Texture(b), o = new T.Group(); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; const p = new T.Mesh(new T.PlaneGeometry(h * 2 / 3, h), new T.MeshBasicMaterial({ map: t })), l = new T.Mesh(new T.BoxGeometry(h * 2 / 3 + .06, h + .06, .05), lijst); l.position.z = .025; p.position.z = .052; o.add(l, p); o.position.set(x + Math.sin(ry) * uit, Y(y), z + Math.cos(ry) * uit); o.rotation.y = ry; scene.add(o); }
   }
   { // de kassa op de houten balie
     const b = await d3img(kassaBeeld('a')).catch(() => null); if (b) { const t = new T.Texture(b); t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; const o = new T.Mesh(new T.PlaneGeometry(.4, .4).translate(0, .177, 0), new T.MeshBasicMaterial({ map: t, alphaTest: .4, side: T.DoubleSide })); o.position.set(-52 * D3U, Y(F.TOP - 1.4), -.62); d.kassa = o; scene.add(o); }

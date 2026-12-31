@@ -1,1 +1,1 @@
-const D3ZALEN = 'bank bibliotheek cairo gracht haven kasteel molen paleis parijs station steeg theater tokio veilinghuis vuurtoren warenhuis winkelstraat'.split(' ');
+const D3ZALEN = 'athene bank berlijn bibliotheek cairo gracht haven istanbul jungle kasteel kerst lasvegas londen molen mumbai neon newyork paleis parijs rio ruimte snoep spook station steeg sterrenwacht sydney theater tokio veilinghuis venetie vuurtoren warenhuis west winkelstraat wolkenkrabber zee'.split(' ');

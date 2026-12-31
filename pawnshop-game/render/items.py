@@ -12,7 +12,7 @@ GOLDCAT = {'sieraad', 'horloge', 'munt', 'antiek', 'wapen', 'artefact', 'legende
 LEATHER = {'horloge', 'sieraad', 'bagage', 'vlieg', 'mode', 'boek'}; CLOTH = {'shirt', 'sok', 'teddy', 'trouwjurk', 'pophandschoen', 'mascotte', 'zwemvest', 'jack', 'nekkussen', 'gordel', 'parachute', 'pet', 'bandje', 'mo_sjaal', 'mo_kimono', 'mo_keizer', 'mo_showpak', 'mo_tiarabruid', 'st_fiets', 'fi_vampier', 'fi_jurk', 'fi_hoed', 'fi_mummie', 'fi_pruik', 'sp_beer1903', 'sp_aapje', 'ru_pak', 'ru_vlag', 'ru_parachute', 'ru_embleem', 'x_istanbul2', 'x_londen2', 'x_lasvegas1'}
 FLAT = {'affiche', 'contract', 'honkbal', 'postzegel', 'vkaart', 'graffiti', 'booster', 'lp', 'kaart', 'spuugzakje', 'labelvlucht', 'mozaiek', 'shirt', 'reisgids', 'fi_poster', 'fi_kaartje', 'fi_schrijf', 'bo_ansicht', 'bo_toneel', 'ru_kaart', 'x_cairo1', 'r_mozaiek', 'wo_kaart'}
 PEOPLE = {'kabouter', 'poes', 'teddy', 'mascotte', 'e_buste', 'sp_pop', 'sp_matroes', 'x_haven3', 'fi_pruik', 'x_tokio1', 'e_shabti'}
-STONE = {'runensteen', 'steenbijl', 'pijlpunt', 'meteoriet', 'maansteen', 'kleitablet', 'potscherf', 'romlamp', 'ammoniet', 'trilobiet', 'marmerhand', 'dinoschedel', 'tand', 'haaientand', 'kleipijp', 'canope', 'koningszwaard', 'j_fluit', 'r_dobbel', 'fo_schelp', 'fo_blad', 'fo_hout', 'fo_vis', 'fo_poep', 'fo_ei', 'fo_vogel', 'fo_skelet', 'fo_zeemonster', 'fo_mammoet', 'x_berlijn1', 'x_athene3', 'x_athene1', 'ru_marsrots', 'fi_ster', 'fi_beeldje'}
+STONE = {'runensteen', 'steenbijl', 'pijlpunt', 'meteoriet', 'maansteen', 'kleitablet', 'potscherf', 'romlamp', 'ammoniet', 'trilobiet', 'marmerhand', 'dinoschedel', 'tand', 'haaientand', 'kleipijp', 'canope', 'koningszwaard', 'j_fluit', 'r_dobbel', 'fo_schelp', 'fo_blad', 'fo_hout', 'fo_vis', 'fo_poep', 'fo_ei', 'fo_vogel', 'fo_skelet', 'fo_zeemonster', 'x_berlijn1', 'x_athene3', 'x_athene1', 'ru_marsrots', 'fi_ster', 'fi_beeldje'}
 # uitzonderingen per voorwerp: geen goud, bruin als koper, leer of gekleurd glas; WARM = crèmekleur is papier of been en geen staal
 NOGOLD = {'fi_popcorn', 'mo_klomp', 'x_cairo1', 'x_sydney1', 'wo_kaart', 'x_venetie1', 'bo_ansicht', 'bo_strip', 'bo_spoor', 'bo_atlas', 'fi_lantaarn', 'fi_hoverboard', 'mo_plateau', 'st_rolschaats', 'st_racehelm', 'wo_zon', 'wo_feniks', 'x_rio1', 'ru_ijs', 'fi_poster', 'x_istanbul1', 'fi_ufo'}
 COPPER = {'dr_samovar', 'st_medaille', 'x_mumbai1', 'fi_schild', 'r_spiegel', 'r_gladius', 'x_parijs1'}
@@ -143,12 +143,14 @@ if SCHUIN:  # langs de rand van het bolle vlak loopt een zijwand naar achteren: 
     tz.links.new(c_.outputs[0], mu.inputs[6]); tz.links.new(mu.outputs[2], bz.inputs['Base Color']); tz.links.new(p_.outputs[0], s1.inputs[0]); tz.links.new(s1.outputs[0], bz.inputs['Metallic'])
 def zijwand(id, A):
     for o in [o for o in bpy.data.objects if o.name.startswith('zij')]: bpy.data.objects.remove(o)
-    dik = SCHUIN[id]['dik']; V, F, UV = [], [], []; veld = np.pad(nd.gaussian_filter(A, .8), 1); xy = lambda c: np.stack([(c[:, 1] - .5) / N - .5, .5 - (c[:, 0] - .5) / N], 1)
+    dik = SCHUIN[id]['dik']; V, F, UV = [], [], []; smal = nd.gaussian_filter(nd.maximum_filter(nd.distance_transform_edt(np.pad(A, 1) > .5), 13), 5) * 2.4 / N  # een punt loopt ook in de dikte spits toe
+    veld = np.pad(nd.gaussian_filter(A, .8), 1); xy = lambda c: np.stack([(c[:, 1] - .5) / N - .5, .5 - (c[:, 0] - .5) / N], 1)
     for c in find_contours(veld, .55):
         if len(c) < 12: continue
         c = nd.gaussian_filter1d(c[:-1], 1.2, axis=0, mode='wrap')[::2]; n_ = np.stack(np.gradient(nd.gaussian_filter(veld, 2)), -1); r_ = n_[c[:, 0].astype(int), c[:, 1].astype(int)]; r_ = r_ / np.maximum(np.linalg.norm(r_, axis=1, keepdims=True), 1e-6)
         q, kl, k, b = xy(c), xy(c + r_ * 3), len(c), len(V); bin_ = xy(c + r_ * 2)
-        for ring_, z in ((xy(c + r_ * 1.3), .012), (q, 0), (q, -dik * .92), (bin_, -dik)): V += [(*w_, z) for w_ in ring_]; UV += [tuple(w_ + .5) for w_ in kl]
+        ds = np.minimum(dik, smal[c[:, 0].astype(int), c[:, 1].astype(int)])
+        for ring_, z in ((xy(c + r_ * 1.3), .012 + 0 * ds), (q, 0 * ds), (q, -ds * .92), (bin_, -ds)): V += [(*w_, z_) for w_, z_ in zip(ring_, z)]; UV += [tuple(w_ + .5) for w_ in kl]
         for a in (0, k, 2 * k): F += [(b + a + i, b + a + (i + 1) % k, b + a + k + (i + 1) % k, b + a + k + i) for i in range(k)]
     q = bpy.data.meshes.new('zij'); q.from_pydata(V, [], F); l_ = q.uv_layers.new(); vi_ = np.empty(len(q.loops), int); q.loops.foreach_get('vertex_index', vi_); l_.data.foreach_set('uv', np.array(UV)[vi_].ravel()); q.polygons.foreach_set('use_smooth', np.ones(len(q.polygons), bool)); q.materials.append(mz); o = bpy.data.objects.new('zij', q); sc.collection.objects.link(o)
     gier, val = math.radians(SCHUIN[id].get('gier', 27)), math.radians(13); M_ = ym.Matrix.Rotation(val, 4, 'X') @ ym.Matrix.Rotation(-gier, 4, 'Y') @ ym.Matrix.Translation((0, 0, dik / 2)); ob.matrix_world = M_; o.matrix_world = M_

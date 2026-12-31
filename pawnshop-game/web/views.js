@@ -259,8 +259,8 @@ function vloerSvg() {
   const its = opPlek('vloer'), alle = zetels('vloer'), v0 = vel * VEL.vloer; let prijs = '', body = '', onder = '';
   VLOERPLEK.forEach((x, i) => {
     if (v0 + i >= alle) return; const it = its.find(q => q.plek === v0 + i), P = (q, y) => [f1(200 + (x + q - 200) * (y - 100) / 146), y];
-    onder += vloervak([P(-46, 226), P(46, 226), P(46, 255), P(-46, 255)], 1.3) + leeg('vloer', v0 + i, x - 47, 90, 94, 185);
-    if (it) { body += staat(it, x, 249, .76, 102); prijs += `<g pointer-events="none">${priceCard(it, x, 254, 56)}</g>`; }
+    onder += vloervak([P(-46, 224), P(46, 224), P(46, 247), P(-46, 247)], 1.3) + leeg('vloer', v0 + i, x - 47, 82, 94, 184);
+    if (it) { body += staat(it, x, 242, .76, 102); prijs += `<g pointer-events="none">${priceCard(it, x, 245, 56)}</g>`; }
   });
   return viewBoxed(tl('Je showvloer'), '', DARK + shot(`vloer-${skinOf()}`) + onder + body + prijs + (its.length ? '' : bordje(tl`Plek voor kanonnen, harnassen en ander groot spul`, 120, 320, 13)));
 }

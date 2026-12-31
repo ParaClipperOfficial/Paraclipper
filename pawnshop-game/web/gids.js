@@ -102,6 +102,7 @@ const GIDS = () => [
     tl('Je krijgt ze ook voor een nieuwe winkel, een afgeloste schuld, je album en de schatkamers.'),
     tl('Tik bovenin op Shop. Daar style je je winkel met thema\'s, kleuren, effecten en huisdieren, en zie je hoe je aan diamanten komt.'),
     tl('Posters koop je ook in de shop. Elke winkel heeft vijf posterplekken: achter de kassa, twee rechts bij de vitrine en aan elke kant van de deur een. Tik in de winkelzaal op zo\'n plek om een poster op te hangen.'),
+    tl('De muur achter je kassa kleed je aan in de 3D-winkel: tik op Wand aankleden of op het bord zelf. Je past alles eerst. Elk bord dat je koopt, opent een plek erbij: links, rechts, licht erboven en de rand eronder. Wat je koopt, mag je in al je winkels ophangen.'),
     tl`Elk dier heeft een eigen voordeel en gaat tot niveau ${DIERTOP}. Er helpt één dier tegelijk.`,
     tl('Je maakt ook je eigen poppetje, met kleding en hoeden.'),
     tl('Je spel wordt vanzelf bewaard: op je telefoon na elke stap, en online zodra er internet is. Spelen kan ook zonder internet.'),

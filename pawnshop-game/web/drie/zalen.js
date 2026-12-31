@@ -1,1 +1,1 @@
-const D3ZALEN = 'cairo gracht haven parijs steeg tokio veilinghuis winkelstraat'.split(' ');
+const D3ZALEN = 'bank bibliotheek cairo gracht haven molen paleis parijs station steeg theater tokio veilinghuis vuurtoren warenhuis winkelstraat'.split(' ');

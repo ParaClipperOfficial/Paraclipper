@@ -29,6 +29,7 @@ prijs niet weet, richt je etalage in, verbouw je winkels en los de schuld op tij
   - Archeologen (`ARCHEO`), uitrusting (`UITRUST`, opgeslagen in `S.graaf.uit`), eerlijke kansen (`kansDiep`) en het bonnetje na een reis (`bonHtml`) staan ook in `graven.js`. `closeDay` geeft elke regel een soort mee (`winkel`, `loon`), zodat het bonnetje per winkel kan optellen
   - Beheerders verdelen: `moveBoss` ruilt twee beheerders, `bossVerdeel` zet de besten in de duurste winkels (`staff.js`)
   - Wat een beheerder per nacht mag uitgeven: `S.limiet[winkel]`, met een schuifknop (`limietHtml` in `ui.js`); niets ingesteld is `BOSSDEEL` van de kas
+  - `wand.js`: de achterwand van de 3D-winkel aankleden met diamanten (11 borden, zijkanten, verlichting en rand; elk gekocht bord opent een plek erbij)
   - `echt.js` en `img/`: de gerenderde 3D-beelden en hoe ze aan de spullen hangen
   - `people.js` en `scene.js`: klanten, toonbank en titelscherm; `ui.js`: schermen, bediening en effecten
   - `film.js`: het filmpje bij een uitbreiding, met je winkel ervoor en erna

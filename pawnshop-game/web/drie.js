@@ -13,14 +13,14 @@ const d3laad = src => d3wacht[src] = d3wacht[src] || new Promise((goed, fout) =>
 const d3beeld = async (b64, soort = 'webp') => { const i = new Image(); i.src = `data:image/${soort};base64,${b64}`; await i.decode(); return i; };
 const d3bytes = b => { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; };
 
-async function d3open() {
+async function d3open(pas) {
   if (d3) return; const el = document.createElement('div'); el.id = 'drie'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', tl('3D-winkel'));
-  el.innerHTML = `<canvas></canvas><div class="d3laad"><b>${tl('De 3D-winkel wordt klaargezet')}</b><i><u></u></i></div><button class="d3uit" data-d3="uit">${tl('Terug')}</button><div class="d3stok" aria-hidden="true"><i></i></div><p class="d3tip">${tl('Sleep links om te lopen en rechts om rond te kijken. Tik op een stuk om het te bekijken.')}</p>${!S.c && S.left && S.phase === 'open' && !home ? `<button class="d3klant" data-d3="klant">${isOpen() ? tl('Laat klant binnen') : tl('Open de winkel')}</button>` : ''}<div class="d3kaart" hidden></div>`;
+  el.innerHTML = `<canvas></canvas><div class="d3laad"><b>${tl('De 3D-winkel wordt klaargezet')}</b><i><u></u></i></div><button class="d3uit" data-d3="uit">${tl('Terug')}</button><div class="d3stok" aria-hidden="true"><i></i></div><p class="d3tip">${tl('Sleep links om te lopen en rechts om rond te kijken. Tik op een stuk om het te bekijken.')}</p>${!S.c && S.left && S.phase === 'open' && !home ? `<button class="d3klant" data-d3="klant">${isOpen() ? tl('Laat klant binnen') : tl('Open de winkel')}</button>` : ''}<button class="d3wandknop" data-d3="wand">${GEM}${tl('Wand aankleden')}</button><div class="d3kaart" hidden></div><div class="d3wand" hidden></div>`;
   document.body.append(el); d3 = { el, uit: 0 }; const mijn = d3, balk = el.querySelector('.d3laad u'), stap = p => balk.style.width = p + '%';
-  el.addEventListener('click', e => { if (e.target.closest('[data-d3=uit]')) d3dicht(); if (e.target.closest('[data-d3=weg]')) d3kies(null); const q = e.target.closest('[data-d3=min],[data-d3=plus]'); if (q) { d3.kies.userData.it.tag += q.dataset.d3 === 'plus' ? .1 : -.1; sound('tap'); save(); d3kies(d3.kies); } if (e.target.closest('[data-d3=klant]')) { d3dicht(); tab = 'shop'; look = 'zaal'; vel = 0; render(true); $('b-next')?.click(); } });
+  el.addEventListener('click', e => { if (e.target.closest('[data-d3=uit]')) d3dicht(); if (e.target.closest('[data-d3=weg]')) d3kies(null); if (d3?.ik && e.target.closest('[data-d3=wand]')) wandPaneel('m'); const wk = e.target.closest('[data-w]'); if (wk) return wandDruk(wk.dataset.w, wk.dataset.v); const q = e.target.closest('[data-d3=min],[data-d3=plus]'); if (q) { d3.kies.userData.it.tag += q.dataset.d3 === 'plus' ? .1 : -.1; sound('tap'); save(); d3kies(d3.kies); } if (e.target.closest('[data-d3=klant]')) { d3dicht(); tab = 'shop'; look = 'zaal'; vel = 0; render(true); $('b-next')?.click(); } });
   try {
     stap(8); await d3laad('drie/three.js'); stap(25); const src = `drie/kamer-${skinOf()}.js`; if (d3kamer?.src !== src) { if (d3kamer) delete d3wacht[d3kamer.src]; d3kamer = null; await d3laad(src); d3kamer.src = src; } stap(50); if (mijn.uit) return;
-    await d3bouw(mijn, p => stap(50 + p * 50)); if (mijn.uit) return; el.querySelector('.d3laad').remove(); setTimeout(() => el.querySelector('.d3tip')?.classList.add('weg'), 7000);
+    await d3bouw(mijn, p => stap(50 + p * 50)); if (mijn.uit) return; el.querySelector('.d3laad').remove(); if (pas) { const s = WAND[pas].p; wandPaneel(s === 'z' ? wandHier().r === pas || wandHier().l && wandOpen('r') ? 'r' : 'l' : s, pas); } setTimeout(() => el.querySelector('.d3tip')?.classList.add('weg'), 7000);
   } catch (e) { if (!mijn.uit) { el.querySelector('.d3laad').innerHTML = `<b>${tl('De 3D-winkel start niet op dit toestel.')}</b>`; console.warn(e); } }
 }
 function d3dicht() {
@@ -153,6 +153,10 @@ async function d3bouw(d, klaar) {
   { // de kassa op de houten balie
     const b = await d3img(kassaBeeld('a')).catch(() => null); if (b) { const t = new T.Texture(b); t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; const o = new T.Mesh(new T.PlaneGeometry(.4, .4).translate(0, .177, 0), new T.MeshBasicMaterial({ map: t, alphaTest: .4, side: T.DoubleSide })); o.position.set(-52 * D3U, Y(F.TOP - 1.4), -.62); d.kassa = o; scene.add(o); }
   }
+  { // de achterwand: wat je daar gekocht en opgehangen hebt, zie wand.js
+    const o = d.wandgroep = new T.Group(); o.position.set(0, .24, -.005); o.rotation.y = Math.PI; scene.add(o); d.wand = {}; for (const q in WANDPLEK) werk.push(() => wandZet(d, q, wandHier()[q]));
+    d.wandvlak = new T.Mesh(new T.PlaneGeometry(3.6, 2.1)); d.wandvlak.position.set(0, .3, -.1); d.wandvlak.rotation.y = Math.PI; d.wandvlak.visible = false; scene.add(d.wandvlak);
+  }
   // mensen: platte figuren die altijd naar je toe draaien, met echte loophoudingen. Is de winkel dicht, dan is er niemand: geen klanten, geen voorbijgangers en geen personeel
   const volk = d.volk = [], lijst = []; if (isOpen()) {
   for (const f of volkNu().filter(f => f.nr != null).sort(() => Math.random() - .5).slice(0, 6)) lijst.push({ nr: f.nr, cm: f.cm });
@@ -172,7 +176,7 @@ async function d3bouw(d, klaar) {
   // lopen en kijken
   const ik = d.ik = { x: 0, z: -1.6, gier: 0, val: -.09, vx: 0, vz: 0 }, stok = d.el.querySelector('.d3stok'), knop = stok.firstChild, vinger = {}; let sx = 0, sy = 0; const toets = {};
   const maat = () => { const w = innerWidth, h = innerHeight; gl.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 74 : 58; cam.updateProjectionMatrix(); }; maat(); addEventListener('resize', maat);
-  const zoek = new T.Raycaster(), tik = (x, y) => { zoek.setFromCamera(new T.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); const r = zoek.intersectObjects(taps, false).find(a => a.distance < 7); d3kies(r ? r.object.userData.as : null); };
+  const zoek = new T.Raycaster(), tik = (x, y) => { zoek.setFromCamera(new T.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); const r = zoek.intersectObjects(d.wp ? [d.wandvlak] : [...taps, d.wandvlak], false).find(a => a.distance < 7); if (r?.object === d.wandvlak) { d3kies(null); if (!d.wp) wandPaneel('m'); return; } d3kies(r ? r.object.userData.as : null); };
   canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); const l = e.clientX < innerWidth * .45 && e.clientY > innerHeight * .45 && !Object.values(vinger).some(f => f.l); vinger[e.pointerId] = { l, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; if (l) { stok.style.left = e.clientX + 'px'; stok.style.top = e.clientY + 'px'; } });
   canvas.addEventListener('pointermove', e => { const f = vinger[e.pointerId]; if (!f) return; if (f.l) { let a = (e.clientX - f.x0) / 52, b = (e.clientY - f.y0) / 52; const l = Math.max(1, Math.hypot(a, b)); sx = a / l; sy = b / l; knop.style.transform = `translate(${sx * 34}px,${sy * 34}px)`; stok.classList.add('aan'); } else { ik.gier -= (e.clientX - f.x) * .0052; ik.val = Math.max(-1.1, Math.min(.8, ik.val - (e.clientY - f.y) * .0042)); } f.x = e.clientX; f.y = e.clientY; });
   const los = e => { const f = vinger[e.pointerId]; if (!f) return; delete vinger[e.pointerId]; if (f.l) { sx = sy = 0; knop.style.transform = ''; stok.classList.remove('aan'); stok.style.left = stok.style.top = ''; } if (e.type === 'pointerup' && Math.hypot(e.clientX - f.x0, e.clientY - f.y0) < 9 && performance.now() - f.t < 400) tik(e.clientX, e.clientY); };
@@ -188,7 +192,8 @@ async function d3bouw(d, klaar) {
       const kx = ik.x - o.position.x, kz = ik.z - o.position.z, ver = Math.hypot(kx, kz); o.rotation.y = Math.atan2(kx, kz);
       if (p.doel) { const gx = p.doel[0] - o.position.x, gz = p.doel[1] - o.position.z, l = Math.hypot(gx, gz); if (l < .06 || !p.straat && ver < 2.6 && (gx * kx + gz * kz) / l / ver > -.45) { p.doel = null; p.wacht = p.straat ? .5 + Math.random() * 6 : 2 + Math.random() * 5; } else { const st = Math.min(l, dt * .62); o.position.x += gx / l * st; o.position.z += gz / l * st; p.ph += dt * .95; const dwars = (gx * kz - gz * kx) / l / ver, recht = (gx * kx + gz * kz) / l / ver, q = ((p.ph % 1) + 1) % 1; p.kant = Math.abs(dwars) > .72 ? Math.sign(dwars) : 1; fr = Math.abs(dwars) > .72 ? Math.floor(q * 12) : (recht > 0 ? 12 : 20) + Math.floor(q * 8); } }
       if (fr == null) { p.kant = o.position.x > 0 ? 1 : -1; fr = ver < 3.2 || p.vast ? POSE.v : POSE.kijk; if (fr === POSE.v) p.kant = 1; }
-      if (fr === POSE.v) o.material = p.dicht; else { o.material = p.ver; p.ver.map.offset.set(fr % 9 / 9, .75 - Math.floor(fr / 9) * .25); } o.scale.x = p.kant; p.sh.position.x = o.position.x; p.sh.position.z = o.position.z; o.visible = p.sh.visible = ver > .45; }
+      if (fr === POSE.v) o.material = p.dicht; else { o.material = p.ver; p.ver.map.offset.set(fr % 9 / 9, .75 - Math.floor(fr / 9) * .25); } o.scale.x = p.kant; p.sh.position.x = o.position.x; p.sh.position.z = o.position.z; o.visible = p.sh.visible = ver > .45 && !d.wp; }
+    if (!calm || !d.wandstil) { for (const q in d.wand) d.wand[q]?.tik?.(t / 1000); d.wandstil = 1; }
 
     if (d.kassa) d.kassa.rotation.y = Math.atan2(ik.x - d.kassa.position.x, ik.z - d.kassa.position.z);
     gl.render(scene, cam);

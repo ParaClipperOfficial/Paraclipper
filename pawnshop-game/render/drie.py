@@ -56,7 +56,7 @@ def bak(naam, maat, spp, filt, type='DIFFUSE'):
     if filt: b['pass_filter'] = filt
     bpy.ops.object.bake(**b); a = np.empty(maat * maat * 4, np.float32); im.pixels.foreach_get(a); return a.reshape(maat, maat, 4)
 kl = bak('kleur', MAAT, 4, {'COLOR'}); print('kleur', flush=True); li = bak('licht', MAAT // 2, int(os.environ.get('SPP', 160)), {'DIRECT', 'INDIRECT'}); print('licht', flush=True); gl = bak('gloed', MAAT // 2, 1, None, 'EMIT')
-dek = (li[..., 3:] > .01).astype(np.float32); L = np.stack([nd.gaussian_filter(li[..., i] * dek[..., 0], .8) for i in range(3)], -1) / np.maximum(nd.gaussian_filter(dek[..., 0], .8), 1e-3)[..., None]
+dek = (li[..., 3:] > .01).astype(np.float32); L = np.stack([nd.gaussian_filter(li[..., i] * dek[..., 0], 1.4) for i in range(3)], -1) / np.maximum(nd.gaussian_filter(dek[..., 0], 1.4), 1e-3)[..., None]
 op = lambda a: a.repeat(2, 0).repeat(2, 1); Lg = np.stack([nd.zoom(L[..., i], 2, order=1) for i in range(3)], -1); uit = kl[..., :3] * Lg + np.minimum(op(gl[..., :3]), 6)
 im = bpy.data.images.new('uit', MAAT, MAAT, float_buffer=True, alpha=False); im.colorspace_settings.name = 'Linear Rec.709'; px = np.ones((MAAT, MAAT, 4), np.float32); px[..., :3] = uit; im.pixels.foreach_set(px.ravel()); im.update()
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = .75; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGB'; os.makedirs(UIT, exist_ok=True); im.save_render(f'{UIT}/kamer.png', scene=sc)

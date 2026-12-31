@@ -1002,7 +1002,7 @@ TEKST = {
  "De 3D-winkel start niet op dit toestel.": "3B dükkân bu cihazda açılmıyor.",
  "Prijs omlaag": "Fiyatı düşür",
  "Prijs omhoog": "Fiyatı artır",
- "In de winkelzaal opent de knop 3D-winkel je zaal in 3D. Loop rond, tik op een stuk om de prijs te veranderen, en kijk bij de deur naar buiten.": "Salonda 3B dükkân düğmesi dükkânını 3B olarak açar. Dolaş, fiyatını değiştirmek için bir parçaya dokun ve kapıdan dışarı bak.",
+ "In de winkelzaal opent de knop 3D-winkel je zaal in 3D. Loop rond, tik op een stuk om de prijs te veranderen, en kijk bij de deur naar buiten. Klanten en personeel zie je er alleen als je winkel open is.": "Salonda 3B dükkân düğmesi dükkânını 3B olarak açar. Dolaş, fiyatını değiştirmek için bir parçaya dokun ve kapıdan dışarı bak. Müşterileri ve personeli yalnızca dükkânın açıkken görürsün.",
  "Hier staat nog niets.": "Burada henüz bir şey yok.",
  "Uit je opslag": "Depondan",
  "Plek voor kanonnen, harnassen en ander groot spul": "Toplar, zırhlar ve diğer büyük parçalar için yer",

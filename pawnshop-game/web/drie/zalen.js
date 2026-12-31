@@ -1,1 +1,1 @@
-const D3ZALEN = 'cairo haven parijs tokio'.split(' ');
+const D3ZALEN = 'cairo gracht haven parijs steeg tokio veilinghuis winkelstraat'.split(' ');

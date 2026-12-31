@@ -1002,7 +1002,7 @@ TEKST = {
  "De 3D-winkel start niet op dit toestel.": "Il negozio in 3D non si avvia su questo dispositivo.",
  "Prijs omlaag": "Abbassa il prezzo",
  "Prijs omhoog": "Alza il prezzo",
- "In de winkelzaal opent de knop 3D-winkel je zaal in 3D. Loop rond, tik op een stuk om de prijs te veranderen, en kijk bij de deur naar buiten.": "Nella sala, il pulsante Negozio in 3D apre il tuo negozio in 3D. Gira, tocca un pezzo per cambiarne il prezzo e guarda fuori dalla porta.",
+ "In de winkelzaal opent de knop 3D-winkel je zaal in 3D. Loop rond, tik op een stuk om de prijs te veranderen, en kijk bij de deur naar buiten. Klanten en personeel zie je er alleen als je winkel open is.": "Nella sala, il pulsante Negozio in 3D apre il tuo negozio in 3D. Gira, tocca un pezzo per cambiarne il prezzo e guarda fuori dalla porta. Clienti e personale si vedono solo quando il negozio è aperto.",
  "Hier staat nog niets.": "Qui non c'è ancora niente.",
  "Uit je opslag": "Dal tuo magazzino",
  "Plek voor kanonnen, harnassen en ander groot spul": "Posto per cannoni, armature e altri pezzi grandi",

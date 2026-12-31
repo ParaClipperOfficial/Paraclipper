@@ -34,7 +34,7 @@ const GIDS = () => [
   ['etalage', tl('Je winkel inrichten'), [
     tl('Kleine spullen liggen in de glazen toonbank en grotere in de vitrine. Schilderijen hangen aan de muur, stukken groter dan 65 centimeter staan op de showvloer en auto\'s op de parkeerplaats.'),
     tl('Groot spul staat op de vloer langs de rechtermuur, elk stuk in een eigen vak. Houd een stuk vast om het naar een ander vak te slepen.'),
-    tl('In de winkelzaal opent de knop 3D-winkel je zaal in 3D. Loop rond, tik op een stuk om de prijs te veranderen, en kijk bij de deur naar buiten.'),
+    tl('In de winkelzaal opent de knop 3D-winkel je zaal in 3D. Loop rond, tik op een stuk om de prijs te veranderen, en kijk bij de deur naar buiten. Klanten en personeel zie je er alleen als je winkel open is.'),
     tl('Buiten zie je in het grote raam de eerste zes stukken uit je vitrine. Heeft je winkel zijvleugels, dan staan de volgende stukken in de ramen links en rechts, vier per raam.'),
     tl('Bij Spullen zie je bovenaan alles in je winkel, met per plek hoeveel er staat en hoeveel er past. Opslag, kluis en museumkast staan er apart onder.'),
     tl('Zwaarden, gitaren en kleding hangen ook aan de muur. De lijst krijgt de vorm van wat erin hangt: breed voor een zwaard, hoog voor een cape.'),

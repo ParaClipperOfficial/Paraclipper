@@ -1002,7 +1002,7 @@ TEKST = {
  "De 3D-winkel start niet op dit toestel.": "The 3D shop won't start on this device.",
  "Prijs omlaag": "Lower price",
  "Prijs omhoog": "Raise price",
- "In de winkelzaal opent de knop 3D-winkel je zaal in 3D. Loop rond, tik op een stuk om de prijs te veranderen, en kijk bij de deur naar buiten.": "On the shop floor, the 3D shop button opens your shop in 3D. Walk around, tap a piece to change its price, and look outside at the door.",
+ "In de winkelzaal opent de knop 3D-winkel je zaal in 3D. Loop rond, tik op een stuk om de prijs te veranderen, en kijk bij de deur naar buiten. Klanten en personeel zie je er alleen als je winkel open is.": "On the shop floor, the 3D shop button opens your shop in 3D. Walk around, tap a piece to change its price, and look outside at the door. You only see customers and staff there while your shop is open.",
  "Hier staat nog niets.": "Nothing here yet.",
  "Uit je opslag": "From your storage",
  "Plek voor kanonnen, harnassen en ander groot spul": "Room for cannons, armour and other large items",

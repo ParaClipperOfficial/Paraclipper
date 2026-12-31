@@ -20,5 +20,5 @@ for id in IDS:
     m = Image.fromarray(np.dstack([Hs / max(Hs.max(), 1e-6) * 255, np.clip(Ro, 0, 1) * 255, np.clip(M, 0, 1) * 255]).round().astype(np.uint8)).resize((T, T), Image.BOX); m = m.point(lambda v: v // 4 * 4)
     r = [approximate_polygon(c, .55) for c in find_contours(np.pad(nd.gaussian_filter(A, .8), 1), .5) if len(c) > 14]; r = [np.clip(((c[:-1, ::-1] - .5) / N * 1000).round(), 0, 1000).astype(int).ravel().tolist() for c in r if len(c) > 3]
     d = dikte[id]['dik'] if id in dikte else .012 if id in I.FLAT or cat == 'kaart' else .035 if cat == 'schilderij' else .1 if id in I.CLOTH else .15
-    o = dict(b=[round(float(v), 3) for v in (xs.min() / N, ys.min() / N, np.ptp(xs) / N, np.ptp(ys) / N)], d=d, h=round(hm, 4), k=b64(k, quality=80), m=b64(m, lossless=True), r=r); os.makedirs(OUT, exist_ok=True); open(f'{OUT}/{id}.js', 'w').write(f'D3I("{id}",' + json.dumps(o, separators=(',', ':')) + ')')
+    o = dict(b=[round(float(v), 3) for v in (xs.min() / N, ys.min() / N, np.ptp(xs) / N, np.ptp(ys) / N)], d=d, h=round(hm, 4), k=b64(k, quality=80), m=b64(m, lossless=True)); os.makedirs(OUT, exist_ok=True); open(f'{OUT}/{id}.js', 'w').write(f'D3I("{id}",' + json.dumps(o, separators=(',', ':')) + ')')
 print(len(IDS), 'vormen')

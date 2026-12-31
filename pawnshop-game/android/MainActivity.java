@@ -1,14 +1,19 @@
 package com.paraclipper.lommerd;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 import androidx.credentials.Credential;
@@ -22,6 +27,9 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 
 import org.json.JSONObject;
+
+import java.io.IOException;
+import java.util.Collections;
 
 /** Toont de meegeleverde game. Internet is alleen nodig om in te loggen en online te bewaren. */
 public final class MainActivity extends Activity {
@@ -38,6 +46,7 @@ public final class MainActivity extends Activity {
         settings.setTextZoom(100);
         // De webview laadt alleen de eigen bestanden van de app, dus alleen het spel zelf kan hierbij.
         web.addJavascriptInterface(new Toestel(), "Toestel");
+        web.setWebViewClient(new Beelden());
         FrameLayout vak = new FrameLayout(this);
         vak.setBackgroundColor(0xFF1C1230);
         vak.addView(web, new FrameLayout.LayoutParams(-1, -1));
@@ -52,6 +61,43 @@ public final class MainActivity extends Activity {
         }
         setContentView(vak);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    /** Geeft de eigen plaatjes ook door via een vast https-adres. De 3D-winkel mag losse bestanden niet rechtstreeks gebruiken. Er gaat niets over internet. */
+    final class Beelden extends WebViewClient {
+        private static final String ADRES = "https://appassets.androidplatform.net/img/";
+
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest vraag) {
+            String url = vraag.getUrl().toString();
+            if (!url.startsWith(ADRES)) {
+                return null;
+            }
+            String naam = url.substring(ADRES.length());
+            java.util.Map<String, String> kop = Collections.singletonMap("Access-Control-Allow-Origin", "*");
+            if (naam.matches("[a-z0-9-]+[.]webp")) {
+                try {
+                    return new WebResourceResponse("image/webp", null, 200, "OK", kop, getAssets().open("img/" + naam));
+                } catch (IOException e) {
+                    // Bestaat niet: hieronder volgt een nette 404.
+                }
+            }
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", kop, new java.io.ByteArrayInputStream(new byte[0]));
+        }
+
+        /** Een link naar buiten opent in de browser, zoals voorheen. */
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest vraag) {
+            if ("file".equals(vraag.getUrl().getScheme())) {
+                return false;
+            }
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, vraag.getUrl()));
+            } catch (ActivityNotFoundException e) {
+                // Geen browser op deze telefoon.
+            }
+            return true;
+        }
     }
 
     /** Wat het spel aan de telefoon kan vragen. */

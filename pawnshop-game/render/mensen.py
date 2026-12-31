@@ -1,6 +1,6 @@
 # Bouwt elke klant als 3D-mens (lichaam, kleding, haar) en rendert een portretvel (5 gezichten) en een loopvel (36 houdingen).
 # Het lichaam komt uit de vrije CC0-gegevens van MakeHuman/MPFB2 (pip download anny; map anny/data/mpfb2).
-# Gebruik: python3 mensen.py <mpfb2-map> <volk.json> <uitmap> [deel/totaal | nummers] [p|l]
+# Gebruik: python3 mensen.py <mpfb2-map> <volk.json> <uitmap> [deel/totaal | nummers] [p|l|s]
 import sys, os, json, gzip, math, random, zlib, numpy as np, bpy
 from functools import lru_cache
 DATA, VOLK, OUT = sys.argv[1:4]; SEL = sys.argv[4] if len(sys.argv) > 4 else '0/1'; WHAT = sys.argv[5] if len(sys.argv) > 5 else 'pl'; SPP = int(os.environ.get('SPP', 20)); os.makedirs(OUT, exist_ok=True)
@@ -314,8 +314,11 @@ def person(P):
         for a in (150, 172): w_ = arms((3, 14), (0, 10)); w_['upperarm_r'] = R('z', -(a - 62)); w_['lowerarm_r'] = R('z', -(40 if a < 160 else 5)); frame({**st, **{k_: q for k_, q in w_.items() if k_.endswith('_r')}}, 4)
         frame({**st, 'neck_01': R('y', 14), 'head': R('y', 16)}, 6)
         X0, Y1 = -cw / 2 * H / 10, 11.1 * H / 10; studio(1152, 944, X0, X0 + 9 * cw * H / 10, Y1 - 4 * ch * H / 10, Y1); sc.camera.data.sensor_fit = 'HORIZONTAL'; sc.camera.data.ortho_scale = 9 * cw * H / 100; sc.render.filepath = f'{OUT}/loop-{P["nr"]}.png'; bpy.ops.render.render(write_still=True)
+    if 's' in WHAT:  # een scherp figuur van top tot teen (3 keer zo groot als in het loopvel), voor mensen die dichtbij staan
+        clear(); mats = mm(); cw, ch = 6.4, 11.8; st = {**arms((-8, 8), (-11, 6)), **legs((3, 4, 1), (-3, 3, 0))}; make(v0, P, st, 'gewoon', race, mats, np.random.default_rng(S0), True, (0, 0), 6)
+        X0, Y1 = -cw / 2 * H / 10, 11.1 * H / 10; studio(384, 708, X0, X0 + cw * H / 10, Y1 - ch * H / 10, Y1); sc.camera.data.sensor_fit = 'HORIZONTAL'; sc.camera.data.ortho_scale = cw * H / 100; sc.render.filepath = f'{OUT}/sta-{P["nr"]}.png'; bpy.ops.render.render(write_still=True); clear()
 V_ = json.load(open(VOLK)); [p.__setitem__('nr', i) for i, p in enumerate(V_)]
 if '/' in SEL: a, b = map(int, SEL.split('/')); todo = V_[a::b]
 else: todo = [V_[int(i)] for i in SEL.split(',')]
 for P in todo:
-    if not all(os.path.exists(f'{OUT}/{n}-{P["nr"]}.png') for q, n in (('p', 'kop'), ('l', 'loop')) if q in WHAT): person(P); print('klaar', P['nr'], P['id'], flush=True)
+    if not all(os.path.exists(f'{OUT}/{n}-{P["nr"]}.png') for q, n in (('p', 'kop'), ('l', 'loop'), ('s', 'sta')) if q in WHAT): person(P); print('klaar', P['nr'], P['id'], flush=True)

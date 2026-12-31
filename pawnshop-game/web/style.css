@@ -374,3 +374,6 @@ article b,.ask b,.est b,.sheet h1,.title h2{overflow-wrap:break-word;hyphens:aut
 .d3kaart[hidden]{display:none}
 .d3kaart span{font-size:.85rem;opacity:.85}
 .d3kaart strong{font-size:1.15rem}
+.d3kaart div{display:flex;align-items:center;justify-content:space-between;gap:.4rem}#drie .d3kaart div button{padding:0;width:44px;font-size:1.3rem}#drie .d3kaart button:disabled{opacity:.4}.d3kaart small{text-align:center}
+#drie .d3klant{position:absolute;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));background:#a3302a}#drie .d3klant[hidden]{display:none}
+#b-drie{position:absolute;left:50%;bottom:10px;translate:-50%;font:inherit;font-weight:800;color:#fff;background:#1d1610e0;border:1.5px solid #c9a050;border-radius:999px;padding:.45rem 1rem;min-height:44px;z-index:1}

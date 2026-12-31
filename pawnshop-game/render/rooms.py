@@ -230,7 +230,9 @@ def zaal(key, zf, w):
     for a in (-1, 1): box(a * 25, a * 28, -20, FL, zb - .06, zb + .22, woodx, .01); box(a * 28, a * W, FL - 7, FL, zb - .04, zb, woodx, .008)
     box(-28, 28, -20, -17, zb - .06, zb + .22, woodx, .01); box(-W, W, CE, CE + 4, zb - .07, zb, trim if key in FANCY else woodx, .012); wd = 21 if key == 'haven' else 50
     # zijmuren met open wandkast: n vakken zoals in roomSvg
-    n = {2.9: 1, 3.4: 2, 4.0: 2, 4.8: 3, 5.8: 4}[zf]; r0, r1 = 190, W * 4 / (zf - .08); cel = [(r0 * (r1 / r0) ** (i / n), r0 * (r1 / r0) ** ((i + 1) / n)) for i in range(n)]; za, ze = W * 4 / cel[0][0] * K, W * 4 / cel[-1][1] * K
+    n = {2.9: 1, 3.4: 2, 4.0: 2, 4.8: 3, 5.8: 4}[zf]; r0, r1 = 190, W * 4 / (zf - .08); cel = [(r0 * (r1 / r0) ** (i / n), r0 * (r1 / r0) ** ((i + 1) / n)) for i in range(n)]
+    if GELIJK: q0, q1 = W * 4 * K / r0, W * 4 * K / r1; cel = [(W * 4 * K / (q0 + (q1 - q0) * i / n), W * 4 * K / (q0 + (q1 - q0) * (i + 1) / n)) for i in range(n)]; VAK[:] = [q0, q1, n]  # in 3D zijn alle kasten even breed
+    za, ze = W * 4 / cel[0][0] * K, W * 4 / cel[-1][1] * K
     for sd in (-1, 1):
         X = sd * W; box(X, X + sd * 3, CE, KT - 1.5, 0, zb + .1, mw, 0); box(X, X + sd * 3, KB, FL, 0, zb + .1, mw, 0); box(X, X + sd * 3, KT - 1.5, KB, 0, za + .04, mw, 0)
         box(X + sd * 12, X + sd * 13, KT - 2, KB + 2, za, zb + .1, surf('wood', s['wood'], None, 'yz', h=1), 0); box(X - sd * 1.2, X + sd * 13, KB - .2, KB + 2.2, za, zb, wood, .01); box(X - sd * 1.2, X + sd * 13, KT - 3, KT, za, zb, wood, .01); box(X - sd * .6, X + sd * 2, KB + 2, FL, za, zb, wood, .006)
@@ -279,7 +281,7 @@ def zaal(key, zf, w):
     # vullicht: zonder dit is de winkel te somber om de spullen te zien
     area(0, CE + 4, zb * .45, 3.4, zb * .7, (5. if dark else 12.) * zb, wc, (0, 60, zb * .45)); area(0, 20, .05, 3., 2., 14 if dark else 34, (1, .96, .92), (0, -30, zb)); area(0, 10, zb + .8, 1.4, 1.8, 10 if dark else 26, (.86, .93, 1), (0, 20, 2))
     world((.5, .5, .55), .14 if dark else .3); camera(4 * K / U, -130, -210, 530, 330, 200, 138); render(f'zaal-{key}-{zf}' + (f'-n{FASE}' if FASE else '') + (f'-{WN}' if WN else ''), .75)
-WN = ''; FASE = 0  # n1, n2 en n3 achter een klus: een verbouwde winkel, zie bouw.py
+GELIJK = 0; VAK = []; WN = ''; FASE = 0  # n1, n2 en n3 achter een klus: een verbouwde winkel, zie bouw.py
 if __name__ == '__main__':
     for job in sys.argv[2:]:
         reset(); MUUR.clear(); U = .03; p = job.split(':'); view, key = p[0], p[1]; WN = next((x for x in p[2:] if x in PAINT), ''); FASE = next((int(x[1]) for x in p[2:] if x[0] == 'n'), 0); w = PAINT[WN] if WN else S[key]['w'] or PAINT['groen']; zf = next((float(x) for x in p[2:] if x not in PAINT and x[0] != 'n'), 3.4)

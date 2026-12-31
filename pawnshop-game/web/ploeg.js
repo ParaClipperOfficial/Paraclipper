@@ -1,7 +1,9 @@
 // Waar je personeel staat: Vera achter de toonbank naast jou, Boris in de zaal, Kiki op straat met flyers en Gijs achter zijn werkbank in de opslag.
 /** Wat Gijs (of jij) kan opknappen: beschadigde spullen, geen dichte pakjes. */
 const teKlussen = it => it.cond < 3 && !D(it).pack;
-const staffPop = (k, x, y, sc, view = 'v') => `<g transform="translate(${x} ${y}) scale(${sc})" class="mens" data-a="hoi" data-v="${staffName(k)}">${shade(0, 0, 14, 3)}<g class="breathe">${human(STAFF[k].F, view)}</g></g>`;
+/** Hetzelfde als human() van voren, maar drie keer zo scherp: voor wie dichtbij stilstaat. */
+const mensDicht = F => `<rect class="hd" x="-6" y="-100" width="12" height="16" fill="none"/><image class="lijf" href="img/mens-${F.nr}.webp" x="-32" y="-111" width="64" height="118"/>`;
+const staffPop = (k, x, y, sc, view = 'v') => `<g transform="translate(${x} ${y}) scale(${sc})" class="mens" data-a="hoi" data-v="${staffName(k)}">${shade(0, 0, 14, 3)}<g class="breathe">${view === 'v' ? mensDicht(STAFF[k].F) : human(STAFF[k].F, view)}</g></g>`;
 /** Vera staat een stap achter jou, tussen de wandkast en de toonbank; de toonbank komt er daarna overheen. */
 const veraZaal = () => hired('expert') ? staffPop('expert', 66, 222, 1.12) : '';
 /** Aan de toonbank kijkt ze over je schouder mee. */
@@ -9,7 +11,7 @@ const veraBalie = () => hired('expert') && !S.c?.mee ? `<g transform="translate(
 /** De werkbank staat voor de kluis en groeit mee met je Werkplaats. Tik erop, of op Gijs, om spullen op te knappen. */
 function werkbankSvg() {
   const n = S.stock.filter(teKlussen).length, m = S.up.bank > 3 ? 2 : S.up.bank > 1 ? 1 : 0;
-  return `<g data-a="werkbank" class="mens" role="button" tabindex="0" aria-label="${tl('Werkbank')}">${hired('klus') ? `<g transform="translate(333 314) scale(1.32)"><g class="breathe">${human(STAFF.klus.F, 'v')}</g></g>` : ''}${shade(338, 319, 58, 5)}<image href="img/werkbank-${m}.webp" x="276" y="213" width="124" height="108.500"/>${n ? re(293, 262, 90, 17, 'url(#kaartje)', 2) + `<text x="338" y="274" text-anchor="middle" font-size="10" font-weight="800" fill="#2a2018">${tl`${n} op te knappen`}</text>` : ''}</g>`;
+  return `<g data-a="werkbank" class="mens" role="button" tabindex="0" aria-label="${tl('Werkbank')}">${hired('klus') ? `<g transform="translate(333 314) scale(1.32)"><g class="breathe">${mensDicht(STAFF.klus.F)}</g></g>` : ''}${shade(338, 319, 58, 5)}<image href="img/werkbank-${m}.webp" x="276" y="213" width="124" height="108.500"/>${n ? re(293, 262, 90, 17, 'url(#kaartje)', 2) + `<text x="338" y="274" text-anchor="middle" font-size="10" font-weight="800" fill="#2a2018">${tl`${n} op te knappen`}</text>` : ''}</g>`;
 }
 let klusZin = '';
 /** Het venster van de werkbank: alles wat beter kan, met het duurste bovenaan. */

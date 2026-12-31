@@ -8,6 +8,7 @@ O=build/onderdelen; W=build/werk; JAR=$O/android16.jar
 KEY=${KEYSTORE:-build/test.keystore}; PASS=${KEYSTORE_PASS:-android}
 [ -f "$KEY" ] || { mkdir -p build; keytool -genkeypair -keystore "$KEY" -storepass "$PASS" -alias lommerd -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=De Lommerd"; }
 python3 onderdelen.py $O
+bash zalen.sh
 rm -rf $W build/*.apk build/*.aab; mkdir -p $W/lib $W/res $W/gen $W/classes $W/dex
 # bibliotheken uitpakken: code, manifest, plaatjes en teksten
 CP=; MAN=; PKG=; PRO=(--pg-conf houden.pro)
